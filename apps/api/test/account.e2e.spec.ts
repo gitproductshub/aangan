@@ -125,7 +125,7 @@ describe('Account settings (e2e)', () => {
   it('consent: current after registration; an older version needs agreeing again (old rows stay)', async () => {
     const m = await signUp();
     const now = await http().get('/api/v1/account/consent').set('Cookie', m.cookie).expect(200);
-    expect(now.body).toEqual({ current: true, policyVersion });
+    expect(now.body).toEqual({ current: true, policyVersion, first: false });
 
     // Consents are append-only (a trigger refuses changes): the trigger is paused to make a member with an old consent.
     const old = await signUp();

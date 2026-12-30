@@ -85,6 +85,8 @@ const NO_REASON: Record<string, string> = {
   'admin/staff/:id/role': 'the new role says it',
   'admin/staff-roles': NEW,
   'admin/staff-roles/:id': 'the rights themselves say it',
+  'admin/members': NEW,
+  'admin/deletions/data/:id/ready': 'a yes to what the member asked',
   'admin/phone-changes/:id/approve': 'a yes to what the member asked',
   'admin/rera/:id/approve': 'a yes to what the member asked',
   'admin/rera/:id/again': 'a yes to what the member asked',

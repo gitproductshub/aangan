@@ -450,8 +450,8 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 13. Kiske liye ON: sab, role, plan ya ek member. **Bana, aapka test baaki** (10.5; asli plan Part 11 me judenge)
 14. Tay samay par badlav, aur purani setting wapas. **Bana, aapka test baaki** (10.6)
 15. Emergency: app thodi der band, naye signup band. **Bana, aapka test baaki** (10.6)
-16. Member ki screen dekhna; delete hua 30 din me wapas laana
-17. Super Admin khud naya member jode. Tareeke par aapki haan (30/12/2026)
+16. Member ki screen dekhna; delete hua 30 din me wapas laana. **Bana, aapka test baaki** (10.7)
+17. Super Admin khud naya member jode. Tareeke par aapki haan (30/12/2026). **Bana, aapka test baaki** (10.7)
 18. Khatarnak kaam par wajah aur 2FA. **Bana, aapka test baaki** (10.6)
 19. Broker ka private data dekhne ka switch (shuru se OFF)
 20. Samjhaute ka record aur settings. **Aadha bana:** record page ban gaya (aapne OK kiya, 25/12/2026); settings baaki
@@ -459,7 +459,7 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 22. Support ki settings
 23. Limit ki settings aur blocked IP. **Bana, aapka test baaki** (10.4)
 24. Server ka istemaal kitna. **Bana, aapka test baaki** (10.4)
-25. Account delete ki requests
+25. Account delete ki requests. **Bana, aapka test baaki** (10.7)
 
 ### Login ki settings
 

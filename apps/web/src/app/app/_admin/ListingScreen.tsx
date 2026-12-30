@@ -10,6 +10,7 @@ import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
+import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { dateText, timeText } from '../../../lib/date';
@@ -19,11 +20,13 @@ import { useMember } from '../member-context';
 import record from '../_agreement/Agreement.module.css';
 import { feeText, STATE_TONE } from '../_agreement/agreement-types';
 import styles from '../_property/Property.module.css';
+import { BIN } from '../_property/DeleteDraft';
 import { Act, PropertyView } from '../_property/PropertyView';
 import { LikeCard } from './ChecksScreen';
 import { TICK } from './ControlTable';
 import { Fact } from './InfoCard';
 import { type Decision, DecideDialog, OwnerDialog } from './ListingDialogs';
+import { ReasonDialog } from './ReasonDialog';
 import look from './Listings.module.css';
 import { ADMIN_TONE, type AdminListingFull, stateText } from './listing-types';
 import { ListingSteps } from './ListingSteps';
@@ -43,9 +46,10 @@ export function ListingScreen({ id }: { id: string }) {
   const decides = admin || rights?.includes('listings.approve') === true;
   const t = messages.listings;
   const router = useRouter();
+  const toast = useToast();
   const [listing, setListing] = useState<AdminListingFull | null>(null);
   const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
-  const [open, setOpen] = useState<Decision | 'owner' | null>(null);
+  const [open, setOpen] = useState<Decision | 'owner' | 'take' | null>(null);
   const load = useCallback(async () => {
     const res = await api<AdminListingFull>(`/admin/listings/${id}`);
     setFailed(res.ok ? null : res.status === 404 || res.status === 400 ? 'gone' : 'load');
@@ -143,6 +147,7 @@ export function ListingScreen({ id }: { id: string }) {
               ) : null}
               {live && decides ? <Act icon={STOP} text={t.down} red onClick={() => setOpen('reject')} /> : null}
               {test || !admin ? null : <Act icon={SWAP} text={t.newOwner} onClick={() => setOpen('owner')} />}
+              {admin ? <Act icon={BIN} text={messages.deletions.take} red onClick={() => setOpen('take')} /> : null}
             </div>
           </section>
             <ListingSteps listing={listing} onDone={() => void load()} />
@@ -196,6 +201,20 @@ export function ListingScreen({ id }: { id: string }) {
               setOpen(null);
               void load();
             }
+          }}
+        />
+      ) : null}
+      {open === 'take' ? (
+        <ReasonDialog
+          title={messages.deletions.takeTitle}
+          sub={messages.deletions.takeSub}
+          button={messages.deletions.take}
+          danger
+          send={(reason) => api(`/admin/listings/${id}/delete`, { method: 'POST', body: { reason } })}
+          onClose={() => setOpen(null)}
+          onDone={() => {
+            toast(messages.deletions.taken);
+            void endUnfinished().then(() => router.push(test ? '/app/switch-panel' : '/app/listings'));
           }}
         />
       ) : null}

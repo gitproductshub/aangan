@@ -18,6 +18,8 @@ import { memberSearch } from '../search/member-search.js';
 /** The 5 member roles. Super Admin and staff accounts are never listed or changed here (staff list: Part 2 line 19). */
 export const MEMBER_ROLES = ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'] as const;
 export type MemberRole = (typeof MEMBER_ROLES)[number];
+/** Everybody but those deleted for good (Phase 10.7): of them only their number is left. */
+export const A_MEMBER = { role: { in: [...MEMBER_ROLES] }, forgottenAt: null } satisfies Prisma.UserWhereInput;
 const MEMBER_STATES = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', 'SUSPENDED', 'BLOCKED', 'CLOSED'] as const;
 export type MemberState = (typeof MEMBER_STATES)[number];
 /** HELD = suspended or blocked together (the fourth card of Members). */
@@ -72,6 +74,14 @@ export interface OldEmail {
   email: string;
   changedAt: string;
 }
+/** Who closed an account: the member himself, Aangan as a duplicate, or Aangan. */
+export type ClosedBy = 'MEMBER' | 'DOUBLE' | 'AANGAN';
+export interface ClosedView {
+  at: string;
+  until: string;
+  by: ClosedBy;
+  gone: string | null;
+}
 export interface MemberDetail extends ApprovalView {
   email: string;
   phone: string | null;
@@ -90,6 +100,8 @@ export interface MemberDetail extends ApprovalView {
   oldEmails: OldEmail[];
   /** Closed as a duplicate: the account that stayed. */
   mergedInto: { id: string; fullName: string } | null;
+  /** A closed account: until when it can be opened again, and who closed it; `gone` = deleted for good. */
+  closed: ClosedView | null;
   /** What Super Admin (or the member's own lock link) did to this account, newest first. */
   history: MemberHistory[];
 }
@@ -131,6 +143,13 @@ const INDIA_MS = 5.5 * 60 * 60_000;
 /** "This week" = today and the 6 days before it, in India time: the same days as the chart on the dashboard. */
 export const weekStart = (now: Date) => new Date(Math.floor((now.getTime() + INDIA_MS) / DAY_MS) * DAY_MS - INDIA_MS - 6 * DAY_MS);
 const HISTORY_ACTIONS: AuditAction[] = [
+  'member.add',
+  'member.edit',
+  'member.close',
+  'member.open_closed',
+  'member.forget',
+  'account.delete',
+  'member.look',
   'member.approve',
   'member.reject',
   'member.suspend',
@@ -202,6 +221,11 @@ type MemberErrorCode =
   | 'LIST_NAME_USED'
   | 'LIST_ENTRY_GONE'
   | 'MEMBER_STATE_CHANGED'
+  /** Phase 10.7: this person had a free demo; nothing was changed; the 30 days are over; or they still run. */
+  | 'DEMO_USED'
+  | 'NOTHING_CHANGED'
+  | 'BACK_OVER'
+  | 'BACK_RUNS'
   | 'ROLE_HAS_NO_DEMO'
   /** The same account twice, or two different roles. */
   | 'MERGE_NOT_POSSIBLE'
@@ -213,6 +237,19 @@ export const refuse = (code: MemberErrorCode, status: HttpStatus) =>
 /** What a suspension / block writes on the account, and its days for the audit log. `days` left out = no end. */
 export function holdData(to: 'SUSPENDED' | 'BLOCKED', days?: number): { status: AccountStatus; suspendedUntil: Date | null } {
   return { status: to, suspendedUntil: to === 'SUSPENDED' && days ? new Date(Date.now() + days * DAY_MS) : null };
+}
+
+/** A closed account, and a property Super Admin deleted, can come back for so long (PDF, Master Control). The database holds the same number. */
+export const BACK_DAYS = 30;
+/** Closed or deleted before this moment: too late to come back. */
+export const backSince = (now = Date.now()): Date => new Date(now - BACK_DAYS * DAY_MS);
+export const CLOSED = { closedAt: true, forgottenAt: true, mergedIntoId: true, requests: { where: { kind: 'ACCOUNT_DELETE' }, orderBy: { id: 'desc' }, take: 1, select: { createdAt: true } } } as const satisfies Prisma.UserSelect;
+/** His own request stands beside the closing: both are written in the same moment. */
+export function closedView(row: Prisma.UserGetPayload<{ select: typeof CLOSED }>): ClosedView | null {
+  if (!row.closedAt) return null;
+  const [asked] = row.requests;
+  const himself = asked && Math.abs(asked.createdAt.getTime() - row.closedAt.getTime()) < 60_000;
+  return { at: row.closedAt.toISOString(), until: new Date(row.closedAt.getTime() + BACK_DAYS * DAY_MS).toISOString(), by: row.mergedIntoId ? 'DOUBLE' : himself ? 'MEMBER' : 'AANGAN', gone: row.forgottenAt?.toISOString() ?? null };
 }
 
 export function memberEntry(admin: AuthMember, action: AuditAction, id: string, details: Prisma.InputJsonObject): AuditEntry {
@@ -267,7 +304,8 @@ export class MembersService {
     await this.holds.openDue();
     const now = new Date();
     const where: Prisma.UserWhereInput = {
-      role: input.role ?? { in: [...MEMBER_ROLES] },
+      ...A_MEMBER,
+      ...(input.role ? { role: input.role } : {}),
       // As typed by the member: "junagadh" is Junagadh.
       ...(input.city ? { city: { equals: input.city, mode: 'insensitive' as const } } : {}),
       ...(input.kind ? { customerProfile: { is: { kinds: { has: input.kind } } } } : {}),
@@ -288,12 +326,11 @@ export class MembersService {
   /** Numbers of the whole Members page: always 4 small questions, whatever the number of members. */
   async summary(admin: AuthMember): Promise<MembersSummary> {
     await this.holds.openDue();
-    const role = { in: [...MEMBER_ROLES] };
     return this.database.run(actorOf(admin), async (db) => {
-      const groups = await db.user.groupBy({ by: ['role', 'status'], where: { role }, _count: true });
+      const groups = await db.user.groupBy({ by: ['role', 'status'], where: A_MEMBER, _count: true });
       const queue = await db.user.aggregate({ where: QUEUE, _count: true, _min: { createdAt: true } });
       const flagged = await db.user.count({ where: { AND: [QUEUE, checkWhere('flagged')] } });
-      const newThisWeek = await db.user.count({ where: { role, createdAt: { gte: weekStart(new Date()) } } });
+      const newThisWeek = await db.user.count({ where: { ...A_MEMBER, createdAt: { gte: weekStart(new Date()) } } });
       const sum = (pick: (g: (typeof groups)[number]) => boolean) => groups.filter(pick).reduce((n, g) => n + g._count, 0);
       return {
         total: sum(() => true),
@@ -368,7 +405,7 @@ export class MembersService {
     return this.database.run(actorOf(admin), async (db) => {
       const user = await db.user.findFirst({
         where: { id, role: { in: [...MEMBER_ROLES] } },
-        select: { ...ROW, email: true, phoneEncrypted: true, twoFactorEnabledAt: true, customerProfile: { select: { kinds: true } }, mergedInto: { select: { id: true, fullName: true } } },
+        select: { ...ROW, email: true, phoneEncrypted: true, twoFactorEnabledAt: true, customerProfile: { select: { kinds: true } }, mergedInto: { select: { id: true, fullName: true } }, ...CLOSED },
       });
       if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       const devices = await db.session.findMany({
@@ -404,6 +441,7 @@ export class MembersService {
         devices: devices.map((s) => ({ id: s.deviceId, kind: s.device.kind, label: s.device.label ?? '', lastSeenAt: s.lastSeenAt.toISOString() })),
         oldEmails: oldEmails.map((e) => ({ changeId: e.changeId, email: e.email, changedAt: e.changedAt.toISOString() })),
         mergedInto: user.mergedInto,
+        closed: closedView(user),
         lastSeenAt: last?.lastSeenAt.toISOString() ?? null,
         history: history.map((h) => {
           const reason = (h.details as { reason?: unknown } | null)?.reason;

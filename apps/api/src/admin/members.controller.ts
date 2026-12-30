@@ -15,6 +15,7 @@ import {
   type ApprovalsSummary,
   type ApprovedTogether,
   MEMBER_ROLES,
+  type ClosedView,
   type MemberDetail,
   type MemberDevice,
   type MemberHistory,
@@ -181,6 +182,7 @@ class MemberDetailResponse extends MemberResponse implements MemberDetail {
   devices!: MemberDevice[];
   oldEmails!: OldEmail[];
   mergedInto!: { id: string; fullName: string } | null;
+  closed!: ClosedView | null;
   lastSeenAt!: string | null;
   history!: MemberHistory[];
 }

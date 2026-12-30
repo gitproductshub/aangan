@@ -22,6 +22,7 @@ import { ReraNumber } from '../ReraNumber';
 import styles from './Admin.module.css';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { flagTexts, holdActions, type MemberDetail, stateLabel, STATE_TONE } from './member-types';
+import { MemberHand } from './MemberHand';
 import { MemberTools } from './MemberTools';
 import { useRefresh } from './useRefresh';
 
@@ -58,6 +59,7 @@ export function MemberScreen({ id }: { id: string }) {
   const check = (ok: boolean) => <Badge tone={ok ? 'verified' : 'warn'}>{ok ? t.verified : t.notVerified}</Badge>;
   const done: Record<string, string> = t.done;
   const buttons = holdActions(member);
+  const gone = member.closed?.gone != null;
 
   return (
     <div className={styles.page}>
@@ -93,6 +95,7 @@ export function MemberScreen({ id }: { id: string }) {
             ) : null}
           </section>
 
+          {gone ? null : (
           <section className={settings.card} aria-label={t.contact}>
             <p className={settings.heading}>{t.contact}</p>
             <dl className={styles.facts}>
@@ -113,6 +116,7 @@ export function MemberScreen({ id }: { id: string }) {
               </div>
             ) : null}
           </section>
+          )}
 
           <section className={settings.card} aria-label={t.account}>
             <p className={settings.heading}>{t.account}</p>
@@ -160,8 +164,9 @@ export function MemberScreen({ id }: { id: string }) {
               </div>
             </section>
           ) : null}
-          {member.role === 'DEVELOPER' && superAdmin ? <LandsOf ownerId={member.id} /> : null}
-          <MemberTools member={member} onDone={() => void load()} />
+          {superAdmin ? <MemberHand member={member} onDone={() => void load()} /> : null}
+          {member.role === 'DEVELOPER' && superAdmin && !gone ? <LandsOf ownerId={member.id} /> : null}
+          {gone ? null : <MemberTools member={member} onDone={() => void load()} />}
           <section className={settings.card} aria-label={t.history}>
             <p className={settings.heading}>{t.history}</p>
             {member.history.length === 0 ? (
@@ -179,7 +184,7 @@ export function MemberScreen({ id }: { id: string }) {
               </ul>
             )}
           </section>
-          <Talks id={member.id} />
+          {gone ? null : <Talks id={member.id} />}
         </div>
       </div>
       {action ? (

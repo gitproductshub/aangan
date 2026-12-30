@@ -3,7 +3,7 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { encryptText, keyedHash, randomToken } from '../common/crypto.js';
 import { cleanEmail, isDisposableEmail, normalizeEmail } from '../common/email.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
-import { DatabaseService, type Db } from '../database/database.service.js';
+import { DatabaseService } from '../database/database.service.js';
 import type { AccountRole, AccountStatus } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { OtpError } from '../otp/otp.errors.js';
@@ -16,6 +16,7 @@ import { openTeamInvite, takePlace, teamEmailHash } from './company-team.js';
 import { DemoSettingService } from './demo-setting.service.js';
 import { friendCame } from './referral.js';
 import { type RegistrationTicket, ticketMatches } from './registration-ticket.js';
+import { assertFree, type DemoUsed, usedDemo } from './account-free.js';
 import { retiredEmailHash, retiredEmailOwner } from './retired-email.js';
 
 export interface RegisterInput {
@@ -38,9 +39,6 @@ export interface RegisterInput {
   device: DeviceInfo;
   previousSessionToken: string | undefined;
 }
-
-/** Why a business member's demo did not start by itself (V5-21 "shak wala account"); shown to Super Admin. */
-type ReviewFlag = 'PHONE_USED_DEMO' | 'EMAIL_USED_DEMO' | 'DEVICE_USED_DEMO';
 
 const SYSTEM = { kind: 'system', reason: 'registration' } as const;
 
@@ -139,9 +137,7 @@ export class RegistrationService {
     // 3. The account, as the trusted registration flow (row-level security: system).
     const user = await this.database.run(SYSTEM, async (db) => {
       // Two registrations with the same email or phone run one after the other, so the checks below cannot be raced.
-      await lock(db, `register-email:${emailNormalized}`);
-      await lock(db, `register-phone:${phoneHash}`);
-      await assertFree(db, emailNormalized, phoneHash, retiredHash);
+      await assertFree(db, emailNormalized, phoneHash, retiredHash, true);
 
       // Google id from the login ticket: linked only if no account has it yet (else that account logs in with Google).
       const googleSubjectHash = fromTicket ? input.ticket?.googleSubjectHash : undefined;
@@ -151,19 +147,12 @@ export class RegistrationService {
 
       let status: AccountStatus = 'ACTIVE';
       let demoEndsAt: Date | null = null;
-      const flags: ReviewFlag[] = [];
+      const flags: DemoUsed[] = [];
       if (invite && !(await takeInvite(db, invite.id))) throw new AuthError('INVITE_NOT_VALID', HttpStatus.CONFLICT);
       if (demoDays !== null) {
         status = 'PENDING';
         if (demo.enabled || invite) {
-          const used = await db.demoGrant.findMany({
-            where: { OR: [{ phoneHash }, { emailHash }, { deviceHash }] },
-            select: { phoneHash: true, emailHash: true, deviceHash: true },
-            take: 20,
-          });
-          if (used.some((g) => g.phoneHash === phoneHash)) flags.push('PHONE_USED_DEMO');
-          if (used.some((g) => g.emailHash === emailHash)) flags.push('EMAIL_USED_DEMO');
-          if (used.some((g) => g.deviceHash === deviceHash)) flags.push('DEVICE_USED_DEMO');
+          flags.push(...(await usedDemo(db, { phoneHash, emailHash, deviceHash })));
           if (flags.length === 0 && (invite || demo.start === 'REGISTRATION')) {
             status = 'DEMO';
             demoEndsAt = new Date(now.getTime() + demoDays * 24 * 60 * 60_000);
@@ -230,20 +219,4 @@ export class RegistrationService {
       previousSessionToken: input.previousSessionToken,
     });
   }
-}
-
-async function assertFree(db: Db, emailNormalized: string, phoneHash: string, retiredHash: string): Promise<void> {
-  if (await db.user.findUnique({ where: { emailNormalized }, select: { id: true } })) {
-    throw new AuthError('EMAIL_TAKEN', HttpStatus.CONFLICT);
-  }
-  // An email some account changed away from stays reserved for it (owner rule 19 Dec). Told only after the email was
-  // proven (step 1 above), so it leaks nothing.
-  if (await retiredEmailOwner(db, retiredHash)) throw new AuthError('EMAIL_RESERVED', HttpStatus.CONFLICT);
-  if (await db.user.findUnique({ where: { phoneHash }, select: { id: true } })) {
-    throw new AuthError('PHONE_TAKEN', HttpStatus.CONFLICT);
-  }
-}
-
-async function lock(db: Db, key: string): Promise<void> {
-  await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
 }

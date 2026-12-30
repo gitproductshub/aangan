@@ -18,6 +18,8 @@ import { PICK } from './ApprovalsPhone';
 import { FILTER, MemberSearch, RoleTabs, SearchHelp } from './ListTools';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { type MemberListRow, type MemberRow, type MembersSummary, STATE_FILTERS, stateLabel, STATE_TONE, type StateFilter } from './member-types';
+import { AddButton } from './ControlTable';
+import { AddMember } from './MemberForm';
 import { MemberLines, MemberTable, PIN } from './MemberRows';
 import { keepMembers, keptMembers, type MembersStart, type MembersView, NO_FILTER } from './members-kept';
 import styles from './Members.module.css';
@@ -78,6 +80,7 @@ export function MembersScreen({ start }: { start: MembersStart }) {
   const shownRows = list.items ?? [];
   const [picking, setPicking] = useState(false);
   const [deciding, setDeciding] = useState(false);
+  const [adding, setAdding] = useState(false);
   const tick = useTicked(shownRows, canChange);
   const selecting = picking && tick.ready.length > 0;
   const stop = () => {
@@ -117,6 +120,7 @@ export function MembersScreen({ start }: { start: MembersStart }) {
               onText={(text) => setView((v) => ({ ...v, text }))}
               onSearch={(q) => change({ q })}
             />
+            {wide ? <AddButton text={messages.memberControl.add} onClick={() => setAdding(true)} /> : null}
           </div>
           <SearchHelp text={view.text} />
           {view.role === 'CUSTOMER' ? (
@@ -170,6 +174,7 @@ export function MembersScreen({ start }: { start: MembersStart }) {
               <div className={queue.bar}>
                 <p className={queue.showing}>{fill(messages.pagination.showing, { a: list.pager.from, b: list.pager.to, n: list.total })}</p>
                 {pickButton}
+                <AddButton text={messages.listingHelp.add} label={messages.memberControl.add} onClick={() => setAdding(true)} />
               </div>
             )}
             {wide ? (
@@ -198,6 +203,16 @@ export function MembersScreen({ start }: { start: MembersStart }) {
         )}
       </div>
 
+      {adding ? (
+        <AddMember
+          onClose={() => setAdding(false)}
+          onDone={() => {
+            setAdding(false);
+            void list.load();
+            void loadSummary();
+          }}
+        />
+      ) : null}
       {deciding && tick.ticked.length > 0 ? (
         <TogetherDialog
           members={tick.ticked}

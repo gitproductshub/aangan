@@ -2,11 +2,12 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Locale } from '../common/locale.js';
 import { DatabaseService } from '../database/database.service.js';
 import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
-import { emailChangedEmail, newDeviceEmail, siteMessageEmail, type OtpEmailKind, otpEmail, type SiteMessage, teamInviteEmail, testEmail, type TeamInvite, ticketAnswerEmail, type TicketAnswer } from './templates.js';
+import { dataReadyEmail, emailChangedEmail, memberAddedEmail, newDeviceEmail, siteMessageEmail, type OtpEmailKind, otpEmail, type SiteMessage, teamInviteEmail, testEmail, type TeamInvite, ticketAnswerEmail, type TicketAnswer } from './templates.js';
 import {
   EMAIL_ADAPTERS,
   EMAIL_PROVIDERS,
   type EmailAdapter,
+  type EmailMessage,
   type EmailProviderId,
   PHONE_ADAPTERS,
   type PhoneMessageAdapter,
@@ -103,6 +104,23 @@ export class MessagingService {
     const adapter = this.email.find((a) => a.id === id);
     if (!adapter) throw new ChannelNotConnectedError('EMAIL');
     await adapter.send(ticketAnswerEmail(to, answer));
+  }
+
+  /** Super Admin made this account (Phase 10.7). */
+  async sendMemberAdded(to: string, url: string): Promise<void> {
+    await this.sendNow(memberAddedEmail(to, url));
+  }
+
+  /** The copy of his data waits in the app (Phase 10.7). */
+  async sendDataReady(to: string, url: string): Promise<void> {
+    await this.sendNow(dataReadyEmail(to, url));
+  }
+
+  private async sendNow(message: EmailMessage): Promise<void> {
+    const id = await this.emailProvider();
+    const adapter = this.email.find((a) => a.id === id);
+    if (!adapter) throw new ChannelNotConnectedError('EMAIL');
+    await adapter.send(message);
   }
 
   /** To Super Admin himself, through the company he looks at (Phase 10.3). */

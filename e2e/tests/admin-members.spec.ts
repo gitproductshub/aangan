@@ -333,7 +333,7 @@ test('member tools: log out, reset two-step login, old email given back, duplica
   const merge = page.getByRole('dialog');
   await merge.getByRole('searchbox').fill(twin);
   await merge.getByRole('button', { name: new RegExp(twin) }).click();
-  await expect(merge.getByText(/This cannot be undone/)).toBeVisible();
+  await expect(merge.getByText(/What moves over stays here/)).toBeVisible();
   await noSideways(page);
   await merge.getByLabel('Reason').fill('Same person');
   await merge.getByRole('button', { name: 'Close account' }).click();

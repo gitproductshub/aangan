@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 10.6 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 10.7 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -79,6 +79,7 @@ Aakhri update: 30/12/2026 (Phase 10.6 tak; Part 1 poora, Super Admin ka shuru ka
 | Nigrani: alert, seemayein, band kiye connection, istemaal | 🟡 Ban gaya, aapka test baaki |
 | Suvidhayein aur panel ON / OFF | 🟡 Ban gaya, aapka test baaki |
 | Emergency switch, wapas jaana, settings ki file | 🟡 Ban gaya, aapka test baaki |
+| Member jodna, badalna, band karna, 30 din me wapas | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2329,7 +2330,32 @@ Dabane par **kaaran + authenticator code**; turant sab par lagu, khuli screen pa
 
 **Kaise check karein:** "No new accounts" > Stop it > kaaran > code. Doosre browser me registration kholo: "No new accounts for now". Phir "Open again". "Who changed what" me dono badlav dikhenge.
 
-## 94. Aage kya banega
+## 94. Member jodna, badalna, band karna, wapas laana (Super Admin)
+
+**Member khud jodna:** Members > "+ Add member". Role, naam, mobile, email, shehar. Business role ho to: **Demo** (role ke free din) ya **Active** (seedha khula). Jaanch wahi jo registration me: ek email = ek khaata, ek mobile = ek khaata, aur jise demo mil chuka use dobara demo nahi (Active kar sakte ho). Member ko email jaata hai; woh email code ya Google se login karta hai, koi password nahi. Pehle login par woh **Terms aur Privacy khud tick** karta hai.
+
+**Member ke page par teen kaam:**
+
+1. **View as user:** 15 minute uski screen, sirf dekhna. Kuch badalta nahi. Jo private hai (diary, customer, poochhtaachh) woh band rehta hai. Upar patti me "Stop looking".
+2. **Edit details:** naam, mobile, email, shehar. Email badla to woh har jagah se logout hota hai aur purane email par khabar jaati hai. Role nahi badalta.
+3. **Close account:** turant logout, website se property hat jaati hai. Data 30 din rehta hai.
+
+**Band khaata:** 30 din tak "Open again": sab pehle jaisa. Yahi us khaate par bhi jo member ne khud delete kiya ya jo duplicate karke band hua. 30 din baad "Delete for good": naam, mobile, email, photo aur private data hamesha ke liye jaate hain. Samjhaute aur "kisne kya badla" ka record rehta hai. **Apne aap kabhi kuch delete nahi hota**, faisla aapka.
+
+**Closed and deleted** (Settings > Aangan control). Chaar hisse:
+
+- **Accounts:** kaun band hai, kisne kiya, kitne din baaki.
+- **30 days over:** jinke din poore ho gaye.
+- **Data copies:** jis member ne apne data ki copy maangi. "Make ready" dabao; member ko email jaata hai aur woh **My account > "Download my data"** se 7 din tak khud leta hai. Data aapko nahi dikhta, email me bhi nahi jaata.
+- **Properties:** jo property aapne delete ki.
+
+**Property delete:** property ke page par "Delete property". Turant sab jagah se hatti hai, uske samjhaute khatam hote hain, maalik ko app me khabar jaati hai. 30 din me "Bring back".
+
+Har kaam me kaaran + authenticator code, aur sab "Who changed what" me.
+
+**Kaise check karein:** apne doosre email se ek member jodo, us email se login karo, Terms tick karo. Phir uske page par "Close account" > woh turant logout. "Open again" > phir login chale.
+
+## 95. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

@@ -64,6 +64,8 @@ export type AuthErrorCode =
   | 'TEAM_INVITE_EMAIL'
   /** Registration: Terms / Privacy changed while the page was open; agree to the new version. */
   | 'POLICY_CHANGED'
+  /** The copy of the data is not ready, or its days are over (Phase 10.7). */
+  | 'DATA_NOT_READY'
   /** Delete account: phone or email did not match this account. */
   | 'DELETE_DETAILS_WRONG'
   /** Super Admin and staff accounts are not closed from Settings. */

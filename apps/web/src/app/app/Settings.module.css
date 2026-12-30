@@ -474,3 +474,6 @@
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+.dataGet {
+  margin-bottom: var(--space-10);
+}

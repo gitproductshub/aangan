@@ -29,7 +29,7 @@ export async function oldEmailsOf(db: Db, secret: string, userId: string): Promi
   if (reserved.length === 0) return [];
   const left = new Set(reserved.map((r) => r.emailHash));
   const changes = await db.auditLog.findMany({
-    where: { entityType: 'user', entityId: userId, action: { in: ['account.email_change', 'member.email_back'] } },
+    where: { entityType: 'user', entityId: userId, action: { in: ['account.email_change', 'member.email_back', 'member.edit'] } },
     orderBy: { id: 'desc' },
     take: MAX_CHANGES,
     select: { id: true, createdAt: true, details: true },

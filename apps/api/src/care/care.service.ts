@@ -137,6 +137,7 @@ export class CareService {
     const now = new Date();
     return this.database.run(actorOf(by), async (db) => {
       const where: Prisma.UserWhereInput = {
+        forgottenAt: null,
         role: input.role ?? { in: [...MEMBER_ROLES] },
         AND: [input.status ? stateWhere(input.status, now) : {}, input.q ? await this.search(db, by, input.q) : {}],
       };

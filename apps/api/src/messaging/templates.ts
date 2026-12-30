@@ -229,6 +229,37 @@ export function testEmail(to: string): EmailMessage {
   return { to, subject: 'Aangan test email', text: `${LOCALE_ORDER.map((l) => words[l]).join('\n')}\n`, html: frame('en', KIND_COLOR.SITE, 'Test email', inner) };
 }
 
+const ADDED_TEXT: Record<Locale, { subject: string; body: string; how: string; note: string; button: string }> = {
+  en: { subject: 'Your Aangan account is ready', body: 'The Aangan team made an account for you with this email.', how: 'There is no password: log in with this email and the code we send, or with Google. Aangan asks you once to read and accept the Terms.', note: 'You did not want an account? Do nothing: write to us and we delete it.', button: 'Log in' },
+  hi: { subject: 'आपका Aangan खाता तैयार है', body: 'Aangan टीम ने इस ईमेल से आपका खाता बनाया है।', how: 'कोई पासवर्ड नहीं है: इसी ईमेल और हमारे भेजे कोड से, या Google से लॉगिन करें। पहली बार Aangan आपसे नियम पढ़कर मानने को कहेगा।', note: 'आपको खाता नहीं चाहिए? कुछ न करें, हमें लिखें, हम हटा देंगे।', button: 'लॉगिन करें' },
+  gu: { subject: 'તમારું Aangan ખાતું તૈયાર છે', body: 'Aangan ટીમે આ ઇમેઇલથી તમારું ખાતું બનાવ્યું છે.', how: 'કોઈ પાસવર્ડ નથી: આ જ ઇમેઇલ અને અમે મોકલીએ તે કોડથી, અથવા Google થી લૉગિન કરો. પહેલી વાર Aangan તમને નિયમો વાંચીને સ્વીકારવા કહેશે.', note: 'તમારે ખાતું નથી જોઈતું? કંઈ ન કરો, અમને લખો, અમે કાઢી નાખીશું.', button: 'લૉગિન કરો' },
+};
+/** Super Admin made this account (owner, 30/12/2026). In all 3 languages: nobody knows his language yet. `url` is built by us. */
+export function memberAddedEmail(to: string, url: string): EmailMessage {
+  return linkEmail(to, url, ADDED_TEXT);
+}
+
+const DATA_TEXT: Record<Locale, { subject: string; body: string; how: string; note: string; button: string }> = {
+  en: { subject: 'The copy of your Aangan data is ready', body: 'You asked for a copy of your data.', how: 'Log in, open My account and tap "Download my data". It is there for 7 days.', note: 'Your data itself is never sent by email.', button: 'Open my account' },
+  hi: { subject: 'आपके Aangan डेटा की कॉपी तैयार है', body: 'आपने अपने डेटा की कॉपी मांगी थी।', how: 'लॉगिन करें, मेरा खाता खोलें और "मेरा डेटा डाउनलोड करें" दबाएं। यह 7 दिन तक रहेगा।', note: 'आपका डेटा कभी ईमेल से नहीं भेजा जाता।', button: 'मेरा खाता खोलें' },
+  gu: { subject: 'તમારા Aangan ડેટાની કૉપિ તૈયાર છે', body: 'તમે તમારા ડેટાની કૉપિ માંગી હતી.', how: 'લૉગિન કરો, મારું ખાતું ખોલો અને "મારો ડેટા ડાઉનલોડ કરો" દબાવો. તે 7 દિવસ રહેશે.', note: 'તમારો ડેટા ક્યારેય ઇમેઇલથી મોકલાતો નથી.', button: 'મારું ખાતું ખોલો' },
+};
+/** The copy of the data waits in the app (Phase 10.7); the email carries none of it. */
+export function dataReadyEmail(to: string, url: string): EmailMessage {
+  return linkEmail(to, url, DATA_TEXT);
+}
+
+/** One message in all 3 languages with one button each. */
+function linkEmail(to: string, url: string, words: typeof ADDED_TEXT): EmailMessage {
+  const text = LOCALE_ORDER.map((l) => `${words[l].body} ${words[l].how}\n${words[l].button}: ${url}\n${words[l].note}`).join('\n\n') + '\n';
+  const blocks = LOCALE_ORDER.map(
+    (l) => `<p style="margin:16px 0 8px;font-size:14px;line-height:1.6" lang="${l}"><b>${escapeHtml(words[l].body)}</b><br>${escapeHtml(words[l].how)}</p>
+<p style="margin:0 0 8px"><a href="${escapeHtml(url)}" style="display:inline-block;background:${KIND_COLOR.SITE};color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px" lang="${l}">${words[l].button}</a></p>
+<p style="margin:0 0 8px;font-size:12.5px;line-height:1.6;color:#5F6F76" lang="${l}">${escapeHtml(words[l].note)}</p>`,
+  ).join('');
+  return { to, subject: words.en.subject, text, html: frame('en', KIND_COLOR.SITE, words.en.subject, blocks) };
+}
+
 export interface SiteMessage {
   name: string;
   /** With +91. */

@@ -43,6 +43,8 @@ const all = (m: Texts): string[] => {
     ...[p.ask.thanks, p.draftsFull, p.placesFull, p.dayFull, p.changedMeanwhile, p.notComplete, p.notOnRent, p.entryGone, ...Object.values(p.files.wrong)],
     ...[m.news.isOn, m.news.isOff, m.news.blocked, m.news.failed],
     ...[m.support.someFailed, m.support.replySent, m.support.rated, ...Object.values(m.support.wrong)],
+    ...[m.memberControl.added, m.memberControl.addedNoMail, m.memberControl.edited, m.deletions.ended, m.deletions.readyDone, m.deletions.readyNoMail].map((text) => `Rameshbhai: ${text}`),
+    ...[m.deletions.taken, m.deletions.brought, m.deletions.ended],
     ...[m.care.saved, m.look.nothing, m.look.over, ...Object.values(m.memberHelp.done).map((text) => `Rameshbhai: ${text}`)],
     ...[m.listingHelp.saved, m.listingHelp.photosAdded, m.listingHelp.given, ...Object.values(m.checks.done), ...Object.values(m.listingHelp.steps).map((step) => step[2] ?? '')],
     ...[m.tickets.made, m.tickets.someFailed, m.tickets.sent, m.tickets.kept, m.tickets.saved, m.tickets.took, m.tickets.gaveBack, m.tickets.opened, m.tickets.sentOn, m.tickets.backDone, m.tickets.copied, m.tickets.copyFailed, m.tickets.merged, `Rameshbhai: ${m.tickets.gave}`, ...Object.values(m.tickets.wrong)],
