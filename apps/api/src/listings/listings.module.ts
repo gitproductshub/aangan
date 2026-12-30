@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { FilesController } from '../files/files.controller.js';
+import { TicketNewsModule } from '../tickets/ticket-news.module.js';
 import { AdminListingsController } from './admin-listings.controller.js';
 import { AdminListingsService } from './admin-listings.service.js';
 import { FileKeeper } from './file-keeper.service.js';
@@ -27,7 +28,7 @@ import { VideoMinutesService } from './video-minutes.service.js';
 
 /** Properties (Common p3): adding them (3.2), files (3.3), approval, Live and Sold (3.4), finding one (3.6). */
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, TicketNewsModule],
   controllers: [AdminListingsController, ListingChecksController, ListingHelpController, MyListingsController, ListingFilesController, PropertiesController, FilesController],
   providers: [MyListingsService, ListingChecksService, ListingDoublesService, MyLiveService, FileKeeper, ListingFilesService, GoneFilesService, FreeListingsService, VideoMinutesService, PerDayService, PincodesService, AdminListingsService, ListingHelpService, PropertiesService, TestPropertiesService, { provide: PropertySearch, useClass: PostgresPropertySearch }],
   exports: [AdminListingsService, FileKeeper, GoneFilesService, ListingFilesService, MyListingsService, PerDayService, PropertiesService, PropertySearch, TestPropertiesService, VideoMinutesService],

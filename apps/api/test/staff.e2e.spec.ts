@@ -59,12 +59,13 @@ describe('Staff roles and phone number changes (e2e)', () => {
     await app.close();
   });
 
-  it('starts with the roles of the PDF; only known rights; no role has the document locker or "view as user"', async () => {
+  it('starts with the roles of the PDF; only known rights; no role has the document locker, only the Team Lead "view as user"', async () => {
     const roles = (await get('admin/staff-roles').expect(200)).body as { key: string | null; rights: string[]; scope: string }[];
     const named = roles.filter((r) => r.key !== null);
     expect(named.map((r) => r.key)).toEqual(['admin', 'lead', 'support', 'verification', 'content', 'finance', 'analyst']);
     for (const r of named) for (const right of r.rights) expect(STAFF_RIGHTS).toContain(right);
-    expect(named.flatMap((r) => r.rights).filter((r) => r === 'verify.documents' || r === 'members.view_as')).toEqual([]);
+    expect(named.filter((r) => r.rights.includes('verify.documents')).map((r) => r.key)).toEqual([]);
+    expect(named.filter((r) => r.rights.includes('members.view_as')).map((r) => r.key)).toEqual(['lead']);
     expect(named.find((r) => r.key === 'analyst')?.rights).toEqual(['reports.view']);
   });
 
@@ -72,9 +73,9 @@ describe('Staff roles and phone number changes (e2e)', () => {
     const sql = readFileSync(new URL('../prisma/migrations/20261224150000_staff_roles_phone_change/migration.sql', import.meta.url), 'utf8');
     const made = [...sql.matchAll(/\('[0-9a-f-]{36}', '(\w+)', '[^']+', '(\w+)', ARRAY\[([^\]]*)\]\)/g)].map(([, key, scope, rights]) => [key, { scope, rights: (rights ?? '').split(',').map((r) => r.replaceAll("'", '')) }]);
     expect(made).toHaveLength(7);
-    // The Team Lead got the two badges with the staff panel (owner, 29/12/2026; migration 20270201000000).
+    // The Team Lead got the two badges with the staff panel (owner, 29/12/2026; migration 20270201000000), and "view as user" with his yes of 30/12/2026 (20270212000000).
     const came = Object.fromEntries(made) as typeof STAFF_ROLE_DEFAULTS;
-    came.lead?.rights.push('verify.rera', 'verify.vendor');
+    came.lead?.rights.push('verify.rera', 'verify.vendor', 'members.view_as');
     expect(came).toEqual(STAFF_ROLE_DEFAULTS);
     expect((await db.query(`SELECT rights FROM staff_roles WHERE key = 'lead'`)).rows[0].rights).toEqual(came.lead?.rights);
     type Role = { id: string; key: string | null; scope: string; rights: string[]; standard: { scope: string; rights: string[] } | null };

@@ -7,7 +7,7 @@ export interface StaffRoleStandard {
 
 /**
  * How Aangan came with the 7 roles of the PDF (P1 RBAC): the same as the rows of migration 20261224150000, and the two
- * badges of the Team Lead of 20270201000000 (a test compares them). For "Reset to default" (owner, 24/12/2026). A role Super Admin made himself has no starting value.
+ * badges of the Team Lead of 20270201000000 and his "See the screen" of 20270212000000 (a test compares them). For "Reset to default" (owner, 24/12/2026). A role Super Admin made himself has no starting value.
  */
 export const STAFF_ROLE_DEFAULTS: Record<string, StaffRoleStandard> = {
   admin: {
@@ -19,7 +19,7 @@ export const STAFF_ROLE_DEFAULTS: Record<string, StaffRoleStandard> = {
   },
   lead: {
     scope: 'ALL',
-    rights: ['members.view', 'members.phone', 'members.login', 'members.activate', 'members.demo', 'members.suspend', 'tickets.work', 'tickets.lead', 'complaints.work', 'outreach.work', 'reports.view', 'verify.rera', 'verify.vendor'],
+    rights: ['members.view', 'members.phone', 'members.login', 'members.activate', 'members.demo', 'members.suspend', 'tickets.work', 'tickets.lead', 'complaints.work', 'outreach.work', 'reports.view', 'verify.rera', 'verify.vendor', 'members.view_as'],
   },
   support: {
     scope: 'OWN',

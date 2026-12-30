@@ -1,6 +1,6 @@
 # PROGRESS
 
-Overall: 69.4% done (29/12/2026)
+Overall: 69.4% done (30/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
