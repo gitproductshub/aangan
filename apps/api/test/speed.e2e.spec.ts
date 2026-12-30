@@ -176,8 +176,9 @@ describe('API speed budget (p95)', { retry: 1 }, () => {
     vendorCookie = vendor.cookies[0] ?? '';
     await admin.query(`UPDATE users SET city = 'Junagadh' WHERE id = $1`, [vendor.id]);
     await send('vendor/shop', { name: 'Test Speed Shop', address: null, opensAt: null, closesAt: null, closedDays: [], categoryIds: ['01992000-0000-7000-8000-000000000203'], areaIds: [] }, vendorCookie);
+    // Joined last week: 300 new ones at once would be news for every Super Admin that the tests before this one left here.
     await admin.query(
-      `WITH asked AS (INSERT INTO users (id, role, status, full_name, email, email_normalized, updated_at) SELECT gen_random_uuid(), 'CUSTOMER', 'ACTIVE', 'Test Asker', 'asker' || k || '-' || $1::text || '@example.com', 'asker' || k || '-' || $1::text || '@example.com', now() FROM generate_series(1, 300) k RETURNING id)
+      `WITH asked AS (INSERT INTO users (id, role, status, full_name, email, email_normalized, created_at, updated_at) SELECT gen_random_uuid(), 'CUSTOMER', 'ACTIVE', 'Test Asker', 'asker' || k || '-' || $1::text || '@example.com', 'asker' || k || '-' || $1::text || '@example.com', now() - interval '7 days', now() FROM generate_series(1, 300) k RETURNING id)
        INSERT INTO enquiries (id, shop_id, from_id, to_id, updated_at) SELECT gen_random_uuid(), s.id, a.id, s.user_id, now() FROM asked a, vendor_shops s WHERE s.user_id = $1::uuid`,
       [vendor.id],
     );

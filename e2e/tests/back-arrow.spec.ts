@@ -62,7 +62,7 @@ test('a tab whose lines open a page: the arrow brings the same tab again', async
 
 test('every page of Super Admin has exactly one, on one line with its title', async ({ page }) => {
   await loginAsAdmin(page);
-  for (const path of ['members', 'approvals', 'agreements', 'listings', 'search', 'todo', 'settings', 'account', 'switch-panel', 'settings/demo', 'settings/lists', 'settings/listings', 'settings/map', 'settings/security', 'settings/staff', 'settings/staff/new', 'settings/team', 'settings/activity', 'settings/phones', 'settings/rera', 'settings/shops', 'settings/policy']) {
+  for (const path of ['members', 'approvals', 'agreements', 'listings', 'search', 'todo', 'settings', 'account', 'switch-panel', 'settings/demo', 'settings/lists', 'settings/listings', 'settings/map', 'settings/news', 'settings/security', 'settings/staff', 'settings/staff/new', 'settings/team', 'settings/activity', 'settings/phones', 'settings/rera', 'settings/shops', 'settings/policy']) {
     await page.goto(`/app/${path}`);
     await expect(arrow(page), path).toHaveCount(1);
     const title = page.getByRole('heading', { level: 1 }).filter({ visible: true });

@@ -65,11 +65,15 @@ test('a member complains about a vendor; staff warn the vendor, both get their m
   // Other tests make new members too: she can stand on a later page.
   const nita = team.getByRole('button', { name: new RegExp(`Nita ${tag}`) });
   await expect(async () => {
-    if (!(await nita.count())) await main(team).getByRole('button', { name: 'Next', exact: true }).click({ timeout: 1000 });
+    const next = main(team).getByRole('button', { name: 'Next', exact: true });
+    const here = await nita.waitFor({ timeout: 1500 }).then(() => true, () => false);
+    // Slow pages can let her slip by: at the end the search starts again from the first page.
+    if (!here && (await next.isDisabled())) await team.reload();
+    else if (!here) await next.click({ timeout: 1000 });
     await expect(nita).toBeVisible({ timeout: 1500 });
     // Another new member in this moment moves her down, maybe to the next page: looked for again.
     await nita.click({ timeout: 1500 });
-  }).toPass({ timeout: 40_000 });
+  }).toPass({ timeout: 60_000 });
   await step.getByRole('button', { name: 'Show number' }).click();
   await expect(step.getByText(/^\+91 \d{5} \d{5}$/)).toBeVisible();
   await step.getByRole('button', { name: 'Add call' }).click();

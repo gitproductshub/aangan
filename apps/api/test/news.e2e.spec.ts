@@ -271,7 +271,7 @@ describe('News: the bell and the phone (V4-11; Phase 10.1, e2e)', () => {
   });
 
   it('every kind the database can write has its words, and two servers never send the same news twice', async () => {
-    const { rows } = await db.query(`SELECT prosrc FROM pg_proc WHERE prosrc LIKE '%app_tell(%'`);
+    const { rows } = await db.query(`SELECT prosrc FROM pg_proc WHERE prosrc LIKE '%app_tell%'`);
     const written = new Set(rows.flatMap((r: { prosrc: string }) => r.prosrc.match(/'[A-Z]+\.[A-Z_]+'/g) ?? []).map((k) => k.slice(1, -1)));
     expect([...written].sort()).toEqual(Object.keys(NEWS_TEXTS).sort());
     const who = await member();

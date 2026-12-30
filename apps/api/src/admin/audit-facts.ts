@@ -1,4 +1,5 @@
 import type { AuditAction } from '../audit/audit.js';
+import { newsTitle } from '../news/news-texts.js';
 import { MEMBER_ROLES } from './members.service.js';
 
 /** The groups of the "Who changed what" page. */
@@ -153,6 +154,7 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'demo.invite_new': 'demo',
   'demo.invite_end': 'demo',
   'demo.config.change': 'demo',
+  'news.kinds.change': 'settings',
   'security.captcha_provider.change': 'settings',
   'login.email_provider.change': 'settings',
   'map.provider.change': 'settings',
@@ -199,7 +201,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words';
+  what: 'state' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -227,6 +229,12 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'security.device_limits.change':
       perRole('devices', object(d.from), object(d.to), null);
       break;
+    case 'news.kinds.change': {
+      const [from, to] = [d.from, d.to].map((v) => (Array.isArray(v) ? v.map(String) : [])) as [string[], string[]];
+      for (const kind of to) if (!from.includes(kind)) add('newsOff', null, newsTitle(kind));
+      for (const kind of from) if (!to.includes(kind)) add('newsOn', null, newsTitle(kind));
+      break;
+    }
     case 'demo.config.change': {
       const [from, to] = [object(d.from), object(d.to)];
       add('demoOn', from.enabled, to.enabled);

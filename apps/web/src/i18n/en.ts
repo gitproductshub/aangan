@@ -799,6 +799,7 @@ export const en = {
     listings: 'Listings',
     projects: 'Projects',
     maps: 'Map',
+    news: 'Notifications',
     agreements: 'Agreements',
   },
   demo: {
@@ -1019,6 +1020,7 @@ export const en = {
       'demo.apply_all': 'New days for running demos',
       'demo.invite_new': 'Demo invite made',
       'demo.invite_end': 'Demo invite ended',
+      'news.kinds.change': 'Notifications switched on or off',
       'demo.config.change': 'Demo rules changed',
       'security.captcha_provider.change': 'Security check changed',
       'login.email_provider.change': 'Email service changed',
@@ -1103,6 +1105,8 @@ export const en = {
       ticketSent: 'Sent on to',
       complaint: 'Complaint',
       words: 'Text',
+      newsOn: 'Notification on',
+      newsOff: 'Notification off',
       complaintEnd: 'Decided',
       ticketPriority: 'How urgent',
       state: 'Status',
@@ -5351,6 +5355,18 @@ export const en = {
     gone: 'You cannot read this agreement',
     goneSub: 'Super Admin has not allowed it, or the ticket is closed.',
     back: 'Back to the ticket',
+  },
+  // Super Admin: which news goes out at all (V4-11; Phase 10.2).
+  newsSwitch: {
+    title: 'Notifications',
+    sub: 'Which news Aangan sends',
+    allOn: '{n} kinds, all on',
+    someOff: '{n} of {all} off',
+    changed: 'Not saved yet: {n}',
+    how: 'Off = nobody gets this news any more, not on the phone and not in the bell. What is on, each member still chooses for himself.',
+    save: 'Save',
+    ask: 'Change the notifications?',
+    askSub: 'From now on. News that was sent already stays.',
   },
   // News: the bell, the phone, what somebody wants to hear (V4-11; Phase 10.1).
   news: {

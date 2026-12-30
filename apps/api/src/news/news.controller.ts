@@ -7,7 +7,10 @@ import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { type Locale, LOCALES } from '../common/locale.js';
+import { CleanText, IsReason } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
+import { type NewsSwitches, NewsSwitchService } from './news-switch.service.js';
+import { NEWS_KINDS, type NewsKind } from './news-texts.js';
 import { type NewsLine, type NewsNumbers, NewsService } from './news.service.js';
 
 class NewsQuery extends ListQuery {
@@ -41,6 +44,20 @@ class ChoicesBody {
   off!: NewsChoice[];
 }
 
+class SwitchQuery {
+  @IsIn(LOCALES)
+  locale!: Locale;
+}
+class SwitchBody {
+  @IsArray()
+  @ArrayMaxSize(NEWS_KINDS.length)
+  @IsIn(NEWS_KINDS, { each: true })
+  off!: NewsKind[];
+
+  @CleanText()
+  @IsReason()
+  reason!: string;
+}
 class ReadBody {
   /** Only what leads to this page: he has it open. Without it: everything. */
   @IsOptional()
@@ -100,5 +117,26 @@ export class NewsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   read(@CurrentMember() member: AuthMember, @Body() { link }: ReadBody): Promise<void> {
     return this.news.read(member, link);
+  }
+}
+
+/** Super Admin: which kinds of news exist, and which of them nobody gets (V4-11; Phase 10.2). */
+@ApiTags('admin')
+@Controller('admin/news')
+@UseGuards(SessionGuard, RolesGuard)
+@Roles('SUPER_ADMIN')
+export class NewsSwitchController {
+  constructor(private readonly switches: NewsSwitchService) {}
+
+  @Get()
+  view(@Query() { locale }: SwitchQuery): Promise<NewsSwitches> {
+    return this.switches.view(locale);
+  }
+
+  @Post()
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  change(@CurrentMember() admin: AuthMember, @Body() { off, reason }: SwitchBody): Promise<void> {
+    return this.switches.change(admin, off, reason);
   }
 }

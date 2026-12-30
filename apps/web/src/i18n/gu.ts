@@ -799,6 +799,7 @@ export const gu: Messages = {
     listings: 'લિસ્ટિંગ',
     projects: 'પ્રોજેક્ટ',
     maps: 'નકશો',
+    news: 'સૂચનાઓ',
     agreements: 'કરાર',
   },
   demo: {
@@ -1019,6 +1020,7 @@ export const gu: Messages = {
       'demo.apply_all': 'ચાલુ ડેમોના નવા દિવસ',
       'demo.invite_new': 'ડેમો આમંત્રણ બનાવ્યું',
       'demo.invite_end': 'ડેમો આમંત્રણ બંધ કર્યું',
+      'news.kinds.change': 'સૂચનાઓ ચાલુ કે બંધ કરી',
       'demo.config.change': 'ડેમોના નિયમ બદલ્યા',
       'security.captcha_provider.change': 'સુરક્ષા તપાસ બદલી',
       'login.email_provider.change': 'ઇમેઇલ સેવા બદલી',
@@ -1103,6 +1105,8 @@ export const gu: Messages = {
       ticketSent: 'આગળ મોકલી',
       complaint: 'ફરિયાદ',
       words: 'ટેક્સ્ટ',
+      newsOn: 'સૂચના ચાલુ',
+      newsOff: 'સૂચના બંધ',
       complaintEnd: 'નિર્ણય',
       ticketPriority: 'કેટલી જરૂરી',
       state: 'સ્થિતિ',
@@ -5322,6 +5326,18 @@ export const gu: Messages = {
     gone: 'આ કરાર તમે વાંચી શકતા નથી',
     goneSub: 'સુપર એડમિને મંજૂરી નથી આપી, અથવા ટિકિટ બંધ છે.',
     back: 'ટિકિટ પર પાછા',
+  },
+  // Super Admin: which news goes out at all (V4-11; Phase 10.2).
+  newsSwitch: {
+    title: 'સૂચનાઓ',
+    sub: 'આંગણ કયા સમાચાર મોકલે',
+    allOn: '{n} પ્રકાર, બધા ચાલુ',
+    someOff: '{all} માંથી {n} બંધ',
+    changed: 'હજી સેવ થયું નથી: {n}',
+    how: 'બંધ = આ સમાચાર હવે કોઈને નહીં જાય, ન ફોન પર, ન ઘંટડીમાં. જે ચાલુ છે, તેમાં સભ્ય પોતે પસંદ કરે છે.',
+    save: 'સેવ કરો',
+    ask: 'સૂચનાઓ બદલવી?',
+    askSub: 'હમણાંથી. જે સમાચાર ગયા, તે રહેશે.',
   },
   // News: the bell, the phone, what somebody wants to hear (V4-11; Phase 10.1).
   news: {

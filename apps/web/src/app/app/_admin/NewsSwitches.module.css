@@ -1,0 +1,147 @@
+/* Aangan control > Notifications (Phase 10.2): subjects, and the kinds of the open one. Only design tokens. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.grid {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-20);
+  background: var(--card);
+  overflow: hidden;
+}
+.subject + .subject {
+  border-top: 1px solid var(--line);
+}
+.name {
+  width: 100%;
+  min-height: 72px;
+  padding: var(--space-12) var(--space-16);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  text-align: left;
+}
+.mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-12);
+  background: var(--chip);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.words > :first-child {
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+  line-height: 1.35;
+}
+.words > :last-child {
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.words > .some {
+  color: var(--warnInk);
+  font-weight: var(--weight-bold);
+}
+.arrow {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.kinds {
+  padding: 0 var(--space-16) var(--space-10);
+}
+.head {
+  margin: 0;
+  display: none;
+}
+.kind {
+  padding: var(--space-6) 0 var(--space-12);
+  border-top: 1px solid var(--line);
+}
+.kind > p {
+  margin: -6px 64px 0 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.save {
+  display: grid;
+  gap: var(--space-12);
+}
+.save > p {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--muted);
+}
+@media (max-width: 1199px) {
+  .name[aria-expanded='true'][data-folded='false'] .arrow {
+    transform: rotate(90deg);
+  }
+  .kinds[data-folded='true'] {
+    display: none;
+  }
+}
+@media (min-width: 1200px) {
+  .grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-rows: repeat(7, auto) 1fr;
+  }
+  .subject {
+    display: contents;
+  }
+  .name {
+    grid-column: 1;
+  }
+  .subject + .subject > .name {
+    border-top: 1px solid var(--line);
+  }
+  .name:hover {
+    background: var(--chip);
+  }
+  .name[aria-expanded='true'] {
+    background: var(--soft);
+  }
+  .name[aria-expanded='true'] .mark,
+  .name[aria-expanded='true'] .arrow {
+    color: var(--primary);
+  }
+  .kinds {
+    grid-column: 2;
+    grid-row: 1 / span 8;
+    border-left: 1px solid var(--line);
+    padding: var(--space-18) var(--space-24);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    column-gap: var(--space-28);
+  }
+  .head {
+    display: block;
+    grid-column: 1 / -1;
+    padding-bottom: var(--space-12);
+    font-size: var(--text-16);
+    font-weight: var(--weight-bold);
+  }
+  .save {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: center;
+    gap: var(--space-24);
+  }
+}

@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 10.1 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 10.2 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -74,6 +74,7 @@ Aakhri update: 30/12/2026 (Phase 10.1 tak; Part 1 poora, Super Admin ka shuru ka
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
 | Launch (apna server, backup, domain) | ⏳ Baaki (Part 12) |
 | Notification: phone par khabar (app band ho tab bhi), ghanti me saari khabrein, kaunsi khabar chahiye | 🟡 Ban gaya, aapka test baaki |
+| Saari khabrein har role ki, aur Super Admin se har khabar ka on / off | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2228,7 +2229,31 @@ Staff ke menu me ab **"Listings"** hai (jis role me listing ka koi haq ho). Har 
 
 **Kaise check karein:** apne phone par member se login > Home > "Get news on this phone" > Turn on > Allow. Phir app band karo. Doosre device se Super Admin > Listings me us member ki property Approve karo. Phone par message aana chahiye; tap karo, property khulni chahiye.
 
-## 89. Aage kya banega
+## 89. Saari khabrein, aur Super Admin ka on / off
+
+**1. Kis ko kaunsi khabar aati hai (phone par aur ghanti me):**
+
+- **Har member:** khaata khula, demo shuru, demo 2 din / 1 din baaki, demo khatam, phone number badla, badge mila ya nahi, Aangan ki warning, support ka jawab.
+- **Samjhauta (dono taraf):** naya aaya, doosri shart aayi, haan, na, wapas liya, jawab ka aakhri din, jawab nahi aaya, 7 din me khatam, khatam, sauda hua, fees mili.
+- **Property wala:** live hui, sudhar chahiye, "abhi bhi available hai?" (15 din), chhup gayi (18 din), 7 din me khatam, khatam.
+- **Poochhtaachh:** nayi aayi, visit maangi, visit pakki, visit cancel, visit 2 ghante me.
+- **Broker:** phone karne ka samay, diary ki yaad, visit, "yeh customer pehle se aapka hai".
+- **Builder / Developer:** project live ya sudhar, naya customer (malik aur manager ko; salesperson ko tab jab use diya jaaye), investor ya partner ne poocha, kisi ne kaagaz dekhne maange.
+- **Support staff:** naya ticket, ticket mila, member ne phir likha, ticket late hone wala, late, team lead ko bheja, complaint, aaj phone karna hai.
+- **Super Admin:** approval baaki, naya member, property / project / kaagaz / RERA / dukaan / phone number ki manzoori, delete ki request, complaint, late ticket. Naye ticket ki khabar Super Admin ko sirf tab, jab koi support staff nahi hai.
+
+**2. Niyam:** jo khud kiya, uski khabar khud ko nahi. Ek hi baat do baar nahi. Raat 9 se subah 9 tak sirf zaroori khabar (visit, phone ka samay, ticket late); baaki subah. Khabar me kabhi naam, number ya rakam nahi.
+
+**3. Super Admin ka on / off:** Settings > **Notifications** (Aangan control me).
+
+- Upar 7 vishay (Account, Agreements, Enquiries ...). Vishay dabao, uski saari khabrein khulti hain, har ek ka on / off.
+- **Off** = woh khabar ab kisi ko nahi jaayegi, na phone par, na ghanti me.
+- **Save** dabao, kaaran likho, authenticator code. Badlav "Who changed what" me dikhta hai.
+- **Reset to default** = sab wapas on.
+
+**Kaise check karein:** Super Admin > Settings > Notifications > "Properties, projects and shop" > "Your property is live" off > Save. Ab ek property approve karo: us member ko khabar nahi aani chahiye. Phir Reset to default karke doosri property approve karo: khabar aani chahiye.
+
+## 90. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.
