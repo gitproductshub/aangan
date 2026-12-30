@@ -85,6 +85,11 @@ export class ShopService {
     });
   }
 
+  /** Only the badge: Home needs nothing else of the shop. */
+  badge(member: AuthMember): Promise<ReraState> {
+    return this.database.run(actorOf(member), (db) => this.badges.state(db, member.userId, 'SHOP'));
+  }
+
   async save(member: AuthMember, { categoryIds, areaIds, pin, ...rest }: ShopInput): Promise<void> {
     mayAdd(member);
     const data = { ...rest, ...(pin === undefined ? {} : { lat: pin?.lat ?? null, lng: pin?.lng ?? null }) };

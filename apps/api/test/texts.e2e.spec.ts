@@ -81,7 +81,7 @@ describe('Words of Aangan (e2e)', () => {
     expect(await site()).toEqual({ en: { 'site.heroTitle': 'Find your home', 'site.how.0.1': 'Find your home' }, hi: { 'site.heroTitle': 'अपना घर ढूंढें', 'site.how.0.1': 'अपना घर ढूंढें' }, gu: {} });
     expect((await lastChange()).facts).toEqual([{ what: 'text', role: null, from: null, to: 'Find your home' }, { what: 'text', role: null, from: null, to: 'अपना घर ढूंढें' }, { what: 'places', role: null, from: null, to: '2' }]);
     await write('APP', 'site.heroTitle', { en: 'Your home' }).expect(204);
-    expect((await site()).en['site.heroTitle']).toBe('Your home');
+    expect((await site()).en?.['site.heroTitle']).toBe('Your home');
     expect((await lastChange()).facts).toEqual([{ what: 'text', role: null, from: 'Find your home', to: 'Your home' }, { what: 'textOurs', role: null, from: null, to: 'अपना घर ढूंढें' }]);
     await write('APP', ['site.heroTitle', 'site.how.0.1'], {}).expect(204);
     expect(await site()).toEqual(NO);

@@ -39,7 +39,7 @@ export class BoardService {
     mayAdd(member);
     const { items, total } = await this.agreements.list(member, 'active', { limit: 10 });
     const { n, stars } = await this.shop.stars(member);
-    const { badge } = await this.shop.read(member);
+    const badge = await this.shop.badge(member);
     const more = await this.database.run(marketOf(member), async (db) => ({
       months: await this.months(db, member),
       latest: await this.enquiries.latest(db, member, PEOPLE_SHOWN),

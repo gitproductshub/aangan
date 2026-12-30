@@ -364,7 +364,9 @@ export class EnquiriesService {
   private async lines(db: Db, member: AuthMember, rows: Row[]): Promise<{ line: EnquiryLine; person: Person | undefined }[]> {
     if (rows.length === 0) return [];
     const people = await db.$queryRaw<Person[]>`SELECT * FROM enquiry_people(${rows.map((r) => r.id)}::uuid[])`;
-    const listings = await db.listing.findMany({ where: { id: { in: rows.flatMap((r) => r.listingId ?? []) }, deletedAt: null }, ...openLineOf(member.userId) });
+    // A shop or a company has none about a property: then nothing is asked (it was half the time of its Home).
+    const about = rows.flatMap((r) => r.listingId ?? []);
+    const listings = about.length ? await db.listing.findMany({ where: { id: { in: about }, deletedAt: null }, ...openLineOf(member.userId) }) : [];
     const asked = rows.filter((r) => r.projectId !== null);
     const projects = asked.length ? await projectsOf(db, asked.map((r) => r.id)) : [];
     const toShops = rows.filter((r) => r.shopId !== null);

@@ -2868,6 +2868,7 @@ Technical choices:
 - The website asks for the changes every 15 seconds for all visitors together, waits at most 1.5 seconds, and shows Aangan's own words when the server does not answer.
 - The authenticator code is asked, no reason: the new and the old words stand in the change log (`text.change`).
 - Texts are always text, never HTML: they are escaped in the emails.
+- Home of a vendor asked for properties that nobody asked him about, and for his whole shop only to know the badge; without both it needs half the time (it stood at the speed limit).
 - Not here: Terms / Privacy (own page, consent), names of cities and categories ("Categories and cities"), help questions ("Help and notices").
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
