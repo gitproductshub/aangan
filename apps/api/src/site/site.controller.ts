@@ -23,6 +23,8 @@ import { SiteMessagesService } from './site-messages.service.js';
 import { type SiteProject, type SiteProjectLine, SiteProjectsService } from './site-projects.service.js';
 import { type SiteFound, type SiteHome, type SiteMap, type SitePage, type SitePlace, type SiteProperty, SiteService } from './site.service.js';
 import { type HomeSetup, type NearServices, type SiteVendorPage, type SiteVendors, SiteVendorsService, type VendorFilter } from './site-vendors.service.js';
+import type { Changed } from '../texts/changed.js';
+import { ChangedTexts } from '../texts/changed-texts.service.js';
 import { type SiteRequest, SiteWho } from './site-who.js';
 
 /** Always 20 on a page (V5-35), so nobody can ask for more. */
@@ -91,7 +93,15 @@ export class SiteController {
     private readonly projects: SiteProjectsService,
     private readonly vendors: SiteVendorsService,
     private readonly features: FeaturesService,
+    private readonly texts: ChangedTexts,
   ) {}
+
+  /** The words of the website and the panels that are other ones now (Phase 10.11), by their key. */
+  @Get('texts')
+  @Header('Cache-Control', 'no-cache')
+  words(): Promise<Changed> {
+    return this.texts.current('APP');
+  }
 
   /** The pages Super Admin switched off (Phase 10.5), and what stands there instead. */
   @Get('off')

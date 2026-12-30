@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 10.10 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 10.11 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -83,6 +83,7 @@ Aakhri update: 30/12/2026 (Phase 10.10 tak; Part 1 poora, Super Admin ka shuru k
 | Broker ka private data, samjhauta ke niyam | 🟡 Ban gaya, aapka test baaki |
 | Aangan ki apni property | 🟡 Ban gaya, aapka test baaki |
 | Review, mana shabd, support | 🟡 Ban gaya, aapka test baaki |
+| Website, app ke shabd, message | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2425,7 +2426,40 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** customer se ek dukaan ko poochho, 5 star + do shabd likho. Super Admin > Reviews > "Show it". Phir property me "casino" likh kar save karo: rukna chahiye.
 
-## 98. Aage kya banega
+## 98. Website, app ke shabd aur message badalna (Super Admin)
+
+**1. Website (Settings > "Website")**
+
+- Baayein page ke naam: Home, Explore, About and contact, Directory and township, End of every page. Kisi ko dabao to uske shabd dikhte hain; phone par wahin neeche khulta hai.
+- Kisi line par tap karo: teen bhasha ke khaane khulte hain. Likho > "Save". **Aadhe minute me** website par sabko naya dikhta hai.
+- "Fill in Hindi and Gujarati from English" = angrezi likho, baaki do apne aap bhar jaate hain; padh kar theek kar lo.
+- Jo badla hai us par **Changed** likha aata hai. "Aangan's own words" = pehle wale shabd wapas.
+- "See the page" us page ko nayi tab me kholta hai.
+- **Neeche "New properties on Home":** website ke pehle page par kitni sabse nayi property dikhein: 0, 3, 6, 9 ya 12 (shuru me 6). Kaaran aur code maangta hai, "Reset to default" se wapas.
+
+**2. App ke shabd (Settings > "Words of the app")**
+
+- Website, login aur saare panel ke sabhi shabd, teen bhasha saath saath. Khoj me kisi bhi bhasha ka shabd likho.
+- "Everywhere" se hissa chuno (Website, Login, Property, Members ke panel, Super Admin aur staff). "Only changed" = sirf badle hue.
+- Ek hi shabd kai jagah ho (jaise "Save") to card batata hai kitni jagah; sab jagah saath badalta hai.
+- Panel me naya shabd tab dikhta hai jab member page dobara khole.
+
+**3. Message (Settings > "Messages")**
+
+- **Notifications:** har khabar ka heading aur text. Yeh band phone par bhi dikhte hain, isliye naam, number ya rakam kabhi mat likho.
+- **Emails:** code wale email, naya device, team ka nyota, ticket ka jawab waghera. Rang aur dhancha wahi rehta hai, sirf shabd badalte hain.
+- **WhatsApp:** jab member WhatsApp ka button dabata hai to jo shabd taiyar likhe aate hain. Aangan khud WhatsApp par kuch nahi bhejta (woh Phase 2 hai).
+
+**Jo app khud rokta hai**
+
+- {n}, {code}, {w} jaise nishaan ki jagah app khud naam, code ya link bharta hai. Unhe hatao to save nahi hota.
+- Bahut lamba likho to save nahi hota (button ya line toot jaati), kitne akshar aate hain woh likha aata hai.
+- Terms aur Privacy yahan nahi: unka apna page hai, kyunki wahan member ki haan lagti hai.
+- Har badlav "Who changed what" me aata hai: purana aur naya dono.
+
+**Kaise check karein:** Settings > "Website" > Explore > "Free listing" ke neeche ki line badlo > "Save". Aadhe minute baad website par Explore kholo. Phir "Aangan's own words" > "Save".
+
+## 99. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

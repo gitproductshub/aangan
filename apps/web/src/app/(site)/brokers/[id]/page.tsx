@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { brokerFacts } from '../../../../components/broker/broker-text';
 import { fill } from '../../../../i18n/config';
-import { MESSAGES } from '../../../../i18n/messages';
 import { getPreferences } from '../../../../lib/preferences.server';
+import { readTexts } from '../../../../lib/texts.server';
 import { isClosed, loggedIn, readBroker, siteOrigin } from '../../../../lib/site.server';
 import { BrokerScreen } from '../../_site/BrokerScreen';
 import { SiteClosed } from '../../_site/SiteClosed';
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [broker, { locale }] = [await readBroker(id), await getPreferences()];
   if (!broker || broker === 'gone') return { title: 'Aangan: Broker' };
-  const t = MESSAGES[locale].site.brokers;
+  const t = (await readTexts(locale)).site.brokers;
   const title = `${broker.city ? fill(t.title, { n: broker.name, c: broker.city }) : broker.name} | Aangan`;
   const description = [broker.office, brokerFacts(broker, t)].filter(Boolean).join(' · ');
   const url = `/brokers/${id}`;

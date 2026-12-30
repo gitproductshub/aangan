@@ -2,6 +2,7 @@ import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import type { Locale } from '../common/locale.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import { LiveEvents } from '../live/live-events.js';
+import { ChangedTexts } from '../texts/changed-texts.service.js';
 import { newsWords } from './news-texts.js';
 import { PushService } from './push.service.js';
 
@@ -31,6 +32,7 @@ export class NewsSenderService implements OnModuleDestroy {
     private readonly database: DatabaseService,
     private readonly live: LiveEvents,
     private readonly push: PushService,
+    private readonly texts: ChangedTexts,
   ) {}
 
   /** Called once the server listens (main.ts). */
@@ -81,6 +83,7 @@ export class NewsSenderService implements OnModuleDestroy {
     });
     for (const userId of new Set(taken.map((n) => n.userId))) this.live.tell(userId, 'news');
 
+    const changed = await this.texts.current('NEWS');
     const jobs = taken.filter((n) => n.push).flatMap((news) => devices.filter((d) => d.userId === news.userId).map((device) => ({ news, device })));
     const gone = new Set<string>();
     const failed = new Set<string>();
@@ -88,7 +91,7 @@ export class NewsSenderService implements OnModuleDestroy {
     const work = async () => {
       for (let job = jobs.shift(); job; job = jobs.shift()) {
         const { news, device } = job;
-        const words = newsWords(news.kind, news.number, device.locale);
+        const words = newsWords(news.kind, news.number, device.locale, changed);
         if (!words || gone.has(device.id)) continue;
         const result = await this.push.send(device.sealed, { id: news.id, ...words, link: news.link });
         (result === 'SENT' ? well : result === 'GONE' ? gone : failed).add(device.id);

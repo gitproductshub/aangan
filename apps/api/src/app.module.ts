@@ -21,6 +21,7 @@ import { SupportContentModule } from './support-content/support-content.module.j
 import { ComplaintsModule } from './complaints/complaints.module.js';
 import { TicketsModule } from './tickets/tickets.module.js';
 import { PublicWordsInterceptor } from './words/public-words.interceptor.js';
+import { TextsAdminModule, TextsModule } from './texts/texts.module.js';
 import { WordsModule } from './words/words.module.js';
 import { VendorModule } from './vendor/vendor.module.js';
 import { BuilderModule } from './builder/builder.module.js';
@@ -92,6 +93,8 @@ export class AppModule {
         AgreementRulesModule,
         SupportModule,
         WordsModule,
+        TextsModule,
+        TextsAdminModule,
       ],
       controllers: [HealthController, AppController],
       providers: [

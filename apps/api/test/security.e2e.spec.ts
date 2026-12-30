@@ -42,6 +42,7 @@ const PUBLIC: Record<string, string> = {
   'GET site/properties/:id': 'page of one open property: own list of fields, never the owner, address, pin or papers (site.e2e.spec.ts)',
   'GET site/properties/:id/photo': 'the cover of an open property as a small JPEG, for the preview of a link',
   'GET site/off': 'which pages of the website Super Admin switched off, and what stands there instead; nothing about anybody',
+  'GET site/texts': 'the words of the website and the panels that Super Admin wrote in another way; nothing else',
   'GET site/pages': 'sitemap of the public website: ids of the open properties and projects of real members and the day they changed',
   'GET site/map': 'map view of the public website: as site/properties, only circles of about 500 m, 200 at most',
   'GET site/map-look': 'which company draws the map; no data of anybody; the free amount of a company is guarded (map.service.ts)',

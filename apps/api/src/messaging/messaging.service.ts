@@ -2,7 +2,9 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Locale } from '../common/locale.js';
 import { DatabaseService } from '../database/database.service.js';
 import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
-import { dataReadyEmail, emailChangedEmail, memberAddedEmail, newDeviceEmail, siteMessageEmail, type OtpEmailKind, otpEmail, type SiteMessage, teamInviteEmail, testEmail, type TeamInvite, ticketAnswerEmail, type TicketAnswer } from './templates.js';
+import { dataReadyEmail, emailChangedEmail, type EmailTexts, memberAddedEmail, newDeviceEmail, siteMessageEmail, type OtpEmailKind, otpEmail, type SiteMessage, teamInviteEmail, testEmail, type TeamInvite, ticketAnswerEmail, type TicketAnswer } from './templates.js';
+import { ChangedTexts } from '../texts/changed-texts.service.js';
+import { emailTexts } from '../texts/text-catalog.js';
 import {
   EMAIL_ADAPTERS,
   EMAIL_PROVIDERS,
@@ -33,6 +35,7 @@ export class MessagingService {
     database: DatabaseService,
     @Inject(EMAIL_ADAPTERS) private readonly email: EmailAdapter[],
     @Inject(PHONE_ADAPTERS) private readonly phone: PhoneMessageAdapter[],
+    private readonly texts: ChangedTexts,
   ) {
     this.emailSetting = new ProviderSetting(database, 'login.email_provider', EMAIL_PROVIDERS, {
       action: 'login.email_provider.change',
@@ -60,60 +63,47 @@ export class MessagingService {
   }
 
   async sendEmailOtp(to: string, code: string, locale: Locale, kind: OtpEmailKind = 'LOGIN'): Promise<void> {
-    const id = await this.emailProvider();
-    const adapter = this.email.find((a) => a.id === id);
-    if (!adapter) throw new ChannelNotConnectedError('EMAIL');
-    await adapter.send(otpEmail(to, code, locale, kind));
+    await this.sendNow(otpEmail(to, code, locale, kind, await this.words()));
   }
 
   /** "Your account opened on a new device" notice with the lock link (device lock, V5-23). */
   async sendNewDeviceNotice(to: string, kind: 'PHONE' | 'COMPUTER', label: string, lockUrl: string): Promise<void> {
-    const id = await this.emailProvider();
-    const adapter = this.email.find((a) => a.id === id);
-    if (!adapter) throw new ChannelNotConnectedError('EMAIL');
-    await adapter.send(newDeviceEmail(to, kind, label, lockUrl));
+    await this.sendNow(newDeviceEmail(to, kind, label, lockUrl, await this.words()));
   }
 
   /** "Your email was changed. Not you? Lock" alert to the old email (email change, owner 18 Dec). */
   async sendEmailChangedNotice(to: string, newEmailMasked: string, lockUrl: string): Promise<void> {
-    const id = await this.emailProvider();
-    const adapter = this.email.find((a) => a.id === id);
-    if (!adapter) throw new ChannelNotConnectedError('EMAIL');
-    await adapter.send(emailChangedEmail(to, newEmailMasked, lockUrl));
+    await this.sendNow(emailChangedEmail(to, newEmailMasked, lockUrl, await this.words()));
   }
 
   /** "Contact us" of the website: the message goes to Super Admin (Phase 4.1). */
   async sendSiteMessage(to: string, message: SiteMessage): Promise<void> {
-    const id = await this.emailProvider();
-    const adapter = this.email.find((a) => a.id === id);
-    if (!adapter) throw new ChannelNotConnectedError('EMAIL');
-    await adapter.send(siteMessageEmail(to, message));
+    await this.sendNow(siteMessageEmail(to, message));
   }
 
   /** "X has added you to its team on Aangan" (Phase 6.4). */
   async sendTeamInvite(to: string, invite: TeamInvite): Promise<void> {
-    const id = await this.emailProvider();
-    const adapter = this.email.find((a) => a.id === id);
-    if (!adapter) throw new ChannelNotConnectedError('EMAIL');
-    await adapter.send(teamInviteEmail(to, invite));
+    await this.sendNow(teamInviteEmail(to, invite, await this.words()));
   }
 
   /** The answer of support to a ticket (Phase 9.3). */
   async sendTicketAnswer(to: string, answer: TicketAnswer): Promise<void> {
-    const id = await this.emailProvider();
-    const adapter = this.email.find((a) => a.id === id);
-    if (!adapter) throw new ChannelNotConnectedError('EMAIL');
-    await adapter.send(ticketAnswerEmail(to, answer));
+    await this.sendNow(ticketAnswerEmail(to, answer, await this.words()));
   }
 
   /** Super Admin made this account (Phase 10.7). */
   async sendMemberAdded(to: string, url: string): Promise<void> {
-    await this.sendNow(memberAddedEmail(to, url));
+    await this.sendNow(memberAddedEmail(to, url, await this.words()));
   }
 
   /** The copy of his data waits in the app (Phase 10.7). */
   async sendDataReady(to: string, url: string): Promise<void> {
-    await this.sendNow(dataReadyEmail(to, url));
+    await this.sendNow(dataReadyEmail(to, url, await this.words()));
+  }
+
+  /** The words of today: ours, or what Super Admin wrote instead (Phase 10.11). */
+  private async words(): Promise<EmailTexts> {
+    return emailTexts(await this.texts.current('EMAIL'));
   }
 
   private async sendNow(message: EmailMessage): Promise<void> {

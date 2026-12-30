@@ -80,6 +80,7 @@ const NEW = 'something new; its own card says what it does';
 /** With the code, but without a reason. */
 const NO_REASON: Record<string, string> = {
   'admin/policy/publish': 'the text itself says it, and every version stays',
+  'admin/texts': 'the new words say it, and the old ones stand in the change log',
   'admin/demo/apply': 'the rules it uses have their reason',
   'admin/demo/invites': NEW,
   'admin/team/super-admins': NEW,

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fill } from '../../../../i18n/config';
-import { MESSAGES } from '../../../../i18n/messages';
 import { priceText } from '../../../../lib/money';
 import { getPreferences } from '../../../../lib/preferences.server';
+import { readTexts } from '../../../../lib/texts.server';
 import { isClosed, loggedIn, readProject, siteOrigin } from '../../../../lib/site.server';
 import { kindsText, placeText } from '../../../../components/project/project-look';
 import { ProjectScreen } from '../../_site/ProjectScreen';
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [project, { locale }] = [await readProject(id), await getPreferences()];
   if (!project || project === 'gone') return { title: 'Aangan: Project' };
-  const { project: t, site } = MESSAGES[locale];
+  const { project: t, site } = await readTexts(locale);
   const title = [project.name ?? t.noName, project.from && fill(t.from, { p: priceText(project.from, site.money) })].filter(Boolean).join(' · ');
   const description = [kindsText(project, t), placeText(project, locale), project.company.name].filter(Boolean).join(' · ');
   const images = project.cover ? [{ url: `/api/v1/site/projects/${id}/photo`, width: 1200, height: 630 }] : [];

@@ -17,6 +17,7 @@ describe('translation of the Terms / Privacy (owner, 23 Dec 2026)', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('our name, emails and links are not translated; signs come back as typed', () => {
+    expect(toHtml('Ticket {n} waits')).toBe('Ticket <span translate="no">{n}</span> waits');
     expect(toHtml('Aangan & you: a < b')).toBe('<span translate="no">Aangan</span> &amp; you: a &lt; b');
     expect(toHtml('Write to help@example.com or https://example.com/x now')).toBe(
       'Write to <span translate="no">help@example.com</span> or <span translate="no">https://example.com/x</span> now',

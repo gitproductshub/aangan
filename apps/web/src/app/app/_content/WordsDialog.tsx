@@ -6,6 +6,7 @@ import { Button } from '../../../components/Button';
 import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { TextArea } from '../../../components/TextArea';
+import { TwoFactorCode } from '../../../components/TwoFactor';
 import { TextField } from '../../../components/TextField';
 import { fill, type Locale, LOCALE_NAMES, LOCALES } from '../../../i18n/config';
 import { api, type ApiResult } from '../../../lib/api';
@@ -23,6 +24,12 @@ interface Field {
   /** So many lines; without it one line. */
   rows?: number;
   start: Three;
+  /** Aangan's own words: one button brings them back. */
+  ours?: Three;
+  /** What is wrong with a text; without it: long enough and not too long. */
+  wrong?: (text: string, l: Locale) => string | null;
+  /** The languages it has; without it all three. */
+  only?: readonly Locale[];
 }
 
 /**
@@ -63,8 +70,14 @@ export function WordsDialog({
   const [left, setLeft] = useState<string[]>([]);
   const [busy, setBusy] = useState<'save' | 'fill' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** The server wants the authenticator code first; null = not asked. */
+  const [code, setCode] = useState<string | null>(null);
 
-  const ok = (i: number, l: Locale) => isHelpText(texts[i]?.[l] ?? '', fields[i]?.most ?? 0);
+  const has = (f: Field | undefined, l: Locale) => !f?.only || f.only.includes(l);
+  const ok = (i: number, l: Locale) => {
+    const [f, text] = [fields[i], cleanLines(texts[i]?.[l] ?? '')];
+    return !has(f, l) || (f?.wrong ? f.wrong(text, l) === null : isHelpText(text, f?.most ?? 0));
+  };
   const done = (l: Locale) => fields.every((_, i) => ok(i, l));
   const empty = LOCALES.filter((l) => !done(l));
   const changed = other || fields.some((f, i) => LOCALES.some((l) => cleanLines(texts[i]?.[l] ?? '') !== f.start[l]));
@@ -79,20 +92,51 @@ export function WordsDialog({
     setTexts((old) => old.map((x, i) => ({ en: x.en, hi: res.data.hi[i] ?? x.hi, gu: res.data.gu[i] ?? x.gu })));
     if (language === 'en') setLanguage('hi');
   };
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!ready) return;
+  const save = async () => {
     setBusy('save');
     setError(null);
     const res = await send(texts.map((x) => ({ en: cleanLines(x.en), hi: cleanLines(x.hi), gu: cleanLines(x.gu) })));
     if (res.ok) return onDone();
     setBusy(null);
+    if (res.error.code === 'TWO_FACTOR_REQUIRED') return setCode('');
     setError(adminErrorText(messages, res));
   };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (ready) void save();
+  };
+  const confirm = async (value: string) => {
+    setBusy('save');
+    setError(null);
+    const res = await api('/admin/2fa/confirm', { method: 'POST', body: { code: value } });
+    setCode(res.ok ? null : '');
+    if (res.ok) return save();
+    setBusy(null);
+    setError(adminErrorText(messages, res));
+  };
+  const notOurs = fields.some((f, i) => f.ours && LOCALES.some((l) => has(f, l) && cleanLines(texts[i]?.[l] ?? '') !== f.ours?.[l]));
+
+  if (code !== null) {
+    return (
+      <DialogFrame title={title} icon={icon} busy={busy !== null} error={error} onClose={onClose}>
+        <p className={`${dialog.how} ${admin.how}`}>{messages.admin.codeSub}</p>
+        <TwoFactorCode
+          value={code}
+          onChange={(v) => {
+            setCode(v);
+            if (v) setError(null);
+          }}
+          onSubmit={(v) => void confirm(v)}
+          busy={busy !== null}
+          button={messages.admin.confirm}
+        />
+      </DialogFrame>
+    );
+  }
 
   return (
     <DialogFrame title={title} icon={icon} wide="languages" busy={busy !== null} error={error} onClose={onClose}>
-      <form onSubmit={(e) => void submit(e)} noValidate className={admin.stack}>
+      <form onSubmit={submit} noValidate className={admin.stack}>
         {top}
         <div className={policy.phoneOnly}>
           <OptionGroup label={messages.policyEdit.language} value={language} onChange={setLanguage} options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l].label }))} />
@@ -100,14 +144,16 @@ export function WordsDialog({
         <div className={policy.fields}>
           {LOCALES.map((l) => (
             <div key={l} lang={l} className={policy.side} data-shown={l === language}>
-              {fields.map(({ label, most, rows }, i) => {
+              {fields.map((f, i) => {
+                const { label, most, rows } = f;
+                if (!has(f, l)) return null;
                 const key = `${i}${l}`;
                 const value = texts[i]?.[l] ?? '';
                 const same = {
                   label: `${label} (${LOCALE_NAMES[l].label})`,
                   value,
                   onBlur: () => setLeft((old) => [...old, key]),
-                  error: left.includes(key) && value !== '' && !ok(i, l) ? (cleanLines(value).length > most ? fill(t.long, { n: most }) : t.short) : undefined,
+                  error: f.wrong ? f.wrong(cleanLines(value), l) ?? undefined : left.includes(key) && value !== '' && !ok(i, l) ? (cleanLines(value).length > most ? fill(t.long, { n: most }) : t.short) : undefined,
                 };
                 const type = (next: string) => {
                   setTexts((old) => old.map((x, at) => (at === i ? { ...x, [l]: next } : x)));
@@ -121,6 +167,11 @@ export function WordsDialog({
         <button type="button" className={`${admin.small} ${styles.fill}`} disabled={!done('en') || busy !== null} aria-busy={busy === 'fill'} onClick={() => void fillIn()}>
           {busy === 'fill' ? messages.common.loading : t.fillIn}
         </button>
+        {notOurs ? (
+          <button type="button" className={`${admin.small} ${styles.fill}`} disabled={busy !== null} onClick={() => setTexts((old) => old.map((x, i) => fields[i]?.ours ?? x))}>
+            {messages.ownTexts.ours}
+          </button>
+        ) : null}
         {bottom?.(texts)}
         {empty.length > 0 && empty.length < LOCALES.length ? <p className={admin.flag}>{fill(messages.policyEdit.stillEmpty, { l: empty.map((l) => LOCALE_NAMES[l].label).join(', ') })}</p> : null}
         <div className={`${dialog.actions} ${styles.actions}`}>

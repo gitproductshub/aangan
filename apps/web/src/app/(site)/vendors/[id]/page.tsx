@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fill } from '../../../../i18n/config';
-import { MESSAGES } from '../../../../i18n/messages';
 import { getPreferences } from '../../../../lib/preferences.server';
+import { readTexts } from '../../../../lib/texts.server';
 import { isClosed, readVendor, siteOrigin } from '../../../../lib/site.server';
 import { nameIn } from '../../../app/_property/property-types';
 import { VendorScreen } from '../../_site/VendorScreen';
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [shop, { locale }] = [await readVendor(id), await getPreferences()];
   if (!shop || shop === 'gone') return { title: 'Aangan: Vendor' };
   const work = shop.categories.map((c) => nameIn(c, locale));
-  const title = `${shop.city && work[0] ? fill(MESSAGES[locale].site.vendors.title, { n: shop.name, k: work[0], c: shop.city }) : shop.name} | Aangan`;
+  const title = `${shop.city && work[0] ? fill((await readTexts(locale)).site.vendors.title, { n: shop.name, k: work[0], c: shop.city }) : shop.name} | Aangan`;
   const description = [...work, shop.address].filter(Boolean).join(' · ');
   const url = `/vendors/${id}`;
   return { metadataBase: new URL(await siteOrigin()), title, description, alternates: { canonical: url }, openGraph: { type: 'profile', siteName: 'Aangan', url, title, description, images: ['/icons/icon-512.png'] } };

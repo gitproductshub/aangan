@@ -9,6 +9,7 @@ import '../design/tokens.css';
 import '../design/global.css';
 import { publicTexts } from '../i18n/messages';
 import { getPreferences } from '../lib/preferences.server';
+import { readTexts } from '../lib/texts.server';
 import { devanagari, gujarati, jakarta } from './fonts';
 
 export const metadata: Metadata = {
@@ -37,7 +38,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       className={`${jakarta.variable} ${devanagari.variable} ${gujarati.variable}`}
     >
       <body>
-        <PreferencesProvider initial={prefs} messages={publicTexts(prefs.locale)}>
+        <PreferencesProvider initial={prefs} messages={publicTexts(await readTexts(prefs.locale))}>
           <ToastProvider>
             <ErrorReporting />
             <AppUpdater />
