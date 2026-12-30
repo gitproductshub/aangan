@@ -5,6 +5,7 @@ import { ArrayMaxSize, ArrayMinSize, IsArray, IsObject, IsString, IsUUID, MaxLen
 import { UNITS } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { TermsBody, TicksOnly } from './agreements.controller.js';
@@ -34,6 +35,7 @@ class ShareBody extends OpenBody {
 /** A project of a builder or a developer to a broker (P2 Broker ko Project Share; Phase 6.6, 7.10). No @Team: only the owner of the company signs for it. */
 @ApiTags('agreements')
 @Controller('builder/projects/:id')
+@Feature('brokers')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BUILDER', 'DEVELOPER')
 export class ProjectSharesController {

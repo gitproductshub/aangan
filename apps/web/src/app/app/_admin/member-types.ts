@@ -208,6 +208,10 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.loginSet.errAnswer;
     case 'IP_INVALID':
       return m.watch.errAddress;
+    case 'FEATURE_MEMBER':
+      return m.switches.errMember;
+    case 'FEATURE_TOO_MANY':
+      return m.switches.errMany;
     case 'IP_OWN':
       return m.watch.errOwn;
     case 'IP_ALREADY':

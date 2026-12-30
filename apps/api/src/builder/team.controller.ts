@@ -4,6 +4,7 @@ import { IsIn } from 'class-validator';
 import { TEAM_ROLES, type TeamRole } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
+import { AlwaysOn, Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText, IsAanganEmail, IsFullName, Trim } from '../common/validators.js';
@@ -27,6 +28,7 @@ class NewMemberBody extends RoleBody implements NewTeamMember {
 /** The team of the own company (P2 "Team users"; Phase 6.4): the owner and his managers. Sales never sees it. */
 @ApiTags('builder')
 @Controller('builder/team')
+@Feature('team')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BUILDER')
 @Team('MANAGER')
@@ -46,12 +48,14 @@ export class TeamController {
 
   /** For somebody who is in no team now: the invites that wait for him. */
   @Get('offers')
+  @AlwaysOn()
   @Team('OUT')
   offers(@CurrentMember() member: AuthMember): Promise<TeamOffer[]> {
     return this.team.offers(member);
   }
 
   @Post('offers/:id/join')
+  @AlwaysOn()
   @Team('OUT')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)

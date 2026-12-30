@@ -4,6 +4,7 @@ import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength, ValidateIf } 
 import { CUSTOMER_VISIT_STATES, type CustomerVisitState, ENQUIRY_STATES, type EnquiryState, LIMITS, LISTING_PURPOSES, type ListingPurpose, SEARCH_BHK } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText, IsCallTime, IsContactPhone, IsFullName, IsNote, IsRupees, IsVisitTime, OrNull } from '../common/validators.js';
@@ -110,6 +111,7 @@ class VisitStateBody {
 /** The customers of the logged-in broker (P4 "Lead aur deal"; Phase 5.3). Nobody else has a route to them. */
 @ApiTags('broker')
 @Controller('broker/customers')
+@Feature('customers')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BROKER')
 export class CustomersController {

@@ -3,9 +3,10 @@ import { notFound } from 'next/navigation';
 import { fill } from '../../../../i18n/config';
 import { MESSAGES } from '../../../../i18n/messages';
 import { getPreferences } from '../../../../lib/preferences.server';
-import { readVendor, siteOrigin } from '../../../../lib/site.server';
+import { isClosed, readVendor, siteOrigin } from '../../../../lib/site.server';
 import { nameIn } from '../../../app/_property/property-types';
 import { VendorScreen } from '../../_site/VendorScreen';
+import { SiteClosed } from '../../_site/SiteClosed';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** The public page of one shop (P6 Business profile; Phase 8.1). */
 export default async function VendorPage({ params }: Props) {
+  if (await isClosed('siteDirectory')) return <SiteClosed />;
   const { id } = await params;
   const shop = await readVendor(id);
   if (shop === 'gone') notFound();

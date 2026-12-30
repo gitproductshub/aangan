@@ -5,6 +5,7 @@ import { type Furnishing, FURNISHINGS, isNeedNote, LIMITS, LISTING_PURPOSES, typ
 import type { AuthMember } from '../auth/auth.service.js';
 import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText, IsReason, IsRupees, OrNull } from '../common/validators.js';
@@ -92,6 +93,7 @@ class ReportBody {
 /** Help of the customer (P5, Common p3; Phase 3.8): what he looks for, "something is wrong", and his friends. */
 @ApiTags('help')
 @Controller()
+@Feature('requirements')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER')
 export class HelpController {
@@ -139,6 +141,7 @@ export class HelpController {
   }
 
   @Post('reports')
+  @Feature('find')
   @Roles('CUSTOMER', 'DEVELOPER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -148,6 +151,7 @@ export class HelpController {
 
   /** Also "dusre dalal ko" (P4 Commission; Phase 5.8). */
   @Get('referral')
+  @Feature('friends')
   @Roles('CUSTOMER', 'BROKER')
   friends(@CurrentMember() member: AuthMember): Promise<MyReferrals> {
     return this.referral.mine(member);

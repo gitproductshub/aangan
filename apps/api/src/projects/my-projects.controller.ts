@@ -6,6 +6,7 @@ import { type Amenity, LIMITS, type Pin, PROJECT_FILE_KINDS, PROJECT_STEPS, PROJ
 import type { AuthMember } from '../auth/auth.service.js';
 import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText, Trim } from '../common/validators.js';
@@ -106,6 +107,7 @@ class OrderBody {
 /** The projects of the own company of a builder (P2 Project; Phase 6.2) or a developer (P3; Phase 7.3). Every route works only on those. */
 @ApiTags('builder')
 @Controller('builder/projects')
+@Feature('projects')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BUILDER', 'DEVELOPER')
 @Team('MANAGER')

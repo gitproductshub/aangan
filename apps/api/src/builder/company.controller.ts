@@ -6,6 +6,7 @@ import { isCompany, isCompanyAbout, isOfficeAddress, isSinceYear } from '@aangan
 import type { AuthMember } from '../auth/auth.service.js';
 import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, Trim } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
@@ -38,6 +39,7 @@ const PICTURE = new ParseEnumPipe(COMPANY_PICTURES);
 /** What everybody sees of a company, changed by its owner: a builder (P2 Company; Phase 6.1) or a developer (P3 Company; Phase 7.1). Every route works only on the company of who is logged in. */
 @ApiTags('builder')
 @Controller('builder/company')
+@Feature('profile')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BUILDER', 'DEVELOPER')
 export class CompanyController {

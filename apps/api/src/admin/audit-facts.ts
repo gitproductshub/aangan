@@ -1,3 +1,4 @@
+import type { FeatureKey, SiteFeatureKey } from '@aangan/validation';
 import type { AuditAction } from '../audit/audit.js';
 import { newsTitle } from '../news/news-texts.js';
 import { LIMIT_NAMES, type LimitName } from '../watch/gate.service.js';
@@ -157,6 +158,8 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'demo.config.change': 'demo',
   'news.kinds.change': 'settings',
   'limits.change': 'settings',
+  'feature.change': 'settings',
+  'feature.reset': 'settings',
   'connection.block': 'settings',
   'connection.open': 'settings',
   'security.captcha_provider.change': 'settings',
@@ -206,7 +209,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | `limit_${LimitName}`;
+  what: 'state' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}`;
   role: string | null;
   from: string | null;
   to: string | null;
@@ -242,6 +245,12 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     }
     case 'limits.change':
       for (const name of LIMIT_NAMES) add(`limit_${name}`, object(d.from)[name], object(d.to)[name]);
+      break;
+    case 'feature.change':
+      facts.push({ what: `feature_${String(d.feature)}` as AuditFact['what'], role: text(d.role), from: text(d.from), to: text(d.to) });
+      break;
+    case 'feature.reset':
+      add('rules', null, d.rules);
       break;
     case 'connection.block':
       add('days', null, d.days);

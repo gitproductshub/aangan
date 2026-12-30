@@ -190,6 +190,8 @@ model User {
   newsChoice      NewsChoice?
   alerts          Alert[]
   blockedIps      BlockedIp[]
+  featureRules    FeatureRule[]         @relation("FeatureRuleMember")
+  featureChanges  FeatureRule[]         @relation("FeatureRuleBy")
   apiUse          ApiUse[]
 
   @@index([role, status])
@@ -2597,4 +2599,28 @@ model ApiUse {
   @@unique([day, userId, route])
   @@index([userId, day])
   @@map("api_use")
+}
+
+/// What Super Admin switched off, and for whom (P1 Master Control; Phase 10.5). A rule that is over stays, with `endedAt`.
+model FeatureRule {
+  id        String       @id @default(dbgenerated("app_uuid7()")) @db.Uuid
+  feature   String
+  /// MEMBER wins over PLAN, PLAN over ROLE, ROLE over ALL.
+  scope     String
+  role      AccountRole?
+  plan      String?
+  userId    String?      @map("user_id") @db.Uuid
+  isOn      Boolean      @map("is_on")
+  look      String?
+  reason    String
+  byId      String?      @map("by_id") @db.Uuid
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  endedAt   DateTime?    @map("ended_at") @db.Timestamptz(3)
+
+  user User? @relation("FeatureRuleMember", fields: [userId], references: [id], onDelete: Cascade)
+  by   User? @relation("FeatureRuleBy", fields: [byId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([byId])
+  @@map("feature_rules")
 }

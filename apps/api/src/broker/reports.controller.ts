@@ -4,6 +4,7 @@ import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature, PanelPart } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type BrokerDashboard, type BrokerReport, type Period, PERIODS, ReportsService } from './reports.service.js';
 
@@ -24,6 +25,7 @@ class DashboardQuery extends YearQuery {
 /** Home and the report of a broker (Phase 5.9). */
 @ApiTags('broker')
 @Controller('broker')
+@PanelPart()
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BROKER')
 export class ReportsController {
@@ -35,6 +37,7 @@ export class ReportsController {
   }
 
   @Get('reports')
+  @Feature('reports')
   report(@CurrentMember() member: AuthMember, @Query() { year }: YearQuery): Promise<BrokerReport> {
     return this.reports.report(member, year);
   }

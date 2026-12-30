@@ -4,6 +4,7 @@ import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, Matches, MaxLength }
 import { NEWS_CHOICES, type NewsChoice } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
+import { AlwaysOn } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { type Locale, LOCALES } from '../common/locale.js';
@@ -69,6 +70,7 @@ class ReadBody {
 /** The bell of every role: what he was told, his phone, what he does not want to hear. Always only his own. */
 @ApiTags('news')
 @Controller('news')
+@AlwaysOn()
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR', 'SUPER_ADMIN', 'STAFF')
 @Team('MANAGER', 'SALES', 'OUT')

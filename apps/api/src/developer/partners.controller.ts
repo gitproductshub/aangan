@@ -4,6 +4,7 @@ import { IsIn, IsOptional, IsString, MaxLength, ValidateBy } from 'class-validat
 import { type AreaUnit, ENQUIRY_STATES, type EnquiryState, type InvestAsk, type LandAsk, landSizeFits, LIMITS, PARTNER_KINDS, partnerAnswerOk, type PartnerKind } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText } from '../common/validators.js';
@@ -58,6 +59,7 @@ class NoteBody {
 /** Whoever wants to invest in a project of a developer, or has land to build on together (P3 Investor; Phase 7.7). Staff never. */
 @ApiTags('partners')
 @Controller('partners')
+@Feature('enquiries')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR')
 export class PartnersController {
@@ -97,6 +99,7 @@ export class PartnersController {
 /** Who asked this developer. */
 @ApiTags('developer')
 @Controller('developer/partners')
+@Feature('enquiries')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('DEVELOPER')
 export class DeveloperPartnersController {

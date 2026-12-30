@@ -43,6 +43,8 @@ export interface AuthMember {
   rights: string[];
   /** Of the team of a builder's company (Phase 6.4); null for everybody else, also for the owner. */
   team: TeamPlace | null;
+  /** Whose company that is: what is switched off for him is off for his team too. Never leaves the server. */
+  companyOwnerId?: string;
   /** "Switch panel": this is a test account, and the Super Admin login it hangs on. Null = a real member. */
   test: { adminId: string; adminSessionId: string } | null;
   /** "View as user" (Phase 9.6): somebody of the staff looks at this member's screens. Then `sessionId` is his. */

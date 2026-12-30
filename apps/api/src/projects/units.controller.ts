@@ -6,6 +6,7 @@ import { cleanText, isPaymentPlan, LIMITS, type PaymentStep, type ProjectKind, U
 import type { AuthMember } from '../auth/auth.service.js';
 import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText } from '../common/validators.js';
@@ -72,6 +73,7 @@ class UnitsQuery extends ListQuery {
 /** The units of a project of the own company (P2; Phase 6.3), and the plots of a developer (P3; Phase 7.4). */
 @ApiTags('builder')
 @Controller('builder/projects/:id')
+@Feature('projects')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BUILDER', 'DEVELOPER')
 @Team('MANAGER')

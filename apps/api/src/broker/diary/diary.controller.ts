@@ -7,6 +7,7 @@ import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsOptional, IsStr
 import { type AreaUnit, CONTACT_KINDS, type ContactKind, DIARY, LIMITS, LISTING_PURPOSES, type ListingField, listingAnswerOk, type ListingPurpose } from '@aangan/validation';
 import type { AuthMember } from '../../auth/auth.service.js';
 import { Roles, RolesGuard } from '../../auth/roles.guard.js';
+import { Feature } from '../../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../../common/list-page.js';
 import { CleanLines, CleanText, IsCallTime, IsContactName, IsContactPhone, IsDiaryText, IsRupees, OrNull } from '../../common/validators.js';
@@ -166,6 +167,7 @@ const timeOf = ({ text, remindAt }: NoteBody) => ({ text, remindAt: typeof remin
  */
 @ApiTags('broker')
 @Controller('broker/diary')
+@Feature('diary')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BROKER')
 export class DiaryController {

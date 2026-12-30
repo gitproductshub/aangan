@@ -5,6 +5,7 @@ import { IsBoolean, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, IsUUI
 import { AGREEMENT_DAYS, FEE_KINDS, type FeeKind, isAgreementWords, isSplit, LIMITS, LISTING_PURPOSES, type ListingPurpose, UNIT_STATES, type UnitState } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { AlwaysOn, Feature, PanelPart } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText, IsInviteCode, IsReason } from '../common/validators.js';
@@ -189,6 +190,7 @@ class StartBody {
 /** "My agreements" of customers, brokers, builders, vendors and developers (V4; Phase 3.9, 6.6, 6.8, 7.8, 7.10). No @Team: for a builder's company only its owner signs, and only he reads them. */
 @ApiTags('agreements')
 @Controller()
+@AlwaysOn()
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'VENDOR', 'DEVELOPER')
 export class AgreementsController {
@@ -217,6 +219,7 @@ export class AgreementsController {
 
   /** With which broker this property of the member is, or who was asked; null = nobody. */
   @Get('my-listings/:id/broker')
+  @PanelPart()
   @Roles('CUSTOMER', 'DEVELOPER')
   withBroker(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ agreement: WithBroker | null }> {
     return this.agreements.withBroker(member, id);
@@ -224,6 +227,7 @@ export class AgreementsController {
 
   /** To which other brokers this property of a broker is given, or who was asked (Phase 5.6). */
   @Get('my-listings/:id/brokers')
+  @PanelPart()
   @Roles('BROKER')
   withBrokers(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ items: WithBroker[] }> {
     return this.agreements.withBrokers(member, id);
@@ -231,6 +235,7 @@ export class AgreementsController {
 
   /** "Given to me": the properties that agreements open for this broker now. */
   @Get('agreements/properties')
+  @PanelPart()
   @Roles('BROKER')
   lent(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<LentLine>> {
     return this.agreements.lent(member, page);
@@ -238,6 +243,7 @@ export class AgreementsController {
 
   /** The same for projects of builders (Phase 6.6). */
   @Get('agreements/projects')
+  @PanelPart()
   @Roles('BROKER')
   lentProjects(@CurrentMember() member: AuthMember, @Query() page: ListQuery): Promise<ListPage<LentProject>> {
     return this.agreements.lentProjects(member, page);
@@ -245,6 +251,7 @@ export class AgreementsController {
 
   /** Which units of the project are free now, for the broker who has it. */
   @Get('agreements/:id/units')
+  @PanelPart()
   @Roles('BROKER')
   lentUnits(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Query() query: UnitsQuery): Promise<ListPage<LentUnit>> {
     return this.agreements.lentUnits(member, id, query);
@@ -257,6 +264,7 @@ export class AgreementsController {
 
   /** An owner asks a broker, a developer for his land; a broker gives his property to another broker. */
   @Post('agreements')
+  @PanelPart()
   @Roles('CUSTOMER', 'BROKER', 'DEVELOPER')
   @Idempotent()
   send(@CurrentMember() member: AuthMember, @Body() body: SendBody): Promise<{ id: string }> {
@@ -265,6 +273,7 @@ export class AgreementsController {
 
   /** What a customer looks for, to another broker (V4-2; Phase 5.8). */
   @Post('broker/needs')
+  @Feature('customers')
   @Roles('BROKER')
   @Idempotent()
   sendNeed(@CurrentMember() member: AuthMember, @Body() body: NeedBody): Promise<{ id: string }> {
@@ -272,6 +281,7 @@ export class AgreementsController {
   }
 
   @Get('broker/needs/:customerId')
+  @Feature('customers')
   @Roles('BROKER')
   needsOf(@CurrentMember() member: AuthMember, @Param('customerId', ParseUUIDPipe) customerId: string): Promise<{ items: NeedLine[] }> {
     return this.needs.of(member, customerId);
@@ -322,18 +332,21 @@ export class AgreementsController {
   }
 
   @Get('brokers')
+  @PanelPart()
   @Roles('CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER')
   choose(@CurrentMember() member: AuthMember, @Query() { listingId = '', customerId, projectId, ...rest }: BrokersQuery): Promise<BrokerPage> {
     return this.brokers.list(member, projectId ? { projectId } : customerId ? { customerId } : { listingId }, rest);
   }
 
   @Get('helping')
+  @Feature('listings')
   @Roles('CUSTOMER')
   asked(@CurrentMember() member: AuthMember): Promise<HelpAsked[]> {
     return this.helping.asked(member);
   }
 
   @Post('helping')
+  @Feature('listings')
   @Roles('CUSTOMER')
   @Idempotent()
   ask(@CurrentMember() member: AuthMember): Promise<{ code: string }> {
@@ -341,6 +354,7 @@ export class AgreementsController {
   }
 
   @Post('helping/:id/stop')
+  @Feature('listings')
   @Roles('CUSTOMER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -349,6 +363,7 @@ export class AgreementsController {
   }
 
   @Get('helping/:code')
+  @Feature('listings')
   @Roles('CUSTOMER', 'BROKER')
   look(@CurrentMember() member: AuthMember, @Param() { code }: CodeParam): Promise<HelpOffer> {
     return this.helping.look(member, code);
@@ -356,6 +371,7 @@ export class AgreementsController {
 
   /** The first tap of the helper: a draft for the owner of this link. */
   @Post('helping/:code/start')
+  @Feature('listings')
   @Roles('CUSTOMER', 'BROKER')
   @Idempotent()
   start(@CurrentMember() member: AuthMember, @Param() { code }: CodeParam, @Body() body: StartBody): Promise<{ id: string }> {
@@ -363,6 +379,7 @@ export class AgreementsController {
   }
 
   @Post('my-listings/:id/to-owner')
+  @Feature('listings')
   @Roles('CUSTOMER', 'BROKER')
   @Idempotent()
   toOwner(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { ticks }: TicksOnly): Promise<{ id: string }> {

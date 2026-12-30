@@ -5,6 +5,7 @@ import { IsInt, IsObject, IsOptional, IsString, IsUUID, Max, MaxLength, Min, Min
 import { LIMITS } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
@@ -54,6 +55,7 @@ class WorkBody extends TicksOnly {
 /** The work on a project to a vendor, of a builder (V4-2, P6; Phase 6.8) or a developer (Phase 8.5). No @Team: only the owner of the company signs for it. */
 @ApiTags('agreements')
 @Controller('builder/projects/:id/vendors')
+@Feature('vendors')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BUILDER', 'DEVELOPER')
 export class ProjectWorksController {

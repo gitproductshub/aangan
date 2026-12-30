@@ -2,11 +2,13 @@ import type { ServerResponse } from 'node:http';
 import { Body, Controller, Get, Header, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiTags, OmitType } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
-import { PROJECT_TYPES, type ProjectType } from '@aangan/validation';
+import { type FeatureLook, PROJECT_TYPES, type ProjectType, type SiteFeatureKey } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, IsFullName, IsIndianMobile, IsSiteMessage, Trim } from '../common/validators.js';
 import type { CompanyCard } from '../builder/company-cards.js';
+import { Feature } from '../features/feature.decorator.js';
+import { FeaturesService } from '../features/features.service.js';
 import { FindQuery, readFind } from '../listings/find-query.js';
 import { InsteadQuery, mapAnswer } from '../map/map.controller.js';
 import { MapService } from '../map/map.service.js';
@@ -88,7 +90,15 @@ export class SiteController {
     private readonly builders: SiteBuildersService,
     private readonly projects: SiteProjectsService,
     private readonly vendors: SiteVendorsService,
+    private readonly features: FeaturesService,
   ) {}
+
+  /** The pages Super Admin switched off (Phase 10.5), and what stands there instead. */
+  @Get('off')
+  @Header('Cache-Control', 'private, no-store')
+  off(): Partial<Record<SiteFeatureKey, FeatureLook>> {
+    return this.features.siteOff();
+  }
 
   @Get('home')
   @Header('Cache-Control', 'private, no-store')
@@ -109,7 +119,7 @@ export class SiteController {
   @Get('pages')
   @Header('Cache-Control', 'public, max-age=300')
   async pages(): Promise<(SitePage & { of: 'property' | 'projects' })[]> {
-    const [properties, projects] = [await this.site.pages({ kind: 'visitor' }), await this.projects.pages({ kind: 'visitor' })];
+    const [properties, projects] = [await this.site.pages({ kind: 'visitor' }), this.features.siteLook('siteProjects') ? [] : await this.projects.pages({ kind: 'visitor' })];
     return [...projects.map((p) => ({ ...p, of: 'projects' as const })), ...properties.map((p) => ({ ...p, of: 'property' as const }))];
   }
 
@@ -128,6 +138,7 @@ export class SiteController {
 
   /** Map view (Phase 4.3): what the same search finds, each in its circle of about 500 m. */
   @Get('map')
+  @Feature('siteMap')
   @RateLimit('search')
   @Header('Cache-Control', 'private, no-store')
   async onMap(@Query() query: SiteMapQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteMap> {
@@ -150,6 +161,7 @@ export class SiteController {
 
   /** Directory > Brokers (Phase 5.1). */
   @Get('brokers')
+  @Feature('siteDirectory')
   @RateLimit('search')
   @Header('Cache-Control', 'private, no-store')
   async brokerList(@Query() query: SiteListQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<ListPage<SiteBroker>> {
@@ -157,6 +169,7 @@ export class SiteController {
   }
 
   @Get('brokers/:id')
+  @Feature('siteDirectory')
   @Header('Cache-Control', 'private, no-store')
   async broker(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteBrokerPage> {
     return this.brokers.one(await this.who.of(req, res), id);
@@ -164,6 +177,7 @@ export class SiteController {
 
   /** Directory > Builders (Phase 6.1). */
   @Get('builders')
+  @Feature('siteDirectory')
   @RateLimit('search')
   @Header('Cache-Control', 'private, no-store')
   async builderList(@Query() query: SiteListQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<ListPage<CompanyCard>> {
@@ -171,6 +185,7 @@ export class SiteController {
   }
 
   @Get('builders/:id')
+  @Feature('siteDirectory')
   @Header('Cache-Control', 'private, no-store')
   async builder(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteBuilderPage> {
     return this.builders.one(await this.who.of(req, res), id);
@@ -178,6 +193,7 @@ export class SiteController {
 
   /** Directory > Vendors: category and city (Phase 8.1). */
   @Get('vendors')
+  @Feature('siteDirectory')
   @RateLimit('search')
   @Header('Cache-Control', 'private, no-store')
   async vendorList(@Query() { category, city, ...page }: SiteVendorsQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteVendors> {
@@ -185,6 +201,7 @@ export class SiteController {
   }
 
   @Get('vendors/:id')
+  @Feature('siteDirectory')
   @Header('Cache-Control', 'private, no-store')
   async vendor(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteVendorPage> {
     return this.vendors.one(await this.who.of(req, res), id);
@@ -199,6 +216,7 @@ export class SiteController {
 
   /** The Home Setup Package (Phase 8.6): the shops to choose from; asking them needs the login (POST enquiries/home-setup). */
   @Get('home-setup')
+  @Feature('siteHomeSetup')
   @Header('Cache-Control', 'private, no-store')
   async homeSetup(@Query() { city }: HomeSetupQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<HomeSetup> {
     return this.vendors.setup(await this.who.of(req, res), city);
@@ -206,6 +224,7 @@ export class SiteController {
 
   /** Township and plotting: the projects of developers (Phase 7.4). */
   @Get('projects')
+  @Feature('siteProjects')
   @RateLimit('search')
   @Header('Cache-Control', 'private, no-store')
   async projectList(@Query() { type, ...query }: SiteProjectsQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<ListPage<SiteProjectLine>> {
@@ -214,12 +233,14 @@ export class SiteController {
 
   /** The page of one project (Phase 6.3). */
   @Get('projects/:id')
+  @Feature('siteProjects')
   @Header('Cache-Control', 'private, no-store')
   async project(@Param('id', ParseUUIDPipe) id: string, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteProject> {
     return this.projects.one(await this.who.of(req, res), id);
   }
 
   @Get('projects/:id/photo')
+  @Feature('siteProjects')
   async projectPhoto(@Param('id', ParseUUIDPipe) id: string, @Res() res: ServerResponse): Promise<void> {
     sendPhoto(res, await this.projects.preview({ kind: 'visitor' }, id));
   }

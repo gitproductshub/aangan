@@ -1,0 +1,19 @@
+/* Instead of a page that is switched off (Phase 10.5). Only design tokens. */
+.card {
+  padding: var(--space-18);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-20);
+  background: var(--card);
+}
+.pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  font-size: var(--text-11);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}

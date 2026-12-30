@@ -38,6 +38,8 @@ import { LiveModule } from './live/live.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { MapModule } from './map/map.module.js';
 import { WatchModule } from './watch/watch.module.js';
+import { FeaturesModule } from './features/features.module.js';
+import { SiteFeatureGuard } from './features/site-feature.guard.js';
 import { TranslationModule } from './translation/translation.module.js';
 
 @Module({})
@@ -81,11 +83,13 @@ export class AppModule {
         LiveModule,
         TranslationModule,
         WatchModule,
+        FeaturesModule,
       ],
       controllers: [HealthController, SupportController, AppController],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: APP_GUARD, useClass: RateLimitGuard },
+        { provide: APP_GUARD, useClass: SiteFeatureGuard },
         // Every changing request of Super Admin / staff goes to the audit log (V5-24).
         { provide: APP_INTERCEPTOR, useClass: AdminAuditInterceptor },
         // Same Idempotency-Key again = the first answer again (CLAUDE.md section 21 point 6).

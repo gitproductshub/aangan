@@ -16,6 +16,8 @@ import { type Member, MemberProvider } from './member-context';
 import { Shell } from './Shell';
 import { BlockedScreen, ClosedScreen, ConsentScreen, ExpiredScreen, HelpFrame, PendingScreen, SuspendedScreen } from './StateScreen';
 import styles from './StateScreen.module.css';
+import { lookOfPage } from '../../lib/features';
+import { FeatureOff, PanelOff } from './FeatureOff';
 import { asksSupport } from './_support/MembersOnly';
 import { OutOfTeam } from './_builder/OutOfTeam';
 import { NoticeStrip, type RunningNotice } from './_support/NoticeStrip';
@@ -212,12 +214,13 @@ const HELPLESS: Member['status'][] = ['PENDING', 'SUSPENDED', 'BLOCKED', 'DEMO_E
 /** What this member sees: the agreement, the panel, or the screen of the account state. */
 function MemberView({ member, notices, consent, onConsent, children }: { member: Member; notices: RunningNotice[]; consent: Consent | null; onConsent: () => void; children: ReactNode }) {
   const path = usePathname();
+  const closed = lookOfPage(member.off, path);
   if (consent && !consent.current && !['SUSPENDED', 'BLOCKED', 'CLOSED'].includes(member.status)) {
     return <ConsentScreen policyVersion={consent.policyVersion} onDone={onConsent} />;
   }
 
   // Whose panel is closed now still writes to support and reads its answers (Common p4; Phase 9.2).
-  if (asksSupport(member.role) && (HELPLESS.includes(member.status) || member.team?.role === 'OUT') && /^\/app\/(help|my-tickets)(\/|$)/.test(path))
+  if (asksSupport(member.role) && (HELPLESS.includes(member.status) || member.team?.role === 'OUT' || member.off?.panel) && /^\/app\/(help|my-tickets)(\/|$)/.test(path))
     return (
       <MemberProvider value={member}>
         <HelpFrame>{children}</HelpFrame>
@@ -237,11 +240,12 @@ function MemberView({ member, notices, consent, onConsent, children }: { member:
       return <ExpiredScreen />;
     default:
       if (member.team?.role === 'OUT') return <OutOfTeam />;
+      if (member.off?.panel) return <PanelOff look={member.off.panel} />;
       return (
         <MemberProvider value={member}>
           <Shell>
             <NoticeStrip notices={notices} />
-            {!member.look || mayLook(path) ? children : path === '/app' ? <LookHome /> : <LookShut />}
+            {closed ? <FeatureOff look={closed} /> : !member.look || mayLook(path) ? children : path === '/app' ? <LookHome /> : <LookShut />}
           </Shell>
         </MemberProvider>
       );

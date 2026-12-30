@@ -4,9 +4,10 @@ import { fill } from '../../../../i18n/config';
 import { MESSAGES } from '../../../../i18n/messages';
 import { priceText } from '../../../../lib/money';
 import { getPreferences } from '../../../../lib/preferences.server';
-import { loggedIn, readProject, siteOrigin } from '../../../../lib/site.server';
+import { isClosed, loggedIn, readProject, siteOrigin } from '../../../../lib/site.server';
 import { kindsText, placeText } from '../../../../components/project/project-look';
 import { ProjectScreen } from '../../_site/ProjectScreen';
+import { SiteClosed } from '../../_site/SiteClosed';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** The page of one project (P2 "Project detail page"; Phase 6.3): open to everybody, also from a link that was sent around. */
 export default async function ProjectPage({ params }: Props) {
+  if (await isClosed('siteProjects')) return <SiteClosed />;
   const { id } = await params;
   const [project, known] = [await readProject(id), await loggedIn()];
   if (project === 'gone') notFound();

@@ -6,6 +6,7 @@ import { areClosedDays, areShopHours, isOfficeAddress, isPin, isShop, MOST_SHOP_
 import type { AuthMember } from '../auth/auth.service.js';
 import { ForALook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, OrNull } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
@@ -55,6 +56,7 @@ class ShopBody implements ShopInput {
 /** What everybody sees of a vendor, changed by himself (P6; Phase 8.1). Every route works only on the logged-in vendor. */
 @ApiTags('vendor')
 @Controller('vendor/shop')
+@Feature('profile')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('VENDOR')
 export class ShopController {
@@ -91,6 +93,7 @@ export class ShopController {
 
   /** Stars and ready words of his customers, all together (P6). */
   @Get('stars')
+  @Feature('ratings')
   @ForALook()
   stars(@CurrentMember() member: AuthMember): Promise<ShopStars> {
     return this.shop.stars(member);

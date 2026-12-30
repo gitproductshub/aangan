@@ -5,6 +5,7 @@ import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, Max
 import { ENQUIRY_STATES, type EnquiryState, LIMITS } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
+import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText, IsContactPhone, IsFullName, IsVisitTime, OrNull } from '../common/validators.js';
@@ -97,6 +98,7 @@ class VisitsQuery {
 /** Customers of a builder's company and their visits (P2 "Lead aur sales"; Phase 6.5): Sales has only the ones given to him. A developer has one account: he reads and answers who asked (Phase 7.3), nothing is given to anybody. */
 @ApiTags('builder')
 @Controller('builder')
+@Feature('enquiries')
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BUILDER', 'DEVELOPER')
 @Team('MANAGER', 'SALES')

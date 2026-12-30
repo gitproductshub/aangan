@@ -76,6 +76,7 @@ export function SettingsScreen() {
         ["/app/projects", messages.control.projects],
         ["/app/settings/map", messages.control.maps],
         ["/app/agreements", messages.control.agreements],
+        ["/app/settings/features", messages.control.features],
         ["/app/settings/news", messages.control.news],
         ["/app/settings/login", messages.control.login],
         ["/app/settings/watch", messages.control.watch],

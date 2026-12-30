@@ -1,6 +1,7 @@
 import type { StaffRight } from '@aangan/validation';
 import type { Messages } from '../i18n/en';
 import { BADGE, BAG, BANK, BILL, CALLS, CHECK, DIARY, FACE, FEE, FLAG, HEART, LAND, MEGAPHONE, NOTE, PAPER, PHONE, PICTURES, REPORT, SEARCH, STAR, TAG, TALK } from './page-icons';
+import { lookOfPage, type OffList } from './features';
 import { ROLE_ICONS } from './role-icons';
 import { ADD_ICON, type AccountRole, SECTION_ICON } from './panel-nav';
 
@@ -51,8 +52,9 @@ const MENUS: Record<AccountRole, MenuPage[]> = {
   STAFF: [HOME, staff('tickets', SECTION_ICON.tickets, 'tickets', 'tickets.work'), staff('complaints', FLAG, 'complaints', 'complaints.work'), staff('members', SECTION_ICON.members, 'members', 'members.view'), staff('follow-up', CALLS, 'followUp', 'outreach.work'), staff('listings', SECTION_ICON.listings, 'listings', ...LISTING_RIGHTS), staff('listings/check', CHECK, 'checks', 'listings.check'), staff('settings/phones', PHONE, 'phones', 'members.phone'), staff('settings/rera', BADGE, 'rera', 'verify.rera'), staff('settings/shops', ROLE_ICONS.vendor, 'shops', 'verify.vendor'), staff('locker', PAPER, 'projectPapers', 'verify.documents'), staff('settings/help', QUESTION, 'helpContent', 'content.help'), staff('reports', REPORT, 'reports', ...REPORT_RIGHTS), SETTINGS],
 };
 
-export function menuOf(member: { role: AccountRole; team?: { role: string }; rights?: string[] }): MenuPage[] {
-  const all = MENUS[member.role].filter(({ rights }) => !rights || rights.some((right) => member.rights?.includes(right)));
+export function menuOf(member: { role: AccountRole; team?: { role: string }; rights?: string[]; off?: OffList }): MenuPage[] {
+  // What Super Admin switched off and hid has no line (Phase 10.5); "Coming soon" and a lock keep theirs.
+  const all = MENUS[member.role].filter(({ href }) => lookOfPage(member.off, href) !== 'HIDDEN').filter(({ rights }) => !rights || rights.some((right) => member.rights?.includes(right)));
   const place = member.team?.role;
   return place ? all.filter(({ team }) => team === 'ALL' || (team === 'MANAGER' && place === 'MANAGER')) : all;
 }

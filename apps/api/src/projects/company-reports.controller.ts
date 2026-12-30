@@ -4,6 +4,7 @@ import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard, Team } from '../auth/roles.guard.js';
+import { Feature, PanelPart } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type CompanyBoard, type CompanyReport, CompanyReportsService } from './company-reports.service.js';
 
@@ -19,6 +20,7 @@ export class YearQuery {
 /** Home and "Sales report" of a builder's company (P2 "Lead aur sales"; Phase 6.9). */
 @ApiTags('builder')
 @Controller('builder')
+@PanelPart()
 @UseGuards(SessionGuard, RolesGuard)
 @Roles('BUILDER')
 @Team('MANAGER')
@@ -33,6 +35,7 @@ export class CompanyReportsController {
   }
 
   @Get('reports')
+  @Feature('reports')
   report(@CurrentMember() member: AuthMember, @Query() { year }: YearQuery): Promise<CompanyReport> {
     return this.reports.report(member, year);
   }

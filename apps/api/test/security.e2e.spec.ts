@@ -3,6 +3,8 @@ import { GUARDS_METADATA, METHOD_METADATA, PATH_METADATA } from '@nestjs/common/
 import type { INestApplication } from '@nestjs/common';
 import { ModulesContainer } from '@nestjs/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { FEATURES, type FeatureKey, type FeatureRole } from '@aangan/validation';
+import { FEATURE } from '../src/features/feature.decorator.js';
 import { AllErrorsFilter } from '../src/common/all-errors.filter.js';
 import { createApp } from '../src/bootstrap.js';
 import { SessionGuard } from '../src/auth/session.guard.js';
@@ -39,6 +41,7 @@ const PUBLIC: Record<string, string> = {
   'GET site/places': 'cities and areas for the filters of the public website; Super Admin\'s lists',
   'GET site/properties/:id': 'page of one open property: own list of fields, never the owner, address, pin or papers (site.e2e.spec.ts)',
   'GET site/properties/:id/photo': 'the cover of an open property as a small JPEG, for the preview of a link',
+  'GET site/off': 'which pages of the website Super Admin switched off, and what stands there instead; nothing about anybody',
   'GET site/pages': 'sitemap of the public website: ids of the open properties and projects of real members and the day they changed',
   'GET site/map': 'map view of the public website: as site/properties, only circles of about 500 m, 200 at most',
   'GET site/map-look': 'which company draws the map; no data of anybody; the free amount of a company is guarded (map.service.ts)',
@@ -106,6 +109,43 @@ describe('Deny by default (security audit)', () => {
     expect(open.filter((r) => !(r in PUBLIC))).toEqual([]);
     // The list itself stays honest: no entry for a route that no longer exists.
     expect(Object.keys(PUBLIC).filter((r) => !open.includes(r))).toEqual([]);
+  });
+
+  it('Master Control (Phase 10.5): every route of the member panels belongs to a feature, to the panel, or was looked at and always works', () => {
+    const always: string[] = [];
+    const part: string[] = [];
+    const loose: string[] = [];
+    const wrong: string[] = [];
+    for (const module of app.get(ModulesContainer).values()) {
+      for (const { metatype } of module.controllers.values()) {
+        if (!metatype) continue;
+        const of = <T>(key: string, handler: object) => (Reflect.getMetadata(key, handler) ?? Reflect.getMetadata(key, metatype)) as T | undefined;
+        for (const name of Object.getOwnPropertyNames(metatype.prototype)) {
+          const handler = metatype.prototype[name] as object;
+          const method = Reflect.getMetadata(METHOD_METADATA, handler) as number | undefined;
+          const roles = method === undefined ? undefined : of<string[]>('aangan:roles', handler);
+          const members = roles?.filter((role) => role !== 'SUPER_ADMIN' && role !== 'STAFF') ?? [];
+          if (members.length === 0) continue;
+          const route = `${METHODS[method!] ?? method} ${[Reflect.getMetadata(PATH_METADATA, metatype), Reflect.getMetadata(PATH_METADATA, handler)].filter((x) => x && x !== '/').join('/')}`;
+          const mark = of<string>(FEATURE, handler);
+          if (mark === 'ALWAYS') always.push(route);
+          else if (mark === 'PANEL') part.push(route);
+          else if (mark && Object.hasOwn(FEATURES, mark)) {
+            if (!members.some((role) => FEATURES[mark as FeatureKey].roles.includes(role as FeatureRole))) wrong.push(route);
+          }
+          else loose.push(route);
+        }
+      }
+    }
+    expect(loose).toEqual([]);
+    expect(wrong).toEqual([]);
+    // Support, the news of his account and agreements that run: these stay also when a whole panel is off.
+    const AGREED = ['GET agreements', 'GET agreements/:id', 'GET agreements/:id/customers', 'GET agreements/:id/deals', 'GET agreements/line', 'GET agreements/numbers', ...['accept', 'counter', 'deals/:deal/got', 'end', 'mark', 'reject', 'withdraw'].map((x) => `POST agreements/:id/${x}`)];
+    expect(always.sort()).toEqual([...SUPPORT, ...NEWS, ...AGREED, 'GET builder/team/offers', 'POST builder/team/offers/:id/join'].sort());
+    // Home of each panel, and asking for a new agreement (which kinds: Phase 10.8).
+    const HOME = ['broker', 'builder', 'developer', 'vendor'].map((role) => `GET ${role}/dashboard`);
+    const ASK = ['GET agreements/:id/units', 'GET agreements/projects', 'GET agreements/properties', 'GET brokers', 'GET my-listings/:id/broker', 'GET my-listings/:id/brokers', 'POST agreements', 'POST agreements/:id/customers', 'POST agreements/:id/customers/:claim/give'];
+    expect(part.sort()).toEqual([...HOME, 'GET customer/home', 'GET customer/start', 'POST customer/answers', 'POST customer/mode', ...ASK].sort());
   });
 
   it('the team of a company (Phase 6.4): only the reviewed routes are open to Sales, and none that a builder himself could not use', () => {

@@ -1,4 +1,4 @@
-import type { ListKind, StaffRight, StaffScope } from '@aangan/validation';
+import type { FeatureKey, ListKind, SiteFeatureKey, StaffRight, StaffScope } from '@aangan/validation';
 import type { Names } from '../_property/property-types';
 import type { AccountRole, AccountStatus } from '../../../lib/panel-nav';
 import type { MemberRole } from './member-types';
@@ -19,10 +19,10 @@ export interface AuditPerson {
   fullName: string;
   role: AccountRole;
 }
-type FactKind = 'agreement' | 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff';
+type FactKind = 'agreement' | 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'rules';
 export interface AuditFact {
-  /** `limit_login`: one of the limits (watch.names). */
-  what: FactKind | `limit_${LimitName}`;
+  /** `limit_login`: one of the limits (watch.names); `feature_diary`: a switch (features.names). */
+  what: FactKind | `limit_${LimitName}` | `feature_${FeatureKey | SiteFeatureKey}`;
   role: string | null;
   from: string | null;
   to: string | null;

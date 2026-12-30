@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation';
 import { fill } from '../../../../i18n/config';
 import { MESSAGES } from '../../../../i18n/messages';
 import { getPreferences } from '../../../../lib/preferences.server';
-import { readBuilder, siteOrigin } from '../../../../lib/site.server';
+import { isClosed, readBuilder, siteOrigin } from '../../../../lib/site.server';
 import { BuilderScreen } from '../../_site/BuilderScreen';
+import { SiteClosed } from '../../_site/SiteClosed';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** The public page of one company (P2 Company, Web Profiles; Phase 6.1). */
 export default async function BuilderPage({ params }: Props) {
+  if (await isClosed('siteDirectory')) return <SiteClosed />;
   const { id } = await params;
   const builder = await readBuilder(id);
   if (builder === 'gone') notFound();
