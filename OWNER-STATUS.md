@@ -187,12 +187,12 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 ## Aage kya banega
 1. Part 10, 14 phase (aapki haan ke baad): phone par notification, login ki settings, nigrani, Master Control (feature ON / OFF, emergency), member par control, Aangan ki apni property, review ki jaanch, website ka content, branding, events, Excel / PDF, dashboard
 2. Part 11: payment, phir Part 12: launch ki taiyari
-3. Part 10 me (aapke kehne par joda): customer review me apne shabd likh sake, jab review jaanchne ka page bane (29/12/2026); translation ki company ka switch; Super Admin khud naya member jode (banane se pehle aapko samjhaunga)
+3. Part 10 me (aapke kehne par joda): customer review me apne shabd likh sake, jab review jaanchne ka page bane (29/12/2026); translation ki company ka switch; Super Admin khud naya member jode (aapki haan, 30/12/2026)
 4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
 5. **Launch par yaad se (aapka faisla, 28/12/2026): API ki list wala page LOCK karna hai** (https://aangans.duckdns.org:8443/api/v1/docs ). Test server par abhi khula hai, launch ke baad kisi ko nahi khulna chahiye. Claude Code khud karega aur kholkar jaanchega
 
 ## Aapko kya karna hai
-**Sabse pehle:** Part 10 shuru karne ke liye nayi chat me message bhejo (Part 9 poora ho gaya). Us message me ek jawab: Super Admin khud naya member jode, haan ya nahi (tareeka DECISIONS.md "Super Admin adds a member himself").
+**Sabse pehle:** Part 10 shuru karne ke liye nayi chat me message bhejo (Part 9 poora ho gaya). Super Admin khud naya member jode: aapki haan mil gayi (30/12/2026).
 
 **Abhi:** Aangan ab poora aapke Hostinger server par chalta hai (28/12/2026): https://aangans.duckdns.org:8443 . Vercel (sirf Aangan), Render aur Supabase aapne band kar diye (28/12/2026); kuch hafte sab theek chale to Render aur Supabase delete kar sakte ho. Baaki chhote kaam, jab time ho: Google aur Cloudflare me purana Vercel wala pata hatana; DuckDNS ka token badalna (badalne ke turant baad server ke Terminal me `aangan keys`). Friend ke product ko haath nahi lagta. Yeh plan 27/01/2027 tak hai; uske baad aapke apne server par wahi script chalegi, naye khaali database aur roz ke backup ke saath.
 

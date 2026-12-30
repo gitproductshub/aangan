@@ -563,7 +563,7 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - 10.4 Nigrani: shak wali baat par turant alert, limit ki settings, blocked IP, API kitni chali: line 22, 23, 30
 - 10.5 Master Control 1: koi bhi feature ya poora panel ON / OFF; sab / role / plan / ek member; chhupa, "Jald aa raha" ya lock: line 12, 13
 - 10.6 Master Control 2: tay samay par, history aur wapas, settings ki file, emergency switch, khatarnak kaam par kaaran + 2FA: line 14, 15, 17
-- 10.7 Member par poora control: uski nazar se dekhna, member / listing badalna, delete ki request, 30 din me wapas laana; naya member khud jodna (16a sirf owner ki haan ke baad): line 16, 16a, 24
+- 10.7 Member par poora control: uski nazar se dekhna, member / listing badalna, delete ki request, 30 din me wapas laana; naya member khud jodna (owner haan 30/12/2026): line 16, 16a, 24
 - 10.8 Broker ka private data dekhne ka switch (shuru se OFF); samjhaute ki settings: line 18, 19
 - 10.9 Aangan ki apni property: Saved, website / network / ek broker, wapas: line 20
 - 10.10 Fake / duplicate aur complaint ka baaki hissa, galat shabd ki list, review ki jaanch + customer ke apne shabd, support ki settings: line 1, 2, 3, 21
@@ -592,7 +592,7 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - [ ] 14. Schedule, history + rollback, settings export / import (P1 Master Control)
 - [ ] 15. Emergency: maintenance, read-only, signup band, listing band, Google login band; Phone OTP ON/OFF (P1 Master Control)
 - [ ] 16. View as user (banner); kisi bhi member / listing edit, approve, hide; soft delete + 30 din restore, duplicate me band hua account bhi (owner haan 23/12/2026) (P1 Master Control)
-- [ ] 16a. Super Admin khud naya member jode: role, naam, phone, email, shehar (owner 23/12/2026; PDF me nahi tha, owner ne jodha). Banane se PEHLE owner ko poora tareeka samjhao aur uski haan lo (DECISIONS.md)
+- [ ] 16a. Super Admin khud naya member jode: role, naam, phone, email, shehar (owner 23/12/2026; PDF me nahi tha, owner ne jodha). Tareeka samjhaya, owner haan 30/12/2026 (DECISIONS.md)
 - [ ] 17. Khatarnak kaam par confirm + wajah + dobara 2FA (P1 Master Control, V5-24)
 - [ ] 18. "Broker Private Data dekhna" switch (shuru se OFF; broker chunna; kaaran + 2FA + audit) (V3-10)
 - [ ] 19. Samjhauta record page (search, filter, timeline, PDF), settings (jawab ki avadhi, Aangan line 3 bhasha), har type ON/OFF (V4-6) (3.10a: record page, search, timeline, print / PDF bana, owner OK 25/12/2026; settings, ON/OFF BAAKI)
