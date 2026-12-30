@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 10.3 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 10.4 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -76,6 +76,7 @@ Aakhri update: 30/12/2026 (Phase 10.3 tak; Part 1 poora, Super Admin ka shuru ka
 | Notification: phone par khabar (app band ho tab bhi), ghanti me saari khabrein, kaunsi khabar chahiye | 🟡 Ban gaya, aapka test baaki |
 | Saari khabrein har role ki, aur Super Admin se har khabar ka on / off | 🟡 Ban gaya, aapka test baaki |
 | Login aur OTP ki settings: tareeka, email, Remember me, captcha, translation | 🟡 Ban gaya, aapka test baaki |
+| Nigrani: alert, seemayein, band kiye connection, istemaal | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2270,7 +2271,23 @@ Staff ke menu me ab **"Listings"** hai (jis role me listing ka koi haq ho). Har 
 
 **Kaise check karein:** Remember me > 15 days > kaaran > Save > code. Line par "15 days" dikhe. Settings > "Who changed what" me woh badlav kaaran ke saath dikhe. Phir Reset to default.
 
-## 91. Aage kya banega
+## 91. Nigrani, alert aur seemayein (Super Admin)
+
+**Kahan:** Super Admin > Settings > **Watch and limits** (Aangan control me). Upar 4 tab.
+
+1. **Alerts:** jab kuch ajeeb ho. Phone par bhi turant khabar aati hai; khabar dabao to wahi alert khulta hai. 4 tarah ke:
+   ek jagah se bahut login koshish; ek jagah se bahut zyada maang; ek member ne bahut data khola; koi service (email, captcha, map, photo, translation, Google login) kaam nahi kar rahi.
+   Ek hi baat 6 ghante me baar baar nahi aati, woh usi alert me jud jaati hai. Kholte hi "Seen" ho jaata hai. 90 din baad khud mit jaata hai.
+2. **Limits:** ek minute me kitna chalega: login, code bhejna, code daalna, search, ek member, ek connection. Aur alert kab aaye. Line dabao, number badlo, kaaran, authenticator code. Roz ki property aur enquiry ki seema wahin se **Listings** ki settings me khulti hai.
+3. **Blocked:** kisi internet connection ko band karna: 1 din, 7 din, 30 din ya jab tak aap na kholo. Uspar koi Aangan nahi chala sakta; unhe ek saaf page dikhta hai. **Dhyaan:** Jio / Airtel me ek connection kai logon ka ho sakta hai, isliye pehle 1 din hi rakho.
+   Apna connection aap band nahi kar sakte, aur aap (Super Admin) band connection se bhi hamesha login kar sakte ho.
+4. **Use:** kaun kitna Aangan chalata hai aur kaunsa hissa sabse zyada chalta hai: aaj, 7 din, 30 din. Kitni baar, kitni baar mana hua, kitna data, kitni tezi. Kya likha ya padha, yeh kabhi nahi likha jaata.
+
+**Reset to default:** Limits ke neeche ek button, saari seemayein shuru jaisi.
+
+**Kaise check karein:** Limits > Searches > 700 > kaaran > Save > code. Line par 700 dikhe. Reset to default se wapas 600. "Who changed what" me dono dikhen.
+
+## 92. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

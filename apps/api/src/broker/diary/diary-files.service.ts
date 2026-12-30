@@ -2,6 +2,7 @@ import type { Readable } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { DIARY, FILE_RULES } from '@aangan/validation';
+import { alertSuperAdmin } from '../../monitoring/alerts.js';
 import { actorOf } from '../../admin/members.service.js';
 import type { AuthMember } from '../../auth/auth.service.js';
 import { decryptFile, timeId } from '../../common/crypto.js';
@@ -82,7 +83,7 @@ export class DiaryFilesService {
     const parts = await this.parts(kind, file);
     try {
       await storeSealed(storage, this.config.hashSecret, id, parts).catch((error: unknown) => {
-        this.logger.error(`SUPER ADMIN ALERT: a file could not be stored: ${error instanceof Error ? error.message : 'unknown error'}`);
+        alertSuperAdmin(this.logger, `a file could not be stored: ${error instanceof Error ? error.message : 'unknown error'}`, { kind: 'COMPANY', company: 'storage' });
         throw refuse('FILES_OFF', HttpStatus.SERVICE_UNAVAILABLE);
       });
       await this.database.run(actorOf(member), async (db) => {

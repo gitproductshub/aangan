@@ -224,6 +224,10 @@ export type AuditAction =
   | 'security.two_factor_roles.change'
   | 'security.device_limits.change'
   | 'news.kinds.change'
+  // Limits and blocked internet connections (Phase 10.4).
+  | 'limits.change'
+  | 'connection.block'
+  | 'connection.open'
   | 'demo.config.change'
   /** A new version of the Terms / Privacy is live (Phase 2.2a). */
   | 'policy.publish'

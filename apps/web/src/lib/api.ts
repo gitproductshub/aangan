@@ -14,6 +14,13 @@ export function isRefusal(data: unknown): data is { refused: true; statusCode: n
   return typeof data === 'object' && data !== null && (data as { refused?: unknown }).refused === true;
 }
 
+/** Super Admin blocked this internet connection (Phase 10.4): one plain page instead of errors everywhere. Only /login stays, for himself. */
+const STOPPED = '/stopped';
+function stopped(): void {
+  const { pathname } = window.location;
+  if (pathname !== STOPPED && !pathname.startsWith('/login')) window.location.replace(STOPPED);
+}
+
 /** The login is another one now: locked after 30 minutes, or the test session or the look is over. AppGate asks who it is. */
 const LOGIN_CHANGED = new Set(['LOCKED', 'TEST_OVER', 'LOOK_OVER']);
 /** Staff look at the screens of a member and tapped something that changes: nothing was done (Phase 9.6). */
@@ -23,6 +30,7 @@ function refused<T>(status: number, error: { code?: string }, change = false): A
     if (change) window.dispatchEvent(new Event(LOOK_ONLY_EVENT));
     return { ok: false, status, error };
   }
+  if (error.code === 'IP_BLOCKED') stopped();
   noteError(status, error);
   if (error.code && LOGIN_CHANGED.has(error.code)) window.dispatchEvent(new Event('aangan:profile'));
   return { ok: false, status, error };

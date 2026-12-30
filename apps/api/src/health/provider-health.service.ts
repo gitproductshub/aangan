@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { alertSuperAdmin } from '../monitoring/alerts.js';
 import { GOOGLE_OAUTH } from '../auth/auth.controller.js';
 import type { GoogleOAuth } from '../auth/google-oauth.js';
 import { CaptchaService } from '../captcha/captcha.service.js';
@@ -30,7 +31,7 @@ const AGAIN = 5 * 60 * 1000;
 
 /**
  * Owner rule (16 Dec): every hour the server checks the active captcha and email provider (and Google login) with our keys (the same
- * check as at start). A failure is an alert for Super Admin: in the log now, a real notification in Part 10.
+ * check as at start). A failure is an alert for Super Admin.
  */
 @Injectable()
 export class ProviderHealthService implements OnModuleDestroy {
@@ -81,7 +82,7 @@ export class ProviderHealthService implements OnModuleDestroy {
     ]);
     this.last = { captcha, email, google, translation, storage, map };
     for (const [name, state] of Object.entries(this.last)) {
-      if (state === 'fail') this.logger.error(`SUPER ADMIN ALERT: ${name} provider check failed (key refused or not reachable)`);
+      if (state === 'fail') alertSuperAdmin(this.logger, `${name} provider check failed (key refused or not reachable)`, { kind: 'COMPANY', company: name });
     }
     return this.last;
   }

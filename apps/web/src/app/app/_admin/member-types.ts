@@ -206,6 +206,14 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.brokerProfile.photoFail;
     case 'COMPANY_NO_ANSWER':
       return m.loginSet.errAnswer;
+    case 'IP_INVALID':
+      return m.watch.errAddress;
+    case 'IP_OWN':
+      return m.watch.errOwn;
+    case 'IP_ALREADY':
+      return m.watch.errAlready;
+    case 'LIMIT_INVALID':
+      return m.watch.errLimit;
     case 'SMS_NOT_READY':
       return m.loginSet.errSms;
     case 'REMEMBER_DAYS_INVALID':

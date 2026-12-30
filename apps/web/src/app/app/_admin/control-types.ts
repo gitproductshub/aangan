@@ -2,6 +2,7 @@ import type { ListKind, StaffRight, StaffScope } from '@aangan/validation';
 import type { Names } from '../_property/property-types';
 import type { AccountRole, AccountStatus } from '../../../lib/panel-nav';
 import type { MemberRole } from './member-types';
+import type { LimitName } from './watch-types';
 
 /** Answers of apps/api/src/admin/control.controller.ts. */
 export interface SecuritySettings {
@@ -20,7 +21,8 @@ export interface AuditPerson {
 }
 type FactKind = 'agreement' | 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff';
 export interface AuditFact {
-  what: FactKind;
+  /** `limit_login`: one of the limits (watch.names). */
+  what: FactKind | `limit_${LimitName}`;
   role: string | null;
   from: string | null;
   to: string | null;

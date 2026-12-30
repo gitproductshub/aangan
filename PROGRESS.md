@@ -13,7 +13,7 @@ Overall: 75.9% done (30/12/2026)
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
 | 9 | Support / Staff panel | 6% | 100% | `[##########]` | 9.1 se 9.11 sab bane, owner OK 30/12/2026 |
-| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | 10.1 se 10.3 bane, owner ka test baaki; 10.4 se 10.14 baaki |
+| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | 10.1 se 10.4 bane, owner ka test baaki; 10.5 se 10.14 baaki |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
 
@@ -560,7 +560,7 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - 10.1 (bana, owner ka test baaki) Phone par notification: app band ho tab bhi, member ki bhasha me, tap par sahi page; Notification Center aur "kaunsi khabar chahiye": line 26, 28
 - 10.2 (bana, owner ka test baaki) Saari khabrein jodna, har role ki apni (listing, 15 din check, lead, yaad, samjhauta, demo 2 din + 1 din, ticket, complaint, naya member); har type ON / OFF: line 27, 29
 - 10.3 (bana, owner ka test baaki) Login ki settings: Phone OTP, captcha, email aur translation ki company, Remember me ke din: line 25, 25a, 25b, 25c, 25d
-- 10.4 Nigrani: shak wali baat par turant alert, limit ki settings, blocked IP, API kitni chali: line 22, 23, 30
+- 10.4 (bana, owner ka test baaki) Nigrani: shak wali baat par turant alert, limit ki settings, blocked IP, API kitni chali: line 22, 23, 30
 - 10.5 Master Control 1: koi bhi feature ya poora panel ON / OFF; sab / role / plan / ek member; chhupa, "Jald aa raha" ya lock: line 12, 13
 - 10.6 Master Control 2: tay samay par, history aur wapas, settings ki file, emergency switch, khatarnak kaam par kaaran + 2FA: line 14, 15, 17
 - 10.7 Member par poora control: uski nazar se dekhna, member / listing badalna, delete ki request, 30 din me wapas laana; naya member khud jodna (owner haan 30/12/2026): line 16, 16a, 24
@@ -598,8 +598,8 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - [ ] 19. Samjhauta record page (search, filter, timeline, PDF), settings (jawab ki avadhi, Aangan line 3 bhasha), har type ON/OFF (V4-6) (3.10a: record page, search, timeline, print / PDF bana, owner OK 25/12/2026; settings, ON/OFF BAAKI)
 - [ ] 20. Aangan ki apni property: Saved (draft), publish / network / ek broker, bulk, unpublish (V4-9)
 - [ ] 21. Support settings: categories, priority, SLA, samay, numbers, ready replies, staff limits, escalation (P1 Support settings) (ready replies, help ke sawaal, notice aur support ki report 9.10 se `/app/settings/help` aur `/app/reports` par hain; Super Admin ko sirf menu ki line chahiye)
-- [ ] 22. Rate limit settings + blocked IP (P1 Security)
-- [ ] 23. API Usage Monitor (P1 Security)
+- [ ] 22. Rate limit settings + blocked IP (P1 Security) (10.4: bana (Watch and limits > Limits, Blocked); listing aur enquiry ki roz ki seema Listings ki settings me; tests pass, owner ka test baaki)
+- [ ] 23. API Usage Monitor (P1 Security) (10.4: bana (Watch and limits > Use): kaun, kab, kaunsi API, kitni baar; tests pass, owner ka test baaki)
 - [ ] 24. Account delete requests ki list aur action (V3-2)
 - [ ] 25. Settings > Login aur OTP: Phone OTP ON/OFF, provider, keys (encrypted), DLT ID, "Test OTP bhejo" (V5-20) (10.3: bana jitna abhi ho sakta hai: Phone / Dono ka chunav band hai aur kaaran likha hai (SMS company nahi); DLT aur Test OTP company judne par; tests pass, owner ka test baaki)
 - [ ] 25a. Master Control > Security > "Captcha provider" (Turnstile / Google reCAPTCHA / Off) screen, 2FA confirm + change log, sirf locked components (V5-25) (1.4: backend switch + change log + database niyam bane; screen Super Admin login + 2FA (1.10) ke baad) (10.3: screen bani, doosri company chunne se pehle box ek baar hal karna zaroori; tests pass, owner ka test baaki)
@@ -612,7 +612,7 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - [ ] 27. Sab events wire: listing, expiry, 15 din check, lead, reminders, agreement, demo 2 din + 1 din, plan expiry, ticket, complaint (role-wise list) (V4-11) (10.2: bana: har role ko sirf uske kaam ki khabar, 62 prakaar; tests pass, owner ka test baaki. Plan / payment ki khabar Part 11 ke saath)
 - [ ] 28. Notification Center (history) + user preferences (account / agreement band nahi) (Common p3, V4-11) (10.1: bana: Notification Center + pasand, account aur agreement band nahi hote; tests pass, owner ka test baaki)
 - [ ] 29. Master Control se har notification type ON / OFF; background queue (V4-11) (10.2: bana: Aangan control > Notifications, har prakaar ON / OFF, kaaran + code, record, wapas default; tests pass, owner ka test baaki)
-- [ ] 30. Alerts: ek IP se zyada login try, achanak zyada download -> Super Admin ko turant (V5-24 "Nigrani")
+- [ ] 30. Alerts: ek IP se zyada login try, achanak zyada download -> Super Admin ko turant (V5-24 "Nigrani") (10.4: bana (Watch and limits > Alerts + phone par khabar); tests pass, owner ka test baaki)
 - [ ] 34. Super Admin dashboard ke baaki card: leads, income, plans, complaints, tickets (is Part ka aakhri phase; owner rule 22/12/2026)
 
 ---

@@ -149,6 +149,8 @@ interface RateLimits {
   otpSend: number;
   /** POST /otp/email/verify, per IP (plus 5 wrong codes = 15 minutes locked). */
   otpVerify: number;
+  /** Looking for a property, a person or a project, on the website and in the panels, per IP and list. */
+  search: number;
 }
 
 const RATE_LIMIT_ENV: Record<keyof RateLimits, [string, number]> = {
@@ -157,6 +159,7 @@ const RATE_LIMIT_ENV: Record<keyof RateLimits, [string, number]> = {
   login: ['RATE_LIMIT_LOGIN', 600],
   otpSend: ['RATE_LIMIT_OTP_SEND', 300],
   otpVerify: ['RATE_LIMIT_OTP_VERIFY', 600],
+  search: ['RATE_LIMIT_SEARCH', 600],
 };
 
 function loadRateLimits(env: NodeJS.ProcessEnv): RateLimits {

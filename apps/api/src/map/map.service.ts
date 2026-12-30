@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { alertSuperAdmin } from '../monitoring/alerts.js';
 import { DatabaseService } from '../database/database.service.js';
 import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
 import { MAP_ADAPTERS, MAP_PROVIDERS, type MapAdapter, type MapAsk, MapError, type MapLook, type MapPicture, type MapPlace, type MapProblem, type MapProviderId } from './map.types.js';
@@ -136,7 +137,7 @@ export class MapService {
     const key = `${id}|${problem}`;
     if ((this.alerted.get(key) ?? 0) > now) return;
     this.alerted.set(key, now + ALERT_EVERY_MS);
-    this.logger.error(`SUPER ADMIN ALERT: map "${id}" has a problem (${problem}: ${reason}); the free map takes over`);
+    alertSuperAdmin(this.logger, `map "${id}" has a problem (${problem}: ${reason}); the free map takes over`, { kind: 'COMPANY', company: 'map' });
   }
 
   private adapter(id: MapProviderId): MapAdapter {

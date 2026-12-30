@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { alertSuperAdmin } from '../monitoring/alerts.js';
 import { DatabaseService } from '../database/database.service.js';
 import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
 import { toHtml, toText } from './markup.js';
@@ -61,7 +62,7 @@ export class TranslationService {
     if (!adapter) throw new TranslationError('TRANSLATE_OFF');
     const html = texts.map(toHtml);
     if (!(await this.reserve(html.join('').length * targets.length))) {
-      this.logger.error('SUPER ADMIN ALERT: the free translation amount of this month is used up');
+      alertSuperAdmin(this.logger, 'the free translation amount of this month is used up', { kind: 'COMPANY', company: 'translation_used_up' });
       throw new TranslationError('TRANSLATE_LIMIT');
     }
     try {

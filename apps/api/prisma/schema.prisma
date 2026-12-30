@@ -188,6 +188,9 @@ model User {
   news            News[]
   newsDevices     NewsDevice[]
   newsChoice      NewsChoice?
+  alerts          Alert[]
+  blockedIps      BlockedIp[]
+  apiUse          ApiUse[]
 
   @@index([role, status])
   @@index([role, id])
@@ -2538,4 +2541,60 @@ model NewsChoice {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("news_choices")
+}
+
+/// Something that needs a look of Super Admin (V5-24; Phase 10.4). Written only by app_raise_alert; what repeats within 6 hours is the same one.
+model Alert {
+  id        String    @id @default(dbgenerated("app_uuid7()")) @db.Uuid
+  /// LOGIN, TRAFFIC, DATA or COMPANY.
+  kind      String
+  ip        String?
+  userId    String?   @map("user_id") @db.Uuid
+  company   String?
+  number    Int?
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastAt    DateTime  @default(now()) @map("last_at") @db.Timestamptz(3)
+  seenAt    DateTime? @map("seen_at") @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([lastAt])
+  @@index([userId])
+  @@map("alerts")
+}
+
+/// An internet connection that may not use Aangan (P1 Security; Phase 10.4).
+model BlockedIp {
+  id        String    @id @default(dbgenerated("app_uuid7()")) @db.Uuid
+  net       String
+  reason    String
+  /// null = until Super Admin opens it.
+  until     DateTime? @db.Timestamptz(3)
+  byId      String?   @map("by_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  openedAt  DateTime? @map("opened_at") @db.Timestamptz(3)
+
+  by User? @relation(fields: [byId], references: [id], onDelete: SetNull)
+
+  @@index([byId])
+  @@map("blocked_ips")
+}
+
+/// Who used which route how often on a day (API Usage Monitor; Phase 10.4). userId null = visitors without a login.
+model ApiUse {
+  id      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  day     DateTime @db.Date
+  userId  String?  @map("user_id") @db.Uuid
+  route   String
+  count   Int
+  refused Int      @default(0)
+  ms      BigInt   @default(0)
+  bytes   BigInt   @default(0)
+  lastAt  DateTime @map("last_at") @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([day, userId, route])
+  @@index([userId, day])
+  @@map("api_use")
 }

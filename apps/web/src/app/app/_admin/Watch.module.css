@@ -1,0 +1,106 @@
+/* Aangan control > Watch and limits (Phase 10.4). Only design tokens. */
+.all {
+  min-height: 38px;
+  padding: 0 var(--space-6);
+  border: 0;
+  background: none;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+  color: var(--primary);
+}
+.words {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.link {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-14);
+  background: var(--brand);
+  color: var(--onBrand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.link:hover {
+  color: var(--onBrand);
+}
+.own {
+  margin: var(--space-12) var(--space-4) 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.why {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.choose {
+  display: flex;
+  gap: var(--space-10);
+}
+.chooseLow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+.foot {
+  margin: 0;
+  padding: var(--space-14) var(--space-18);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.route {
+  display: block;
+  font-family: inherit;
+  font-size: var(--text-11);
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.title {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-4) var(--space-12);
+  font-size: var(--text-13);
+}
+.barName {
+  font-weight: var(--weight-bold);
+}
+.bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+}
+.days {
+  margin: 0;
+}

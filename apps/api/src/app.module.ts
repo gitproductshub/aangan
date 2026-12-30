@@ -37,6 +37,7 @@ import { LiveEventsModule } from './live/live-events.js';
 import { LiveModule } from './live/live.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { MapModule } from './map/map.module.js';
+import { WatchModule } from './watch/watch.module.js';
 import { TranslationModule } from './translation/translation.module.js';
 
 @Module({})
@@ -79,6 +80,7 @@ export class AppModule {
         NewsModule,
         LiveModule,
         TranslationModule,
+        WatchModule,
       ],
       controllers: [HealthController, SupportController, AppController],
       providers: [
