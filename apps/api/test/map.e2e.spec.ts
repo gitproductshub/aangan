@@ -31,7 +31,7 @@ describe('Map (e2e)', () => {
     return config;
   };
   const get = (path: string, who?: Person) => request(app.getHttpServer()).get(path.startsWith('/') ? path : `/api/v1/${path}`).set('Cookie', who?.cookies[0] ?? '');
-  const choose = (provider: string, who = admin) => request(app.getHttpServer()).post('/api/v1/admin/map').set('Cookie', who.cookies[0] ?? '').set('Idempotency-Key', randomUUID()).send({ provider });
+  const choose = (provider: string, who = admin) => request(app.getHttpServer()).post('/api/v1/admin/map').set('Cookie', who.cookies[0] ?? '').set('Idempotency-Key', randomUUID()).send({ provider, reason: 'Maps of another company' });
   const search = async (q: string, more = '') => (await get(`map/search?q=${encodeURIComponent(q)}&${HERE}${more}`, customer).expect(200)).body;
   const look = async () => (await get('map/look', customer).expect(200)).body;
   const picture = (tiles: string) => tiles.replace('{z}', '12').replace('{x}', '2849').replace('{y}', '1797');

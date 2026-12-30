@@ -10,7 +10,7 @@ import { encryptText } from '../src/common/crypto.js';
 import { DatabaseService } from '../src/database/database.service.js';
 import { LiveEvents } from '../src/live/live-events.js';
 import { today } from '../src/listings/per-day.service.js';
-import { memberWithSessions } from './session-helpers.js';
+import { memberWithSessions, withWhy } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
 type Person = Awaited<ReturnType<typeof memberWithSessions>>;
@@ -29,7 +29,7 @@ describe('Enquiries (e2e)', () => {
   const other = (n: number) => `+9198250${String(n).padStart(5, '0')}`;
 
   const get = (path: string, who: Person) => request(app.getHttpServer()).get(`/api/v1/${path}`).set('Cookie', who.cookies[0] ?? '');
-  const post = (path: string, who: Person, body: object = {}) => request(app.getHttpServer()).post(`/api/v1/${path}`).set('Cookie', who.cookies[0] ?? '').set('Idempotency-Key', randomUUID()).send(body);
+  const post = (path: string, who: Person, body: object = {}) => request(app.getHttpServer()).post(`/api/v1/${path}`).set('Cookie', who.cookies[0] ?? '').set('Idempotency-Key', randomUUID()).send(withWhy(path, body));
   const make = async (name: string, phone: string | null = null, role = 'CUSTOMER') => {
     const person = await memberWithSessions(db, secret, { role, name });
     if (phone) await db.query('UPDATE users SET phone_encrypted = $2 WHERE id = $1', [person.id, encryptText(secret, 'phone', phone)]);

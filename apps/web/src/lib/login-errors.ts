@@ -19,6 +19,8 @@ export function loginErrorText(m: Messages, result: Extract<ApiResult<unknown>, 
       return m.lock.invalid;
     case 'LOGIN_METHOD_OFF':
       return m.login.methodOff;
+    case 'GOOGLE_OFF':
+      return m.common.closedNow.GOOGLE_OFF;
     case 'GOOGLE_CANCELLED':
       return m.login.googleCancelled;
     case 'GOOGLE_FAILED':

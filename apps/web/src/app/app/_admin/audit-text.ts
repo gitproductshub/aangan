@@ -1,4 +1,5 @@
 import type { Messages } from '../../../i18n/messages';
+import { dayDate } from '../../../lib/date';
 import { rupees } from '../../../lib/money';
 import type { AuditFact, AuditRow } from './control-types';
 import { days as daysText } from './member-types';
@@ -16,6 +17,9 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
   switch (fact.what) {
     case 'state':
       return (m.admin.state as Record<string, string>)[value] ?? value;
+    case 'from':
+    case 'until':
+      return dayDate(value);
     case 'days':
     case 'demoDays':
     case 'loginDays':
@@ -60,17 +64,21 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
     case 'rightOff':
       return (m.staff.rights as Record<string, string>)[value] ?? value;
     default:
+      if (fact.what.startsWith('stop_')) return value === 'true' ? m.emergency.running : m.emergency.off;
       return fact.what.startsWith('feature_') ? (value === 'ON' ? m.switches.on : ((m.switches.looks as Record<string, string>)[value] ?? value)) : value;
   }
 }
 
 /** "Broker · Demo days: 7 days → 10 days". */
-function factText(m: Messages, fact: AuditFact, locale: string): string {
+export function factText(m: Messages, fact: AuditFact, locale: string): string {
   const role = fact.role ? (m.panel.role as Record<string, string>)[fact.role] : undefined;
   const values = [fact.from, fact.to].filter((v) => v !== null).map((v) => valueText(m, fact, v, locale));
-  const name = fact.what.startsWith('feature_') ? (m.switches.names as Record<string, string>)[fact.what.slice(8)] : fact.what.startsWith('limit_') ? (m.watch.names as Record<string, string>)[fact.what.slice(6)] : m.activity.fact[fact.what as keyof typeof m.activity.fact];
+  const name = fact.what.startsWith('feature_') ? (m.switches.names as Record<string, string>)[fact.what.slice(8)] : fact.what.startsWith('stop_') ? (m.emergency.names as Record<string, string>)[fact.what.slice(5)] : fact.what.startsWith('limit_') ? (m.watch.names as Record<string, string>)[fact.what.slice(6)] : m.activity.fact[fact.what as keyof typeof m.activity.fact];
   return `${[role, name].filter(Boolean).join(' · ')}: ${values.join(' → ')}`;
 }
+
+/** What would happen when this entry is taken back, for the question before it. */
+export const backLines = (m: Messages, facts: AuditFact[], locale: string): string[] => facts.flatMap((f) => (f.what === 'newsOn' || f.what === 'newsOff' ? [factText(m, { ...f, what: f.what === 'newsOn' ? 'newsOff' : 'newsOn' }, locale)] : f.from === null ? [] : [factText(m, { ...f, from: f.to, to: f.from }, locale)]));
 
 /** The lines of one entry that the short view leaves out. */
 export function detailLines(m: Messages, row: AuditRow, locale: string): string[] {

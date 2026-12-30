@@ -1169,6 +1169,57 @@ test('Aangan control: routes 401; map, notifications, login, watch, features; 3 
   expect(w.errors).toEqual([]);
 });
 
+// Phase 10.6: emergency switches, the settings as a file, "Put it back"; closed for everybody, only looking. The switches are never turned here.
+test('Aangan control 2: routes 401; emergency, settings file, put back; closed for a while; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['admin/emergency', 'admin/settings-file']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['admin/emergency', 'admin/emergency/reset', `admin/audit/${ID}/back`, 'admin/settings-file', 'admin/settings-file/check']) {
+    expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/admin/emergency', { stopped: { readOnly: day(0) } });
+  const by = { id: ID, fullName: 'Kiran Vyas', role: 'SUPER_ADMIN' };
+  const changed = { action: 'emergency.change', facts: [{ what: 'stop_readOnly', role: null, from: 'false', to: 'true' }] };
+  await give('/admin/audit?*', { items: [{ id: ID, at: day(0), by, on: null, reason: 'We move the server', ...changed, back: true }], total: 1 });
+  await give('/admin/settings-file/check', [changed, { action: 'demo.setting.change', facts: [{ what: 'demoDays', role: 'BROKER', from: '7', to: '14' }] }]);
+  const main = page.getByRole('main');
+  const card = page.getByRole('dialog');
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${lang}-${theme}`;
+      const shot = async (name: string) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${at} ${name}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`control2-${info.project.name}-${at}-${name}.png`) });
+      };
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await page.goto('/app/settings/emergency');
+      const line = main.locator('li button, tbody button');
+      await line.first().click();
+      await expect(card.getByRole('textbox')).toBeVisible();
+      await shot('emergency');
+      await page.keyboard.press('Escape');
+      await page.goto('/app/settings/file');
+      await main.locator('input[type=file]').setInputFiles({ name: 'settings.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ aangan: 'settings', version: 1, at: day(1), settings: {}, features: [] })) });
+      await expect(main.locator('li')).toHaveCount(2);
+      await shot('file');
+      await page.goto('/app/settings/activity?of=settings');
+      if (info.project.name !== 'desktop') await main.locator('button[aria-expanded]').last().click();
+      await main.getByRole('button', { name: /.: ./ }).last().click();
+      await expect(card.getByRole('textbox')).toBeVisible();
+      await shot('back');
+      await page.keyboard.press('Escape');
+      await page.goto('/stopped?why=care');
+      await shot('closed');
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 3.5: on rent, farm land, godown and industrial land.
 const ON_RENT = { ...LISTED('LIVE'), purpose: 'RENT', price: 12_500, deposit: 30_000, tenants: ['FAMILY', 'COMPANY'], furnishing: 'SEMI', ask: true, hiddenFrom: day(2), ownership: null };
 const FARM = { ...PROPERTY, form: 'FARM', typeId: '01992000-0000-7000-8000-000000000106', type: NAMED('Farm', 'खेत', 'ખેતર'), size: 5.5, unit: 'VIGHA', price: 6_000_000, bhk: null, amenities: [], water: ['BOREWELL', 'CANAL'], road: true, survey: '142/2' };

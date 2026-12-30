@@ -12,6 +12,19 @@ export type Limits = Record<LimitName, number>;
 export const LEAST: Limits = { login: 30, otpSend: 10, otpVerify: 30, search: 60, perAccount: 120, perIp: 600, tries: 10, megabytes: 5 };
 export const MOST = 100_000;
 
+/** The emergency switches of Super Admin (P1 Master Control; Phase 10.6). Each is over the moment he switches it back. */
+export const EMERGENCIES = ['maintenance', 'readOnly', 'signup', 'listing', 'google'] as const;
+export type EmergencyName = (typeof EMERGENCIES)[number];
+/** Only what is stopped now, with the time since when. */
+export type Stopped = Partial<Record<EmergencyName, string>>;
+const stopped = (stored: unknown): Stopped | null => {
+  if (typeof stored !== 'object' || stored === null) return null;
+  return Object.fromEntries(EMERGENCIES.flatMap((name) => {
+    const since = (stored as Record<string, unknown>)[name];
+    return typeof since === 'string' && !Number.isNaN(Date.parse(since)) ? [[name, since]] : [];
+  }));
+};
+
 const SYSTEM: DbActor = { kind: 'system', reason: 'limits and blocked connections' };
 const EVERY_MS = 15_000;
 const ADMIN_MS = 60_000;
@@ -31,7 +44,9 @@ const known = (stored: unknown): Partial<Limits> | null => {
 export class GateService implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger('Gate');
   private readonly setting: SuperAdminSetting<Partial<Limits>>;
+  private readonly emergency: SuperAdminSetting<Stopped>;
   private chosen: Partial<Limits> = {};
+  private stops: Stopped = {};
   private blocked = new Map<string, Date | null>();
   /** Logins of a Super Admin seen a moment ago (hash of the token). */
   private readonly admins = new Map<string, { yes: boolean; until: number }>();
@@ -43,6 +58,7 @@ export class GateService implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly database: DatabaseService,
   ) {
     this.setting = new SuperAdminSetting(database, 'limits', known, 'limits.change');
+    this.emergency = new SuperAdminSetting(database, 'emergency', stopped, 'emergency.change');
   }
 
   onApplicationBootstrap(): void {
@@ -62,6 +78,7 @@ export class GateService implements OnApplicationBootstrap, OnModuleDestroy {
 
   async refresh(): Promise<void> {
     this.chosen = (await this.setting.read()) ?? {};
+    this.stops = (await this.emergency.read()) ?? {};
     const rows = await this.database.run(SYSTEM, (db) => db.blockedIp.findMany({ where: { openedAt: null, OR: [{ until: null }, { until: { gt: new Date() } }] }, select: { net: true, until: true } }));
     this.blocked = new Map(rows.map((r) => [r.net, r.until]));
   }
@@ -79,6 +96,15 @@ export class GateService implements OnApplicationBootstrap, OnModuleDestroy {
   async change(by: SuperAdminChange, next: Limits): Promise<void> {
     await this.setting.change(by, next, this.limits());
     this.chosen = next;
+  }
+
+  stopped(): Stopped {
+    return this.stops;
+  }
+
+  async stop(by: SuperAdminChange, next: Stopped): Promise<void> {
+    await this.emergency.change(by, next, this.stops);
+    this.stops = next;
   }
 
   isBlocked(net: string | null): boolean {

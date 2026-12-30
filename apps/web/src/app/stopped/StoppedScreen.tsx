@@ -9,7 +9,7 @@ import { ContactActions } from '../app/ContactActions';
 import styles from '../lock/Lock.module.css';
 
 /** What it means, whom to ask, and one more try. */
-export function StoppedScreen() {
+export function StoppedScreen({ care }: { care: boolean }) {
   const { messages } = usePreferences();
   const t = messages.stopped;
   return (
@@ -23,8 +23,8 @@ export function StoppedScreen() {
       </header>
       <main className={styles.main}>
         <div className={styles.card}>
-          <h1 className={styles.title}>{t.title}</h1>
-          <p className={styles.sub}>{t.sub}</p>
+          <h1 className={styles.title}>{care ? t.soon[0] : t.title}</h1>
+          <p className={styles.sub}>{care ? t.soon[1] : t.sub}</p>
           <ContactActions />
           <Link href="/" prefetch={false} className={styles.back}>
             {t.again}

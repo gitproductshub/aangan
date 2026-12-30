@@ -156,9 +156,10 @@ describe('Aangan control > Map', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     const card = screen.getByRole('dialog', { name: 'Change the map provider?' });
     expect(card.textContent).toContain('Free map → Ola Maps');
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'As it was' } });
     fireEvent.click([...card.querySelectorAll('button')].find((b) => b.textContent === 'Save')!);
     await wait(0);
-    expect(sent).toEqual([{ provider: 'ola' }]);
+    expect(sent).toEqual([{ provider: 'ola', reason: 'As it was' }]);
   });
   it('the chosen company does not answer: said, and the way back to default is there', async () => {
     await show({ provider: 'ola', inUse: 'free', available: ['ola', 'free'], defaults: { provider: 'free' } });

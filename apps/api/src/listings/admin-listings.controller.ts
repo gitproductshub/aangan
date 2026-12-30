@@ -111,12 +111,12 @@ class OwnerBody extends ReasonBody {
   @IsUUID()
   memberId!: string;
 }
-class FreeBody {
+class FreeBody extends ReasonBody {
   @IsFreeListings()
   free!: number;
 }
 
-class PerDayBody {
+class PerDayBody extends ReasonBody {
   @IsIn(['listings', 'enquiries'])
   what!: Daily;
 
@@ -124,7 +124,7 @@ class PerDayBody {
   most!: number;
 }
 
-class VideoBody {
+class VideoBody extends ReasonBody {
   @IsVideoMinutes()
   minutes!: number;
 }
@@ -165,22 +165,22 @@ export class AdminListingsController {
   @Post('settings')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
-  async change(@CurrentMember() admin: AuthMember, @Body() { free }: FreeBody): Promise<void> {
-    await this.free.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin) }, free);
+  async change(@CurrentMember() admin: AuthMember, @Body() { free, reason }: FreeBody): Promise<void> {
+    await this.free.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin), reason }, free);
   }
 
   @Post('settings/video')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
-  async changeVideo(@CurrentMember() admin: AuthMember, @Body() { minutes }: VideoBody): Promise<void> {
-    await this.video.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin) }, minutes);
+  async changeVideo(@CurrentMember() admin: AuthMember, @Body() { minutes, reason }: VideoBody): Promise<void> {
+    await this.video.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin), reason }, minutes);
   }
 
   @Post('settings/per-day')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
-  async changePerDay(@CurrentMember() admin: AuthMember, @Body() { what, most }: PerDayBody): Promise<void> {
-    await this.perDay.change(what, { userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin) }, most);
+  async changePerDay(@CurrentMember() admin: AuthMember, @Body() { what, most, reason }: PerDayBody): Promise<void> {
+    await this.perDay.change(what, { userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin), reason }, most);
   }
 
   /** Several at once (P1 "Bulk actions"). */

@@ -1,3 +1,4 @@
+import { CLOSED_EVENT, CLOSED_NOW } from './closed-now';
 import { personActive } from './activity';
 import { noteError } from './last-error';
 
@@ -16,21 +17,25 @@ export function isRefusal(data: unknown): data is { refused: true; statusCode: n
 
 /** Super Admin blocked this internet connection (Phase 10.4): one plain page instead of errors everywhere. Only /login stays, for himself. */
 const STOPPED = '/stopped';
-function stopped(): void {
+function stopped(why = ''): void {
   const { pathname } = window.location;
-  if (pathname !== STOPPED && !pathname.startsWith('/login')) window.location.replace(STOPPED);
+  if (pathname !== STOPPED && !pathname.startsWith('/login')) window.location.replace(STOPPED + why);
 }
+/** Sent by the screen itself, nobody tapped anything. */
+const BY_ITSELF = /\/(seen|opened|check)$/;
 
 /** The login is another one now: locked after 30 minutes, or the test session or the look is over. AppGate asks who it is. */
 const LOGIN_CHANGED = new Set(['LOCKED', 'TEST_OVER', 'LOOK_OVER']);
 /** Staff look at the screens of a member and tapped something that changes: nothing was done (Phase 9.6). */
 export const LOOK_ONLY_EVENT = 'aangan:look-only';
-function refused<T>(status: number, error: { code?: string }, change = false): ApiResult<T> {
+function refused<T>(status: number, error: { code?: string }, change: boolean, path: string): ApiResult<T> {
   if (error.code === 'LOOK_ONLY') {
     if (change) window.dispatchEvent(new Event(LOOK_ONLY_EVENT));
     return { ok: false, status, error };
   }
   if (error.code === 'IP_BLOCKED') stopped();
+  if (error.code === 'MAINTENANCE') stopped('?why=care');
+  if (change && CLOSED_NOW.some((code) => code === error.code) && !BY_ITSELF.test(path)) window.dispatchEvent(new CustomEvent(CLOSED_EVENT, { detail: error.code }));
   noteError(status, error);
   if (error.code && LOGIN_CHANGED.has(error.code)) window.dispatchEvent(new Event('aangan:profile'));
   return { ok: false, status, error };
@@ -78,7 +83,7 @@ export async function api<T>(path: string, init: { method?: 'GET' | 'POST'; body
     }
   }
   const data: unknown = await res.json().catch(() => ({}));
-  if (res.ok && isRefusal(data)) return refused(data.statusCode, data, method !== 'GET');
+  if (res.ok && isRefusal(data)) return refused(data.statusCode, data, method !== 'GET', path);
   if (res.ok) return { ok: true, data: data as T };
-  return refused(res.status, (data ?? {}) as { code?: string }, method !== 'GET');
+  return refused(res.status, (data ?? {}) as { code?: string }, method !== 'GET', path);
 }

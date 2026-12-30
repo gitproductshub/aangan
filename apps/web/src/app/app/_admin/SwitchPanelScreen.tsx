@@ -79,7 +79,7 @@ export function SwitchPanelScreen() {
   const { on, defaults, accounts } = state;
   const word = (value: boolean) => (value ? messages.security.on : messages.security.off);
   const close = () => setAsking(null);
-  const change = (value: boolean) => api('/admin/test-panel/switch', { method: 'POST', body: { on: value } });
+  const change = (value: boolean, reason: string) => api('/admin/test-panel/switch', { method: 'POST', body: { on: value, reason } });
   const nameOf = ({ role, name }: Account) => testName(messages, role, name);
   /** What this one is good for: "Buys: searches and asks". */
   const hintOf = (a: Account) => (a.role === 'STAFF' ? t.hints.STAFF[testStaff(a.name).id ?? 'support'] : t.hints[a.role][accounts.filter((x) => x.role === a.role).indexOf(a)]);
@@ -161,7 +161,7 @@ export function SwitchPanelScreen() {
           <ResetToDefault
             sub={defaults.on ? t.onSub : t.offSub}
             lines={on === defaults.on ? [] : [{ label: t.setting, now: word(on), standard: word(defaults.on) }]}
-            send={() => change(defaults.on)}
+            send={(reason) => change(defaults.on, reason)}
             onDone={() => void load()}
           />
         </section>
@@ -216,8 +216,7 @@ export function SwitchPanelScreen() {
           title={on ? t.offAsk : t.onAsk}
           sub={on ? t.offSub : t.onSub}
           button={on ? t.turnOff : t.turnOn}
-          noReason
-          send={() => change(!on)}
+          send={(reason) => change(!on, reason)}
           onClose={close}
           onDone={() => {
             close();

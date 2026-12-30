@@ -6,6 +6,9 @@ import type { DatabaseService } from '../database/database.service.js';
 /** A 2FA code must have been checked this recently to change a Master Control setting (V5-25, P1 Master Control). */
 export const TWO_FACTOR_FRESH_MS = 5 * 60_000;
 const CACHE_MS = 15_000;
+/** Every setting of this database that was made, by its key: for going back and for the settings file (Phase 10.6). */
+const BOOK = new WeakMap<DatabaseService, Map<string, SuperAdminSetting<Prisma.InputJsonValue>>>();
+export const settingNamed = (database: DatabaseService, key: string) => BOOK.get(database)?.get(key);
 
 /** The Super Admin making the change, after a fresh 2FA check (the HTTP route that does the check calls this). */
 export interface SuperAdminChange {
@@ -26,9 +29,12 @@ export class SuperAdminSetting<T extends Prisma.InputJsonValue> {
     private readonly database: DatabaseService,
     private readonly key: string,
     /** Turns the stored JSON into a valid value, or null when it is missing / not valid. */
-    private readonly parse: (stored: unknown) => T | null,
-    private readonly action: AuditAction,
-  ) {}
+    readonly parse: (stored: unknown) => T | null,
+    readonly action: AuditAction,
+  ) {
+    const book = BOOK.get(database) ?? new Map();
+    BOOK.set(database, book.set(key, this));
+  }
 
   /** The stored choice, or null when Super Admin never chose (or the stored value is not valid). */
   async read(): Promise<T | null> {

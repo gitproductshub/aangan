@@ -27,6 +27,7 @@ test('@pr security: nothing changes before Save; a new number of devices is save
   const next = (await box.inputValue()) === '3' ? '4' : '3';
   await box.selectOption(next);
   await devices.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('dialog').getByRole('textbox', { name: 'Reason' }).fill('Two for the office');
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved')).toBeVisible();
   await page.reload();

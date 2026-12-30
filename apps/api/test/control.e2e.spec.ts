@@ -9,7 +9,7 @@ import { retiredEmailHash } from '../src/auth/retired-email.js';
 import { TwoFactorService } from '../src/auth/two-factor.service.js';
 import { createApp } from '../src/bootstrap.js';
 import { LiveEvents } from '../src/live/live-events.js';
-import { memberWithSessions } from './session-helpers.js';
+import { memberWithSessions, withWhy } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
 const OFF = { CUSTOMER: false, BROKER: false, BUILDER: false, DEVELOPER: false, VENDOR: false };
@@ -23,7 +23,7 @@ describe('Super Admin security, change log, more Super Admins (e2e)', () => {
   let admin: Awaited<ReturnType<typeof memberWithSessions>>;
   const http = () => request(app.getHttpServer());
   const get = (path: string, cookie = admin.cookies[0]) => http().get(`/api/v1/admin/${path}`).set('Cookie', cookie ?? '');
-  const post = (path: string, body: object = {}, cookie = admin.cookies[0]) => http().post(`/api/v1/admin/${path}`).set('Cookie', cookie ?? '').send(body);
+  const post = (path: string, body: object = {}, cookie = admin.cookies[0]) => http().post(`/api/v1/admin/${path}`).set('Cookie', cookie ?? '').send(withWhy(path, body));
   const stale = (minutes: number) => db.query(`UPDATE sessions SET two_factor_verified_at = now() - make_interval(mins => $2) WHERE user_id = $1`, [admin.id, minutes]);
   const word = () => randomUUID().slice(0, 8).replace(/[0-9]/g, 'x');
 

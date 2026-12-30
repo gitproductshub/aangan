@@ -32,11 +32,11 @@ export class SecurityService {
     return { twoFactor: perRole((r) => on[r] === true), devices, defaults: DEFAULTS };
   }
 
-  async changeTwoFactor(admin: AuthMember, next: Record<MemberRole, boolean>): Promise<void> {
-    await this.twoFactor.changeRoles({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin) }, next);
+  async changeTwoFactor(admin: AuthMember, next: Record<MemberRole, boolean>, reason: string): Promise<void> {
+    await this.twoFactor.changeRoles({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin), reason }, next);
   }
 
-  async changeDevices(admin: AuthMember, next: DeviceLimits): Promise<void> {
-    await this.deviceLimits.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin) }, next);
+  async changeDevices(admin: AuthMember, next: DeviceLimits, reason: string): Promise<void> {
+    await this.deviceLimits.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin), reason }, next);
   }
 }

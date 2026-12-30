@@ -226,8 +226,11 @@ export type AuditAction =
   | 'news.kinds.change'
   // Limits and blocked internet connections (Phase 10.4).
   | 'limits.change'
+  // The emergency switches (Phase 10.6).
+  | 'emergency.change'
   | 'feature.change'
   | 'feature.reset'
+  | 'feature.restore'
   | 'connection.block'
   | 'connection.open'
   | 'demo.config.change'

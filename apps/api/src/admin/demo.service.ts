@@ -121,9 +121,9 @@ export class DemoService {
   }
 
   /** New rules: for new members only. Demos that run now stay as they are (P1 Demo). */
-  async changeSetting(admin: AuthMember, next: DemoSetting): Promise<DemoSetting> {
+  async changeSetting(admin: AuthMember, next: DemoSetting, reason: string): Promise<DemoSetting> {
     const twoFactorVerifiedAt = await this.twoFactor.requireFresh(admin);
-    await this.demo.change({ userId: admin.userId, twoFactorVerifiedAt }, next);
+    await this.demo.change({ userId: admin.userId, twoFactorVerifiedAt, reason }, next);
     return this.demo.current();
   }
 

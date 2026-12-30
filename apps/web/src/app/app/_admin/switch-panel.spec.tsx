@@ -68,13 +68,15 @@ describe('Switch panel (Phase 2.9)', () => {
   it('off: no panel can be opened; "Reset to default" turns it on again', async () => {
     await show();
     await tap(/Use Switch panel/, 'switch');
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'As it was' } });
     await tap('Turn off');
-    expect(sent.at(-1)).toEqual({ path: '/test-panel/switch', body: { on: false } });
+    expect(sent.at(-1)).toEqual({ path: '/test-panel/switch', body: { on: false, reason: 'As it was' } });
     expect(screen.getByRole('button', { name: /^Customer 1/ })).toHaveProperty('disabled', true);
     await tap('Reset to default');
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'As it was' } });
     fireEvent.click(screen.getAllByRole('button', { name: 'Reset to default' }).at(-1)!);
     await act(async () => {});
-    expect(sent.at(-1)).toEqual({ path: '/test-panel/switch', body: { on: true } });
+    expect(sent.at(-1)).toEqual({ path: '/test-panel/switch', body: { on: true, reason: 'As it was' } });
     expect(screen.getByRole('button', { name: /^Customer 1/ })).toHaveProperty('disabled', false);
   });
 

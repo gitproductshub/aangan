@@ -137,6 +137,17 @@ export function RegisterScreen() {
   const [detErr, setDetErr] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  // Emergency switch "No new accounts" (Phase 10.6): said before anybody fills in a form for nothing.
+  const [closed, setClosed] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    void api<{ signup?: boolean }>('/auth/login-options').then((res) => {
+      if (!gone && res.ok) setClosed(res.data.signup === false);
+    });
+    return () => {
+      gone = true;
+    };
+  }, []);
   const creatingNow = useRef(false);
 
   // The address that is verified, or has a code on its way. While the field still says it, no new code can be sent
@@ -497,15 +508,22 @@ export function RegisterScreen() {
                 </Link>
               </div>
             )}
-            <div className={styles.progress}>
-              <div className={styles.bar}>
-                <div className={styles.fill} style={{ width: step === 2 ? '100%' : '50%' }} />
+            {closed ? null : (
+              <div className={styles.progress}>
+                <div className={styles.bar}>
+                  <div className={styles.fill} style={{ width: step === 2 ? '100%' : '50%' }} />
+                </div>
+                <span className={styles.stepLabel}>{fill(t.stepN, { n: step })}</span>
               </div>
-              <span className={styles.stepLabel}>{fill(t.stepN, { n: step })}</span>
-            </div>
+            )}
           </div>
 
-          {step === 1 ? (
+          {closed ? (
+            <div className={styles.head} role="status">
+              <h1 className={styles.title}>{t.closed[0]}</h1>
+              <p className={styles.sub}>{t.closed[1]}</p>
+            </div>
+          ) : step === 1 ? (
             <>
               <div className={styles.head}>
                 <h1 className={styles.title}>{t.who}</h1>

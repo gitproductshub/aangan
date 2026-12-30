@@ -10,6 +10,7 @@ import { DashboardService } from './dashboard.service.js';
 import { DemoController } from './demo.controller.js';
 import { DemoService } from './demo.service.js';
 import { CaptchaModule } from '../captcha/captcha.module.js';
+import { MapModule } from '../map/map.module.js';
 import { MessagingModule } from '../messaging/messaging.module.js';
 import { LoginSettingsController } from './login-settings.controller.js';
 import { LoginSettingsService } from './login-settings.service.js';
@@ -33,6 +34,8 @@ import { PostgresSearch } from '../search/postgres-search.js';
 import { SearchService } from '../search/search.service.js';
 import { ListingsModule } from '../listings/listings.module.js';
 import { SecurityService } from './security.service.js';
+import { SettingsBackController } from './settings-back.controller.js';
+import { SettingsBackService } from './settings-back.service.js';
 import { StaffController } from './staff.controller.js';
 import { StaffRolesService } from './staff-roles.service.js';
 import { TeamService } from './team.service.js';
@@ -40,8 +43,8 @@ import { TestPanelController } from './test-panel.controller.js';
 
 /** Super Admin panel (Part 2). Every controller here: SessionGuard + RolesGuard + @Roles. */
 @Module({
-  imports: [AuthModule, AccountModule, PolicyModule, TranslationModule, ListingsModule, MessagingModule, CaptchaModule],
-  controllers: [DashboardController, NotesController, MembersController, MemberToolsController, PolicyEditorController, DemoController, ControlController, LoginSettingsController, StaffController, PhoneChangeController, ReraController, ShopsController, ListsController, SearchController, TestPanelController, BannersController],
-  providers: [DashboardService, NotesService, MembersService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, LoginSettingsService, AuditLogService, TeamService, StaffRolesService, ListsService, BannersService, { provide: SearchService, useClass: PostgresSearch }],
+  imports: [AuthModule, AccountModule, PolicyModule, TranslationModule, ListingsModule, MessagingModule, CaptchaModule, MapModule],
+  controllers: [DashboardController, NotesController, MembersController, MemberToolsController, PolicyEditorController, DemoController, ControlController, SettingsBackController, LoginSettingsController, StaffController, PhoneChangeController, ReraController, ShopsController, ListsController, SearchController, TestPanelController, BannersController],
+  providers: [DashboardService, NotesService, MembersService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, LoginSettingsService, SettingsBackService, AuditLogService, TeamService, StaffRolesService, ListsService, BannersService, { provide: SearchService, useClass: PostgresSearch }],
 })
 export class AdminModule {}

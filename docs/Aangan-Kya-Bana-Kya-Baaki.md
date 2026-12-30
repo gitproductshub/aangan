@@ -446,13 +446,13 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 
 ### Master Control
 
-12. Koi bhi feature ya poora panel ON / OFF. **Bana, aapka test baaki** (10.5)
+12. Koi bhi feature ya poora panel ON / OFF. **Bana, aapka test baaki** (10.5; sirf kuch din ke liye bhi, 10.6)
 13. Kiske liye ON: sab, role, plan ya ek member. **Bana, aapka test baaki** (10.5; asli plan Part 11 me judenge)
-14. Tay samay par badlav, aur purani setting wapas
-15. Emergency: app thodi der band, naye signup band
+14. Tay samay par badlav, aur purani setting wapas. **Bana, aapka test baaki** (10.6)
+15. Emergency: app thodi der band, naye signup band. **Bana, aapka test baaki** (10.6)
 16. Member ki screen dekhna; delete hua 30 din me wapas laana
 17. Super Admin khud naya member jode. Tareeke par aapki haan (30/12/2026)
-18. Khatarnak kaam par wajah aur 2FA
+18. Khatarnak kaam par wajah aur 2FA. **Bana, aapka test baaki** (10.6)
 19. Broker ka private data dekhne ka switch (shuru se OFF)
 20. Samjhaute ka record aur settings. **Aadha bana:** record page ban gaya (aapne OK kiya, 25/12/2026); settings baaki
 21. Aangan ki apni property

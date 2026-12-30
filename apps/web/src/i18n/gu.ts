@@ -3,6 +3,12 @@ import type { Messages } from './en';
 // Gujarati texts. Same keys as en.ts. Texts that exist in the locked UI are copied from it.
 export const gu: Messages = {
   common: {
+    closedNow: {
+      READ_ONLY: 'હમણાં ફક્ત જોઈ શકાય છે',
+      LISTING_OFF: 'હમણાં નવી પ્રોપર્ટી બંધ છે',
+      SIGNUP_OFF: 'હમણાં નવા એકાઉન્ટ બંધ છે',
+      GOOGLE_OFF: 'હમણાં Google લોગિન બંધ છે',
+    },
     undo: 'પાછું લાવો',
     undone: 'પાછી આવી ગઈ',
     language: 'ભાષા',
@@ -107,6 +113,7 @@ export const gu: Messages = {
     googleMismatch: 'આ ઈમેલ માટે ઈમેલ કોડથી લોગિન કરો.',
   },
   register: {
+    closed: ['હમણાં નવા એકાઉન્ટ બંધ છે', 'નવા એકાઉન્ટ જલ્દી ફરી ખુલશે. એકાઉન્ટ પહેલેથી છે? હંમેશની જેમ લોગિન કરો.'],
     // Registration (locked screen, Panel-UI-LOCKED.dc.html isRegister); texts word for word.
     regTitle: '2 સરળ સ્ટેપમાં આંગણ સાથે જોડાઓ',
     regSub: 'એક વાર તમારો રોલ પસંદ કરો, તમારું પેનલ તૈયાર થઈ જશે.',
@@ -785,6 +792,8 @@ export const gu: Messages = {
   },
   // Super Admin > Settings: his own pages (Part 2).
   control: {
+    emergency: 'ઇમરજન્સી સ્વિચ',
+    file: 'સેટિંગ્સની ફાઇલ',
     title: 'આંગન કંટ્રોલ',
     demo: 'ડેમો (ફ્રી ટ્રાયલ)',
     security: 'સુરક્ષા',
@@ -955,6 +964,11 @@ export const gu: Messages = {
     errEmail: 'બીજો ઇમેઇલ નાખો.',
   },
   activity: {
+    back: 'પાછું કરો',
+    backTitle: 'પહેલાં જેવું કરવું છે?',
+    backSub: 'ફક્ત આ એક ફેરફાર પાછો થશે. પછી જે બદલ્યું તે રહેશે.',
+    backDone: 'પહેલાં જેવું થઈ ગયું',
+    errBack: 'આ હવે પાછું થઈ શકે નહીં.',
     title: 'કોણે શું બદલ્યું',
     sub: 'દરેક ફેરફાર, નવો સૌથી ઉપર. આને કોઈ બદલી કે ભૂંસી શકતું નથી.',
     group: 'બતાવો',
@@ -972,6 +986,8 @@ export const gu: Messages = {
     own: 'પોતાનું એકાઉન્ટ',
     reason: 'કારણ: {r}',
     done: {
+      'emergency.change': 'ઇમરજન્સી સ્વિચ',
+      'feature.restore': 'ફીચર પહેલાં જેવા કર્યા',
       'help.article_add': 'મદદનો સવાલ ઉમેર્યો',
       'help.article_change': 'મદદનો સવાલ બદલ્યો',
       'help.article_hide': 'મદદનો સવાલ છુપાવ્યો',
@@ -1100,6 +1116,8 @@ export const gu: Messages = {
       'listing.free_number.change': 'ફ્રી લિસ્ટિંગની સંખ્યા બદલી',
     },
     fact: {
+      from: 'પહેલો દિવસ',
+      until: 'છેલ્લો દિવસ',
       agreement: 'કરાર',
       project: 'પ્રોજેક્ટ',
       paper: 'કાગળ',
@@ -1518,7 +1536,60 @@ export const gu: Messages = {
     errSms: 'હમણાં કોઈ SMS કંપની જોડાયેલી નથી.',
   },
   // Aangan control > Features on and off (Phase 10.5), and what a member sees instead.
+  emergency: {
+    title: 'ઇમરજન્સી સ્વિચ',
+    sub: 'કોઈ વસ્તુ બધા માટે તરત રોકો',
+    what: 'સ્વિચ',
+    now: 'હમણાં',
+    off: 'વપરાશમાં નથી',
+    running: 'ચાલુ છે',
+    since: '{d}, {t} થી',
+    start: 'રોકો',
+    end: 'ફરી ખોલો',
+    names: { maintenance: 'આંગણ થોડી વાર બંધ', readOnly: 'ફક્ત જોવું', signup: 'નવા એકાઉન્ટ બંધ', listing: 'નવી પ્રોપર્ટી બંધ', google: 'Google લોગિન બંધ' },
+    about: {
+      maintenance: 'વેબસાઇટ અને દરેક પેનલ પર "જલ્દી પાછા" દેખાશે. ફક્ત તમે કામ કરી શકશો.',
+      readOnly: 'બધા જોઈ શકશે; કોઈ કંઈ ઉમેરી કે બદલી શકશે નહીં. તમે કરી શકશો.',
+      signup: 'કોઈ રજીસ્ટર નહીં કરી શકે. લોગિન ચાલુ રહેશે.',
+      listing: 'નવી પ્રોપર્ટી કે પ્રોજેક્ટ નહીં. જૂની રહેશે અને બદલી શકાશે.',
+      google: 'ઈમેલ કોડથી લોગિન ચાલુ રહેશે.',
+    },
+    askStart: 'બધા માટે તરત, ખુલ્લી સ્ક્રીન પર પણ. તમે ક્યારેય બહાર નહીં થાઓ.',
+    askEnd: 'તરત ફરી હંમેશની જેમ ચાલશે.',
+    resetSub: 'દરેક સ્વિચ પાછી: આંગણ હંમેશની જેમ ચાલશે.',
+    phone: 'SMS ના કોડથી લોગિન',
+    phoneSub: '"લૉગિન અને OTP" માં ચાલુ કે બંધ કરો.',
+    open: 'ખોલો',
+  },
+  settingsFile: {
+    title: 'સેટિંગ્સની ફાઇલ',
+    sub: 'બધી સેટિંગ્સ રાખો, ફરી વાપરો',
+    save: 'ફાઇલમાં રાખો',
+    saveSub: 'બધી મર્યાદા, ડેમોના નિયમો, સૂચનાઓ, સુરક્ષા અને બધાના કે એક રોલના ફીચર, એક નાની ફાઇલમાં. કોઈ ચાવી નહીં, કોઈ નામ નહીં, કોઈ એક સભ્યની વાત નહીં.',
+    saveDo: 'ફાઇલ સેવ કરો',
+    use: 'રાખેલી ફાઇલ વાપરો',
+    useSub: 'પહેલાં દેખાશે કે શું બદલાશે. તમારા કોડ પહેલાં કંઈ બદલાતું નથી.',
+    pick: 'ફાઇલ પસંદ કરો',
+    from: '{d}, {t} ની ફાઇલ',
+    same: 'બધું પહેલેથી આ ફાઇલ જેવું છે.',
+    changes: 'આ બદલાશે',
+    useDo: 'આ સેટિંગ્સ લગાવો',
+    ask: 'આ ફાઇલની સેટિંગ્સ લગાવવી છે?',
+    askSub: 'તરત લાગુ. એક સભ્યની અને દિવસોવાળી સેટિંગ્સ એમ જ રહેશે.',
+    done: 'ફાઇલની સેટિંગ્સ લાગી ગઈ',
+    errFile: 'આ આંગણની સેટિંગ્સ ફાઇલ નથી.',
+    history: 'દરેક ફેરફાર "કોણે શું બદલ્યું" માં છે. ત્યાંથી એક-એક પાછો કરી શકાય.',
+  },
   switches: {
+    when: 'ક્યારે',
+    lasting: 'હમણાંથી',
+    someDays: 'ફક્ત થોડા દિવસ',
+    fromDay: 'પહેલો દિવસ',
+    untilDay: 'છેલ્લો દિવસ',
+    dayHelp: 'બેમાંથી એક ખાલી રહી શકે.',
+    dayWrong: 'દિવસ સાચો નથી, અથવા વીતી ગયો છે.',
+    noDays: ['હવે કોઈ દિવસ નહીં', 'પછી ફક્ત કાયમી સેટિંગ ચાલશે.'],
+    span: { both: '{a} થી {b}', from: '{a} થી', until: '{b} સુધી' },
     title: 'સુવિધાઓ ચાલુ અને બંધ',
     sub: 'દરેક પેનલ અને વેબસાઇટ પર શું દેખાય',
     where: 'કઈ પેનલ',
@@ -1732,6 +1803,7 @@ export const gu: Messages = {
     areas: { login: 'લોગિન અને રજીસ્ટ્રેશન', account: 'પોતાનું ખાતું', website: 'વેબસાઈટ', search: 'પ્રોપર્ટી શોધ', listings: 'પ્રોપર્ટી', enquiries: 'પૂછપરછ', agreements: 'કરાર', admin: 'સુપર એડમિન અને સ્ટાફ', support: 'સપોર્ટ', news: 'સૂચનાઓ', map: 'નકશો', files: 'ફોટા અને ફાઈલો', general: 'સામાન્ય' },
   },
   stopped: {
+    soon: ['આંગણ જલ્દી પાછું આવશે', 'આંગણ પર કામ ચાલુ છે. કંઈ ખોવાયું નથી. થોડી વારમાં ફરી પ્રયત્ન કરો.'],
     title: 'આ કનેક્શન પર આંગણ બંધ છે',
     sub: 'સુરક્ષા માટે આ ઈન્ટરનેટ કનેક્શન પર આંગણ રોક્યું છે. બીજું કનેક્શન અજમાવો અથવા અમારા સપોર્ટને પૂછો.',
     again: 'ફરી પ્રયત્ન કરો',

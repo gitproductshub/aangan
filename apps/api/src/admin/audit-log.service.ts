@@ -5,6 +5,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, KEEP_PLAN } from '../database/database.service.js';
 import type { AccountRole, AuditLog, Prisma } from '../generated/prisma/client.js';
 import { auditActions, type AuditFact, auditFacts, type AuditGroup } from './audit-facts.js';
+import { canGoBack } from './settings-back.service.js';
 import { memberSearch } from '../search/member-search.js';
 import { withTests } from './members.service.js';
 
@@ -23,6 +24,8 @@ export interface AuditRow {
   on: AuditPerson | null;
   reason: string | null;
   facts: AuditFact[];
+  /** "Put it back" is possible (Phase 10.6). */
+  back?: true;
 }
 
 type Logged = Pick<AuditLog, 'id' | 'actorUserId' | 'action' | 'entityType' | 'entityId' | 'details' | 'createdAt'>;
@@ -82,6 +85,7 @@ export class AuditLogService {
         on: people.get(onOf(row)) ?? null,
         reason: typeof reason === 'string' ? reason : null,
         facts: auditFacts(row.action, row.details),
+        ...(canGoBack(row) && { back: true as const }),
       };
     });
   }

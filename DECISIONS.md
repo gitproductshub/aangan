@@ -1275,6 +1275,8 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 6. (10.4) **Connection band karna:** ek connection kai logon ka ho sakta hai (Jio / Airtel). Salah: pehle sirf 1 din ke liye band karo; button par bhi 1 din hi pehle se chuna hai.
 7. (10.5) **Plan ke hisaab se ON / OFF:** abhi "plan" ka matlab free demo ya active hai, asli plan Part 11 me aayenge. Salah: aise hi; Part 11 me har plan yahan apne aap jud jaayega.
 8. (10.5) **Customer ko taala:** customer kabhi paisa nahi deta, isliye customer panel me "Locked" nahi diya, sirf Coming soon aur Hidden. Salah: aise hi rehne do.
+9. (10.6) **"Close Aangan for a while" me staff bhi band:** kaam ke waqt sirf aap andar ho. Salah: aise hi, kyunki yeh switch tab hai jab kuch bigda ho ya server badal rahe ho.
+10. (10.6) **Settings ki file me emergency aur company (email, map) ki setting nahi:** taaki purani file se galti se kuch band na ho. Salah: aise hi.
 
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2795,6 +2797,15 @@ Technical choices:
 - Rules are never deleted, only ended (`feature_rules.ended_at`): history and going back in 10.6 use them. A trigger refuses a rule for Super Admin or staff.
 - The page asks the server for every website page which ones are off, so a switch counts at once; when the API does not answer, nothing is off.
 - The team of a builder follows the rules of the owner of the company.
+
+### Phase 10.6 Emergency switch, tay samay, wapas jaana, settings ki file: technical choices (30/12/2026)
+
+- Emergency switches live in one setting (`emergency`: name and since when), read by every server every 15 seconds and at once where it was changed; the check stands in front of every route (`rate-limit.ts`), so no route can forget it. Refused: `MAINTENANCE`, `READ_ONLY`, `SIGNUP_OFF`, `LISTING_OFF`, `GOOGLE_OFF`.
+- "Close Aangan for a while" also closes the staff and the website; only a Super Admin session goes on. "Only looking": login, logout, reading and the news marks go on, every other change is refused for all but Super Admin. "No new properties" counts for new projects too.
+- A switch with days counts in whole Indian days, both days included; among the same people it goes before the lasting one. Nothing is deleted when it ends.
+- "Put it back" sets only what that one change touched; companies whose key is gone, and changes of members or agreements, cannot go back that way (`BACK_NOT_POSSIBLE`).
+- The settings file holds no emergency switches, no companies (email, map, captcha, translation), no single members and no rules with days: used months later these would surprise him. A file is checked by the same rules as the screens; wrong = refused as a whole.
+- Every POST route of Super Admin asks for the authenticator code and a reason, or stands in the reviewed list of `test/fresh-code.e2e.spec.ts`. New reasons: security, demo rules, listing numbers, map, Switch panel ON / OFF.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 
