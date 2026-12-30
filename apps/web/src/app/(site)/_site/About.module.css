@@ -196,6 +196,9 @@
   font-size: var(--text-14);
   font-weight: var(--weight-heavy);
 }
+.social {
+  margin-top: var(--space-14);
+}
 .sent {
   margin-top: var(--space-14);
   padding: var(--space-22) var(--space-16);

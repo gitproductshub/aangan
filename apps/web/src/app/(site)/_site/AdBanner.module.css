@@ -113,7 +113,7 @@
 }
 .own .photo {
   background: var(--onBrand);
-  color: #80deea;
+  color: color-mix(in srgb, var(--brand) 50%, #ffffff);
 }
 .facts {
   order: 3;

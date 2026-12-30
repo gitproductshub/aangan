@@ -1,18 +1,21 @@
-import styles from './Brand.module.css';
+'use client';
 
-const HOUSE = ['M5 12l-2 0l9-9l9 9l-2 0', 'M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7', 'M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6'];
+import { HOUSE_ICON } from '../lib/brand';
+import styles from './Brand.module.css';
+import { BrandLogo } from './BrandLogo';
+import { Icon } from './icons';
+import { usePreferences } from './PreferencesProvider';
 
 export function Brand() {
+  const { brand } = usePreferences();
   return (
     <span className={styles.brand}>
-      <span className={styles.mark}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          {HOUSE.map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </svg>
-      </span>
-      <span className={styles.word}>Aangan</span>
+      <BrandLogo high={42}>
+        <span className={styles.mark}>
+          <Icon path={HOUSE_ICON} size={22} />
+        </span>
+        <span className={styles.word}>{brand.name}</span>
+      </BrandLogo>
     </span>
   );
 }

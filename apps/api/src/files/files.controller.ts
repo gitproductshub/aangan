@@ -21,7 +21,7 @@ class LinkQuery {
 
 const RANGE = /^bytes=\d{0,15}-\d{0,15}$/;
 /** What was put there by us; anything else is given as plain bytes. */
-const TYPES = new Set(['image/webp', 'video/mp4', 'application/pdf']);
+const TYPES = new Set(['image/webp', 'image/png', 'video/mp4', 'application/pdf']);
 
 /**
  * A photo, video or PDF of a property, through our own address: the storage itself stays private and can be changed. No login here:

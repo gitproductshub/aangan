@@ -12,14 +12,17 @@ const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0
 
 /** Top of the contact card: only the role of the one who put it up; `known` is told in a panel once he may be known. */
 export function Lister({ by, known, children }: { by: Listed['by']; known?: { face: string; role: string; name: string }; children?: ReactNode }) {
-  const { site, panel } = usePreferences().messages;
+  const {
+    brand,
+    messages: { site, panel },
+  } = usePreferences();
   const role = listerOf(by);
   return (
     <div className={styles.person}>
       <span aria-hidden="true">{known ? <b>{known.face}</b> : <Icon path={PERSON} size={24} />}</span>
       <div>
         <p>{known ? known.role : site.one.by}</p>
-        <p>{known ? known.name : role === 'AANGAN' ? 'Aangan' : role ? panel.role[role] : null}</p>
+        <p>{known ? known.name : role === 'AANGAN' ? brand.name : role ? panel.role[role] : null}</p>
         {children}
       </div>
     </div>

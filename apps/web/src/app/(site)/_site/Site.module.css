@@ -632,6 +632,33 @@
     line-height: var(--leading-loose);
     color: var(--muted);
   }
+  .foot .footTag {
+    margin-top: var(--space-10);
+    max-width: 340px;
+    font-size: var(--text-14);
+    font-weight: var(--weight-bold);
+  }
+  .footTag + .footLine {
+    margin-top: var(--space-4);
+  }
+  .footReach {
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+  }
+  .footReach > * {
+    margin-top: var(--space-10);
+  }
+  .footReach > a {
+    font-size: var(--text-14);
+    font-weight: var(--weight-bold);
+    overflow-wrap: anywhere;
+  }
+  .footReach > a + ul {
+    margin-top: 0;
+  }
   .footLinks {
     display: flex;
     flex-direction: column;

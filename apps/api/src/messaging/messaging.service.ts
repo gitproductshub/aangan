@@ -1,8 +1,10 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { renamed } from '@aangan/validation';
 import type { Locale } from '../common/locale.js';
 import { DatabaseService } from '../database/database.service.js';
 import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
 import { dataReadyEmail, emailChangedEmail, type EmailTexts, memberAddedEmail, newDeviceEmail, siteMessageEmail, type OtpEmailKind, otpEmail, type SiteMessage, teamInviteEmail, testEmail, type TeamInvite, ticketAnswerEmail, type TicketAnswer } from './templates.js';
+import { BrandService } from '../brand/brand.service.js';
 import { ChangedTexts } from '../texts/changed-texts.service.js';
 import { emailTexts } from '../texts/text-catalog.js';
 import {
@@ -36,6 +38,7 @@ export class MessagingService {
     @Inject(EMAIL_ADAPTERS) private readonly email: EmailAdapter[],
     @Inject(PHONE_ADAPTERS) private readonly phone: PhoneMessageAdapter[],
     private readonly texts: ChangedTexts,
+    private readonly brand: BrandService,
   ) {
     this.emailSetting = new ProviderSetting(database, 'login.email_provider', EMAIL_PROVIDERS, {
       action: 'login.email_provider.change',
@@ -78,7 +81,7 @@ export class MessagingService {
 
   /** "Contact us" of the website: the message goes to Super Admin (Phase 4.1). */
   async sendSiteMessage(to: string, message: SiteMessage): Promise<void> {
-    await this.sendNow(siteMessageEmail(to, message));
+    await this.sendNow(siteMessageEmail(to, message, await this.brand.look()));
   }
 
   /** "X has added you to its team on Aangan" (Phase 6.4). */
@@ -103,21 +106,28 @@ export class MessagingService {
 
   /** The words of today: ours, or what Super Admin wrote instead (Phase 10.11). */
   private async words(): Promise<EmailTexts> {
-    return emailTexts(await this.texts.current('EMAIL'));
+    const [changed, look] = await Promise.all([this.texts.current('EMAIL'), this.brand.look()]);
+    return { ...renamed(emailTexts(changed), look.name), look };
   }
 
   private async sendNow(message: EmailMessage): Promise<void> {
     const id = await this.emailProvider();
     const adapter = this.email.find((a) => a.id === id);
     if (!adapter) throw new ChannelNotConnectedError('EMAIL');
-    await adapter.send(message);
+    await this.hand(adapter, message);
+  }
+
+  /** The sender carries the name of now; the address stays the one of the settings. */
+  private async hand(adapter: EmailAdapter, message: EmailMessage): Promise<void> {
+    const { name } = await this.brand.look();
+    await adapter.send(name ? { ...message, fromName: name.en } : message);
   }
 
   /** To Super Admin himself, through the company he looks at (Phase 10.3). */
   async sendTest(to: string, provider: EmailProviderId): Promise<void> {
     const adapter = this.email.find((a) => a.id === provider);
     if (!adapter) throw new ChannelNotConnectedError('EMAIL');
-    await adapter.send(testEmail(to));
+    await this.hand(adapter, testEmail(to, await this.brand.look()));
   }
 
   /** Every configured email adapter, for the startup key check. */

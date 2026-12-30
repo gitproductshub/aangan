@@ -54,7 +54,7 @@ export const WEBSITE: readonly { id: 'home' | 'explore' | 'about' | 'directory' 
   },
   { id: 'about', link: '/about', keys: ['site.aboutTitle', 'site.aboutText', 'site.howTitle', ...pairs('site.how', 3), 'site.contactTitle', 'site.sent', 'site.sentSub'] },
   { id: 'directory', link: '/directory', keys: ['site.dirTitle', 'site.dirSub', 'site.town.title', 'site.town.sub', 'site.town.none', 'site.town.noneSub'] },
-  { id: 'end', link: '/', keys: ['site.footerLine', 'site.rights'] },
+  { id: 'end', link: '/', keys: ['site.rights'] },
 ];
 function pairs(key: string, n: number): string[] {
   return Array.from({ length: n }, (_, i) => [`${key}.${i}.0`, `${key}.${i}.1`]).flat();
@@ -88,7 +88,7 @@ const PARTS: Record<Exclude<TextGroupId, 'members'>, readonly string[]> = {
   website: ['site', 'homeSetup'],
   login: ['login', 'register', 'otp', 'twoFactor', 'lock', 'lockScreen', 'stopped', 'consent', 'invite', 'session'],
   property: ['property', 'project', 'find'],
-  aangan: ['dash', 'admin', 'policyEdit', 'tables', 'control', 'demo', 'security', 'team', 'activity', 'staff', 'phones', 'rera', 'shopBadge', 'lists', 'listings', 'loginSet', 'emergency', 'settingsFile', 'switches', 'watch', 'maps', 'banners', 'switchPanel', 'reset', 'design', 'own', 'records', 'staffPanel', 'tickets', 'care', 'privateData', 'supportRules', 'bannedWords', 'reviews', 'agreementRules', 'memberControl', 'deletions', 'listingHelp', 'checks', 'paperRoom', 'complaints', 'followUp', 'helpContent', 'supportReport', 'staffToday', 'ticketAgreement', 'newsSwitch', 'ownTexts'],
+  aangan: ['dash', 'admin', 'policyEdit', 'tables', 'control', 'demo', 'security', 'team', 'activity', 'staff', 'phones', 'rera', 'shopBadge', 'lists', 'listings', 'loginSet', 'emergency', 'settingsFile', 'switches', 'watch', 'maps', 'banners', 'switchPanel', 'reset', 'design', 'own', 'records', 'staffPanel', 'tickets', 'care', 'privateData', 'supportRules', 'bannedWords', 'reviews', 'agreementRules', 'memberControl', 'deletions', 'listingHelp', 'checks', 'paperRoom', 'complaints', 'followUp', 'helpContent', 'supportReport', 'staffToday', 'ticketAgreement', 'newsSwitch', 'ownTexts', 'branding'],
 };
 export const groupOf = (key: string): TextGroupId => (Object.keys(PARTS) as (keyof typeof PARTS)[]).find((g) => PARTS[g].includes(key.split('.')[0] ?? '')) ?? 'members';
 

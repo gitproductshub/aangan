@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { brokerFacts } from '../../../../components/broker/broker-text';
 import { fill } from '../../../../i18n/config';
 import { getPreferences } from '../../../../lib/preferences.server';
-import { readTexts } from '../../../../lib/texts.server';
+import { readTexts, siteLook } from '../../../../lib/texts.server';
 import { isClosed, loggedIn, readBroker, siteOrigin } from '../../../../lib/site.server';
 import { BrokerScreen } from '../../_site/BrokerScreen';
 import { SiteClosed } from '../../_site/SiteClosed';
@@ -16,12 +16,13 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [broker, { locale }] = [await readBroker(id), await getPreferences()];
-  if (!broker || broker === 'gone') return { title: 'Aangan: Broker' };
+  const { siteName, picture } = await siteLook();
+  if (!broker || broker === 'gone') return { title: `${siteName}: Broker` };
   const t = (await readTexts(locale)).site.brokers;
-  const title = `${broker.city ? fill(t.title, { n: broker.name, c: broker.city }) : broker.name} | Aangan`;
+  const title = `${broker.city ? fill(t.title, { n: broker.name, c: broker.city }) : broker.name} | ${siteName}`;
   const description = [broker.office, brokerFacts(broker, t)].filter(Boolean).join(' · ');
   const url = `/brokers/${id}`;
-  return { metadataBase: new URL(await siteOrigin()), title, description, alternates: { canonical: url }, openGraph: { type: 'profile', siteName: 'Aangan', url, title, description, images: ['/icons/icon-512.png'] } };
+  return { metadataBase: new URL(await siteOrigin()), title, description, alternates: { canonical: url }, openGraph: { type: 'profile', siteName, url, title, description, images: [picture] } };
 }
 
 /** The public page of one broker (P4 Profile, V3-6; Phase 5.1). */

@@ -250,6 +250,9 @@ export type AuditAction =
   | 'words.change'
   // The words of Aangan and the start page of the website (Phase 10.11).
   | 'text.change'
+  /** Name, logo, colour ... for everybody (Phase 10.12). */
+  | 'brand.publish'
+  | 'brand.back'
   | 'site.home.change'
   | 'review.show'
   | 'review.refuse'

@@ -1,11 +1,12 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { type TextArea, textHoles, textProblem } from '@aangan/validation';
+import { renamed, type TextArea, textHoles, textProblem } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { type Locale, LOCALES } from '../common/locale.js';
 import { DatabaseService } from '../database/database.service.js';
+import { BrandService } from '../brand/brand.service.js';
 import { ChangedTexts } from './changed-texts.service.js';
 import { CATALOG, type InLanguages } from './text-catalog.js';
 
@@ -27,18 +28,20 @@ export class TextsAdminService {
     private readonly database: DatabaseService,
     private readonly twoFactor: TwoFactorService,
     private readonly texts: ChangedTexts,
+    private readonly brand: BrandService,
   ) {}
 
   /** The texts that stand on the server, ours and those of now. */
   async view(area: Exclude<TextArea, 'APP'>): Promise<TextView[]> {
     this.texts.forget(area);
-    const changed = await this.texts.current(area);
-    return [...CATALOG[area]].map(([key, was]) => ({ key, was, now: { en: changed.en[key] ?? was.en, hi: changed.hi[key] ?? was.hi, gu: changed.gu[key] ?? was.gu } }));
+    const [changed, { brand }] = await Promise.all([this.texts.current(area), this.brand.current()]);
+    return [...CATALOG[area]].map(([key, ours]) => [key, renamed(ours, brand.name)] as const).map(([key, was]) => ({ key, was, now: { en: changed.en[key] ?? was.en, hi: changed.hi[key] ?? was.hi, gu: changed.gu[key] ?? was.gu } }));
   }
 
   async change(admin: AuthMember, area: TextArea, wanted: NewText[]): Promise<void> {
     await this.twoFactor.requireFresh(admin);
     const catalog = area === 'APP' ? null : CATALOG[area];
+    const { name } = (await this.brand.current()).brand;
     const lines = wanted.flatMap(({ keys, ...next }) =>
       keys.flatMap((key) =>
         LOCALES.map((locale) => {
@@ -47,7 +50,7 @@ export class TextsAdminService {
           const was = catalog.get(key)?.[locale];
           if (was === undefined || (was === null && text !== null)) throw refuse('NOT_FOUND', HttpStatus.NOT_FOUND);
           if (text !== null && textProblem(was!, text)) throw refuse('TEXT_NOT_RIGHT');
-          return { key, locale, text: text === was ? null : text };
+          return { key, locale, text: text === was || text === renamed(was, name) ? null : text };
         }),
       ),
     );

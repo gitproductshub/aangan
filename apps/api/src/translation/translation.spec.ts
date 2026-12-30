@@ -1,3 +1,4 @@
+import { type BrandService, OWN_BRAND } from '../brand/brand.service.js';
 import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -105,7 +106,8 @@ describe('translation of the Terms / Privacy (owner, 23 Dec 2026)', () => {
 
   it('a sentence that comes back in English is not taken; a short line may stay as it is', async () => {
     const database = { run: async () => 1 } as unknown as DatabaseService;
-    const translated = (out: string[]) => new TranslationService([{ id: 'gemini', translate: async () => out, checkKeys: async () => 'ok' }], database).fromEnglish(['OTP', 'You must be 18 years or older'], ['hi']);
+    const brand = { current: async () => ({ version: null, brand: OWN_BRAND }) } as unknown as BrandService;
+    const translated = (out: string[]) => new TranslationService([{ id: 'gemini', translate: async () => out, checkKeys: async () => 'ok' }], database, brand).fromEnglish(['OTP', 'You must be 18 years or older'], ['hi']);
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     await expect(translated(['OTP', 'You must be 18 years or older'])).rejects.toThrow('TRANSLATE_FAILED');
     expect((await translated(['OTP', 'आपकी उम्र 18 वर्ष या उससे अधिक हो'])).hi).toEqual(['OTP', 'आपकी उम्र 18 वर्ष या उससे अधिक हो']);

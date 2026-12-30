@@ -2,6 +2,7 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { isBackupCode, LIMITS } from '@aangan/validation';
 import QRCode from 'qrcode';
 import { decryptText, encryptText, keyedHash, randomDigits } from '../common/crypto.js';
+import { BrandService } from '../brand/brand.service.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { AccountRole } from '../generated/prisma/client.js';
@@ -60,6 +61,7 @@ export class TwoFactorService {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
+    private readonly brand: BrandService,
   ) {
     this.roleSwitches = new SuperAdminSetting(database, 'security.two_factor_roles', parseRoleSwitches, 'security.two_factor_roles.change');
   }
@@ -87,7 +89,7 @@ export class TwoFactorService {
 
   /** The QR code (SVG text) for a secret, to scan with the authenticator app. */
   async newSecret(account: string, secret: string = newTotpSecret()): Promise<NewSecret> {
-    const qrSvg = await QRCode.toString(otpauthUri(secret, account), { type: 'svg', margin: 1, width: 192 });
+    const qrSvg = await QRCode.toString(otpauthUri(secret, account, (await this.brand.look()).name?.en), { type: 'svg', margin: 1, width: 192 });
     return { secret, qrSvg };
   }
 

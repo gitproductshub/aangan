@@ -64,6 +64,8 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
       return value === '-' ? m.supportRules.none : value;
     case 'homeNewest':
       return value === '0' ? m.ownTexts.none : value;
+    case 'brand':
+      return (m.branding.parts as Record<string, string>)[value] ?? value;
     case 'demoStart':
       return value === 'APPROVAL' ? m.demo.startApp : m.demo.startReg;
     case 'provider':

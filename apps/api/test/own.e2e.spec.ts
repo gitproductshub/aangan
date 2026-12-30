@@ -106,6 +106,7 @@ describe('Aangan’s own properties (e2e)', () => {
     await db.query('SET LOCAL ROLE aangan_app');
     await db.query(`SELECT set_config('app.system', 'on', true)`);
     await refused(`UPDATE users SET full_name = 'Other' WHERE id = $1`, [house]);
+    await refused(`UPDATE users SET email = 'x@house.aangan.invalid', full_name = 'Other' WHERE id = $1`, [house]);
     await db.query('ROLLBACK');
     // Not a member: no page, no list, nobody looks as it, no number in the lists.
     for (const path of [`admin/members/${house}`]) await get(path, of(admin)).expect(404);

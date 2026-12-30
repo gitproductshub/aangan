@@ -442,7 +442,7 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 8. App ke shabd 3 bhasha me badalna. **Bana, aapka test baaki** (10.11)
 9. Notification, email, WhatsApp ke message badalna. **Bana, aapka test baaki** (10.11)
 10. Data Excel / PDF me nikaalna
-11. Naam, logo, rang, contact badalna
+11. Naam, logo, rang, contact badalna. **Bana, aapka test baaki** (10.12)
 
 ### Master Control
 

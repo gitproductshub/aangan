@@ -13,7 +13,7 @@ Overall: 75.9% done (30/12/2026)
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
 | 9 | Support / Staff panel | 6% | 100% | `[##########]` | 9.1 se 9.11 sab bane, owner OK 30/12/2026 |
-| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | 10.1 se 10.11 bane, owner ka test baaki; 10.12 se 10.14 baaki |
+| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | 10.1 se 10.12 bane, owner ka test baaki; 10.13 aur 10.14 baaki |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
 
@@ -568,7 +568,7 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - 10.9 (bana, owner ka test baaki) Aangan ki apni property: Saved, website / network / ek broker, wapas: line 20
 - 10.10 (bana, owner ka test baaki) Fake / duplicate aur complaint ka baaki hissa, galat shabd ki list, review ki jaanch + customer ke apne shabd, support ki settings: line 1, 2, 3, 21
 - 10.11 (bana, owner ka test baaki) Website ka content, app ke shabd 3 bhasha me, notification / email / WhatsApp ke message: line 7, 8, 9
-- 10.12 Branding: naam, tagline, logo, icon, rang, footer, contact, SEO; pehle dekho, publish, wapas: line 11
+- 10.12 (bana, owner ka test baaki) Branding: naam, tagline, logo, icon, rang, footer, contact, SEO; pehle dekho, publish, wapas: line 11
 - 10.13 Event / expo / seminar (website par list bhi, Part 4 line 17), Featured aur ads ka page: line 4, 5, 6
 - 10.14 Excel / PDF me nikaalna, dashboard ke baaki card, poore Part ki PDF se aakhri jaanch, ek QA list: line 10, 34
 - Ab nahi: Featured / banner / event ka paisa, plan, income ke card (Part 11); SMS / WhatsApp ki company (Phase 2).
@@ -584,7 +584,7 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - [ ] 8. Translations edit (en / hi / gu) (P1 Content) (10.11: bana: Settings > "Words of the app": har shabd khoj kar teen bhasha me badlo; tests pass, owner ka test baaki)
 - [ ] 9. Notification, email, WhatsApp templates (language-wise) (P1 Content) (10.11: bana: Settings > "Messages": notification, email, WhatsApp ke shabd teen bhasha me; tests pass, owner ka test baaki)
 - [ ] 10. Data export (Excel / PDF) (P1 Content)
-- [ ] 11. Branding: naam, tagline, logo light/dark, favicon, app icon, colors, footer, support contact, social, SEO; preview, publish, rollback (P1 Branding)
+- [ ] 11. Branding: naam, tagline, logo light/dark, favicon, app icon, colors, footer, support contact, social, SEO; preview, publish, rollback (P1 Branding) (10.12: bana: Settings > "Branding": pehle preview, phir Publish, purana version wapas; tests pass, owner ka test baaki)
 
 **Master Control**
 - [ ] 12. Feature Control Center: Platform > Panel > Feature ON / OFF; poora panel band (P1 Master Control) (10.5: bana (Aangan control > Features on and off): har panel ki har suvidha, poora panel, website ke 4 page; server par bhi band; tests pass, owner ka test baaki)

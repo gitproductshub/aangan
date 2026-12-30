@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fill } from '../../../../i18n/config';
 import { getPreferences } from '../../../../lib/preferences.server';
-import { readTexts } from '../../../../lib/texts.server';
+import { readTexts, siteLook } from '../../../../lib/texts.server';
 import { isClosed, readBuilder, siteOrigin } from '../../../../lib/site.server';
 import { BuilderScreen } from '../../_site/BuilderScreen';
 import { SiteClosed } from '../../_site/SiteClosed';
@@ -15,12 +15,13 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [builder, { locale }] = [await readBuilder(id), await getPreferences()];
-  if (!builder || builder === 'gone') return { title: 'Aangan: Builder' };
+  const { siteName, picture } = await siteLook();
+  if (!builder || builder === 'gone') return { title: `${siteName}: Builder` };
   const t = (await readTexts(locale)).site.builders;
-  const title = `${builder.city ? fill(t.titles[builder.role], { n: builder.name, c: builder.city }) : builder.name} | Aangan`;
+  const title = `${builder.city ? fill(t.titles[builder.role], { n: builder.name, c: builder.city }) : builder.name} | ${siteName}`;
   const description = [fill(t.since, { y: builder.since }), builder.rera && t.verified, builder.about?.split('\n')[0]].filter(Boolean).join(' · ').slice(0, 200);
   const url = `/builders/${id}`;
-  return { metadataBase: new URL(await siteOrigin()), title, description, alternates: { canonical: url }, openGraph: { type: 'profile', siteName: 'Aangan', url, title, description, images: ['/icons/icon-512.png'] } };
+  return { metadataBase: new URL(await siteOrigin()), title, description, alternates: { canonical: url }, openGraph: { type: 'profile', siteName, url, title, description, images: [picture] } };
 }
 
 /** The public page of one company (P2 Company, Web Profiles; Phase 6.1). */

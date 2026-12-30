@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Icon, ICON } from '../../../components/icons';
 import { LanguageSwitch } from '../../../components/LanguageSwitch';
-import { useMessages } from '../../../components/PreferencesProvider';
+import { BrandLogo } from '../../../components/BrandLogo';
+import { useMessages, usePreferences } from '../../../components/PreferencesProvider';
 import { ThemeMenu } from '../../../components/ThemeMenu';
 import { useKeyboard } from '../../../lib/keyboard';
 import styles from './Site.module.css';
@@ -50,7 +51,8 @@ function useScrolled(): { hidden: boolean; far: boolean } {
 }
 
 export function SiteHeader({ loggedIn }: { loggedIn: boolean }) {
-  const t = useMessages().site;
+  const { messages, brand } = usePreferences();
+  const t = messages.site;
   const place = usePlace();
   const { hidden } = useScrolled();
   const add = (className: string) => (
@@ -63,10 +65,12 @@ export function SiteHeader({ loggedIn }: { loggedIn: boolean }) {
     <header className={hidden ? `${styles.header} ${styles.away}` : styles.header}>
       <div className={`${styles.wrap} ${styles.headRow}`}>
         <Link href="/" className={styles.brand} aria-label={t.homeAria}>
-          <span className={styles.logo}>
-            <Icon path={SITE_ICON.home} size={21} />
-          </span>
-          <span className={styles.word}>Aangan</span>
+          <BrandLogo high={38}>
+            <span className={styles.logo}>
+              <Icon path={SITE_ICON.home} size={21} />
+            </span>
+            <span className={styles.word}>{brand.name}</span>
+          </BrandLogo>
         </Link>
         <nav className={styles.topNav} aria-label={t.menuAria}>
           {PLACES.map(([key, href]) => (

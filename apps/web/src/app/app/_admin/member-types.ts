@@ -221,6 +221,8 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.myServices.errGone;
     case 'BANNERS_FULL':
       return m.banners.errFull;
+    case 'BRAND_NOT_RIGHT':
+      return m.branding.notRight;
     case 'BANNER_NO_PHOTO':
       return m.banners.errPhoto;
     case 'BANNERS_CHANGED':

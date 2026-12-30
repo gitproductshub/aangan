@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { LIMITS } from '@aangan/validation';
+import { LIMITS, renamed } from '@aangan/validation';
+import { BrandService } from '../brand/brand.service.js';
 import { DatabaseService } from '../database/database.service.js';
 import { EMERGENCIES, type EmergencyName, GateService } from '../watch/gate.service.js';
 import type { AuthMember } from './auth.service.js';
@@ -31,13 +32,16 @@ export class NoticesService {
   constructor(
     private readonly database: DatabaseService,
     private readonly gate: GateService,
+    private readonly brand: BrandService,
   ) {}
 
   async of(member: AuthMember): Promise<RunningNotice[]> {
     const stopped = this.gate.stopped();
     const on = EMERGENCIES.filter((name) => stopped[name]);
-    if (member.role === 'SUPER_ADMIN') return on.length === 0 ? [] : [{ id: `stopped ${on.map((name) => stopped[name]).join(' ')}`, words: { en: line('en', 'Emergency switch:', on), hi: line('hi', 'इमरजेंसी स्विच:', on), gu: line('gu', 'ઇમરજન્સી સ્વિચ:', on) } }];
-    const looking = stopped.readOnly ? [{ id: `looking ${stopped.readOnly}`, words: LOOK_ONLY }] : [];
+    // Asked every 30 seconds by every open screen: nothing stopped, nothing to look up.
+    const name = on.length ? (await this.brand.current()).brand.name : null;
+    if (member.role === 'SUPER_ADMIN') return on.length === 0 ? [] : [{ id: `stopped ${on.map((name) => stopped[name]).join(' ')}`, words: renamed({ en: line('en', 'Emergency switch:', on), hi: line('hi', 'इमरजेंसी स्विच:', on), gu: line('gu', 'ઇમરજન્સી સ્વિચ:', on) }, name) }];
+    const looking = stopped.readOnly ? [{ id: `looking ${stopped.readOnly}`, words: renamed(LOOK_ONLY, name) }] : [];
     if (member.role === 'STAFF') return looking;
     const rows = await this.database.run({ kind: 'member', userId: member.userId, role: member.role }, (db) =>
       db.problemNotice.findMany({ where: { endsAt: { gt: new Date() }, roles: { has: member.role } }, orderBy: { id: 'desc' }, take: LIMITS.notices, select: { id: true, wordsEn: true, wordsHi: true, wordsGu: true } }),
