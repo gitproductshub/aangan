@@ -93,6 +93,8 @@ export type AuditAction =
   | 'member.free_days'
   | 'member.code_sent'
   | 'member.look'
+  /** Super Admin opened the private book of a broker (V3-10). */
+  | 'member.look_private'
   | 'member.look_end'
   | 'member.two_factor_reset'
   | 'member.email_back'
@@ -235,6 +237,11 @@ export type AuditAction =
   | 'security.two_factor_roles.change'
   | 'security.device_limits.change'
   | 'news.kinds.change'
+  // Agreements and the private data of a broker (Phase 10.8).
+  | 'agreement.days.change'
+  | 'agreement.line.change'
+  | 'agreement.kinds.change'
+  | 'broker.private.change'
   // Limits and blocked internet connections (Phase 10.4).
   | 'limits.change'
   // The emergency switches (Phase 10.6).

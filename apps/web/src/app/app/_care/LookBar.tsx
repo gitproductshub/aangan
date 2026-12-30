@@ -13,9 +13,10 @@ import styles from './Look.module.css';
 const MINUTE = 60_000;
 
 /** Over every screen while staff look at it as a member (rule 10 of Part 9): whose it is, how long still, and the way out. A change that was refused is said here. */
-export function LookBar({ name, until }: { name: string; until: string }) {
+export function LookBar({ name, until, privateData }: { name: string; until: string; /** The private data of a broker is open too (V3-10). */ privateData?: true }) {
   const { look: t } = useMessages();
   const toast = useToast();
+  const words = fill(privateData ? t.privateBar : t.bar, { n: name });
   const [left, setLeft] = useState(() => Date.parse(until) - Date.now());
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
@@ -34,8 +35,8 @@ export function LookBar({ name, until }: { name: string; until: string }) {
     return () => window.removeEventListener(LOOK_ONLY_EVENT, say);
   }, [toast, t]);
   return (
-    <div className={bar.bar} role="region" aria-label={fill(t.bar, { n: name })}>
-      <span className={`${bar.text} ${styles.who}`}>{fill(t.bar, { n: name })}</span>
+    <div className={bar.bar} role="region" aria-label={words}>
+      <span className={`${bar.text} ${styles.who}`}>{words}</span>
       <span className={styles.left}>{fill(t.left, { m: Math.max(1, Math.ceil(left / MINUTE)) })}</span>
       <button
         type="button"

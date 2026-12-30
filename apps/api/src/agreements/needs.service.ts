@@ -7,6 +7,7 @@ import { names } from '../listings/listing-view.js';
 import { today } from '../listings/per-day.service.js';
 import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
+import { AgreementRulesService } from './agreement-rules.service.js';
 import { type AgreementState, agreementState } from './agreement-state.js';
 import { type Glimpse, numberText, type Terms } from './agreement-view.js';
 import { fits, makeAgreement, MOST_A_DAY, type Ticks } from './agreements.service.js';
@@ -39,6 +40,7 @@ export class NeedsService {
     private readonly database: DatabaseService,
     private readonly brokers: BrokersService,
     private readonly live: LiveEvents,
+    private readonly rules: AgreementRulesService,
   ) {}
 
   /** The newest first, also those that are over: "kisne grahak diya, kab, kisko" stays. */
@@ -54,6 +56,7 @@ export class NeedsService {
 
   async send(member: AuthMember, input: { customerId: string; pick: string; terms: Terms; ticks: Ticks }): Promise<{ id: string }> {
     mayAdd(member);
+    const rules = await this.rules.forNew('NEED');
     const toId = await this.brokers.open(member, input.pick);
     const now = new Date();
     const made = await this.database.run(marketOf(member), async (db) => {
@@ -64,7 +67,7 @@ export class NeedsService {
       fits('NEED', input.terms, about.purpose);
       if ((await openNeeds(db, member, input.customerId, now)).includes(toId)) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
       if ((await db.agreement.count({ where: { fromId: member.userId, createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
-      const { id } = await makeAgreement(db, member, { kind: 'NEED', about, toId, terms: input.terms, ticks: input.ticks }, now);
+      const { id } = await makeAgreement(db, member, { kind: 'NEED', about, toId, terms: input.terms, ticks: input.ticks }, rules, now);
       await db.customerNeed.create({ data: { agreementId: id, brokerId: member.userId, customerId: input.customerId } });
       return { id };
     });

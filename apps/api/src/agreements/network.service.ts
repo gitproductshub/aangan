@@ -16,6 +16,7 @@ import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
 import { PropertySearch } from '../search/property-search.js';
 import { closeAsked, settleAgreements } from './agreement-close.js';
+import { AgreementRulesService } from './agreement-rules.service.js';
 import { answerUntil, SHARES, validUntil } from './agreement-state.js';
 import { glimpse, type Terms } from './agreement-view.js';
 import { fits, MOST_A_DAY, oneAtATime, said, type Ticks } from './agreements.service.js';
@@ -45,6 +46,7 @@ export class NetworkService {
     private readonly database: DatabaseService,
     private readonly search: PropertySearch,
     private readonly live: LiveEvents,
+    private readonly rules: AgreementRulesService,
   ) {}
 
   async list(member: AuthMember, filter: NetworkFilter, page: ListQuery): Promise<ListPage<NetworkLine>> {
@@ -104,6 +106,7 @@ export class NetworkService {
   /** In: the commission is fixed now, once for everybody. It may wait there for Aangan's check. */
   async put(member: AuthMember, listingId: string, { terms, access, website, ticks }: { terms: Terms; access: NetworkAccess; website: boolean; ticks: Ticks }): Promise<{ id: string }> {
     mayAdd(member);
+    const { line } = await this.rules.forNew('NETWORK');
     const now = new Date();
     return this.database.run(actorOf(member), async (db) => {
       await oneAtATime(db, listingId);
@@ -112,7 +115,7 @@ export class NetworkService {
       fits('NETWORK', terms, listing.purpose);
       if ((await db.networkOffer.count({ where: { listingId, endedAt: null } })) > 0) throw refuse('NETWORK_CHANGED', HttpStatus.CONFLICT);
       const { feeKind, fee, days, words } = terms;
-      const made = await db.networkOffer.create({ data: { listingId, ownerId: member.userId, feeKind, fee, days, words, access, ...said(ticks, now) }, select: { id: true } });
+      const made = await db.networkOffer.create({ data: { listingId, ownerId: member.userId, feeKind, fee, days, words, access, ...said(ticks, line, now) }, select: { id: true } });
       if (listing.offWebsite === website) await db.listing.update({ where: { id: listingId }, data: { offWebsite: !website } });
       await ownerLog(db, member, 'listing.network', listingId, { on: true, access, feeKind, fee, website });
       return made;
@@ -156,6 +159,7 @@ export class NetworkService {
   /** "I am interested" (V4-2): yes to the terms that stand there. Then its broker says yes, or he said it beforehand and it is shared at once. */
   async interested(member: AuthMember, listingId: string, offerId: string, ticks: Ticks): Promise<{ id: string; active: boolean }> {
     wholeNetwork(member);
+    const rules = await this.rules.forNew('NETWORK');
     const now = new Date();
     const { to, ...made } = await this.database.run(marketOf(member), async (db) => {
       await oneAtATime(db, listingId);
@@ -168,11 +172,11 @@ export class NetworkService {
       if ((await db.agreement.count({ where: { toId: member.userId, kind: 'NETWORK', createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
       if ((await placesLeft(db, offerId)) === 0) throw refuse('NETWORK_FULL', HttpStatus.CONFLICT);
       const before = (await db.agreement.count({ where: { offerId, toId: member.userId, status: { in: OVER } } })) > 0;
-      const { id } = await db.agreement.create({ data: { kind: 'NETWORK', listingId, offerId, fromId: offer.ownerId, toId: member.userId, turnId: offer.ownerId, answerBy: answerUntil(now) }, select: { id: true } });
+      const { id } = await db.agreement.create({ data: { kind: 'NETWORK', listingId, offerId, fromId: offer.ownerId, toId: member.userId, turnId: offer.ownerId, answerBy: answerUntil(now, rules.days) }, select: { id: true } });
       const { feeKind, fee, days, words } = offer;
       const property = glimpse(publicLine(this.config.hashSecret, row));
       await db.agreementVersion.create({ data: { agreementId: id, no: 1, byId: member.userId, feeKind, fee, days, words, exclusive: false, property: { ...property } as unknown as Prisma.InputJsonObject } });
-      await db.agreementEvent.create({ data: { agreementId: id, no: 1, byId: member.userId, what: 'SENT', at: now, ...said(ticks, now) } });
+      await db.agreementEvent.create({ data: { agreementId: id, no: 1, byId: member.userId, what: 'SENT', at: now, ...said(ticks, rules.line, now) } });
       // Its broker ended it with him, or said no: this time he has to say yes himself.
       const active = offer.access !== 'ASK' && !before;
       if (active) {

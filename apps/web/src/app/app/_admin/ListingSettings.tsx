@@ -106,7 +106,7 @@ export function ListingSettings() {
 }
 
 /** One whole number of "Aangan control": the usual ones in a list, any other one typed; saved with the authenticator code. */
-function NumberSetting({
+export function NumberSetting({
   title,
   sub,
   label,

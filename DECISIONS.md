@@ -1280,6 +1280,9 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 11. (10.7) **30 din baad apne aap delete nahi hota:** aap "Closed and deleted" me khud dabate ho. Salah: aise hi, taaki galti se kisi ka data na jaaye.
 12. (10.7) **Data ki copy member khud download karta hai, email se file nahi jaati:** 7 din tak, login karke. Salah: aise hi, email me private data bhejna surakshit nahi.
 13. (10.7) **Builder ke project ke liye "Delete" button nahi:** aap use website se pehle jaise hata sakte ho. Salah: aise hi, kyunki project ke saath customer aur hisaab jude hote hain.
+14. (10.8) **Broker ko bataya jaaye ki Aangan zaroorat par dekh sakta hai?** Abhi uski diary par likha hai "Only you can see this". Salah: switch pehli baar chalu karne se pehle Privacy Policy me ek line jodo ("kanooni zaroorat par Aangan ka maalik dekh sakta hai, har baar record hota hai") aur vakil ko padha lo. Terms khud publish nahi kiye.
+15. (10.8) **Dekhne ki khabar broker ko nahi jaati:** sirf aapke record me rehti hai. Salah: aise hi, kyunki police ki jaanch me khabar dena galat ho sakta hai.
+16. (10.8) **Aangan ki line badalne par purane samjhaute nahi badalte:** jo haan ho chuke unme us din ke shabd rehte hain. Salah: aise hi, yahi saboot hai.
 
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2820,6 +2823,16 @@ Technical choices:
 - The copy of the data is read as the member, by the member, for 7 days after "Make ready"; nobody at Aangan opens it and no email carries it. One page that opens in every browser. Names and numbers of the other side are not in it.
 - "Delete property" (`listings.taken_away_at`) is apart from the owner's own delete with Undo, so nobody else's list changes. Projects of builders are not in it: they are taken off the website from their own page, as before.
 - New news for the owner of a property: taken away / back. The news to Super Admin about a delete request opens "Closed and deleted".
+
+### Phase 10.8 Broker ka private data (switch) aur samjhauta ke niyam: technical choices (30/12/2026)
+
+- Two locks for private data, the server and the database (rule 10). The database opens a private table only when a look is running that is marked private, was made by an active Super Admin, belongs to that broker, and the switch is on for him (`app_private_look`). Super Admin without such a look reads nothing, also not with a wrong query. Nothing can be written or deleted while looking.
+- Switching off (or taking one broker off) ends a running look at once and for good: a trigger does it, so no screen can forget it.
+- A private look is the look of 9.6 / 10.7 with one more mark; leads, chats and agreements of others stay shut in it as before. The diary as an Excel file stays shut: to look is not to take away.
+- The switch is not in the settings file of 10.6: an old file must never open private data.
+- `AgreementRulesService` is the one place that says how long, with which line, and whether a new one may be made; every kind of agreement asks it. "Off" is refused by the server too, not only hidden.
+- A record keeps the line of the day of the yes. One that still waits shows the line of today.
+- Aangan's line can be changed but never emptied (20 to 400 letters, all three languages): CLAUDE.md section 5.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

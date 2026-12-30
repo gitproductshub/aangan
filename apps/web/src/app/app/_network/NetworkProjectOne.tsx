@@ -16,6 +16,7 @@ import { endUnfinished } from '../../../lib/unfinished';
 import { useRefresh } from '../_admin/useRefresh';
 import agreement from '../_agreement/Agreement.module.css';
 import { type Ticks, unitCount } from '../_agreement/agreement-types';
+import { useKindOff } from '../_agreement/KindOff';
 import { SureCard } from '../_agreement/SureCard';
 import { TermList } from '../_agreement/TermList';
 import enquiry from '../_enquiry/Enquiry.module.css';
@@ -33,6 +34,7 @@ export function NetworkProjectOne({ id }: { id: string }) {
   const [n, setLine] = useState<NetworkProjectPage | null>(null);
   const [failed, setFailed] = useState(false);
   const [sure, setSure] = useState(false);
+  const off = useKindOff('PROJECT');
   const load = useCallback(async () => {
     const res = await api<NetworkProjectPage>(`/network/projects/${id}`);
     // Not there any more, or a demo: the list says so.
@@ -78,14 +80,14 @@ export function NetworkProjectOne({ id }: { id: string }) {
           </div>
           <p className={property.nowText}>{n.units === null ? words.share.whole : unitCount(n.units, words, n.page.kinds)}</p>
           <TermList terms={n.terms} kind="PROJECT" />
-          {n.agreement ? null : <p className={property.nowText}>{none ? sales.find.sold : fill(sales.find.how, { n: n.from })}</p>}
+          {n.agreement ? null : <p className={property.nowText}>{none ? sales.find.sold : off ? words.offNow[0] : fill(sales.find.how, { n: n.from })}</p>}
           <div className={property.acts}>
             {n.agreement ? (
               <Link href={`/app/agreements/${n.agreement.id}`} className={`${property.act} ${property.first}`}>
                 {t.toAgreement}
               </Link>
             ) : (
-              <Button fullWidth disabled={none} onClick={() => setSure(true)}>
+              <Button fullWidth disabled={none || off} onClick={() => setSure(true)}>
                 {t.interested}
               </Button>
             )}

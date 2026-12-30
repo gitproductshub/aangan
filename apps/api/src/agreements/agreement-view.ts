@@ -4,7 +4,7 @@ import type { ListingFull, Names } from '../listings/listing-view.js';
 import type { Listed } from '../listings/open-more.js';
 import type { OpenFull } from '../listings/open-view.js';
 import type { LookedProject } from '../projects/project-view.js';
-import { AANGAN_LINE } from './aangan-line.js';
+import { AANGAN_LINE, type AanganLine, LANGS } from './aangan-line.js';
 import { type AgreementKind, type AgreementState, agreementState, turnOf } from './agreement-state.js';
 
 export interface Terms {
@@ -76,7 +76,7 @@ export interface AgreementRecord extends AgreementLine {
   acceptedAt: string | null;
   endedAt: string | null;
   /** Aangan's own line, in every language. */
-  line: Record<'en' | 'hi' | 'gu', string>;
+  line: AanganLine;
 }
 export interface AgreementFull extends AgreementRecord {
   /** Only while it is active (V4-4). */
@@ -137,8 +137,15 @@ export function agreementLine(a: AgreementRow, userId: string, cover: string | n
   };
 }
 
+/** Of one both said yes to: the words that stood there that day, also when Super Admin wrote new ones since. Before that: what stands there now. */
+function stoodThere(events: { what: string; line: string | null }[], now: AanganLine): AanganLine {
+  const stood = events.filter((e) => e.what === 'ACCEPTED' && e.line).at(-1)?.line;
+  if (!stood) return now;
+  return [now, AANGAN_LINE].find((words) => LANGS.some((lang) => words[lang] === stood)) ?? { en: stood, hi: stood, gu: stood };
+}
+
 /** The whole record as this person reads it (V4-6). */
-export function agreementRecord(a: Prisma.AgreementGetPayload<{ include: typeof RECORD }>, userId: string, cover: string | null, now: Date): AgreementRecord {
+export function agreementRecord(a: Prisma.AgreementGetPayload<{ include: typeof RECORD }>, userId: string, cover: string | null, now: Date, words: AanganLine): AgreementRecord {
   const line = agreementLine(a, userId, cover, now);
   return {
     ...line,
@@ -157,6 +164,6 @@ export function agreementRecord(a: Prisma.AgreementGetPayload<{ include: typeof 
     me: line.mine ? a.fromName : a.toName,
     acceptedAt: a.acceptedAt?.toISOString() ?? null,
     endedAt: a.endedAt?.toISOString() ?? null,
-    line: AANGAN_LINE,
+    line: stoodThere(a.agreedNo === null ? [] : a.events, words),
   };
 }

@@ -9,6 +9,7 @@ import { api } from '../../../lib/api';
 import { dateText, dayDate, indiaTime, todayDay } from '../../../lib/date';
 import { bookOf, saveFile } from '../../../lib/sheet';
 import { ControlTabs } from '../_admin/ControlTable';
+import { useMember } from '../member-context';
 import customers from '../_customers/Customers.module.css';
 import { nameIn } from '../_property/property-types';
 import styles from './Diary.module.css';
@@ -46,6 +47,7 @@ function Safe() {
   const { messages, locale } = usePreferences();
   const { diary: t, property: p, site } = messages;
   const toast = useToast();
+  const looking = useMember().look;
   const [busy, setBusy] = useState(false);
   const time = (at: string | null) => {
     if (!at) return null;
@@ -83,13 +85,15 @@ function Safe() {
         <b>{t.safe}</b>
         <p>{t.safeSub}</p>
       </div>
-      <div className={styles.safeDo}>
-        <button type="button" className={styles.excel} disabled={busy} aria-busy={busy} onClick={() => void download()}>
-          <Icon path={DOWN} size={18} strokeWidth={1.9} />
-          {t.excel}
-        </button>
-        <p>{t.excelNote}</p>
-      </div>
+      {looking ? null : (
+        <div className={styles.safeDo}>
+          <button type="button" className={styles.excel} disabled={busy} aria-busy={busy} onClick={() => void download()}>
+            <Icon path={DOWN} size={18} strokeWidth={1.9} />
+            {t.excel}
+          </button>
+          <p>{t.excelNote}</p>
+        </div>
+      )}
     </section>
   );
 }

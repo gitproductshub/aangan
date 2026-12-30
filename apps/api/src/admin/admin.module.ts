@@ -37,6 +37,8 @@ import { PostgresSearch } from '../search/postgres-search.js';
 import { SearchService } from '../search/search.service.js';
 import { ListingsModule } from '../listings/listings.module.js';
 import { SecurityService } from './security.service.js';
+import { PrivateDataController } from './private-data.controller.js';
+import { PrivateDataService } from './private-data.service.js';
 import { SettingsBackController } from './settings-back.controller.js';
 import { SettingsBackService } from './settings-back.service.js';
 import { StaffController } from './staff.controller.js';
@@ -47,7 +49,7 @@ import { TestPanelController } from './test-panel.controller.js';
 /** Super Admin panel (Part 2). Every controller here: SessionGuard + RolesGuard + @Roles. */
 @Module({
   imports: [AuthModule, AccountModule, PolicyModule, TranslationModule, ListingsModule, MessagingModule, CaptchaModule, MapModule],
-  controllers: [DashboardController, NotesController, MembersController, MemberControlController, MemberToolsController, PolicyEditorController, DemoController, ControlController, SettingsBackController, LoginSettingsController, StaffController, PhoneChangeController, ReraController, ShopsController, ListsController, SearchController, TestPanelController, BannersController],
-  providers: [DashboardService, NotesService, MembersService, MemberControlService, DeletionsService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, LoginSettingsService, SettingsBackService, AuditLogService, TeamService, StaffRolesService, ListsService, BannersService, { provide: SearchService, useClass: PostgresSearch }],
+  controllers: [DashboardController, NotesController, MembersController, MemberControlController, MemberToolsController, PolicyEditorController, DemoController, ControlController, SettingsBackController, LoginSettingsController, StaffController, PhoneChangeController, ReraController, ShopsController, ListsController, SearchController, TestPanelController, BannersController, PrivateDataController],
+  providers: [DashboardService, NotesService, MembersService, MemberControlService, DeletionsService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, LoginSettingsService, SettingsBackService, AuditLogService, TeamService, StaffRolesService, ListsService, BannersService, PrivateDataService, { provide: SearchService, useClass: PostgresSearch }],
 })
 export class AdminModule {}

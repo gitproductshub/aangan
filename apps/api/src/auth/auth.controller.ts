@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Logger, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiExcludeEndpoint, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Equals, IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
-import { type FeatureKey, type FeatureLook, REGISTER_ROLES, type RegisterRole, type SiteFeatureKey } from '@aangan/validation';
+import { type AgreementKindName, type FeatureKey, type FeatureLook, REGISTER_ROLES, type RegisterRole, type SiteFeatureKey } from '@aangan/validation';
 import { CaptchaService } from '../captcha/captcha.service.js';
 import { CaptchaUnavailableError } from '../captcha/captcha.types.js';
 import { LOCALES, type Locale } from '../common/locale.js';
@@ -18,6 +18,7 @@ import type { InviteOffer } from './demo-invite.js';
 import type { DemoRole } from './demo-setting.service.js';
 import { deviceKind, deviceLabel } from './device.js';
 import { AllowLocked, CurrentMember, SessionGuard } from './session.guard.js';
+import { AgreementRulesService } from '../agreements/agreement-rules.service.js';
 import { FeaturesService } from '../features/features.service.js';
 import { AuthError } from './auth.errors.js';
 import { GOOGLE_FLOW_SECONDS, GoogleLoginError, GoogleOAuth } from './google-oauth.js';
@@ -244,8 +245,10 @@ class MemberResponse {
   test?: true;
   /** What Super Admin switched off for this member (Phase 10.5), also on the website, and what stands there instead; only when there is something. */
   off?: OffList;
-  /** Staff look at this member's screens (Phase 9.6), until then. */
-  look?: { until: string };
+  /** Kinds of agreement that Super Admin has off for new ones (Phase 10.8); only when there are some. */
+  noNew?: AgreementKindName[];
+  /** Staff look at this member's screens (Phase 9.6), until then. `private` = the book of a broker too (Phase 10.8). */
+  look?: { until: string; private?: true };
   /** Only right after this login set two-step login up: the 10 backup codes, shown once. */
   backupCodes?: string[];
 }
@@ -293,7 +296,7 @@ function toResponse(member: AuthMember): MemberResponse {
     rights: member.rights,
     ...(member.team ? { team: member.team } : {}),
     ...(member.test ? { test: true as const } : {}),
-    ...(member.look ? { look: { until: member.look.until.toISOString() } } : {}),
+    ...(member.look ? { look: { until: member.look.until.toISOString(), ...(member.look.private && { private: true as const }) } } : {}),
   };
 }
 
@@ -313,6 +316,7 @@ export class AuthController {
     private readonly notices: NoticesService,
     private readonly captcha: CaptchaService,
     private readonly features: FeaturesService,
+    private readonly agreements: AgreementRulesService,
     private readonly gate: GateService,
     @Inject(GOOGLE_OAUTH) private readonly google: GoogleOAuth | null,
   ) {}
@@ -328,8 +332,9 @@ export class AuthController {
     if (look?.locked) return { member: null, locked: { fullName: look.member.fullName } };
     if (!look) return { member: null };
     const notices = await this.notices.of(look.member);
+    const { off: noNew } = await this.agreements.current();
     const off = { ...this.features.offFor(look.member), ...this.features.siteOff() };
-    return { member: { ...toResponse(look.member), ...(Object.keys(off).length > 0 && { off }) }, ...(notices.length > 0 && { notices }) };
+    return { member: { ...toResponse(look.member), ...(Object.keys(off).length > 0 && { off }), ...(noNew.length > 0 && { noNew }) }, ...(notices.length > 0 && { notices }) };
   }
 
   /** The lock screen of Super Admin / staff: the authenticator code opens it; 5 wrong ones = logged out. Always 204 when open. */

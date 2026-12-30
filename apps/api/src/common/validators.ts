@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { ValidateBy, ValidateIf, type ValidationOptions } from 'class-validator';
-import { cleanLines, cleanRera, cleanText, isBackupCode, isCallTime, isCity, isContactName, isContactPhone, isDay, isDemoDays, isDeviceLimit, isDiaryText, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSiteMessage, isTalkText, isTicketText, isStaffDays, isSuspendDays, isVideoMinutes, isVisitTime } from '@aangan/validation';
+import { cleanLines, cleanRera, cleanText, isBackupCode, isCallTime, isCity, isContactName, isContactPhone, isDay, isDemoDays, isDeviceLimit, isDiaryText, isEmail, isEntryName, isFreeListings, isFullName, isIndianMobile, isInviteCode, isInviteUses, isNote, isOtp, isPerDay, isPolicyEnglish, isPolicySection, isReason, isRera, isRoleName, isRupees, isSiteMessage, isTalkText, isTicketText, isStaffDays, isSuspendDays, isVideoMinutes, isVisitTime, isAanganLine, isAnswerDays } from '@aangan/validation';
 
 // class-validator rules built on the shared schema (@aangan/validation), so the API checks exactly what the website
 // checks and never trusts it.
@@ -65,6 +65,14 @@ export const IsFreeListings = (options?: ValidationOptions) =>
 /** 1 to 99 times a day. */
 export const IsPerDay = (options?: ValidationOptions) =>
   ValidateBy({ name: 'isPerDay', validator: { validate: (v) => isPerDay(v), defaultMessage: () => 'perDay' } }, options);
+
+/** 1 to 30 days to answer an agreement. */
+export const IsAnswerDays = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isAnswerDays', validator: { validate: (v) => isAnswerDays(v), defaultMessage: () => 'days' } }, options);
+
+/** Aangan's own line on every agreement. */
+export const IsAanganLine = (options?: ValidationOptions) =>
+  ValidateBy({ name: 'isAanganLine', validator: { validate: (v) => isAanganLine(v), defaultMessage: () => 'line' } }, options);
 
 /** A full hour of the day in the next 30 days. */
 export const IsVisitTime = (options?: ValidationOptions) =>

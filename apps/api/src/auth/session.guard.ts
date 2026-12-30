@@ -13,7 +13,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { AuthError } from './auth.errors.js';
 import { type AuthMember, AuthService } from './auth.service.js';
 import { buildCookie, cookieNames, readCookie } from './cookies.js';
-import { ENDS_A_LOOK, FOR_A_LOOK, LookService } from './look.service.js';
+import { ENDS_A_LOOK, FOR_A_LOOK, FOR_A_PRIVATE_LOOK, LookService } from './look.service.js';
 import { TestPanelService } from './test-panel.service.js';
 
 interface HttpRequest {
@@ -75,11 +75,11 @@ export class SessionGuard implements CanActivate {
     const { member } = look;
     // Staff look at a member's screens: nothing is changed, and only what is marked is shown (default: nothing).
     const ends = marked(ENDS_A_LOOK);
-    if (member.look && !ends && (req.method !== 'GET' || !marked(FOR_A_LOOK))) throw new AuthError('LOOK_ONLY', HttpStatus.FORBIDDEN);
+    if (member.look && !ends && (req.method !== 'GET' || !(marked(FOR_A_LOOK) || (member.look.private && marked(FOR_A_PRIVATE_LOOK))))) throw new AuthError('LOOK_ONLY', HttpStatus.FORBIDDEN);
     if (member.test && marked(NOT_FOR_TESTS)) throw new AuthError('TEST_ACCOUNT', HttpStatus.FORBIDDEN);
     req.authMember = member;
     // In the log stands who really asks.
-    setRequestMember(member.look?.byId ?? member.userId, member.look?.byRole ?? member.role, member.look !== undefined && !ends);
+    setRequestMember(member.look?.byId ?? member.userId, member.look?.byRole ?? member.role, ends ? undefined : member.look?.id);
     return true;
   }
 

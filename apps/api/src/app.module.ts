@@ -12,6 +12,7 @@ import { AccountModule } from './account/account.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { CustomerModule } from './customer/customer.module.js';
 import { EnquiriesModule } from './enquiries/enquiries.module.js';
+import { AgreementRulesModule } from './agreements/agreement-rules.module.js';
 import { AgreementsModule } from './agreements/agreements.module.js';
 import { DeveloperModule } from './developer/developer.module.js';
 import { StaffPanelModule } from './staff/staff-panel.module.js';
@@ -84,6 +85,7 @@ export class AppModule {
         TranslationModule,
         WatchModule,
         FeaturesModule,
+        AgreementRulesModule,
       ],
       controllers: [HealthController, SupportController, AppController],
       providers: [

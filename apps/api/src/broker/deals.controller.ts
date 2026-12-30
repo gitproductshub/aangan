@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength, ValidateBy, ValidateIf } from 'class-validator';
 import { DEAL_FEE_KINDS, DEAL_KINDS, DEAL_STAGES, type DealFeeKind, type DealKind, type DealStage, isDealFee, isPaidDay, LIMITS } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForAPrivateLook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -106,16 +107,19 @@ export class DealsController {
   constructor(private readonly deals: DealsService) {}
 
   @Get()
+  @ForAPrivateLook()
   async list(@CurrentMember() member: AuthMember, @Query() { show, q, customer, ...page }: DealsQuery): Promise<ListPage<DealLine>> {
     return this.deals.list(member, { show, q, customer }, page);
   }
 
   @Get('summary')
+  @ForAPrivateLook()
   async summary(@CurrentMember() member: AuthMember): Promise<DealSummary> {
     return this.deals.summary(member);
   }
 
   @Get('usual')
+  @ForAPrivateLook()
   async usual(@CurrentMember() member: AuthMember): Promise<Record<DealKind, DealFee | null>> {
     return this.deals.usual(member);
   }
@@ -128,6 +132,7 @@ export class DealsController {
   }
 
   @Get(':id')
+  @ForAPrivateLook()
   async one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<DealFull> {
     return this.deals.one(member, id);
   }

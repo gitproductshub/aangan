@@ -2467,6 +2467,8 @@ model MemberLook {
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   endsAt    DateTime  @map("ends_at") @db.Timestamptz(3)
   endedAt   DateTime? @map("ended_at") @db.Timestamptz(3)
+  /// "Broker Private Data" (V3-10; Phase 10.8): only Super Admin, only a broker he chose. The database asks the switch at every row.
+  private   Boolean   @default(false)
 
   session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   by      User    @relation("LooksBy", fields: [byId], references: [id], onDelete: Cascade)

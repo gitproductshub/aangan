@@ -96,6 +96,8 @@ type ListingErrorCode =
   | 'AGREEMENT_OPEN'
   /** So many sent today already (V5-24). */
   | 'AGREEMENT_DAY_FULL'
+  /** Super Admin has this kind of agreement off for new ones (V4-6; Phase 10.8). */
+  | 'AGREEMENT_OFF'
   /** The terms were changed again and again: better talk, or start a new one. */
   | 'AGREEMENT_TOO_MANY'
   /** It is not in the Broker Network any more, or stands there with other terms now. */

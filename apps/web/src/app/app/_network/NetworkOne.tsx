@@ -18,6 +18,7 @@ import { endUnfinished } from '../../../lib/unfinished';
 import { useRefresh } from '../_admin/useRefresh';
 import agreement from '../_agreement/Agreement.module.css';
 import type { Ticks } from '../_agreement/agreement-types';
+import { useKindOff } from '../_agreement/KindOff';
 import { SureCard } from '../_agreement/SureCard';
 import { TermList } from '../_agreement/TermList';
 import enquiry from '../_enquiry/Enquiry.module.css';
@@ -33,6 +34,7 @@ export function NetworkOne({ id }: { id: string }) {
   const [n, setLine] = useState<NetworkLine | null>(null);
   const [failed, setFailed] = useState(false);
   const [sure, setSure] = useState(false);
+  const off = useKindOff('NETWORK');
   const load = useCallback(async () => {
     const res = await api<NetworkLine>(`/network/${id}`);
     // Not there any more, or a demo: the list says so.
@@ -77,14 +79,14 @@ export function NetworkOne({ id }: { id: string }) {
         <section className={`${property.card} ${property.part}`}>
           <h3 className={property.partTitle}>{t.terms}</h3>
           <TermList terms={n.terms} kind="NETWORK" />
-          {n.mine || n.agreement ? null : <p className={property.nowText}>{full ? t.full : fill(t.how[n.access], { n: n.from, k: Math.max(0, NETWORK_MOST - n.taken) })}</p>}
+          {n.mine || n.agreement ? null : <p className={property.nowText}>{full ? t.full : off ? words.offNow[0] : fill(t.how[n.access], { n: n.from, k: Math.max(0, NETWORK_MOST - n.taken) })}</p>}
           <div className={property.acts}>
             {n.mine || n.agreement ? (
               <Link href={n.agreement ? `/app/agreements/${n.agreement.id}` : `/app/listings/${id}`} className={`${property.act} ${property.first}`}>
                 {n.agreement ? t.toAgreement : words.openMine}
               </Link>
             ) : (
-              <Button fullWidth disabled={full} onClick={() => setSure(true)}>
+              <Button fullWidth disabled={full || off} onClick={() => setSure(true)}>
                 {t.interested}
               </Button>
             )}

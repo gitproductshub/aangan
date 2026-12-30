@@ -6,6 +6,7 @@ import { Type } from 'class-transformer';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength, ValidateBy, ValidateIf, ValidateNested } from 'class-validator';
 import { type AreaUnit, CONTACT_KINDS, type ContactKind, DIARY, LIMITS, LISTING_PURPOSES, type ListingField, listingAnswerOk, type ListingPurpose } from '@aangan/validation';
 import type { AuthMember } from '../../auth/auth.service.js';
+import { ForAPrivateLook } from '../../auth/look.service.js';
 import { Roles, RolesGuard } from '../../auth/roles.guard.js';
 import { Feature } from '../../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../../auth/session.guard.js';
@@ -184,6 +185,7 @@ export class DiaryController {
   }
 
   @Get('contacts')
+  @ForAPrivateLook()
   listContacts(@CurrentMember() member: AuthMember, @Query() { kind, q, ...page }: ContactsQuery): Promise<ListPage<ContactLine>> {
     return this.contacts.list(member, { kind, q }, page);
   }
@@ -203,6 +205,7 @@ export class DiaryController {
   }
 
   @Get('contacts/:id')
+  @ForAPrivateLook()
   oneContact(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<ContactFull> {
     return this.contacts.one(member, id);
   }
@@ -229,11 +232,13 @@ export class DiaryController {
   }
 
   @Get('notes')
+  @ForAPrivateLook()
   listNotes(@CurrentMember() member: AuthMember, @Query() { show, ...page }: NotesQuery): Promise<ListPage<DiaryNote>> {
     return this.notes.list(member, show, page);
   }
 
   @Get('reminders')
+  @ForAPrivateLook()
   reminders(@CurrentMember() member: AuthMember): Promise<DiaryNote[]> {
     return this.notes.reminders(member);
   }
@@ -274,6 +279,7 @@ export class DiaryController {
   }
 
   @Get('property')
+  @ForAPrivateLook()
   listProperty(@CurrentMember() member: AuthMember, @Query() { purpose, q, ...page }: PropertiesQuery): Promise<ListPage<PropertyLine>> {
     return this.property.list(member, { purpose, q }, page);
   }
@@ -286,6 +292,7 @@ export class DiaryController {
   }
 
   @Get('property/:id')
+  @ForAPrivateLook()
   oneProperty(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<PropertyFull> {
     return this.property.one(member, id);
   }
@@ -328,6 +335,7 @@ export class DiaryController {
   }
 
   @Get('files')
+  @ForAPrivateLook()
   listFiles(@CurrentMember() member: AuthMember, @Query() { kind, q, ...page }: FilesQuery): Promise<ListPage<DiaryFileLine>> {
     return this.files.list(member, { kind, q }, page);
   }
@@ -364,6 +372,7 @@ export class DiaryController {
 
   /** One screen shows many photos: they count only per IP. Kept nowhere on the way or in the browser. */
   @Get('files/:id/:size')
+  @ForAPrivateLook()
   @SkipThrottle({ account: true })
   async file(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Param('size', new ParseEnumPipe(FILE_SIZES)) size: FileSize, @Res() res: ServerResponse): Promise<void> {
     const { type, file } = await this.files.open(member, id, size);

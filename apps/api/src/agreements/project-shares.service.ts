@@ -12,6 +12,7 @@ import { companyOf } from '../projects/project-company.js';
 import { PROJECT_LINE, projectLine, type ProjectLine } from '../projects/project-view.js';
 import { settleAgreements } from './agreement-close.js';
 import type { Glimpse, Terms } from './agreement-view.js';
+import { AgreementRulesService } from './agreement-rules.service.js';
 import { fits, makeAgreement, MOST_A_DAY, openOnes, projectIsUp, type Ticks, type WithBroker } from './agreements.service.js';
 import { BrokersService, demoAllows } from './brokers.service.js';
 
@@ -53,6 +54,7 @@ export class ProjectSharesService {
     private readonly database: DatabaseService,
     private readonly brokers: BrokersService,
     private readonly live: LiveEvents,
+    private readonly rules: AgreementRulesService,
   ) {}
 
   async toShare(member: AuthMember, projectId: string): Promise<ToShare> {
@@ -82,6 +84,7 @@ export class ProjectSharesService {
   /** Nothing is shared yet: the broker reads name, place, price and which units (V4-4). `unitIds` null = the whole project. */
   async send(member: AuthMember, projectId: string, input: { unitIds: string[] | null; pick: string; terms: Terms; ticks: Ticks }): Promise<{ id: string }> {
     mayAdd(member);
+    const rules = await this.rules.forNew('PROJECT');
     const toId = await this.brokers.open(member, input.pick);
     fits('PROJECT', input.terms, 'SELL');
     const now = new Date();
@@ -96,7 +99,7 @@ export class ProjectSharesService {
       if ((await db.agreement.count({ where: { fromId: member.userId, createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
       const free = await freeUnits(db, projectId);
       const chosen = chosenOf(free, input.unitIds);
-      const { id } = await makeAgreement(db, member, { kind: 'PROJECT', projectId, about: projectGlimpse(projectLine(this.config.hashSecret, row), lowest(chosen ?? free), chosen && chosen.map((u) => u.name)), toId, terms: input.terms, ticks: input.ticks }, now);
+      const { id } = await makeAgreement(db, member, { kind: 'PROJECT', projectId, about: projectGlimpse(projectLine(this.config.hashSecret, row), lowest(chosen ?? free), chosen && chosen.map((u) => u.name)), toId, terms: input.terms, ticks: input.ticks }, rules, now);
       if (chosen) await db.agreementUnit.createMany({ data: chosen.map((u) => ({ agreementId: id, unitId: u.id })) });
       return { id };
     });

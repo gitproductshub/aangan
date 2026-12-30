@@ -1272,6 +1272,51 @@ test('Aangan control 3: routes 401; add a member, his page, closed and deleted; 
   expect(w.errors).toEqual([]);
 });
 
+// Phase 10.8: the private data of a broker (off from the start) and the rules for new agreements.
+test('Aangan control 4: routes 401; broker private data, rules for agreements; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['admin/private-data', 'admin/private-data/looks', 'admin/agreement-rules']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['admin/private-data', 'admin/agreement-rules']) {
+    expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  const broker = { id: ID, name: 'Hansaben Pravinchandra Patel', city: 'Junagadh' };
+  await give('/admin/private-data', { on: true, all: false, brokers: [broker] });
+  await give('/admin/private-data/looks?*', { items: [{ id: ID, at: day(0), by: 'Kiran Vyas', broker, reason: 'Letter 12 of the police' }], total: 1 });
+  const rules = { days: 7, line: { en: 'Aangan is not responsible for any money.', hi: 'आंगन किसी पैसे के लिए ज़िम्मेदार नहीं है।', gu: 'આંગણ કોઈ પૈસા માટે જવાબદાર નથી.' }, off: [] };
+  await give('/admin/agreement-rules', { ...rules, off: ['NETWORK'], defaults: rules });
+  const main = page.getByRole('main');
+  const card = page.getByRole('dialog');
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${lang}-${theme}`;
+      const shot = async (name: string) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${at} ${name}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`control4-${info.project.name}-${at}-${name}.png`) });
+      };
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await page.goto('/app/settings/broker-data');
+      await main.locator('li button, tbody button').first().click();
+      await expect(card.first()).toBeVisible();
+      await shot('broker');
+      await page.keyboard.press('Escape');
+      await main.locator('[role=group] button').nth(1).click();
+      await expect(main.locator('li, tbody tr').filter({ hasText: broker.name })).toBeVisible();
+      await shot('looks');
+      await page.goto('/app/settings/agreements');
+      await expect(main.getByRole('switch')).toHaveCount(7);
+      await expect(main.getByRole('textbox')).toHaveCount(3);
+      await shot('rules');
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 3.5: on rent, farm land, godown and industrial land.
 const ON_RENT = { ...LISTED('LIVE'), purpose: 'RENT', price: 12_500, deposit: 30_000, tenants: ['FAMILY', 'COMPANY'], furnishing: 'SEMI', ask: true, hiddenFrom: day(2), ownership: null };
 const FARM = { ...PROPERTY, form: 'FARM', typeId: '01992000-0000-7000-8000-000000000106', type: NAMED('Farm', 'खेत', 'ખેતર'), size: 5.5, unit: 'VIGHA', price: 6_000_000, bhk: null, amenities: [], water: ['BOREWELL', 'CANAL'], road: true, survey: '142/2' };

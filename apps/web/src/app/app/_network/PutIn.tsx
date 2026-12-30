@@ -18,6 +18,7 @@ import { useRefresh } from '../_admin/useRefresh';
 import agreement from '../_agreement/Agreement.module.css';
 import type { Ticks } from '../_agreement/agreement-types';
 import { PropertyLine } from '../_agreement/GiveToBroker';
+import { KindOff, useKindOff } from '../_agreement/KindOff';
 import { SureCard } from '../_agreement/SureCard';
 import { type Draft, firstTerms, TermsForm, termsFrom } from '../_agreement/TermsForm';
 import enquiry from '../_enquiry/Enquiry.module.css';
@@ -32,6 +33,7 @@ import type { Doors, MyNetworkLine } from './network-types';
 export function PutWhich() {
   const { messages, locale } = usePreferences();
   const t = messages.network;
+  const off = useKindOff('NETWORK');
   const [items, setItems] = useState<ListingLine[] | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
@@ -41,6 +43,7 @@ export function PutWhich() {
     if (ok) setItems([...live.data.items, ...waiting.data.items].filter((l) => !mine.data.items.some((n) => n.listing.id === l.id)));
   }, []);
   useRefresh(load);
+  if (off) return <KindOff />;
   if (!items) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={3} label={messages.common.loading} />;
   if (items.length === 0)
     return (
@@ -81,6 +84,7 @@ export function PutIn({ id }: { id: string }) {
   const router = useRouter();
   const toast = useToast();
   const page = `/app/listings/${id}`;
+  const off = useKindOff('NETWORK');
   const [listing, setListing] = useState<ListingFull | null>(null);
   const [failed, setFailed] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -97,6 +101,7 @@ export function PutIn({ id }: { id: string }) {
   }, [id, page, router]);
   useEffect(() => void load(), [load]);
   useUnfinished((draft !== null || access !== null || website !== null) && !sure, 'page');
+  if (off) return <KindOff />;
   if (!listing) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
 
   const { purpose } = listing;

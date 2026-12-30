@@ -688,6 +688,18 @@ export const NETWORK_MOST = 5;
 export const NETWORK_GLIMPSE = 12;
 
 export const AGREEMENT_DAYS = Object.freeze([30, 60, 90, 180]);
+/** Every kind of agreement (V4-2); Super Admin can switch each one off for new ones (V4-6). */
+export const AGREEMENT_KINDS = Object.freeze(['OWNER_BROKER', 'BROKER_BROKER', 'NETWORK', 'NEED', 'PROJECT', 'WORK', 'FOR_OWNER']);
+/** So many days the other one has to answer (V4-5; Super Admin's number). */
+export const ANSWER_DAYS_MOST = 30;
+export function isAnswerDays(value) {
+  return Number.isInteger(value) && value >= 1 && value <= ANSWER_DAYS_MOST;
+}
+/** Aangan's own line on every agreement (V4-1): never empty, never a novel. */
+export const AANGAN_LINE_LENGTH = Object.freeze([20, 400]);
+export function isAanganLine(value) {
+  return typeof value === 'string' && value.trim().length >= AANGAN_LINE_LENGTH[0] && value.length <= AANGAN_LINE_LENGTH[1];
+}
 /** Brokerage: up to 20 % with two decimals, or whole rupees. On rent only rupees: a percent of what would not be clear. */
 export function isFee(kind, value, purpose = 'SELL') {
   if (kind === 'AMOUNT') return isRupees(value);

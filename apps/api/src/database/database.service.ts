@@ -72,7 +72,7 @@ export class DatabaseService implements OnModuleDestroy {
         set_config('app.tests', ${tests}, true),
         set_config('app.market', ${market}, true),
         set_config('app.visitor', ${visitor}, true)`;
-      if (looking) await tx.$executeRaw`SELECT set_config('app.looking', 'on', true), set_config('transaction_read_only', 'on', true)`;
+      if (looking) await tx.$executeRaw`SELECT set_config('app.looking', 'on', true), set_config('app.look', ${looking}, true), set_config('transaction_read_only', 'on', true)`;
       return work(tx);
     }, { maxWait: FREE_LINE_WAIT_MS });
   }

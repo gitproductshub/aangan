@@ -28,6 +28,15 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
     case 'demoOn':
     case 'switchPanel':
       return value === 'true' ? m.security.on : m.security.off;
+    case 'privateData':
+      return value === 'true' ? m.security.on : m.security.off;
+    case 'privateBrokers':
+      return value === 'all' ? m.privateData.everyone : value;
+    case 'answerDays':
+      return value === '1' ? m.agreementRules.daysOne : m.agreementRules.daysN.replace('{n}', value);
+    case 'kindOn':
+    case 'kindOff':
+      return (m.agreementRules.kinds as Record<string, string[]>)[value]?.[0] ?? value;
     case 'demoStart':
       return value === 'APPROVAL' ? m.demo.startApp : m.demo.startReg;
     case 'provider':
@@ -77,8 +86,16 @@ export function factText(m: Messages, fact: AuditFact, locale: string): string {
   return `${[role, name].filter(Boolean).join(' · ')}: ${values.join(' → ')}`;
 }
 
+/** Kinds of news and of agreements: taken back, "on" becomes "off". */
+const TURNED: Partial<Record<string, AuditFact['what']>> = { newsOn: 'newsOff', newsOff: 'newsOn', kindOn: 'kindOff', kindOff: 'kindOn' };
+
 /** What would happen when this entry is taken back, for the question before it. */
-export const backLines = (m: Messages, facts: AuditFact[], locale: string): string[] => facts.flatMap((f) => (f.what === 'newsOn' || f.what === 'newsOff' ? [factText(m, { ...f, what: f.what === 'newsOn' ? 'newsOff' : 'newsOn' }, locale)] : f.from === null ? [] : [factText(m, { ...f, from: f.to, to: f.from }, locale)]));
+export const backLines = (m: Messages, facts: AuditFact[], locale: string): string[] =>
+  facts.flatMap((f) => {
+    const what = TURNED[f.what];
+    if (what) return [factText(m, { ...f, what }, locale)];
+    return f.from === null ? [] : [factText(m, { ...f, from: f.to, to: f.from }, locale)];
+  });
 
 /** The lines of one entry that the short view leaves out. */
 export function detailLines(m: Messages, row: AuditRow, locale: string): string[] {

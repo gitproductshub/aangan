@@ -7,7 +7,9 @@ import { endUnfinished } from './unfinished';
  */
 const ID = '[0-9a-f-]{36}';
 const OPEN = new RegExp(`^/app/(settings|plan|saved|find(/${ID})?|listings(/${ID})?|projects(/${ID})?|company|shop|services|old-work|ratings|profile|requirements|loan|home-setup|help|my-tickets(/${ID})?)$`);
-export const mayLook = (path: string) => OPEN.test(path);
+/** Also the private data of a broker, when Super Admin opened that with its own reason and code (V3-10; Phase 10.8). Only to read: no form. */
+const PRIVATE = new RegExp(`^/app/(customers(/${ID})?|deals(/${ID}|/commission)?|diary(/contacts(/${ID})?|/property(/${ID})?|/files)?)$`);
+export const mayLook = (path: string, look?: { private?: true }) => OPEN.test(path) || (look?.private === true && PRIVATE.test(path));
 
 let member: string | null = null;
 /** AppGate says it: whose screens these are; null = the person's own. */

@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength, ValidateIf } from 'class-validator';
 import { CUSTOMER_VISIT_STATES, type CustomerVisitState, ENQUIRY_STATES, type EnquiryState, LIMITS, LISTING_PURPOSES, type ListingPurpose, SEARCH_BHK } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForAPrivateLook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -118,26 +119,31 @@ export class CustomersController {
   constructor(private readonly customers: CustomersService) {}
 
   @Get()
+  @ForAPrivateLook()
   list(@CurrentMember() member: AuthMember, @Query() { status, due, q, ...page }: CustomersQuery): Promise<ListPage<CustomerLine>> {
     return this.customers.list(member, { status, q, due: due === '1' }, page);
   }
 
   @Get('number')
+  @ForAPrivateLook()
   number(@CurrentMember() member: AuthMember): Promise<{ today: number; notes: number }> {
     return this.customers.number(member);
   }
 
   @Get('day')
+  @ForAPrivateLook()
   day(@CurrentMember() member: AuthMember): Promise<BrokerDay> {
     return this.customers.day(member);
   }
 
   @Get('places')
+  @ForAPrivateLook()
   places(@CurrentMember() member: AuthMember): Promise<OpenLine[]> {
     return this.customers.places(member);
   }
 
   @Get('of-enquiry/:id')
+  @ForAPrivateLook()
   ofEnquiry(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ id: string | null }> {
     return this.customers.ofEnquiry(member, id);
   }
@@ -157,6 +163,7 @@ export class CustomersController {
   }
 
   @Get(':id')
+  @ForAPrivateLook()
   one(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<CustomerFull> {
     return this.customers.one(member, id);
   }

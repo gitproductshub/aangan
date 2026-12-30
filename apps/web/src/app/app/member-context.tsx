@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext } from 'react';
+import type { AgreementKindName } from '@aangan/validation';
 import { lookOfPage, type OffList } from '../../lib/features';
 import type { AccountRole, AccountStatus } from '../../lib/panel-nav';
 
@@ -26,7 +27,9 @@ export interface Member {
   /** What Super Admin switched off for him and on the website (Phase 10.5), and what stands there instead. */
   off?: OffList;
   /** "View as user" (Phase 9.6): somebody of the staff looks at this member's screens, until then. */
-  look?: { until: string };
+  look?: { until: string; private?: true };
+  /** Kinds of agreement of which no new one can be made (Phase 10.8). */
+  noNew?: AgreementKindName[];
 }
 
 /** Sales looks at the projects of the company and changes nothing (the server says the same). */

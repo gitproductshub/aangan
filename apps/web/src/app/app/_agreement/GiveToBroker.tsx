@@ -18,6 +18,7 @@ import property from '../_property/Property.module.css';
 import { type ListingFull, type ListingLine, placeOf, priceOf, titleOf, wordsFor } from '../_property/property-types';
 import styles from './Agreement.module.css';
 import type { AgreementKind } from './agreement-types';
+import { KindOff, useKindOff } from './KindOff';
 import { ToBroker } from './ToBroker';
 
 /** "Broker se becho" from Home: which of the properties that are live? */
@@ -28,6 +29,7 @@ export function ChooseProperty() {
   const broker = role === 'BROKER';
   /** He sells land only (Phase 7.10). */
   const developer = role === 'DEVELOPER';
+  const off = useKindOff(broker ? 'BROKER_BROKER' : 'OWNER_BROKER');
   const t = developer ? pick.land : pick;
   const [items, setItems] = useState<ListingLine[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -37,6 +39,7 @@ export function ChooseProperty() {
     if (res.ok) setItems(res.data.items);
   }, []);
   useRefresh(load);
+  if (off) return <KindOff />;
   if (!items) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={3} label={messages.common.loading} />;
   if (items.length === 0)
     return (
