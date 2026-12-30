@@ -204,6 +204,13 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
     case 'FILE_TOO_BIG':
     case 'FILES_OFF':
       return m.brokerProfile.photoFail;
+    case 'COMPANY_NO_ANSWER':
+      return m.loginSet.errAnswer;
+    case 'SMS_NOT_READY':
+      return m.loginSet.errSms;
+    case 'REMEMBER_DAYS_INVALID':
+      return m.admin.daysHint;
+    case 'COMPANY_NO_KEY':
     case 'MAP_KEY_MISSING':
       return m.maps.errKey;
     case 'LISTING_CHANGED':

@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 10.2 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 10.3 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -75,6 +75,7 @@ Aakhri update: 30/12/2026 (Phase 10.2 tak; Part 1 poora, Super Admin ka shuru ka
 | Launch (apna server, backup, domain) | ⏳ Baaki (Part 12) |
 | Notification: phone par khabar (app band ho tab bhi), ghanti me saari khabrein, kaunsi khabar chahiye | 🟡 Ban gaya, aapka test baaki |
 | Saari khabrein har role ki, aur Super Admin se har khabar ka on / off | 🟡 Ban gaya, aapka test baaki |
+| Login aur OTP ki settings: tareeka, email, Remember me, captcha, translation | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2253,7 +2254,23 @@ Staff ke menu me ab **"Listings"** hai (jis role me listing ka koi haq ho). Har 
 
 **Kaise check karein:** Super Admin > Settings > Notifications > "Properties, projects and shop" > "Your property is live" off > Save. Ab ek property approve karo: us member ko khabar nahi aani chahiye. Phir Reset to default karke doosri property approve karo: khabar aani chahiye.
 
-## 90. Aage kya banega
+## 90. Login aur OTP ki settings (Super Admin)
+
+**Kahan:** Super Admin > Settings > **Login and OTP** (Aangan control me). 5 lines, har line par likha hai ki abhi kya chalu hai. Line (ya computer par **Change**) dabao, chuno, kaaran likho, Save, authenticator code.
+
+1. **Login method:** Email (Google + email code), Phone, ya Both. Abhi sirf Email chun sakte ho: Phone aur Both band hain, kyunki SMS ki koi company judi nahi hai. Aap aur staff hamesha email se login kar sakte ho.
+2. **Email service:** login ke code aur baaki email kaun pahunchaye: Brevo ya apna domain. Jiski key nahi, woh band dikhta hai. **Send me a test email** = aapke email par ek test, Save se pehle.
+3. **Remember me:** kitne din bina app khole login rahe: 7, 15, 30 ya koi bhi number (1 se 365). Agli login ya agle istemaal se lagta hai.
+4. **Security check (robot rokna):** Cloudflare, Google reCAPTCHA ya Off. Doosri company chunne par wahin box ek baar hal karna padta hai, tabhi Save khulta hai. Off sirf museebat me.
+5. **Translation:** aapki English ko Hindi / Gujarati kaun kare: Google Gemini, Microsoft ya Off (Off = teeno bhasha aap khud likhte ho).
+
+**Suraksha:** badalne se pehle Aangan us company se khud poochta hai ki key sahi hai ya nahi. Jawab nahi aaya to kuch nahi badalta, isliye koi login se bahar nahi ho sakta.
+
+**Reset to default:** neeche ek button, paancho wapas shuru jaise. Pehle dikhata hai kya se kya hoga.
+
+**Kaise check karein:** Remember me > 15 days > kaaran > Save > code. Line par "15 days" dikhe. Settings > "Who changed what" me woh badlav kaaran ke saath dikhe. Phir Reset to default.
+
+## 91. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

@@ -11,7 +11,7 @@ import {
   CAPTCHA_PROVIDERS,
 } from './captcha.types.js';
 
-const DEFAULT_PROVIDER: CaptchaProviderId = 'turnstile';
+export const DEFAULT_CAPTCHA: CaptchaProviderId = 'turnstile';
 
 export interface CaptchaPublicConfig {
   provider: CaptchaProviderId;
@@ -44,7 +44,7 @@ export class CaptchaService {
   }
 
   async provider(): Promise<CaptchaProviderId> {
-    return (await this.setting.read()) ?? DEFAULT_PROVIDER;
+    return (await this.setting.read()) ?? DEFAULT_CAPTCHA;
   }
 
   async publicConfig(): Promise<CaptchaPublicConfig> {

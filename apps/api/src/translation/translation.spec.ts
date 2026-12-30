@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config.js';
+import { AzureAdapter } from './azure.adapter.js';
 import { GeminiAdapter } from './gemini.adapter.js';
 import type { DatabaseService } from '../database/database.service.js';
 import { toHtml, toText } from './markup.js';
@@ -63,6 +64,31 @@ describe('translation of the Terms / Privacy (owner, 23 Dec 2026)', () => {
     expect(failed).not.toMatch(/Our text|secret|key$/);
   });
 
+  it('Microsoft: key and region in headers, 25 texts a request, order kept; the key check sends no text', async () => {
+    const adapter = new AzureAdapter({ apiKey: 'key', region: 'centralindia', url: 'https://azure.test' });
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => new Response(JSON.stringify((JSON.parse(String(init?.body)) as { Text: string }[]).map(({ Text }) => ({ translations: [{ text: `${Text}!`, to: 'gu' }] })))));
+    const many = Array.from({ length: 60 }, (_, i) => `Text ${i}`);
+    expect(await adapter.translate(many, 'gu')).toEqual(many.map((t) => `${t}!`));
+    expect(fetch).toHaveBeenCalledTimes(3);
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(url).toBe('https://azure.test/translate?api-version=3.0&from=en&to=gu&textType=html');
+    expect(new Headers(init?.headers).get('ocp-apim-subscription-key')).toBe('key');
+    expect(new Headers(init?.headers).get('ocp-apim-subscription-region')).toBe('centralindia');
+
+    fetch.mockImplementation(async () => new Response('{}', { status: 400 }));
+    expect(await adapter.checkKeys()).toBe('ok');
+    expect(fetch.mock.lastCall?.[1]?.body).toBe('[]');
+    await expect(adapter.translate(['Our text'], 'hi')).rejects.toThrow('Azure answered 400');
+    fetch.mockImplementation(async () => new Response('{}', { status: 401 }));
+    expect(await adapter.checkKeys()).toBe('wrong-keys');
+    fetch.mockImplementation(async () => new Response('{}', { status: 503 }));
+    expect(await adapter.checkKeys()).toBe('unreachable');
+    fetch.mockImplementation(async () => new Response('[]'));
+    await expect(adapter.translate(['One'], 'hi')).rejects.toThrow('unknown answer');
+    fetch.mockRejectedValue(new TypeError('network'));
+    expect(await adapter.checkKeys()).toBe('unreachable');
+  });
+
   it('key check: accepted, refused, not reachable', async () => {
     const adapter = new GeminiAdapter({ apiKey: 'key', url: URL_BASE });
     const fetch = vi.spyOn(globalThis, 'fetch');
@@ -78,7 +104,7 @@ describe('translation of the Terms / Privacy (owner, 23 Dec 2026)', () => {
 
   it('a sentence that comes back in English is not taken; a short line may stay as it is', async () => {
     const database = { run: async () => 1 } as unknown as DatabaseService;
-    const translated = (out: string[]) => new TranslationService({ id: 'x', translate: async () => out, checkKeys: async () => 'ok' }, database).fromEnglish(['OTP', 'You must be 18 years or older'], ['hi']);
+    const translated = (out: string[]) => new TranslationService([{ id: 'gemini', translate: async () => out, checkKeys: async () => 'ok' }], database).fromEnglish(['OTP', 'You must be 18 years or older'], ['hi']);
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     await expect(translated(['OTP', 'You must be 18 years or older'])).rejects.toThrow('TRANSLATE_FAILED');
     expect((await translated(['OTP', 'आपकी उम्र 18 वर्ष या उससे अधिक हो'])).hi).toEqual(['OTP', 'आपकी उम्र 18 वर्ष या उससे अधिक हो']);

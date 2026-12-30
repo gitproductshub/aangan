@@ -1267,6 +1267,11 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 
 ### Baad me poochna hai (Super Admin, baaki hissa)
 
+1. (10.2) **Raat ko khabar nahi:** demo, 15 din ki jaanch, samjhaute ka aakhri din jaisi khabar sirf subah 9 se raat 9 ke beech jaati hai. Salah: aise hi rehne do.
+2. (10.2) **Visit ki yaad 2 ghante pehle** jaati hai (dono ko). Salah: 2 ghante theek hai; kaho to 1 ghanta ya ek din pehle bhi.
+3. (10.2) **Naye ticket ki khabar Super Admin ko** sirf tab, jab support ka koi staff nahi hai; warna sirf staff ko, aur aapko jab ticket late ho ya aage bheja jaaye. Salah: aise hi, warna din bhar message aayenge.
+4. (10.3) **Spare companies ki key:** Google reCAPTCHA aur Microsoft translation ki key abhi nahi hai, isliye woh band dikhte hain. Salah: abhi zaroorat nahi; Cloudflare aur Gemini theek chal rahe hain. Google reCAPTCHA ki key launch se pehle (Part 12) bana lenge, taaki museebat me ek tap se badal sako.
+
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
 He tested 8.9 and said OK on 29/12/2026: the Vendor panel is locked. He asked for a master prompt like that of Part 8: all phases in one chat, the next only when the one before is complete and green.
@@ -1427,9 +1432,6 @@ properties: "All fine", "Take down" and "Approve" tell who reported it, in the a
 - 9.11: The website check was red once after the merge (71879e1): the sample data of the dashboard test had no numbers for the new kinds "ticket" and "complaint". The website itself was right. The local run had shown it, but only as one more in a long list of known local reds (no captcha key there): from now on the whole list of reds is compared with the one of the phase before, by name.
 - 30/12/2026: Both ways to decide about a report (page of the property, page "Complaints") take the same lock first, so in the same moment one of them decides and the member gets one answer. The words come from the same function of the database (`app_complaint_tell`), which now also lets staff with "Approve" or "Check" answer the reports of a property, nothing else. `TicketNewsModule` stands alone, because properties and tickets both need it.
 - 30/12/2026: Super Admin answering for a test account no longer gets that test ticket as his own (test and real never meet).
-43. (10.2) **Raat ko khabar nahi:** demo, 15 din ki jaanch, samjhaute ka aakhri din jaisi khabar sirf subah 9 se raat 9 ke beech jaati hai. Salah: aise hi rehne do.
-44. (10.2) **Visit ki yaad 2 ghante pehle** jaati hai (dono ko). Salah: 2 ghante theek hai; kaho to 1 ghanta ya ek din pehle bhi.
-45. (10.2) **Naye ticket ki khabar Super Admin ko** sirf tab, jab support ka koi staff nahi hai; warna sirf staff ko, aur aapko jab ticket late ho ya aage bheja jaaye. Salah: aise hi, warna din bhar message aayenge.
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2761,6 +2763,17 @@ Technical choices:
 - The switch of Super Admin is `news.off` in `platform_settings` and is read inside `app_tell`, so nothing can go around it. He may switch off account and agreement news too (the member can not).
 - By day = 9 in the morning to 9 in the evening, India. Outside of it only what cannot wait: call / note / visit of a broker and tickets that get late.
 - 10.1 linked an enquiry about the land of a developer to the wrong page; corrected here.
+
+### Phase 10.3 Login aur OTP ki settings: technical choices (30/12/2026)
+
+- One page for the five settings instead of three places (V5-25 / V5-26 said "Master Control > Security", V5-20 / V5-27 "Settings > Login aur OTP"): they belong together, one line each. API `admin/login` (`LoginSettingsService`), the settings themselves
+  stay where they were built (Part 1).
+- Before email, captcha or translation changes, the server asks the new company whether it takes our key (`checkKeys`); refused or no answer = nothing changes (`COMPANY_NO_ANSWER`). For the captcha the screen also makes him solve the real box
+  of the new company once: that also proves the public key and the address of the website.
+- Phone OTP has no switch of its own: "Phone" and "Both" of the login method are that switch. DLT template ID and "Test OTP" come with the SMS company (Phase 2, rule 12): no dead fields now. Keys are never typed into the panel (section 5).
+- Second translation company = Microsoft Azure Translator (`AZURE_TRANSLATE_KEY`, `AZURE_TRANSLATE_REGION`), written from Microsoft's documents and tested with a stand-in: there is no key to try it for real. Our own limit of 450,000 letters a month
+  counts for both together.
+- `aangan extra` on the server does not ask for the keys of Google reCAPTCHA, Microsoft or an own email domain yet: the script is not changed without need (STRICT rule); it is added when he wants one of them.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

@@ -218,6 +218,7 @@ export type AuditAction =
   | 'security.captcha_provider.change'
   | 'login.email_provider.change'
   | 'map.provider.change'
+  | 'translation.provider.change'
   | 'login.method.change'
   | 'security.login_session.change'
   | 'security.two_factor_roles.change'

@@ -1,0 +1,57 @@
+/* Aangan control > Login and OTP (Phase 10.3). Only design tokens. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+  max-width: 1480px;
+}
+.now {
+  font-weight: var(--weight-bold);
+}
+.reset > :first-child {
+  margin-top: 0;
+}
+.one {
+  width: 100%;
+}
+.one:disabled {
+  background: var(--page);
+  opacity: 0.75;
+}
+.name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.state {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.hint {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.try {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+.good {
+  margin: 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+  color: var(--good);
+}
+@media (min-width: 1200px) {
+  .reset {
+    max-width: 480px;
+  }
+}
+/* The explanation may use its whole wide column. */
+.page td:first-child p {
+  max-width: none;
+}
