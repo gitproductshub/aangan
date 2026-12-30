@@ -6,7 +6,7 @@ import { Captcha } from '../../../components/Captcha';
 import { Icon } from '../../../components/icons';
 import { OneLine } from '../../../components/OneLine';
 import { PhoneField } from '../../../components/PhoneField';
-import { useMessages } from '../../../components/PreferencesProvider';
+import { usePreferences } from '../../../components/PreferencesProvider';
 import { TextArea } from '../../../components/TextArea';
 import { TextField } from '../../../components/TextField';
 import { UnfinishedGuard } from '../../../components/UnfinishedGuard';
@@ -14,16 +14,17 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { otpErrorText } from '../../../lib/otp-errors';
 import { leaveForm, useUnfinished } from '../../../lib/unfinished';
+import { siteHours, type SupportContact } from '../../../lib/support-hours';
 import styles from './About.module.css';
 import { SITE_ICON } from './site-icons';
-import type { Contact } from './site-types';
 import { useAnswer } from './useAnswer';
 
 const EMPTY = { name: '', phone: '', text: '' };
 
 /** "Contact us": the message goes to Aangan by email. Call and WhatsApp only where Aangan has set its numbers. */
-export function ContactCard({ initial }: { initial: Contact | null }) {
-  const { site: t, otp, register } = useMessages();
+export function ContactCard({ initial }: { initial: SupportContact | null }) {
+  const { messages, locale } = usePreferences();
+  const { site: t, otp, register, supportHours } = messages;
   const { data: contact } = useAnswer(initial, '/support/contact');
   const [form, setForm] = useState(EMPTY);
   const [left, setLeft] = useState<Partial<Record<keyof typeof EMPTY, boolean>>>({});
@@ -69,10 +70,10 @@ export function ContactCard({ initial }: { initial: Contact | null }) {
       <h2 id="contact-title">{t.contactTitle}</h2>
       {contact?.phone || contact?.whatsapp ? (
         <>
-          <p className={styles.timeWeb}>{t.supportTime}</p>
+          <p className={styles.timeWeb}>{siteHours(supportHours, t.supportTime, contact, locale)}</p>
           <span className={styles.timePhone}>
             <Icon path={SITE_ICON.clock} size={15} strokeWidth={2.2} />
-            {t.supportShort}
+            {siteHours(supportHours, t.supportShort, contact, locale, 'short')}
           </span>
         </>
       ) : null}

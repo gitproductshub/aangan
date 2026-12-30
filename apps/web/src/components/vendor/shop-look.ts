@@ -31,6 +31,8 @@ export interface ShopStars {
   stars: number | null;
   spread: number[];
   points: { point: ShopRatingPoint; n: number }[];
+  /** Own words of customers that Aangan has read (Phase 10.10), the newest first. */
+  words?: { text: string; at: string }[];
 }
 export interface ShopService {
   id: string;

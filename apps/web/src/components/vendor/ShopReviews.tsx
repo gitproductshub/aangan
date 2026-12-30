@@ -2,6 +2,7 @@
 
 import { FEWEST_RATINGS } from '@aangan/validation';
 import { fill } from '../../i18n/config';
+import { dateText } from '../../lib/date';
 import { STAR } from '../../lib/page-icons';
 import { Icon } from '../icons';
 import { useMessages } from '../PreferencesProvider';
@@ -9,7 +10,7 @@ import type { ShopStars } from './shop-look';
 import styles from './ShopReviews.module.css';
 
 /** What customers say of a shop (P6 "Rating and review"; Phase 8.4): the average, how many gave each number of stars, and the ready words. */
-export function ShopReviews({ reviews: { n, stars, spread, points } }: { reviews: ShopStars }) {
+export function ShopReviews({ reviews: { n, stars, spread, points, words = [] } }: { reviews: ShopStars }) {
   const t = useMessages().site.vendors;
   if (stars === null) return <p className={styles.few}>{n === 0 ? t.saidNone : fill(t.saidFew, { n, m: FEWEST_RATINGS })}</p>;
   return (
@@ -49,6 +50,19 @@ export function ShopReviews({ reviews: { n, stars, spread, points } }: { reviews
             </li>
           ))}
         </ul>
+      ) : null}
+      {words.length ? (
+        <div className={styles.own}>
+          <h3>{t.ownWords}</h3>
+          <ul>
+            {words.map((w) => (
+              <li key={`${w.at} ${w.text}`}>
+                <p>{w.text}</p>
+                <time dateTime={w.at}>{dateText(w.at)}</time>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </div>
   );

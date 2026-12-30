@@ -66,11 +66,6 @@ export interface SiteMapAnswer {
 export interface SitePlace extends Names {
   id: string;
 }
-/** GET /support/contact. */
-export interface Contact {
-  phone: string | null;
-  whatsapp: string | null;
-}
 /** GET /site/brokers: 20 at a time; the id is the one of the public page (Phase 5.1). */
 interface SiteBroker extends BrokerCard {
   id: string;

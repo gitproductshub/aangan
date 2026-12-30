@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, shop: 80, serviceAbout: 300, rate: 9_999_999, ticketWords: 2000, ticketFiles: 3, helpQuestion: 120, helpAnswer: 1500, replyName: 40, noticeWords: 160, helpVideo: 200, notices: 3 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, shop: 80, serviceAbout: 300, rate: 9_999_999, ticketWords: 2000, ticketFiles: 3, helpQuestion: 120, helpAnswer: 1500, replyName: 40, noticeWords: 160, reviewWords: 300, bannedWord: 40, helpVideo: 200, notices: 3 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -532,6 +532,12 @@ const RATED_GOOD = Object.freeze(['QUICK', 'POLITE', 'AS_SAID']);
 const RATED_BAD = Object.freeze(['SLOW', 'RUDE', 'NOT_AS_SAID']);
 const SHOP_GOOD = Object.freeze(['GOOD_WORK', 'ON_TIME', 'FAIR_PRICE', 'POLITE']);
 const SHOP_BAD = Object.freeze(['BAD_WORK', 'LATE', 'PRICE_UP', 'RUDE']);
+/** What a customer says of a shop in his own words (Phase 10.10): everybody reads it once Aangan has looked at it. */
+export function isReviewText(value) {
+  return isWords(value, 3, LIMITS.reviewWords) && !hasContact(value);
+}
+/** WAITING for Aangan, SHOWN on the page of the shop, or REFUSED with a reason. */
+export const REVIEW_STATES = Object.freeze(['WAITING', 'SHOWN', 'REFUSED']);
 /** Stars are shown from so many ratings on, so nobody can be guessed. */
 export const FEWEST_RATINGS = 3;
 
@@ -741,6 +747,22 @@ export function hasContact(value) {
   return /(?<!\d)(?:\+?91|0)?[6-9]\d{9}(?!\d)/.test(text.replace(/(?<=[\d)])[\s.\-_()/*]+(?=[\d(])/g, '').replace(/[()]/g, ''));
 }
 
+/** What nobody may write where others read it (P1 "Spam / banned words list"; Phase 10.10): the starting list, Super Admin changes it. */
+export const BANNED_WORDS = Object.freeze(['casino', 'betting', 'satta', 'lottery', 'escort', 'सट्टा', 'लॉटरी', 'સટ્ટો', 'લોટરી']);
+export const MOST_BANNED_WORDS = 300;
+/** Only the words, small, one space between them: so "SATTA!!" is found, and "satta" is not found in "Sattar". */
+const onlyWords = (value) => latinDigits(value).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+/** A word, or a few together, as it stands in the list. */
+export const cleanBannedWord = (value) => onlyWords(value);
+export function isBannedWord(value) {
+  return typeof value === 'string' && value === onlyWords(value) && value.length >= 2 && value.length <= LIMITS.bannedWord;
+}
+/** The first word of the list that stands in this text, or null. */
+export function bannedWordIn(value, words) {
+  const text = ` ${onlyWords(value)} `;
+  return words.find((word) => text.includes(` ${word} `)) ?? null;
+}
+
 export const PINCODE = /(?<!\d)([1-9]\d{2}) ?(\d{3})(?!\d)/;
 /** The first Indian pincode in a text ("362001", "362 001"), or '' when there is none. */
 export const pincodeIn = (value) => PINCODE.exec(latinDigits(value))?.slice(1).join('') ?? '';
@@ -938,9 +960,25 @@ export const partnerAnswerOk = (field, value) => PARTNER_ANSWERS[field](value);
  * Saturday (6). `answer`: the first answer within so many support hours; 9 = one support day, so "by the same time on the next working day" (owner, 30/12/2026). A solved ticket, or one where the member says nothing, closes after `closeDays`.
  */
 export const SUPPORT = Object.freeze({ opens: 10, closes: 19, days: Object.freeze([1, 2, 3, 4, 5, 6]), answer: Object.freeze({ URGENT: 2, NORMAL: 9 }), closeDays: 7 });
+/** What Super Admin may choose for support (P1 "Support settings"; Phase 10.10). Whole hours of one day; at least one day a week. */
+export function isSupportTime(value) {
+  const { opens, closes, days } = value ?? {};
+  return Number.isInteger(opens) && Number.isInteger(closes) && opens >= 0 && closes <= 24 && opens < closes && Array.isArray(days) && days.length > 0 && new Set(days).size === days.length && days.every((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+}
+/** The first answer within so many support hours, and after how many days without a word a ticket closes. */
+export function isSupportAnswer(value) {
+  const { urgent, normal, closeDays } = value ?? {};
+  return Number.isInteger(urgent) && Number.isInteger(normal) && Number.isInteger(closeDays) && urgent >= 1 && urgent <= normal && normal <= 99 && closeDays >= 1 && closeDays <= 30;
+}
+/** A member can always write about a person and about something else. */
+export const TICKET_ALWAYS = Object.freeze(['MEMBER', 'OTHER']);
 /** What staff may give or do to a member at most: free days (once), and days on hold (owner, 28/12/2026). */
 export const STAFF_DAYS = 7;
-export const isStaffDays = (value) => Number.isInteger(value) && value >= 1 && value <= STAFF_DAYS;
+/** Super Admin may choose another limit, up to this one (Phase 10.10); the database keeps to the one he chose. */
+export const MOST_STAFF_DAYS = 30;
+export const isStaffDays = (value) => Number.isInteger(value) && value >= 1 && value <= MOST_STAFF_DAYS;
+/** A late ticket goes up to Super Admin by itself after so many support hours more; 0 = never. */
+export const isLateHours = (value) => Number.isInteger(value) && value >= 0 && value <= 99;
 /** MEMBER = about a person: it is a complaint too. A warning of Aangan has a kind of its own (WARNING), nobody chooses it. */
 export const TICKET_CATEGORIES = Object.freeze(['LOGIN', 'LISTING', 'PAYMENT', 'DEMO', 'FAKE', 'MEMBER', 'OTHER']);
 /** What a member complains about: spam, bad behaviour, or stars of himself that are not fair (P7 "Complaint aur report"; Phase 9.9). LISTING: a property. */
@@ -983,22 +1021,22 @@ const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 /** Midnight in India of the day of this moment. */
 const indiaMidnight = (ms) => Math.floor((ms + INDIA_MS) / DAY_MS) * DAY_MS - INDIA_MS;
-const supportDay = (midnight) => SUPPORT.days.includes(new Date(midnight + INDIA_MS).getUTCDay());
+const supportDay = (midnight, days) => days.includes(new Date(midnight + INDIA_MS).getUTCDay());
 
-/** Somebody answers now. */
-export function supportOpen(at = new Date()) {
+/** Somebody answers now. `time`: the hours Super Admin chose. */
+export function supportOpen(at = new Date(), time = SUPPORT) {
   const midnight = indiaMidnight(at.getTime());
   const hour = (at.getTime() - midnight) / HOUR_MS;
-  return supportDay(midnight) && hour >= SUPPORT.opens && hour < SUPPORT.closes;
+  return supportDay(midnight, time.days) && hour >= time.opens && hour < time.closes;
 }
 
 /** When so many support hours are over: the clock stands still at night and on a day off. */
-export function supportDue(from, hours) {
+export function supportDue(from, hours, time = SUPPORT) {
   let left = hours * HOUR_MS;
   for (let midnight = indiaMidnight(from.getTime()); ; midnight += DAY_MS) {
-    if (!supportDay(midnight)) continue;
-    const start = Math.max(from.getTime(), midnight + SUPPORT.opens * HOUR_MS);
-    const room = midnight + SUPPORT.closes * HOUR_MS - start;
+    if (!supportDay(midnight, time.days)) continue;
+    const start = Math.max(from.getTime(), midnight + time.opens * HOUR_MS);
+    const room = midnight + time.closes * HOUR_MS - start;
     if (room <= 0) continue;
     if (left <= room) return new Date(start + left);
     left -= room;
@@ -1006,11 +1044,11 @@ export function supportDue(from, hours) {
 }
 
 /** Milliseconds of support time between two moments: nights and days off do not count. */
-export function supportTime(from, to) {
+export function supportTime(from, to, time = SUPPORT) {
   let sum = 0;
   for (let midnight = indiaMidnight(from.getTime()); midnight < to.getTime(); midnight += DAY_MS) {
-    if (!supportDay(midnight)) continue;
-    sum += Math.max(0, Math.min(to.getTime(), midnight + SUPPORT.closes * HOUR_MS) - Math.max(from.getTime(), midnight + SUPPORT.opens * HOUR_MS));
+    if (!supportDay(midnight, time.days)) continue;
+    sum += Math.max(0, Math.min(to.getTime(), midnight + time.closes * HOUR_MS) - Math.max(from.getTime(), midnight + time.opens * HOUR_MS));
   }
   return sum;
 }

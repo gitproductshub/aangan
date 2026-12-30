@@ -189,6 +189,8 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.memberControl.errKept;
     case 'EMAIL_DISPOSABLE':
       return m.memberControl.errMail;
+    case 'REVIEW_CHANGED':
+      return m.reviews.errChanged;
     case 'BACK_NOT_POSSIBLE':
       return m.activity.errBack;
     case 'FILE_NOT_OURS':

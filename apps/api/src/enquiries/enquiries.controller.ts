@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, ValidateIf } from 'class-validator';
-import { ENQUIRY_SIDES, ENQUIRY_STATES, type EnquirySide, type EnquiryState, LIMITS, type RatingPoint, ratingPoints, SETUP_KINDS } from '@aangan/validation';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, ValidateBy, ValidateIf } from 'class-validator';
+import { ENQUIRY_SIDES, ENQUIRY_STATES, type EnquirySide, type EnquiryState, isReviewText, LIMITS, type RatingPoint, ratingPoints, SETUP_KINDS } from '@aangan/validation';
 import { AuthError } from '../auth/auth.errors.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
@@ -13,6 +13,7 @@ import type { AccountRole } from '../generated/prisma/client.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { EnquiriesService, type EnquiryFull, type EnquiryLine } from './enquiries.service.js';
 import type { EnquiryNumbers } from './waiting.js';
+import { PublicWords } from '../words/public-words.decorator.js';
 
 class AskBody {
   /** About a property ... */
@@ -107,6 +108,12 @@ class RateBody {
   @IsIn([true, false].flatMap((shop) => [...ratingPoints(5, shop), ...ratingPoints(1, shop)]), { each: true })
   @ArrayMaxSize(3)
   points!: RatingPoint[];
+
+  /** Of a shop: his own words, for everybody once Aangan has looked at them (Phase 10.10). */
+  @IsOptional()
+  @CleanText()
+  @ValidateBy({ name: 'review', validator: { validate: isReviewText, defaultMessage: () => 'words' } })
+  words?: string;
 }
 
 /** Who may ask the shop of a vendor: everybody but a vendor (owner, 29/12/2026). Of a builder's company only the owner (RolesGuard). */
@@ -179,6 +186,7 @@ export class EnquiriesController {
   }
 
   @Post('auto-reply')
+  @PublicWords()
   @Roles(...BOTH_SIDES)
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -229,10 +237,11 @@ export class EnquiriesController {
 
   /** Only the one who asked (Common p3 "Rating", P6 "Rating and review"). */
   @Post(':id/rating')
+  @PublicWords()
   @Roles(...SHOP_ASKERS)
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
-  async rate(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { stars, points }: RateBody): Promise<void> {
-    await this.enquiries.rate(member, id, stars, points);
+  async rate(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { stars, points, words }: RateBody): Promise<void> {
+    await this.enquiries.rate(member, id, stars, points, words ?? null);
   }
 }

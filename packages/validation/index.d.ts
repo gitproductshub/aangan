@@ -57,6 +57,8 @@ export declare const LIMITS: Readonly<{
   helpAnswer: number;
   replyName: number;
   noticeWords: number;
+  reviewWords: number;
+  bannedWord: number;
   helpVideo: number;
   notices: number;
   project: number;
@@ -278,6 +280,11 @@ export declare function floorsFit(listing: Pick<ListingFields, 'floor' | 'floors
 export declare function cleanNumberInput(value: unknown, decimals?: boolean): string;
 export declare function hasContact(value: unknown): boolean;
 export declare function latinDigits(value: unknown): string;
+export declare const BANNED_WORDS: readonly string[];
+export declare const MOST_BANNED_WORDS: 300;
+export declare function cleanBannedWord(value: unknown): string;
+export declare function isBannedWord(value: unknown): value is string;
+export declare function bannedWordIn(value: string, words: readonly string[]): string | null;
 export declare const PINCODE: RegExp;
 export declare function pincodeIn(value: unknown): string;
 export declare function cleanPincodeInput(value: unknown): string;
@@ -385,6 +392,9 @@ export declare const REFUSALS: readonly Readonly<Record<'en' | 'hi' | 'gu', stri
 export declare function refusalIn(text: string, locale: 'en' | 'hi' | 'gu'): string;
 export type RatingPoint = 'QUICK' | 'POLITE' | 'AS_SAID' | 'SLOW' | 'RUDE' | 'NOT_AS_SAID' | ShopRatingPoint;
 export type ShopRatingPoint = 'GOOD_WORK' | 'ON_TIME' | 'FAIR_PRICE' | 'POLITE' | 'BAD_WORK' | 'LATE' | 'PRICE_UP' | 'RUDE';
+export declare function isReviewText(value: unknown): value is string;
+export type ReviewState = 'WAITING' | 'SHOWN' | 'REFUSED';
+export declare const REVIEW_STATES: readonly ReviewState[];
 export declare const FEWEST_RATINGS: number;
 export declare function ratingPoints(stars: number, shop?: boolean): readonly RatingPoint[];
 
@@ -502,6 +512,22 @@ export type TicketState = 'NEW' | 'OPEN' | 'WAITING' | 'SOLVED' | 'CLOSED';
 export type TicketFileKind = 'PHOTO' | 'PDF';
 export type HelpTopic = 'FIND' | 'SELL' | 'PEOPLE' | 'PROJECT' | 'PRIVATE' | 'SHOP' | 'ACCOUNT' | 'MONEY';
 export declare const SUPPORT: Readonly<{ opens: number; closes: number; days: readonly number[]; answer: Readonly<Record<TicketPriority, number>>; closeDays: number }>;
+export interface SupportTime {
+  opens: number;
+  closes: number;
+  /** 0 = Sunday. */
+  days: readonly number[];
+}
+export interface SupportAnswer {
+  urgent: number;
+  normal: number;
+  closeDays: number;
+}
+export declare function isSupportTime(value: unknown): value is SupportTime;
+export declare function isSupportAnswer(value: unknown): value is SupportAnswer;
+export declare const TICKET_ALWAYS: readonly TicketCategory[];
+export declare const MOST_STAFF_DAYS: 30;
+export declare function isLateHours(value: unknown): value is number;
 export declare const STAFF_DAYS: 7;
 export declare function isStaffDays(value: unknown): value is number;
 export declare const TICKET_CATEGORIES: readonly Exclude<TicketCategory, 'WARNING'>[];
@@ -522,10 +548,10 @@ export type NoticeHours = (typeof NOTICE_HOURS)[number];
 export const REPORT_DAYS: readonly [7, 30, 90];
 export type ReportDays = (typeof REPORT_DAYS)[number];
 export declare function isTicketText(value: unknown): boolean;
-export declare function supportOpen(at?: Date): boolean;
-export declare function supportDue(from: Date, hours: number): Date;
+export declare function supportOpen(at?: Date, time?: SupportTime): boolean;
+export declare function supportDue(from: Date, hours: number, time?: SupportTime): Date;
 /** Milliseconds of support time between two moments: nights and days off do not count. */
-export declare function supportTime(from: Date, to: Date): number;
+export declare function supportTime(from: Date, to: Date, time?: SupportTime): number;
 export declare function isPrivatePage(path: string): boolean;
 export declare function pageForSupport(path: unknown): string | null;
 

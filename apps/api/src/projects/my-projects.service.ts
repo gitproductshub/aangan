@@ -12,6 +12,7 @@ import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { PerDayService, today } from '../listings/per-day.service.js';
 import { VideoMinutesService } from '../listings/video-minutes.service.js';
 import { LiveEvents } from '../live/live-events.js';
+import { refuseWord, WordsService } from '../words/words.service.js';
 import { companyOf, projectCompany } from './project-company.js';
 import { isWhole, PROJECT_FULL, PROJECT_LINE, PROJECT_STATES, type ProjectFull, projectFull, type ProjectLine, projectLine, type ProjectRow, type ProjectState } from './project-view.js';
 import { unitsOf } from './unit-view.js';
@@ -43,6 +44,7 @@ export class MyProjectsService {
     private readonly perDay: PerDayService,
     private readonly video: VideoMinutesService,
     private readonly live: LiveEvents,
+    private readonly words: WordsService,
   ) {}
 
   async list(member: AuthMember, input: ListQuery & { status?: ProjectState }): Promise<ListPage<ProjectLine>> {
@@ -127,10 +129,11 @@ export class MyProjectsService {
   /** "Send": Aangan checks every project before anybody sees it, also after a change (P1 "Approve / Reject"). */
   async send(member: AuthMember, id: string): Promise<void> {
     mayAdd(member);
-    const aDay = await this.perDay.most('listings');
+    const [aDay, words] = await Promise.all([this.perDay.most('listings'), this.words.current()]);
     await this.database.run(actorOf(member), async (db) => {
       const company = await projectCompany(db);
       const row = await this.own(db, id);
+      refuseWord(words, [row.name, row.areaText, row.address, row.about]);
       if (!isWhole(row)) throw refuse('PROJECT_NOT_COMPLETE', HttpStatus.CONFLICT);
       if (row.status !== 'DRAFT') throw refuse('PROJECT_SENT', HttpStatus.CONFLICT);
       if (!(await this.known(db, company.id))) throw refuse('COMPANY_FIRST', HttpStatus.CONFLICT);

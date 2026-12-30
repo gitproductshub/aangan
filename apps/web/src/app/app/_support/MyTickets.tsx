@@ -7,6 +7,7 @@ import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import { dateText } from '../../../lib/date';
+import { nowText, useSupport } from '../../../lib/support-hours';
 import { NOTE, TALK } from '../../../lib/page-icons';
 import { ControlLines } from '../_admin/ControlLines';
 import { AddButton, type Column, ControlCard, ControlTable, NameCell, useControlTable } from '../_admin/ControlTable';
@@ -14,13 +15,14 @@ import { FIRST, type Place, useList } from '../_admin/useList';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import { ReportProblem } from './ReportProblem';
 import styles from './Support.module.css';
-import { hoursText, TICKET_TONE, type TicketLine } from './support-types';
+import { TICKET_TONE, type TicketLine } from './support-types';
 
 /** "Mere tickets" (Common p4): what he told us, how it stands, and which answer is new. */
 export function MyTickets() {
   const { messages } = usePreferences();
   const t = messages.support;
   const wide = useControlTable();
+  const contact = useSupport();
   const [place, setPlace] = useState<Place>(FIRST);
   const [report, setReport] = useState(false);
   const list = useList<TicketLine>('/my-tickets', place, setPlace);
@@ -51,17 +53,18 @@ export function MyTickets() {
     },
   ];
   const some = Boolean(list.items?.length);
+  const open = contact ? <p className={styles.now}>{nowText(messages.supportHours, contact)}</p> : null;
   return (
     <div className={styles.page}>
       {wide ? (
-        <ControlCard head={<p className={styles.now}>{hoursText(t)}</p>} right={some ? add : null}>
+        <ControlCard head={open} right={some ? add : null}>
           <ControlTable list={list} columns={columns} empty={empty} />
         </ControlCard>
       ) : (
         <ControlLines
           list={list}
           add={some ? add : null}
-          strip={<p className={styles.now}>{hoursText(t)}</p>}
+          strip={open}
           empty={empty}
           line={(row) => ({
             mark: <Icon path={NOTE} size={20} strokeWidth={1.9} />,

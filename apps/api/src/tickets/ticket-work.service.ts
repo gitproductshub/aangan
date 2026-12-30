@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { LIMITS, SUPPORT, supportDue, type TicketCategory, type TicketFileKind, type TicketPriority } from '@aangan/validation';
+import { LIMITS, supportDue, type TicketCategory, type TicketFileKind, type TicketPriority } from '@aangan/validation';
 import { fullPhone } from '../account/phone-change.service.js';
 import { actorOf, withTests } from '../admin/members.service.js';
 import { type AuditAction, writeAudit } from '../audit/audit.js';
@@ -12,6 +12,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import type { Sent } from '../listings/file-keeper.service.js';
 import { TITLE, titleOf } from '../listings/listing-log.js';
 import { refuse } from '../listings/listing-refusal.js';
+import { SupportRulesService } from '../support/support-rules.service.js';
 import { type SentTo, TeamTicketsService } from './team-tickets.service.js';
 import { TicketFilesService } from './ticket-files.service.js';
 import { TicketNewsService } from './ticket-news.service.js';
@@ -60,6 +61,7 @@ export class TicketWorkService {
     private readonly tickets: TeamTicketsService,
     private readonly files: TicketFilesService,
     private readonly news: TicketNewsService,
+    private readonly support: SupportRulesService,
   ) {}
 
   /** To the member, in the app and by email. Who answers a free ticket has it from then on. */
@@ -93,6 +95,7 @@ export class TicketWorkService {
 
   async change(by: AuthMember, asked: string, { category, priority, status }: TicketChange): Promise<void> {
     const now = new Date();
+    const { time, answer } = await this.support.current();
     const told = await this.database.run(withTests(by), async (db) => {
       const ticket = await this.hold(db, asked);
       const { id } = ticket;
@@ -106,8 +109,8 @@ export class TicketWorkService {
       }
       if (priority && priority !== ticket.priority) {
         data.priority = priority;
-        // Urgent = the first answer within 2 support hours of his last word.
-        if (!ticket.answeredAt) data.dueAt = supportDue(ticket.askedAt, SUPPORT.answer[priority]);
+        // Urgent = the first answer within so many support hours of his last word.
+        if (!ticket.answeredAt) data.dueAt = supportDue(ticket.askedAt, priority === 'URGENT' ? answer.urgent : answer.normal, time);
         events.push({ event: 'PRIORITY', detail: priority, internal: true });
       }
       const moved = status && status !== ticket.status ? status : null;
@@ -204,6 +207,7 @@ export class TicketWorkService {
   /** After a call, a WhatsApp message or an email: the member finds it under "My tickets" like his own. */
   async add(by: AuthMember, ticket: HandTicket): Promise<{ id: string; number: number }> {
     const now = new Date();
+    const dueAt = await this.support.due(ticket.priority, now);
     const made = await this.database.run(actorOf(by), async (db) => {
       const member = await this.tickets.find(db, ticket);
       if (!member && (!ticket.name || (!ticket.phone && !ticket.email))) throw refuse('TICKET_PERSON_WRONG', HttpStatus.CONFLICT);
@@ -219,7 +223,7 @@ export class TicketWorkService {
           priority: ticket.priority,
           status: ticket.solved ? 'SOLVED' : 'OPEN',
           assignedTo: by.userId,
-          dueAt: supportDue(now, SUPPORT.answer[ticket.priority]),
+          dueAt,
           answeredAt: answered ? now : null,
           waitsSince: ticket.solved ? now : null,
           unread: member !== null,
@@ -238,13 +242,14 @@ export class TicketWorkService {
   /** A member wants his property to be shown as Featured: support only hands it on, Super Admin decides (P7 "Listing"; Phase 9.8). */
   async featured(by: AuthMember, { listingId, source, words }: FeaturedAsk): Promise<{ id: string; number: number }> {
     const now = new Date();
+    const dueAt = await this.support.due('NORMAL', now);
     const made = await this.database.run(actorOf(by), async (db) => {
       await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('featured'), hashtext(${listingId}))`;
       const listing = await db.listing.findFirst({ where: { id: listingId, status: 'LIVE', deletedAt: null, owner: { status: { not: 'CLOSED' } } }, select: { id: true, ownerId: true, ...TITLE } });
       if (!listing) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       if ((await db.ticket.count({ where: { listingId, escalatedTo: 'ADMIN', status: { notIn: ['SOLVED', 'CLOSED'] }, messages: { some: { event: 'FEATURED' } } } })) > 0) throw refuse('FEATURED_ASKED', HttpStatus.CONFLICT);
       const row = await db.ticket.create({
-        data: { userId: listing.ownerId, listingId, source, category: 'PAYMENT', status: 'OPEN', assignedTo: by.userId, dueAt: supportDue(now, SUPPORT.answer.NORMAL), answeredAt: now, escalatedTo: 'ADMIN', escalatedAt: now, unread: true },
+        data: { userId: listing.ownerId, listingId, source, category: 'PAYMENT', status: 'OPEN', assignedTo: by.userId, dueAt, answeredAt: now, escalatedTo: 'ADMIN', escalatedAt: now, unread: true },
         select: { id: true, number: true },
       });
       await this.say(db, by, row.id, { event: `BY_${source}`, wordsEncrypted: sealTicket(this.config.hashSecret, words) }, now);

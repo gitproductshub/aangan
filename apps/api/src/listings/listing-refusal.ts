@@ -13,6 +13,8 @@ type ListingErrorCode =
   | 'COMPLAINT_CHANGED'
   | 'COMPLAINT_THERE'
   | 'COMPLAINT_NOBODY'
+  /** Reviews (Phase 10.10): decided, or written anew, meanwhile. */
+  | 'REVIEW_CHANGED'
   /** Help and notices (Phase 9.10): so many run already; a real one, and he is a test account; the translator says no. */
   | 'NOTICES_FULL'
   | 'NOT_A_TEST'

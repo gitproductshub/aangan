@@ -14,7 +14,7 @@ import { SOON_DAYS } from './demo.service.js';
 import { A_MEMBER, actorOf, DAY_MS, MEMBER_ROLES, type MemberListView, type MemberRole, ROW, view, weekStart } from './members.service.js';
 
 /** What can wait for Super Admin now. A later Part adds its own kind here (see DECISIONS.md). */
-export const TODO_KINDS = ['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'locker', 'phone', 'demo'] as const;
+export const TODO_KINDS = ['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'review', 'locker', 'phone', 'demo'] as const;
 export type TodoKind = (typeof TODO_KINDS)[number];
 
 /** One line of "To do today". */
@@ -127,6 +127,9 @@ function todoSql(now: Date, day?: string): Prisma.Sql {
     UNION ALL
     SELECT CASE r.kind WHEN 'SHOP' THEN 'shop' ELSE 'rera' END, 0, r.created_at, r.id, r.user_id
       FROM rera_numbers r WHERE r.status = 'WAITING' AND ${between('r.created_at', day)}
+    UNION ALL
+    SELECT 'review', 0, r.words_at, r.id, r.from_id
+      FROM ratings r WHERE r.words_state = 'WAITING' AND r.taken_out_at IS NULL AND ${between('r.words_at', day)}
     UNION ALL
     SELECT 'locker', 0, d.agreed_at, d.id, d.user_id
       FROM locker_doors d WHERE d.state = 'AGREED' AND ${between('d.agreed_at', day)}

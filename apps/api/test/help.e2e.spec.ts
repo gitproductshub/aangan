@@ -185,7 +185,7 @@ describe('Help of the customer (e2e)', () => {
     await post(`enquiries/${ids[0]}/rating`, buyer, { stars: 1, points: ['RUDE'] }).expect(204);
     // Said again: the new one counts, and only words that belong to these stars.
     await post(`enquiries/${ids[0]}/rating`, buyer, { stars: 5, points: ['RUDE', 'POLITE'] }).expect(204);
-    expect((await get(`enquiries/${ids[0]}`, buyer).expect(200)).body.rating).toEqual({ stars: 5, points: ['POLITE'] });
+    expect((await get(`enquiries/${ids[0]}`, buyer).expect(200)).body.rating).toEqual({ stars: 5, points: ['POLITE'], words: null, state: null, reason: null });
     expect((await get(`enquiries/${ids[0]}`, owner).expect(200)).body.rating).toBeNull();
     await post(`enquiries/${ids[1]}/rating`, people[1] ?? buyer, { stars: 4, points: [] }).expect(204);
     expect((await get(`properties/${listing}`, buyer).expect(200)).body.rating).toBeNull();

@@ -75,14 +75,14 @@ describe('Rating and badge of a vendor (e2e)', () => {
   });
 
   it('stars only from who asked this shop, with its own ready words; shown from three on, never who said it', async () => {
-    expect((await page()).reviews).toEqual({ n: 0, stars: null, spread: [], points: [] });
+    expect((await page()).reviews).toEqual({ n: 0, stars: null, spread: [], points: [], words: [] });
     const [a, b, c] = [await ask('Asha Mehta'), await ask('Bharat Shah'), await ask('Chirag Dave')];
     await post(`enquiries/${a.id}/rating`, a.who, { stars: 5, points: ['GOOD_WORK', 'POLITE', 'AS_SAID'] }).expect(204);
     // Only words of a shop; said again = the new one counts.
-    expect((await get(`enquiries/${a.id}`, a.who).expect(200)).body.rating).toEqual({ stars: 5, points: ['GOOD_WORK', 'POLITE'] });
+    expect((await get(`enquiries/${a.id}`, a.who).expect(200)).body.rating).toEqual({ stars: 5, points: ['GOOD_WORK', 'POLITE'], words: null, state: null, reason: null });
     await post(`enquiries/${b.id}/rating`, b.who, { stars: 1, points: ['RUDE'] }).expect(204);
     await post(`enquiries/${b.id}/rating`, b.who, { stars: 2, points: ['LATE', 'GOOD_WORK'] }).expect(204);
-    expect(await page()).toMatchObject({ rating: null, reviews: { n: 2, stars: null, spread: [], points: [] } });
+    expect(await page()).toMatchObject({ rating: null, reviews: { n: 2, stars: null, spread: [], points: [], words: [] } });
     await post(`enquiries/${c.id}/rating`, c.who, { stars: 4, points: ['GOOD_WORK'] }).expect(204);
     const seen = await page();
     expect(seen).toMatchObject({ rating: { stars: 3.7, n: 3 }, reviews: { n: 3, stars: 3.7, spread: [0, 1, 0, 1, 1], points: [{ point: 'GOOD_WORK', n: 2 }, { point: 'POLITE', n: 1 }, { point: 'LATE', n: 1 }] } });

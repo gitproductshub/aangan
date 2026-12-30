@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 10.9 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 10.10 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -82,6 +82,7 @@ Aakhri update: 30/12/2026 (Phase 10.9 tak; Part 1 poora, Super Admin ka shuru ka
 | Member jodna, badalna, band karna, 30 din me wapas | 🟡 Ban gaya, aapka test baaki |
 | Broker ka private data, samjhauta ke niyam | 🟡 Ban gaya, aapka test baaki |
 | Aangan ki apni property | 🟡 Ban gaya, aapka test baaki |
+| Review, mana shabd, support | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2394,7 +2395,37 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** Aangan's property > Open > Add property > Save. Phir "Website" par Publish. Phone se website kholo: "Listed by Aangan". Phir "Take back": website se gayab.
 
-## 97. Aage kya banega
+## 97. Review, mana shabd aur support ki settings (Super Admin)
+
+**1. Review (Menu > "Reviews")**
+
+- Jisne kisi dukaan se poochhtaachh ki ho woh star ke saath ab **apne shabd** bhi likh sakta hai (3 se 300 akshar). Phone number ya email likhe to form rok deta hai.
+- Likha hua pehle aapke paas aata hai: **Waiting**. "Show it" = dukaan ke page par sabko dikhta hai, customer ke naam ke bina. "Do not show" = nahi dikhta, aapka kaaran customer ko dikhta hai. Star dono me ginte hain.
+- Baad me mann badle to "Shown" ya "Not shown" me jaakar ulta kar do. Customer apne shabd badle to phir se aapke paas aata hai.
+- Dukaan ke page par shabd tab dikhte hain jab kam se kam 3 logon ne star diye hon (taaki koi pehchaan na paaye).
+- Naya review Home ke "To do today" me bhi aata hai.
+
+**2. Mana shabd (Settings > "Words not allowed")**
+
+- Yahan ek list hai (shuru me 9 shabd). Property, project, dukaan, zaroorat, broker ka profile ya review me inme se koi shabd ho to **save nahi hota**, aur member ko dikhta hai ki kaun sa shabd hai.
+- Naya shabd likho > "Add" > "Save the list" > kaaran + authenticator code. Hatana ho to shabd ke paas ka X.
+- Kisi shabd ko dabao: daayein (phone par neeche) dikhta hai ki woh **abhi kahan likha hai**. Apne aap kuch nahi hatta, aap khol kar dekhte ho.
+- Sirf poora shabd pakda jaata hai: "satta" mana hai to "Sattar" naam chalta hai.
+
+**3. Support (Settings > "Support")**
+
+- **Kab khula hai:** samay aur din. Yahi samay member ko Help me aur website ke contact card par dikhta hai. Jawab ka waqt bhi isi samay me gina jaata hai.
+- **Jawab ka waqt:** zaroori ticket aur aam ticket kitne ghante me; aur kitne din chup rehne par ticket apne aap band ho.
+- **Vishay:** koi vishay band karo to member use chun nahi sakta. "Urgent from the start" = us vishay ka ticket shuru se zaroori. "A person" aur "Something else" hamesha chalu.
+- **Number:** Call aur WhatsApp ke button isi number se chalte hain. Khaali = button nahi.
+- **Staff ki seema:** staff ek baar me kitne free din de ya kitne din roke (1 se 30, shuru me 7). Aur: der ho chuka ticket kitne ghante baad apne aap aapke paas aaye (shuru me kabhi nahi).
+- Har card ka apna "Save" hai; kaaran aur code maangta hai; "Reset to default" se purana wapas. Jo ticket pehle bheja gaya uska waqt nahi badalta.
+
+**4. Menu me nayi line:** "Check properties" (double ya kharab photo wali property), "Reviews", "Reports" (support kaisa chal raha hai).
+
+**Kaise check karein:** customer se ek dukaan ko poochho, 5 star + do shabd likho. Super Admin > Reviews > "Show it". Phir property me "casino" likh kar save karo: rukna chahiye.
+
+## 98. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

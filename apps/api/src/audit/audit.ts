@@ -246,6 +246,15 @@ export type AuditAction =
   | 'agreement.line.change'
   | 'agreement.kinds.change'
   | 'broker.private.change'
+  // Words that are not allowed, reviews and the settings of support (Phase 10.10).
+  | 'words.change'
+  | 'review.show'
+  | 'review.refuse'
+  | 'support.time.change'
+  | 'support.answer.change'
+  | 'support.kinds.change'
+  | 'support.numbers.change'
+  | 'support.staff.change'
   // Limits and blocked internet connections (Phase 10.4).
   | 'limits.change'
   // The emergency switches (Phase 10.6).

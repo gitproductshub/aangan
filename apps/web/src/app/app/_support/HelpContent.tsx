@@ -8,14 +8,15 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
+import { nowText, timesText, useSupport } from '../../../lib/support-hours';
 import { NOTE, TALK } from '../../../lib/page-icons';
 import { useRefresh } from '../_admin/useRefresh';
 import agreement from '../_agreement/Agreement.module.css';
 import help from '../_help/Help.module.css';
 import property from '../_property/Property.module.css';
-import { ContactActions } from '../ContactActions';
+import { ContactButtons } from '../ContactActions';
 import styles from './Support.module.css';
-import { type HelpArticle, hoursText, topicOf } from './support-types';
+import { type HelpArticle, topicOf } from './support-types';
 import { useTicketNumbers } from './useTicketNumbers';
 
 const PLAY = 'M7 4v16l13-8z';
@@ -31,6 +32,7 @@ export function HelpContent({ page, onReport, onLeave }: { page: string | null; 
   const [articles, setArticles] = useState<HelpArticle[] | null>(null);
   const [failed, setFailed] = useState(false);
   const unread = useTicketNumbers();
+  const contact = useSupport();
   const load = useCallback(async () => {
     const res = await api<HelpArticle[]>(`/help-articles?lang=${locale}`);
     setFailed(!res.ok);
@@ -68,9 +70,13 @@ export function HelpContent({ page, onReport, onLeave }: { page: string | null; 
   const person = (
     <section className={`${property.card} ${property.part}`}>
       <h3 className={property.partTitle}>{ask}</h3>
-      <p className={property.nowText}>{hoursText(t)}</p>
-      <p className={styles.hint}>{t.hours}</p>
-      <ContactActions />
+      {contact ? (
+        <>
+          <p className={property.nowText}>{nowText(messages.supportHours, contact)}</p>
+          <p className={styles.hint}>{timesText(messages.supportHours, contact, locale)}</p>
+        </>
+      ) : null}
+      <ContactButtons contact={contact} />
     </section>
   );
   const questions = !articles ? (

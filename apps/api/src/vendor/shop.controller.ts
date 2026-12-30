@@ -13,6 +13,7 @@ import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
 import type { ShopStars } from './shop-stars.js';
 import { type OwnShop, type ShopInput, type ShopPictures, ShopService } from './shop.service.js';
+import { PublicWords } from '../words/public-words.decorator.js';
 
 class ShopBody implements ShopInput {
   @CleanText()
@@ -69,6 +70,7 @@ export class ShopController {
   }
 
   @Post()
+  @PublicWords()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async save(@CurrentMember() member: AuthMember, @Body() body: ShopBody): Promise<void> {

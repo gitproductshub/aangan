@@ -1,6 +1,6 @@
 'use client';
 
-import { COMPLAINT_KINDS, type ComplaintEnd, type ComplaintKind, isTicketText, LIMITS, STAFF_DAYS } from '@aangan/validation';
+import { COMPLAINT_KINDS, type ComplaintEnd, type ComplaintKind, isTicketText, LIMITS } from '@aangan/validation';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { Button } from '../../../components/Button';
@@ -16,13 +16,13 @@ import admin from '../_admin/Admin.module.css';
 import { DialogFrame } from '../_admin/DialogFrame';
 import { ReasonDialog } from '../_admin/ReasonDialog';
 import care from '../_care/Care.module.css';
+import { useStaffDays } from '../member-context';
 import support from '../_support/Support.module.css';
 import tickets from '../_tickets/Tickets.module.css';
 import type { TeamTicket } from '../_tickets/ticket-types';
 import { complaintError, type ComplaintFull } from './complaint-types';
 import { type Whom, WhomFields } from './WhomFields';
 
-const DAYS = Array.from({ length: STAFF_DAYS }, (_, i) => i + 1);
 
 /** One decision: what goes to the one it is about, the days, a word to who complained, and the reason for the change log. */
 export function DecideDialog({ one, end, ratingId, onClose, onDone }: { one: ComplaintFull; end: ComplaintEnd; ratingId?: string; onClose: () => void; onDone: () => Promise<void> }) {
@@ -31,6 +31,7 @@ export function DecideDialog({ one, end, ratingId, onClose, onDone }: { one: Com
   const [warning, setWarning] = useState('');
   const [answer, setAnswer] = useState('');
   const [days, setDays] = useState<number>();
+  const staffDays = useStaffDays();
   const words = answer.trim();
   const [title = '', sub = ''] = t.steps[end];
   return (
@@ -58,7 +59,7 @@ export function DecideDialog({ one, end, ratingId, onClose, onDone }: { one: Com
         <div className={care.days}>
           <p className={support.label}>{t.days}</p>
           <ChipGroup label={t.days}>
-            {DAYS.map((d) => (
+            {staffDays.map((d) => (
               <Chip key={d} selected={days === d} onClick={() => setDays(d)}>
                 {String(d)}
               </Chip>

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Logger, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiExcludeEndpoint, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Equals, IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
-import { type AgreementKindName, type FeatureKey, type FeatureLook, REGISTER_ROLES, type RegisterRole, type SiteFeatureKey } from '@aangan/validation';
+import { type AgreementKindName, type FeatureKey, type FeatureLook, REGISTER_ROLES, type RegisterRole, STAFF_DAYS, type SiteFeatureKey } from '@aangan/validation';
 import { CaptchaService } from '../captcha/captcha.service.js';
 import { CaptchaUnavailableError } from '../captcha/captcha.types.js';
 import { LOCALES, type Locale } from '../common/locale.js';
@@ -34,6 +34,7 @@ import { RegistrationService } from './registration.service.js';
 import { maskEmail } from '../account/account.service.js';
 import { EndsALook, LookService } from './look.service.js';
 import { GateService } from '../watch/gate.service.js';
+import { SupportRulesService } from '../support/support-rules.service.js';
 import { NoticesService, type RunningNotice } from './notices.service.js';
 import { TestPanelService } from './test-panel.service.js';
 
@@ -247,6 +248,8 @@ class MemberResponse {
   off?: OffList;
   /** Kinds of agreement that Super Admin has off for new ones (Phase 10.8); only when there are some. */
   noNew?: AgreementKindName[];
+  /** Staff: how many free days, or days on hold, he may give at most, when that is not 7 (Phase 10.10). */
+  staffDays?: number;
   /** Staff look at this member's screens (Phase 9.6), until then. `private` = the book of a broker too (Phase 10.8). */
   look?: { until: string; private?: true };
   /** Only right after this login set two-step login up: the 10 backup codes, shown once. */
@@ -319,6 +322,7 @@ export class AuthController {
     private readonly features: FeaturesService,
     private readonly agreements: AgreementRulesService,
     private readonly gate: GateService,
+    private readonly support: SupportRulesService,
     @Inject(GOOGLE_OAUTH) private readonly google: GoogleOAuth | null,
   ) {}
 
@@ -334,8 +338,9 @@ export class AuthController {
     if (!look) return { member: null };
     const notices = await this.notices.of(look.member);
     const { off: noNew } = await this.agreements.current();
+    const { days } = look.member.role === 'STAFF' ? (await this.support.current()).staff : { days: STAFF_DAYS };
     const off = { ...this.features.offFor(look.member), ...this.features.siteOff() };
-    return { member: { ...toResponse(look.member), ...(Object.keys(off).length > 0 && { off }), ...(noNew.length > 0 && { noNew }) }, ...(notices.length > 0 && { notices }) };
+    return { member: { ...toResponse(look.member), ...(Object.keys(off).length > 0 && { off }), ...(noNew.length > 0 && { noNew }), ...(days !== STAFF_DAYS && { staffDays: days }) }, ...(notices.length > 0 && { notices }) };
   }
 
   /** The lock screen of Super Admin / staff: the authenticator code opens it; 5 wrong ones = logged out. Always 204 when open. */

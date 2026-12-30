@@ -38,6 +38,8 @@ const NO_CODE: Record<string, string> = {
   'admin/papers/files/:id/look': 'only looks, and is written down',
   'admin/phone-changes/:id/refuse': DAILY,
   'admin/rera/:id/refuse': DAILY,
+  'admin/reviews/:id/show': DAILY,
+  'admin/reviews/:id/refuse': DAILY,
   'admin/shops/:id/refuse': DAILY,
   'admin/lists': 'a word of a list; can be taken out and put back',
   'admin/lists/:id': 'a word of a list; can be taken out and put back',

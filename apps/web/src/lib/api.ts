@@ -1,11 +1,11 @@
-import { CLOSED_EVENT, CLOSED_NOW } from './closed-now';
+import { CLOSED_EVENT, CLOSED_NOW, WORD_EVENT } from './closed-now';
 import { personActive } from './activity';
 import { noteError } from './last-error';
 
 // The website talks only to its own address: /api/v1/* is forwarded to the API (one origin, first-party cookies).
 export type ApiResult<T> =
   | { ok: true; data: T }
-  | { ok: false; status: number; error: { code?: string; retryAfterSeconds?: number; attemptsLeft?: number } };
+  | { ok: false; status: number; error: { code?: string; retryAfterSeconds?: number; attemptsLeft?: number; word?: string } };
 
 /** A change of the member's own (or of Super Admin): these take the key, so they may be sent once more. */
 const TWICE = /^\/(account|admin|customer|my-listings|my-tickets|tickets|news)(\/|$)/;
@@ -28,7 +28,7 @@ const BY_ITSELF = /\/(seen|opened|check)$/;
 const LOGIN_CHANGED = new Set(['LOCKED', 'TEST_OVER', 'LOOK_OVER']);
 /** Staff look at the screens of a member and tapped something that changes: nothing was done (Phase 9.6). */
 export const LOOK_ONLY_EVENT = 'aangan:look-only';
-function refused<T>(status: number, error: { code?: string }, change: boolean, path: string): ApiResult<T> {
+function refused<T>(status: number, error: { code?: string; word?: string }, change: boolean, path: string): ApiResult<T> {
   if (error.code === 'LOOK_ONLY') {
     if (change) window.dispatchEvent(new Event(LOOK_ONLY_EVENT));
     return { ok: false, status, error };
@@ -36,6 +36,7 @@ function refused<T>(status: number, error: { code?: string }, change: boolean, p
   if (error.code === 'IP_BLOCKED') stopped();
   if (error.code === 'MAINTENANCE') stopped('?why=care');
   if (change && CLOSED_NOW.some((code) => code === error.code) && !BY_ITSELF.test(path)) window.dispatchEvent(new CustomEvent(CLOSED_EVENT, { detail: error.code }));
+  if (error.code === 'WORD_NOT_ALLOWED' && error.word) window.dispatchEvent(new CustomEvent(WORD_EVENT, { detail: error.word }));
   noteError(status, error);
   if (error.code && LOGIN_CHANGED.has(error.code)) window.dispatchEvent(new Event('aangan:profile'));
   return { ok: false, status, error };

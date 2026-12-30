@@ -224,7 +224,8 @@ describe('Complaints and members to call (Phase 9.9, e2e)', () => {
     const without = await staff();
     await post(`complaints/${c.id}/decide`, without, { outcome: 'SUSPENDED', reason: WHY, days: 3 }).expect(409);
     const agent = await staff('members.suspend', 'members.view');
-    for (const days of [undefined, 0, 8, 30]) await post(`complaints/${c.id}/decide`, agent, { outcome: 'SUSPENDED', reason: WHY, days }).expect(400);
+    for (const days of [undefined, 0, 31]) await post(`complaints/${c.id}/decide`, agent, { outcome: 'SUSPENDED', reason: WHY, days }).expect(400);
+    for (const days of [8, 30]) await post(`complaints/${c.id}/decide`, agent, { outcome: 'SUSPENDED', reason: WHY, days }).expect(409);
     await post(`complaints/${c.id}/send-on`, without, { words: 'He asks for money in our name' }).expect(204);
     await post(`complaints/${c.id}/send-on`, without, { words: 'He asks for money in our name' }).expect(409);
     const admin = await memberWithSessions(db, secret, { role: 'SUPER_ADMIN' });
@@ -301,6 +302,8 @@ describe('Complaints and members to call (Phase 9.9, e2e)', () => {
     expect(await names(tester)).toEqual([true]);
     await member('BROKER');
     expect(await names(as(agent, 'STAFF'))).toEqual([false]);
+    // Not in the way of the test world of test-panel.e2e.spec.ts, on the same database.
+    await db.query('DELETE FROM complaints WHERE id = $1', [id]);
   });
 
   it('two accounts of one person merged: what was said by him and about him goes along, also the decided ones', async () => {

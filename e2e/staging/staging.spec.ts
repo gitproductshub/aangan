@@ -832,7 +832,7 @@ const DASHBOARD = {
   cities: [{ city: 'Junagadh', members: 90 }, { city: 'Rajkot', members: 38 }],
   otherCities: 0,
   joined: Array.from({ length: 30 }, (_, i) => ({ day: new Date(Date.now() - (29 - i) * 86_400_000).toISOString().slice(0, 10), members: (i * 7) % 5 })),
-  todo: { counts: { account: 6, listing: 2, ticket: 0, complaint: 0, rera: 3, shop: 0, locker: 1, phone: 2, project: 0, demo: 0 }, late: { account: 4, listing: 0, ticket: 0, complaint: 0, rera: 1, shop: 0, locker: 0, phone: 0, project: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, locker: longAgo, phone: longAgo, project: null, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
+  todo: { counts: { account: 6, listing: 2, ticket: 0, complaint: 0, rera: 3, shop: 0, review: 0, locker: 1, phone: 2, project: 0, demo: 0 }, late: { account: 4, listing: 0, ticket: 0, complaint: 0, rera: 1, shop: 0, review: 0, locker: 0, phone: 0, project: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, locker: longAgo, phone: longAgo, project: null, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
   newest: [{ id: ID, ...PERSON, status: 'PENDING', createdAt: longAgo, demoDaysLeft: null, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], rejected: false, demoDays: 7 }],
   changes: [{ id: ID, action: 'member.approve', at: longAgo, by: { id: ID, fullName: 'Ramesh Patel', role: 'SUPER_ADMIN' }, on: { id: ID, fullName: PERSON.fullName, role: 'DEVELOPER' }, details: [] }],
 };
@@ -1311,6 +1311,55 @@ test('Aangan control 4: routes 401; broker private data, rules for agreements; 3
       await expect(main.getByRole('switch')).toHaveCount(7);
       await expect(main.getByRole('textbox')).toHaveCount(3);
       await shot('rules');
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 10.10: reviews, words that are not allowed, support.
+test('Aangan control 5: routes 401; reviews, words not allowed, support; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['admin/reviews?state=WAITING', 'admin/reviews/numbers', 'admin/words', 'admin/words/places?word=casino', 'admin/support-rules']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of [`admin/reviews/${ID}/show`, `admin/reviews/${ID}/refuse`, 'admin/words', 'admin/support-rules']) {
+    expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  const support = (await (await request.get(`${baseURL}/api/v1/support/contact`)).json()) as { opens: number; closes: number; days: number[] };
+  expect(support.opens).toBeLessThan(support.closes);
+  expect(support.days.length).toBeGreaterThan(0);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  const review = { id: ID, words: 'Clean work and ready before the day he had promised. The price stayed the same.', state: 'WAITING', at: day(-1), stars: 5, shop: { memberId: ID, name: 'Soni Interiors and Modular Kitchens' }, from: { memberId: ID, name: 'Hansaben Pravinchandra Patel' }, reason: null };
+  await give('/admin/reviews?*', { items: [review], total: 1 });
+  await give('/admin/reviews/numbers', { WAITING: 1, SHOWN: 0, REFUSED: 0 });
+  await give('/admin/words', { words: ['casino', 'सट्टा', 'લોટરી'], defaults: ['casino'] });
+  await give('/admin/words/places?*', { items: [{ kind: 'LISTING', id: ID, memberId: ID, name: '3 BHK flat, Zanzarda Road', text: 'Near the old casino, first floor' }] });
+  const rules = { time: { opens: 10, closes: 19, days: [1, 2, 3, 4, 5, 6] }, answer: { urgent: 2, normal: 9, closeDays: 7 }, kinds: { urgent: [], off: [] }, numbers: { phone: '+919000000000', whatsapp: null }, staff: { days: 7, late: 0 } };
+  await give('/admin/support-rules', { ...rules, staff: { days: 10, late: 9 }, defaults: rules });
+  const main = page.getByRole('main');
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${lang}-${theme}`;
+      const shot = async (name: string) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${at} ${name}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`control5-${info.project.name}-${at}-${name}.png`) });
+      };
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await page.goto('/app/reviews');
+      await expect(main.getByText(review.words).filter({ visible: true }).first()).toBeVisible();
+      await main.locator('li button, tbody button').last().click();
+      await expect(page.getByRole('dialog').first()).toBeVisible();
+      await shot('review');
+      await page.goto('/app/settings/words');
+      await main.getByRole('button', { name: 'casino', exact: true }).click();
+      await expect(main.getByText('3 BHK flat, Zanzarda Road')).toBeVisible();
+      await shot('words');
+      await page.goto('/app/settings/support');
+      await expect(main.getByRole('switch')).toHaveCount(5);
+      await shot('support');
     }
   }
   expect(w.api).toEqual([]);
@@ -1910,7 +1959,7 @@ test('Dashboard: my notes, a day of the calendar, From - To in 3 languages, Ligh
   await give('/admin/notes', NOTES);
   await give('/admin/listings/numbers*', NUMBERS);
   await give('/admin/notes/*/done', {});
-  await give('/admin/todo/day?*', { ...DASHBOARD.todo, counts: { account: 1, listing: 0, rera: 0, shop: 0, locker: 0, phone: 0, demo: 0 }, first: DASHBOARD.todo.first.slice(0, 1) });
+  await give('/admin/todo/day?*', { ...DASHBOARD.todo, counts: { account: 1, listing: 0, rera: 0, shop: 0, review: 0, locker: 0, phone: 0, demo: 0 }, first: DASHBOARD.todo.first.slice(0, 1) });
   await give('/admin/dashboard/joined?*', { by: 'month', days: ['2026-10-01', '2026-11-01', '2026-12-01'].map((day, i) => ({ day, members: 20 + i })) });
   // Notes, the day and From - To: the three buttons that open a small card, in this order.
   const opens = page.locator('main button[aria-expanded]');
@@ -3794,7 +3843,7 @@ test('Banner, side menu, small arrow, 12-hour time: routes 401; the ad on top of
   await page.goto('/app/banner');
   expect(await page.getByRole('button', { name: 'Go back', exact: true }).first().evaluate((b) => [b.getBoundingClientRect().width, b.getBoundingClientRect().height])).toEqual([36, 36]);
   if (isPhone(page)) await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await expect(page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveText([/^Home/, /^Approvals/, /^Members/, /^Listings/, /^Projects/, /^Tickets/, /^Complaints/, /^Agreements/, /^Banner/, /^Aangan’s property/, /^Switch panel/, /^Settings/]);
+  await expect(page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveText([/^Home/, /^Approvals/, /^Members/, /^Listings/, /^Check properties/, /^Projects/, /^Tickets/, /^Complaints/, /^Reviews/, /^Agreements/, /^Banner/, /^Aangan’s property/, /^Switch panel/, /^Reports/, /^Settings/]);
   await page.screenshot({ path: info.outputPath(`menu-${info.project.name}.png`) });
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
@@ -4333,7 +4382,7 @@ test('Staff Home: routes 401; to do today, my tickets with timer, work of the te
   // Super Admin: what the team sent on.
   await login('SUPER_ADMIN');
   const row = { memberId: ID, fullName: name, email: 'ramesh@example.com', role: 'VENDOR', city: 'Junagadh', at: ago(30) };
-  const counts = { account: 0, listing: 0, project: 0, ticket: 1, complaint: 1, rera: 0, shop: 0, locker: 0, phone: 0, demo: 0 };
+  const counts = { account: 0, listing: 0, project: 0, ticket: 1, complaint: 1, rera: 0, shop: 0, review: 0, locker: 0, phone: 0, demo: 0 };
   await give('/admin/todo/counts', counts);
   await give('/admin/todo?*', { items: [{ ...row, id: ID, kind: 'ticket', memberId: null, email: null, role: null, city: null, fullName: '' }, { ...row, id: ID.replace(/.$/, '2'), kind: 'complaint' }], total: 2, nextCursor: null });
   await page.goto('/app/todo');

@@ -96,7 +96,42 @@
 .words b {
   color: var(--primary);
 }
+/* Own words of customers (Phase 10.10): one under the other, two beside each other on a computer. */
+.own {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-10);
+}
+.own h3 {
+  margin: 0;
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+}
+.own ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-10);
+}
+.own li {
+  padding: var(--space-12) var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+}
+.own li p {
+  margin: 0 0 var(--space-6);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.own time {
+  font-size: var(--text-13);
+  color: var(--muted);
+}
 @media (min-width: 900px) {
+  .own ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .box {
     grid-template-columns: auto minmax(0, 420px) minmax(0, 1fr);
     gap: var(--space-24) var(--space-36);

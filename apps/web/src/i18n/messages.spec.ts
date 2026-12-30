@@ -72,13 +72,16 @@ describe('the website, the login and the registration do without the texts of th
   // Loaded along with something else, its own words are only shown in the panels.
   const PANEL_ONLY = ['app/app/_admin/member-types.ts'];
 
+  /** The same word, but inside a part the page has: `site.search`, `property.deal`, `otp.network`, `site.book`. Looked at one by one. */
+  const SAME_WORD: Record<string, string> = { 'components/property/PropertyLook.tsx': 'deal', 'lib/otp-errors.ts': 'network', 'app/(site)/_site/AdBanner.tsx': 'book', 'app/(site)/_site/SearchBox.tsx': 'search' };
+
   it('no file of such a page takes one', () => {
     expect(files.size).toBeGreaterThan(80);
-    const parts = PANEL_TEXTS.join('|');
     const wrong = [...files]
       .filter((file) => !PANEL_ONLY.includes(path.relative(src, file)))
       .filter((file) => {
         const code = readFileSync(file, 'utf8');
+        const parts = PANEL_TEXTS.filter((part) => part !== SAME_WORD[path.relative(src, file)]).join('|');
         return new RegExp(`(messages|useMessages\\(\\)|\\bt|\\bm)\\??\\.(${parts})\\b`).test(code) || new RegExp(`\\{[^{}=]*\\b(${parts})\\b[^{}=]*\\} = [^;\\n]*(messages|useMessages\\(\\))`).test(code);
       })
       .map((file) => path.relative(src, file));

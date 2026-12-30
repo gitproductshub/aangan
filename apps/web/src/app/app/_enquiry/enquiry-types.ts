@@ -1,4 +1,4 @@
-import type { EnquirySide, EnquiryState, RatingPoint } from '@aangan/validation';
+import type { EnquirySide, EnquiryState, RatingPoint, ReviewState } from '@aangan/validation';
 import type { BadgeTone } from '../../../components/Chip';
 import type { Locale } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
@@ -55,7 +55,7 @@ export interface EnquiryFull extends EnquiryLine {
   note: string | null;
   autoReply: string | null;
   /** What this member gave the owner. */
-  rating: { stars: number; points: RatingPoint[] } | null;
+  rating: { stars: number; points: RatingPoint[]; words?: string | null; state?: ReviewState | null; reason?: string | null } | null;
 }
 
 export const STATE_TONE: Record<EnquiryState, BadgeTone> = { NEW: 'warn', CONTACTED: 'ok', CLOSED: 'off' };

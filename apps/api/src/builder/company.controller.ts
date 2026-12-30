@@ -11,6 +11,7 @@ import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, Trim } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { COMPANY_PICTURES, type CompanyInput, type CompanyPicture, type CompanyPictures, CompanyService, type OwnCompany } from './company.service.js';
+import { PublicWords } from '../words/public-words.decorator.js';
 
 const IsIt = (name: string, validate: (value: unknown) => boolean) => ValidateBy({ name, validator: { validate, defaultMessage: () => name } });
 const MayBeEmpty = () => ValidateIf((_, value) => value !== null);
@@ -52,6 +53,7 @@ export class CompanyController {
   }
 
   @Post()
+  @PublicWords()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async save(@CurrentMember() member: AuthMember, @Body() body: CompanyBody): Promise<void> {

@@ -134,7 +134,7 @@ describe('start page of the website', () => {
 });
 
 describe('"Contact us"', () => {
-  const none = { phone: null, whatsapp: null };
+  const none = { phone: null, whatsapp: null, opens: 10, closes: 19, days: [1, 2, 3, 4, 5, 6], answer: { URGENT: 2, NORMAL: 9 }, off: [] };
   const write = () => {
     fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Kiran Vyas' } });
     fireEvent.change(screen.getByLabelText('Phone number'), { target: { value: '9876543210' } });
@@ -147,10 +147,14 @@ describe('"Contact us"', () => {
     expect(screen.queryByRole('link')).toBeNull();
     expect(screen.queryByText(/Support:/)).toBeNull();
     unmount();
-    renderWithPrefs(<ContactCard initial={{ phone: '+919000000000', whatsapp: '+919000000001' }} />);
+    renderWithPrefs(<ContactCard initial={{ ...none, phone: '+919000000000', whatsapp: '+919000000001' }} />);
     expect(screen.getByRole('link', { name: 'Call' }).getAttribute('href')).toBe('tel:+919000000000');
     expect(screen.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toBe('https://wa.me/919000000001');
     expect(screen.getAllByText(/^Support:/)).toHaveLength(2);
+    cleanup();
+    // Super Admin changed the hours (Phase 10.10).
+    renderWithPrefs(<ContactCard initial={{ ...none, phone: '+919000000000', opens: 9, days: [0, 1, 2, 3, 4, 5, 6] }} />);
+    expect(screen.getAllByText('Support: Every day, 9:00 AM to 7:00 PM')).toHaveLength(2);
   });
 
   it('a hint under a wrong field after leaving it; Send only when everything is right', () => {

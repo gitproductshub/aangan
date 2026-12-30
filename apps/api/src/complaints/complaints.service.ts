@@ -142,7 +142,7 @@ export class ComplaintsService {
       const same: Prisma.ComplaintWhereInput = { aboutId: row.aboutId, id: { notIn: said.map((s) => s.id) }, withId: null };
       const before = row.aboutId ? await db.complaint.findMany({ where: same, orderBy: { id: 'desc' }, take: MOST, select: { id: true, kind: true, outcome: true, createdAt: true } }) : [];
       const ratings = row.kind === 'RATING' && !row.doneAt
-        ? await db.$queryRaw<{ id: string; stars: number; points: string[]; at: Date; since: Date; given: number; low: number; name: string | null; taken_out: boolean }[]>`SELECT id::text, stars, points, at, since, given, low, name, taken_out FROM app_complaint_ratings(${row.id}::uuid)`
+        ? await db.$queryRaw<{ id: string; stars: number; points: string[]; at: Date; since: Date; given: number; low: number; name: string | null; taken_out: boolean; words: string | null }[]>`SELECT id::text, stars, points, at, since, given, low, name, taken_out, words FROM app_complaint_ratings(${row.id}::uuid)`
         : [];
       // Opens only what he may see: a ticket of a colleague stays his.
       const ticket = row.ticketId ? await db.ticket.findFirst({ where: { id: row.ticketId }, select: { id: true, number: true } }) : null;

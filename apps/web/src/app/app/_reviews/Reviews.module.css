@@ -1,0 +1,39 @@
+/* Reviews of shops (Phase 10.10). Only design tokens. */
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-weight: var(--weight-bold);
+}
+.stars svg {
+  color: var(--orangeB);
+  fill: currentColor;
+}
+.words {
+  margin: 0;
+  padding: var(--space-12) var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cell {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6) 0;
+  white-space: normal;
+}
+.cell p {
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.cell span {
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}

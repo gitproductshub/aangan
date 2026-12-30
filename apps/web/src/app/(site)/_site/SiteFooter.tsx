@@ -2,17 +2,18 @@
 
 import Link from 'next/link';
 import { Icon, ICON } from '../../../components/icons';
-import { useMessages } from '../../../components/PreferencesProvider';
+import { usePreferences } from '../../../components/PreferencesProvider';
 import { installApp, useCanInstall } from '../../../lib/install';
+import { siteHours, type SupportContact } from '../../../lib/support-hours';
 import styles from './Site.module.css';
 import { SITE_ICON } from './site-icons';
 import { PLACES, usePlace } from './SiteHeader';
 import { listPath } from './site-links';
-import type { Contact } from './site-types';
 
 /** The end of the page on a computer; a phone has its bar instead (Website-LOCKED.dc.html). */
-export function SiteFooter({ loggedIn, contact }: { loggedIn: boolean; contact: Contact | null }) {
-  const { site: t } = useMessages();
+export function SiteFooter({ loggedIn, contact }: { loggedIn: boolean; contact: SupportContact | null }) {
+  const { messages, locale } = usePreferences();
+  const { site: t, supportHours } = messages;
   const place = usePlace();
   const canInstall = useCanInstall();
   return (
@@ -55,7 +56,7 @@ export function SiteFooter({ loggedIn, contact }: { loggedIn: boolean; contact: 
           {contact?.phone || contact?.whatsapp ? (
             <span className={styles.footTime}>
               <Icon path={SITE_ICON.clock} size={16} />
-              {t.supportShort}
+              {siteHours(supportHours, t.supportShort, contact, locale, 'short')}
             </span>
           ) : null}
           <Link href={listPath(loggedIn)} className={styles.footGo}>

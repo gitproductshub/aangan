@@ -42,6 +42,7 @@ const all = (m: Texts): string[] => {
     ...[m.help.report.sent, m.help.need.openDone, m.help.need.closedDone, m.help.need.saved, m.help.friends.copied, m.help.rate.saved, ...Object.values(m.help.wrong)],
     ...[p, { ...p, ...p.rent }, { ...p, ...p.farm }].flatMap((t) => [ t.renew.done, t.soldDone, t.copied, t.priceDone, t.againDone, t.sentToast, t.draftKept, t.removed]),
     ...[p.ask.thanks, p.draftsFull, p.placesFull, p.dayFull, p.changedMeanwhile, p.notComplete, p.notOnRent, p.entryGone, ...Object.values(p.files.wrong)],
+    ...[m.reviews.shown, m.reviews.refused, `Rameshbhai: ${m.common.wordNot}`],
     ...[m.news.isOn, m.news.isOff, m.news.blocked, m.news.failed],
     ...[m.support.someFailed, m.support.replySent, m.support.rated, ...Object.values(m.support.wrong)],
     ...[m.memberControl.added, m.memberControl.addedNoMail, m.memberControl.edited, m.deletions.ended, m.deletions.readyDone, m.deletions.readyNoMail].map((text) => `Rameshbhai: ${text}`),

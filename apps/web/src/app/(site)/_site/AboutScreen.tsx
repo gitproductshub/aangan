@@ -2,14 +2,14 @@
 
 import { Icon } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
+import type { SupportContact } from '../../../lib/support-hours';
 import styles from './About.module.css';
 import { ContactCard } from './ContactCard';
 import site from './Site.module.css';
 import { SITE_ICON } from './site-icons';
-import type { Contact } from './site-types';
 
 /** "About Aangan", how it works and "Contact us" (Website-LOCKED.dc.html). */
-export function AboutScreen({ contact }: { contact: Contact | null }) {
+export function AboutScreen({ contact }: { contact: SupportContact | null }) {
   const t = useMessages().site;
   return (
     <div className={`${site.wrap} ${site.page} ${styles.split}`}>

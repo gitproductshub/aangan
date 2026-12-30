@@ -1,0 +1,50 @@
+/* Aangan control > Support (Phase 10.10). Only design tokens. */
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+.choice {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+.choice > p {
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.choice > small {
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.wrong {
+  font-size: var(--text-13);
+  color: var(--errorInk);
+}
+.kinds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kinds > li {
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--line);
+}
+.always {
+  margin: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  font-weight: var(--weight-bold);
+}
+.always span {
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+/* The small arrow at the right end of the wide box. */
+.box > span {
+  flex: 1;
+}

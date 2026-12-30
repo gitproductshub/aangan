@@ -24,7 +24,6 @@ const ELSEWHERE: Record<string, string> = {
   invest: 'one project',
   partner: 'one company',
   partners: 'Enquiries',
-  'SUPER_ADMIN reports': 'the reports of support; his own come with Part 10',
   'SUPER_ADMIN follow-up': 'the list of support; his own page of it comes with Part 10',
   'CUSTOMER friends': 'Home of a customer (not in the list of the owner)',
   'CUSTOMER plan': 'Home of a customer (not in the list of the owner)',
@@ -49,7 +48,7 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
     expect(words('BUILDER')).toEqual(['Home', 'Projects', 'Enquiries', 'Visits', 'Brokers', 'Agreements', 'Company', 'Team', 'Reports', 'Plan', 'Settings']);
     expect(words('DEVELOPER')).toEqual(['Home', 'Projects', 'Land', 'Property for sale', 'Enquiries', 'Investors', 'Brokers', 'Agreements', 'Company', 'Reports', 'Plan', 'Settings']);
     expect(words('VENDOR')).toEqual(['Home', 'Enquiries', 'Shop', 'Services', 'Old work', 'Ratings', 'Agreements', 'Plan', 'Settings']);
-    expect(words('SUPER_ADMIN')).toEqual(['Home', 'Approvals', 'Members', 'Listings', 'Projects', 'Tickets', 'Complaints', 'Agreements', 'Banner', 'Aangan’s property', 'Switch panel', 'Settings']);
+    expect(words('SUPER_ADMIN')).toEqual(['Home', 'Approvals', 'Members', 'Listings', 'Check properties', 'Projects', 'Tickets', 'Complaints', 'Reviews', 'Agreements', 'Banner', 'Aangan’s property', 'Switch panel', 'Reports', 'Settings']);
   });
 
   it('while Super Admin works as Aangan: its own few pages (Phase 10.9)', () => {
@@ -89,7 +88,7 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
       return named.length || roles.some((role) => lines(role).includes(page)) ? missing : [page];
     });
     expect(without).toEqual([]);
-    for (const role of roles) for (const line of lines(role)) expect(line === '' || built.includes(line), `${role} ${line}`).toBe(true);
+    for (const role of roles) for (const line of lines(role)) expect(line === '' || built.includes(line) || existsSync(path.join(app, line, 'page.tsx')), `${role} ${line}`).toBe(true);
   });
 
   it('knows the line of the page that is open', () => {

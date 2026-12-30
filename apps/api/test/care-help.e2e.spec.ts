@@ -119,7 +119,9 @@ describe('What staff do for one member (Phase 9.6, e2e)', () => {
     const [agent, second] = [await staff('members.demo'), await staff('members.demo')];
     const [running, over, active] = [await onDemo(3), await onDemo(-4), await memberWithSessions(db, secret)];
     expect([(await help(running.id, agent)).freeDays, (await help(active.id, agent)).freeDays]).toEqual(['YES', null]);
-    for (const days of [0, 8, 2.5, null]) await post(`care/members/${running.id}/free-days`, agent, { days, reason: WHY }).expect(400);
+    for (const days of [0, 31, 2.5, null]) await post(`care/members/${running.id}/free-days`, agent, { days, reason: WHY }).expect(400);
+    // More than Super Admin allows (7 from the start): the database says no.
+    await post(`care/members/${running.id}/free-days`, agent, { days: 8, reason: WHY }).expect(409);
     // Two at the same moment: only one counts.
     const both = await Promise.all([agent, second].map((by) => post(`care/members/${running.id}/free-days`, by, { days: 5, reason: WHY })));
     expect(both.map((r) => r.status).sort()).toEqual([204, 409]);
@@ -143,7 +145,8 @@ describe('What staff do for one member (Phase 9.6, e2e)', () => {
   it('suspend: at most 7 days, opens by itself; staff open again only what staff suspended; blocking there is not', async () => {
     const agent = await staff('members.suspend');
     const who = await onDemo(3);
-    for (const days of [undefined, 8, 0]) await post(`care/members/${who.id}/suspend`, agent, { days, reason: WHY }).expect(400);
+    for (const days of [undefined, 31, 0]) await post(`care/members/${who.id}/suspend`, agent, { days, reason: WHY }).expect(400);
+    await post(`care/members/${who.id}/suspend`, agent, { days: 8, reason: WHY }).expect(409);
     await post(`care/members/${who.id}/suspend`, agent, { days: 7, reason: WHY }).expect(204);
     const held = await user(who.id);
     expect([held.status, held.held_by_staff, Math.round((held.suspended_until - Date.now()) / DAY)]).toEqual(['SUSPENDED', true, 7]);
