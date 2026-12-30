@@ -1030,8 +1030,8 @@ const NUMBERS = {
 };
 test('Listings: routes 401; the owner answers "still available?", Super Admin approves; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
   const w = watch(page, baseURL ?? '');
-  for (const path of ['my-listings/summary', 'admin/listings?limit=10', `admin/listings/${ID}`, 'admin/listings/numbers', 'admin/listings/settings', 'admin/map', 'admin/login', 'admin/watch', 'admin/watch/alerts', 'admin/watch/blocked', 'admin/watch/use', 'admin/watch/use/one', 'admin/features', 'map/look', 'map/search?q=Road&lat=21.5&lng=70.4&lang=en']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
-  for (const path of [...['available', 'deal', 'sold', 'price', 'renew'].map((x) => `my-listings/${ID}/${x}`), ...['approve', 'reject', 'owner'].map((x) => `admin/listings/${ID}/${x}`), 'admin/listings/together', 'admin/listings/settings', 'admin/listings/settings/video', 'admin/map', 'admin/login', 'admin/login/reset', 'admin/login/test-email', 'admin/login/test-captcha', 'admin/watch/alerts/seen', 'admin/watch/limits', 'admin/watch/limits/reset', 'admin/watch/blocked', `admin/watch/blocked/${ID}/open`, 'admin/features', 'admin/features/reset']) {
+  for (const path of ['my-listings/summary', 'admin/listings?limit=10', `admin/listings/${ID}`, 'admin/listings/numbers', 'admin/listings/settings', 'map/look', 'map/search?q=Road&lat=21.5&lng=70.4&lang=en']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of [...['available', 'deal', 'sold', 'price', 'renew'].map((x) => `my-listings/${ID}/${x}`), ...['approve', 'reject', 'owner'].map((x) => `admin/listings/${ID}/${x}`), 'admin/listings/together', 'admin/listings/settings', 'admin/listings/settings/video']) {
     expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   }
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
@@ -1047,21 +1047,7 @@ test('Listings: routes 401; the owner answers "still available?", Super Admin ap
   await give('/admin/listings?*', { items: ['WAITING', 'LIVE', 'EXPIRED'].map((status, i) => ({ ...LISTED(status), id: ID.replace(/0$/, String(i)) })), total: 3, nextCursor: null });
   await give('/admin/listings/numbers*', NUMBERS);
   await give(`/admin/listings/${ID}`, LISTED('WAITING'));
-  const login = { method: 'email', email: 'brevo', remember: '7', captcha: 'turnstile', translation: 'gemini' };
-  const limits = { login: 600, otpSend: 300, otpVerify: 600, search: 600, perAccount: 240, perIp: 3000, tries: 50, megabytes: 50 };
-  const used = { count: 1200, refused: 3, bytes: 12_400_000, ms: 42, lastAt: day(0) };
-  const alert = { id: ID, kind: 'LOGIN', ip: '49.36.10.7', blocked: false, member: null, company: null, number: 60, at: day(1), lastAt: day(0), seen: true };
-  await give('/admin/watch', { waiting: 0, limits: { now: { ...limits, search: 700 }, defaults: limits, least: { ...limits, search: 60 }, most: 100_000 }, perDay: { listings: 5, enquiries: 10 }, own: '49.36.10.9' });
-  await give('/admin/watch/alerts?*', { items: [alert, { ...alert, id: ID.replace(/0$/, '1'), kind: 'COMPANY', ip: null, company: 'email', number: null }], total: 2 });
-  await give('/admin/watch/blocked?*', { items: [{ id: ID, net: '49.36.10.8', reason: 'Copies every page', until: null, at: day(1), by: 'Kiran Vyas', state: 'ON' }], total: 1 });
-  await give('/admin/watch/use?*', [{ member: { id: ID, fullName: 'Kiran Vyas', role: 'BROKER' }, ...used }, { member: null, ...used }]);
-  await give('/admin/watch/use/one?*', { days: [{ day: '2026-12-29', count: 200 }], rows: [{ route: 'GET /my-listings', ...used }] });
-  const rule = { id: ID, feature: 'diary', scope: 'ROLE', role: 'BROKER', plan: null, member: null, state: 'SOON', reason: 'Not ready yet', at: day(1), by: 'Kiran Vyas' };
-  await give('/admin/features', [rule, { ...rule, id: ID.replace(/0$/, '1'), scope: 'MEMBER', role: null, member: { id: ID, name: 'Kiran Vyas', role: 'BROKER', status: 'ACTIVE' }, state: 'HIDDEN' }]);
-  await give('/admin/login', { now: { ...login, remember: '30' }, defaults: login, can: { method: ['email'], email: ['brevo'], captcha: ['turnstile', 'off'], translation: ['gemini', 'off'] }, siteKeys: {} });
-  await give('/admin/map', { provider: 'ola', inUse: 'free', available: ['ola', 'free'], defaults: { provider: 'free' } });
   await give('/admin/listings/settings', { free: 5, videoMinutes: 10, perDay: { listings: 5, enquiries: 10 }, defaults: { free: 3, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 } } });
-  await give('/admin/news?*', { kinds: ['ACCOUNT.ACTIVE', 'AGREEMENT.NEW', 'LISTING.LIVE', 'WORK.TICKET'].map((kind) => ({ kind, group: kind.split('.')[0], title: 'A new ticket', text: 'Ticket waits for an answer.' })), off: ['LISTING.LIVE'], defaults: [] });
   const main = page.getByRole('main');
   const card = page.getByRole('dialog');
   for (const lang of ['en', 'hi', 'gu']) {
@@ -1094,6 +1080,49 @@ test('Listings: routes 401; the owner answers "still available?", Super Admin ap
       await expect(main.locator('select').first()).toHaveValue('5');
       await expect(main.locator('select').last()).toHaveValue('10');
       await shot('free');
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 10.2 to 10.6: the settings of the whole platform. Its own test, so neither is too long for the slow phone of the check.
+test('Aangan control: routes 401; map, notifications, login, watch, features; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['admin/map', 'admin/login', 'admin/watch', 'admin/watch/alerts', 'admin/watch/blocked', 'admin/watch/use', 'admin/watch/use/one', 'admin/features']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['admin/map', 'admin/login', 'admin/login/reset', 'admin/login/test-email', 'admin/login/test-captcha', 'admin/watch/alerts/seen', 'admin/watch/limits', 'admin/watch/limits/reset', 'admin/watch/blocked', `admin/watch/blocked/${ID}/open`, 'admin/features', 'admin/features/reset']) {
+    expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await drawMap(page);
+  const login = { method: 'email', email: 'brevo', remember: '7', captcha: 'turnstile', translation: 'gemini' };
+  const limits = { login: 600, otpSend: 300, otpVerify: 600, search: 600, perAccount: 240, perIp: 3000, tries: 50, megabytes: 50 };
+  const used = { count: 1200, refused: 3, bytes: 12_400_000, ms: 42, lastAt: day(0) };
+  const alert = { id: ID, kind: 'LOGIN', ip: '49.36.10.7', blocked: false, member: null, company: null, number: 60, at: day(1), lastAt: day(0), seen: true };
+  await give('/admin/watch', { waiting: 0, limits: { now: { ...limits, search: 700 }, defaults: limits, least: { ...limits, search: 60 }, most: 100_000 }, perDay: { listings: 5, enquiries: 10 }, own: '49.36.10.9' });
+  await give('/admin/watch/alerts?*', { items: [alert, { ...alert, id: ID.replace(/0$/, '1'), kind: 'COMPANY', ip: null, company: 'email', number: null }], total: 2 });
+  await give('/admin/watch/blocked?*', { items: [{ id: ID, net: '49.36.10.8', reason: 'Copies every page', until: null, at: day(1), by: 'Kiran Vyas', state: 'ON' }], total: 1 });
+  await give('/admin/watch/use?*', [{ member: { id: ID, fullName: 'Kiran Vyas', role: 'BROKER' }, ...used }, { member: null, ...used }]);
+  await give('/admin/watch/use/one?*', { days: [{ day: '2026-12-29', count: 200 }], rows: [{ route: 'GET /my-listings', ...used }] });
+  const rule = { id: ID, feature: 'diary', scope: 'ROLE', role: 'BROKER', plan: null, member: null, state: 'SOON', reason: 'Not ready yet', at: day(1), by: 'Kiran Vyas' };
+  await give('/admin/features', [rule, { ...rule, id: ID.replace(/0$/, '1'), scope: 'MEMBER', role: null, member: { id: ID, name: 'Kiran Vyas', role: 'BROKER', status: 'ACTIVE' }, state: 'HIDDEN' }]);
+  await give('/admin/login', { now: { ...login, remember: '30' }, defaults: login, can: { method: ['email'], email: ['brevo'], captcha: ['turnstile', 'off'], translation: ['gemini', 'off'] }, siteKeys: {} });
+  await give('/admin/map', { provider: 'ola', inUse: 'free', available: ['ola', 'free'], defaults: { provider: 'free' } });
+  await give('/admin/news?*', { kinds: ['ACCOUNT.ACTIVE', 'AGREEMENT.NEW', 'LISTING.LIVE', 'WORK.TICKET'].map((kind) => ({ kind, group: kind.split('.')[0], title: 'A new ticket', text: 'Ticket waits for an answer.' })), off: ['LISTING.LIVE'], defaults: [] });
+  const main = page.getByRole('main');
+  const card = page.getByRole('dialog');
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${lang}-${theme}`;
+      const shot = async (name: string) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${at} ${name}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`control-${info.project.name}-${at}-${name}.png`) });
+      };
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
       await page.goto('/app/settings/map');
       await expect(main.getByRole('radio')).toHaveCount(3);
       await main.getByRole('searchbox').fill('Zanzarda');
