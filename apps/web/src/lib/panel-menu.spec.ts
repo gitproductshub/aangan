@@ -49,7 +49,11 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
     expect(words('BUILDER')).toEqual(['Home', 'Projects', 'Enquiries', 'Visits', 'Brokers', 'Agreements', 'Company', 'Team', 'Reports', 'Plan', 'Settings']);
     expect(words('DEVELOPER')).toEqual(['Home', 'Projects', 'Land', 'Property for sale', 'Enquiries', 'Investors', 'Brokers', 'Agreements', 'Company', 'Reports', 'Plan', 'Settings']);
     expect(words('VENDOR')).toEqual(['Home', 'Enquiries', 'Shop', 'Services', 'Old work', 'Ratings', 'Agreements', 'Plan', 'Settings']);
-    expect(words('SUPER_ADMIN')).toEqual(['Home', 'Approvals', 'Members', 'Listings', 'Projects', 'Tickets', 'Complaints', 'Agreements', 'Banner', 'Switch panel', 'Settings']);
+    expect(words('SUPER_ADMIN')).toEqual(['Home', 'Approvals', 'Members', 'Listings', 'Projects', 'Tickets', 'Complaints', 'Agreements', 'Banner', 'Aangan’s property', 'Switch panel', 'Settings']);
+  });
+
+  it('while Super Admin works as Aangan: its own few pages (Phase 10.9)', () => {
+    expect(menuOf({ role: 'BROKER', house: true }).map(({ word }) => en.panelMenu[word])).toEqual(['Aangan’s property', 'Enquiries', 'Agreements', 'Settings']);
   });
 
   it('shows somebody of a builder only what he may open', () => {

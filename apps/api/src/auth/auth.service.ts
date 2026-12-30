@@ -47,6 +47,8 @@ export interface AuthMember {
   companyOwnerId?: string;
   /** "Switch panel": this is a test account, and the Super Admin login it hangs on. Null = a real member. */
   test: { adminId: string; adminSessionId: string } | null;
+  /** The account "Aangan" (Phase 10.9): its own real properties, opened by this Super Admin login. */
+  house?: { adminId: string; adminSessionId: string };
   /** "View as user" (Phase 9.6): somebody of the staff looks at this member's screens. Then `sessionId` is his. */
   look?: { id: string; byId: string; byRole: AccountRole; until: Date; private: boolean };
   /** Aangan works on something of this member (Phase 9.7): then the database is asked as the one who works, never as the member. */
@@ -99,6 +101,7 @@ export const LOGIN_USER = {
   googleSubjectHash: true,
   rowsPerPage: true,
   isTest: true,
+  isHouse: true,
   staffRole: { select: { rights: true } },
 } as const;
 export interface LoginUser {
@@ -116,6 +119,7 @@ export interface LoginUser {
   twoFactorEnabledAt: Date | null;
   googleSubjectHash: string | null;
   isTest: boolean;
+  isHouse: boolean;
   staffRole?: { rights: string[] } | null;
 }
 
@@ -195,8 +199,8 @@ export class AuthService {
     input: { rememberMe: boolean; device: DeviceInfo; previousSessionToken: string | undefined; linkGoogle?: string },
     twoFactorVerified: 'app' | 'backup' | false = false,
   ): Promise<LoginResult | TwoFactorPending> {
-    // A test account is opened only by "Switch panel" (test-panel.service.ts): for a login it does not exist.
-    if (user.isTest) throw new AuthError('ACCOUNT_NOT_FOUND', HttpStatus.NOT_FOUND);
+    // A test account and the one of Aangan are opened only by Super Admin (test-panel.service.ts): for a login they do not exist.
+    if (user.isTest || user.isHouse) throw new AuthError('ACCOUNT_NOT_FOUND', HttpStatus.NOT_FOUND);
     if (user.status === 'CLOSED') throw new AuthError('ACCOUNT_CLOSED', HttpStatus.FORBIDDEN);
     // "Login method" = phone only (V5-27): members use the phone; Super Admin and staff can always log in.
     const staff = user.role === 'SUPER_ADMIN' || user.role === 'STAFF';
@@ -529,7 +533,8 @@ export class AuthService {
 
   /** While testing, "Log out" ends the Super Admin's own login, and the test session with it. */
   async logout(who: AuthMember): Promise<void> {
-    const member = who.test ? { userId: who.test.adminId, role: 'SUPER_ADMIN' as const, sessionId: who.test.adminSessionId } : who;
+    const by = who.test ?? who.house;
+    const member = by ? { userId: by.adminId, role: 'SUPER_ADMIN' as const, sessionId: by.adminSessionId } : who;
     await this.database.run({ kind: 'member', userId: member.userId, role: member.role }, async (db) => {
       await db.session.updateMany({
         where: { id: member.sessionId, revokedAt: null },

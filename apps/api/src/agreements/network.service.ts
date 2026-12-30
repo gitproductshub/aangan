@@ -9,7 +9,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { stateOf, upWhere } from '../listings/listing-life.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { listingLine, MY_LINE } from '../listings/listing-view.js';
-import { ownerLog, ownListing } from '../listings/my-listings.service.js';
+import { MyListingsService, ownerLog, ownListing } from '../listings/my-listings.service.js';
 import { PUBLIC_LINE, type PublicLine, publicLine } from '../listings/open-view.js';
 import { today } from '../listings/per-day.service.js';
 import { marketOf } from '../listings/properties.service.js';
@@ -47,6 +47,7 @@ export class NetworkService {
     private readonly search: PropertySearch,
     private readonly live: LiveEvents,
     private readonly rules: AgreementRulesService,
+    private readonly listings: MyListingsService,
   ) {}
 
   async list(member: AuthMember, filter: NetworkFilter, page: ListQuery): Promise<ListPage<NetworkLine>> {
@@ -110,9 +111,10 @@ export class NetworkService {
     const now = new Date();
     return this.database.run(actorOf(member), async (db) => {
       await oneAtATime(db, listingId);
-      const listing = await ownListing(db, member, listingId);
-      if (!['WAITING', 'LIVE'].includes(stateOf(listing, now))) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      let listing = await ownListing(db, member, listingId);
       fits('NETWORK', terms, listing.purpose);
+      if (member.house && listing.status === 'DRAFT') listing = await this.listings.publish(db, member, listing, website);
+      if (!['WAITING', 'LIVE'].includes(stateOf(listing, now))) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       if ((await db.networkOffer.count({ where: { listingId, endedAt: null } })) > 0) throw refuse('NETWORK_CHANGED', HttpStatus.CONFLICT);
       const { feeKind, fee, days, words } = terms;
       const made = await db.networkOffer.create({ data: { listingId, ownerId: member.userId, feeKind, fee, days, words, access, ...said(ticks, line, now) }, select: { id: true } });
@@ -222,5 +224,6 @@ export class NetworkService {
 /** Everything of the network is for brokers whose account is active; a demo sees the glimpse (V3-11). */
 export function wholeNetwork(member: AuthMember): void {
   mayAdd(member);
-  if (member.status !== 'ACTIVE') throw refuse('NETWORK_DEMO', HttpStatus.FORBIDDEN);
+  // Aangan puts its own in; it does not look for those of the brokers (V4 point 9).
+  if (member.status !== 'ACTIVE' || member.house) throw refuse('NETWORK_DEMO', HttpStatus.FORBIDDEN);
 }

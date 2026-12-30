@@ -138,6 +138,7 @@ export class CareService {
     return this.database.run(actorOf(by), async (db) => {
       const where: Prisma.UserWhereInput = {
         forgottenAt: null,
+        isHouse: false,
         role: input.role ?? { in: [...MEMBER_ROLES] },
         AND: [input.status ? stateWhere(input.status, now) : {}, input.q ? await this.search(db, by, input.q) : {}],
       };
@@ -158,7 +159,7 @@ export class CareService {
     const now = new Date();
     const { mail, help, ...page } = await this.database.run(actorOf(by), async (db) => {
       const row = await db.user.findFirst({
-        where: { id, role: { in: [...MEMBER_ROLES] } },
+        where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] } },
         select: { ...ROW, phoneEncrypted: true, twoFactorEnabledAt: true, googleSubjectHash: true, heldByStaff: true, mergedInto: { select: { id: true, fullName: true } } },
       });
       if (!row) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
@@ -210,7 +211,7 @@ export class CareService {
   /** "Show number": in full, and written down (rule 9 of Part 9). */
   phone(by: AuthMember, id: string): Promise<{ phone: string | null }> {
     return this.database.run(actorOf(by), async (db) => {
-      const row = await db.user.findFirst({ where: { id, role: { in: [...MEMBER_ROLES] } }, select: { phoneEncrypted: true } });
+      const row = await db.user.findFirst({ where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] } }, select: { phoneEncrypted: true } });
       if (!row) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       const phone = row.phoneEncrypted && decryptText(this.config.hashSecret, 'phone', row.phoneEncrypted);
       if (phone && by.role === 'STAFF') await writeAudit(db, memberEntry(by, 'member.phone_show', id, {}));
@@ -241,7 +242,7 @@ export class CareService {
 
   async write(by: AuthMember, id: string, talk: NewTalk): Promise<void> {
     await this.database.run(actorOf(by), async (db) => {
-      const row = await db.user.findFirst({ where: { id, role: { in: [...MEMBER_ROLES] } }, select: { id: true } });
+      const row = await db.user.findFirst({ where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] } }, select: { id: true } });
       if (!row) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       const note = talk.kind === 'NOTE';
       // The day in India, so many days from now.

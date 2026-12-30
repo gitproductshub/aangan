@@ -59,9 +59,11 @@ const PANELS: Record<AccountRole, PanelDef> = {
   // Which tabs a staff member has comes from his rights (panel-menu.ts).
   STAFF: { nav: ['home', 'members', 'settings'], add: [] },
 };
+/** Aangan's own property: enquiries and agreements come from its menu, like the tabs of the staff. */
+const HOUSE: PanelDef = { nav: ['home', 'enquiries', 'settings'], add: ['listing'] };
 
 /** Sales of a builder's company (Phase 6.4) sells: no project, no unit is added. */
-export const panelOf = (member: { role: AccountRole; team?: { role: string } }): PanelDef => (member.team?.role === 'SALES' ? { ...PANELS[member.role], add: ['customer', 'visit'] } : PANELS[member.role]);
+export const panelOf = (member: { role: AccountRole; house?: boolean; team?: { role: string } }): PanelDef => (member.house ? HOUSE : member.team?.role === 'SALES' ? { ...PANELS[member.role], add: ['customer', 'visit'] } : PANELS[member.role]);
 
 /** Path of a section: Home is /app, the others /app/<id>. */
 export function sectionPath(id: SectionId): string {

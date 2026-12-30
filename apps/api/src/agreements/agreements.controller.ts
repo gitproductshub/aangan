@@ -61,10 +61,7 @@ export class TicksOnly {
   @Type(() => TicksBody)
   ticks!: TicksBody;
 }
-class SendBody extends TicksOnly {
-  @IsUUID()
-  listingId!: string;
-
+export class GiveBody extends TicksOnly {
   @IsString()
   @MaxLength(200)
   pick!: string;
@@ -73,6 +70,10 @@ class SendBody extends TicksOnly {
   @ValidateNested()
   @Type(() => TermsBody)
   terms!: TermsBody;
+}
+class SendBody extends GiveBody {
+  @IsUUID()
+  listingId!: string;
 }
 class NeedBody extends TicksOnly {
   @IsUUID()

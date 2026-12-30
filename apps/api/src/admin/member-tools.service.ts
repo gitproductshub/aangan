@@ -241,7 +241,7 @@ export class MemberToolsService {
     const from: AccountStatus[] = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', ...(action === 'block' ? (['SUSPENDED'] as const) : [])];
     for (const status of from) {
       const users = await db.user.updateManyAndReturn({
-        where: { id: { in: ids }, role: { in: [...MEMBER_ROLES] }, status },
+        where: { id: { in: ids }, isHouse: false, role: { in: [...MEMBER_ROLES] }, status },
         // Suspended -> blocked keeps the state from before the first hold.
         data: { ...held, ...(status === 'SUSPENDED' ? {} : { statusBeforeHold: status }) },
         select: { id: true },
@@ -261,7 +261,7 @@ export class MemberToolsService {
 
   private async member(db: Db, id: string) {
     const user = await db.user.findFirst({
-      where: { id, role: { in: [...MEMBER_ROLES] } },
+      where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] } },
       select: { role: true, status: true, email: true, phoneHash: true },
     });
     if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);

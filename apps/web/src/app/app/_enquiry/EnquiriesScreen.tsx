@@ -44,7 +44,7 @@ let kept: { key: string; view: View } | null = null;
 export function EnquiriesScreen({ property, asked: startOut = false, only }: { property: string | null; /** Opened for what the member asked himself. */ asked?: boolean; /** Only this side: of a developer, whose own page has the tabs (Phase 7.8); of a broker and a builder the shops they asked (Phase 8.9). */ only?: EnquirySide }) {
   const { messages, locale } = usePreferences();
   const wide = useControlTable();
-  const { id, role } = useMember();
+  const { id, role, house } = useMember();
   const vendor = role === 'VENDOR';
   /** They ask nobody but shops. */
   const shops = only === 'out' && role !== 'DEVELOPER';
@@ -63,7 +63,7 @@ export function EnquiriesScreen({ property, asked: startOut = false, only }: { p
 
   const withNumber = (text: string, n: number | undefined) => (n ? `${text} (${n})` : text);
   // A broker does not ask here himself: beside it stand the customers he wrote down (Phase 5.3).
-  const tabs = only || vendor ? null : role === 'BROKER' ? <BookTabs value="asked" /> : (
+  const tabs = only || vendor || house ? null : role === 'BROKER' ? <BookTabs value="asked" /> : (
     <OptionGroup
       label={t.which}
       look={wide ? 'compact' : 'tabs'}

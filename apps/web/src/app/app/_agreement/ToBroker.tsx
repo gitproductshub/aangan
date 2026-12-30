@@ -60,7 +60,7 @@ interface BrokerPage {
 }
 
 /** First a broker, then the terms, then the last look (V3-5, V4-3, V4-8): a property, or what a customer looks for. The same for the work on a project to a vendor (Phase 6.8). Nothing is shared before the yes. */
-export function ToBroker({ kind, purpose, price, which, quiet, list, send }: { kind: AgreementKind; purpose: ListingPurpose; price: number | null; /** What goes to him, as a card. */ which: ReactNode; /** What he never sees. */ quiet: string; /** The list to choose from, up to where the search words are added. */ list: string; send: (given: { pick: string; terms: Terms; ticks: Ticks }) => Promise<ApiResult<{ id: string }>> }) {
+export function ToBroker({ kind, purpose, price, which, quiet, list, send, finish }: { kind: AgreementKind; purpose: ListingPurpose; price: number | null; /** What goes to him, as a card. */ which: ReactNode; /** What he never sees. */ quiet: string; /** The list to choose from, up to where the search words are added. */ list: string; send: (given: { pick: string; terms: Terms; ticks: Ticks }) => Promise<ApiResult<{ id: string }>>; /** Instead of opening the agreement: several at once (Phase 10.9). */ finish?: () => void }) {
   const t = usePreferences().messages.agreement;
   const router = useRouter();
   const toast = useToast();
@@ -88,8 +88,12 @@ export function ToBroker({ kind, purpose, price, which, quiet, list, send }: { k
     if (!terms) return 'FAIL';
     const res = await send({ pick: broker.pick, terms, ticks });
     if (!res.ok) return res.error.code ?? 'FAIL';
-    toast(t.done.sent);
     await endUnfinished();
+    if (finish) {
+      finish();
+      return null;
+    }
+    toast(t.done.sent);
     router.replace(`/app/agreements/${res.data.id}`);
     return null;
   };

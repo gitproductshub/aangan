@@ -109,6 +109,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const onTodo = pathname === '/app/todo';
   const onSwitch = pathname === '/app/switch-panel';
   const onBanner = pathname === '/app/banner';
+  /** Aangan's own property (Phase 10.9): Super Admin's page of it, and the pages while he works as Aangan. */
+  const house = member.house === true;
+  const onOwn = pathname === '/app/own';
+  const housePage = !house ? undefined : pathname === '/app' || pathname === '/app/listings' ? messages.own : pathname === '/app/listings/to-network' ? { title: messages.own.toNetwork[0] ?? '', sub: messages.own.toNetwork[1] ?? '' } : pathname === '/app/listings/to-broker' ? { title: messages.own.toBroker[0] ?? '', sub: messages.own.toBroker[1] ?? '' } : /^\/app\/listings\/[^/]+$/.test(pathname) && pathname !== '/app/listings/add' ? { title: messages.own.title, sub: messages.own.sub } : undefined;
   const customer = member.role === 'CUSTOMER';
   const superAdmin = member.role === 'SUPER_ADMIN';
   const staff = member.role === 'STAFF';
@@ -153,7 +157,7 @@ export function Shell({ children }: { children: ReactNode }) {
   /** Pages of a vendor (Part 8). */
   const vendorPages: Record<string, { title: string; sub: string }> = { shop: messages.myShop, services: messages.myServices, 'old-work': { title: messages.myServices.work, sub: messages.myServices.workSub }, ratings: messages.myRatings, plan: { title: messages.brokerPlan.title, sub: t.sub.plan } };
   /** Help and tickets (Phase 9.2): the same for every member. */
-  const supported = asksSupport(member.role);
+  const supported = asksSupport(member.role) && !house;
   const supportPage = !supported ? undefined : pathname === '/app/help' ? { title: messages.support.title, sub: messages.support.sub } : pathname === '/app/my-tickets' ? { title: messages.support.mine, sub: messages.support.mineSub } : pathname.startsWith('/app/my-tickets/') ? { title: messages.support.one, sub: messages.support.oneSub } : undefined;
   /** Work of the support team (Part 9): the same page for staff with the right and Super Admin. */
   const teamPage = !staff && !superAdmin ? undefined : pathname === '/app/tickets' ? { title: t.title.tickets, sub: t.sub.tickets } : /^\/app\/tickets\/[^/]+\/./.test(pathname) ? { title: messages.ticketAgreement.page, sub: messages.ticketAgreement.pageSub } : pathname.startsWith('/app/tickets/') ? { title: messages.tickets.one, sub: messages.tickets.oneSub } : pathname === '/app/follow-up' ? messages.followUp : pathname === '/app/reports' ? messages.supportReport : pathname === '/app/complaints' ? messages.complaints : pathname.startsWith('/app/complaints/') ? { title: messages.complaints.one, sub: messages.complaints.oneSub } : undefined;
@@ -161,17 +165,17 @@ export function Shell({ children }: { children: ReactNode }) {
   const h = messages.listingHelp;
   const helpedPage = pathname === '/app/listings/check' && (staff || superAdmin) ? messages.checks : !staff ? undefined : pathname === '/app/locker' ? messages.paperRoom : /^\/app\/members\/[^/]+\/add$/.test(pathname) ? { title: h.addFor, sub: h.forSub } : !LISTINGS.test(pathname) ? undefined : pathname.endsWith('/edit') ? { title: h.addFor, sub: h.forSub } : pathname.endsWith('/correct') ? { title: h.correct, sub: h.whatSub } : { title: messages.listings.title, sub: messages.listings.sub };
   const newsPage = pathname === '/app/notifications' ? messages.news : pathname === '/app/notifications/choose' ? { title: messages.news.choose, sub: messages.news.chooseSub } : undefined;
-  const ownPage = newsPage ?? helpedPage ?? teamPage ?? supportPage ?? lockerPage ?? partnerPage ?? askedPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
+  const ownPage = (onOwn && superAdmin ? messages.own : undefined) ?? housePage ?? newsPage ?? helpedPage ?? teamPage ?? supportPage ?? lockerPage ?? partnerPage ?? askedPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
   const onNeed = helpPage === 'requirements' && pathname !== '/app/requirements';
   /** A page that no tab of the bottom bar stands for. */
-  const offMenu = (ownPage !== undefined && !((builder || developer) && /^\/app\/(projects|enquiries)/.test(pathname)) && !(vendor && current === 'services')) || agreementPage !== undefined || (broker && pathname.startsWith('/app/enquiries')) || helpPage !== undefined || onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onProjects || onRecords || onSwitch || onBanner;
+  const offMenu = (house ? pathname !== '/app' : ownPage !== undefined && !((builder || developer) && /^\/app\/(projects|enquiries)/.test(pathname)) && !(vendor && current === 'services')) || agreementPage !== undefined || (broker && pathname.startsWith('/app/enquiries')) || helpPage !== undefined || onFind || onSaved || onPlan || onAccount || onSearch || onTodo || onListings || onProjects || onRecords || onSwitch || onBanner;
   const onEnquiry = (customer || broker || vendor) && /^\/app\/enquiries\/./.test(pathname);
   const numbers = useEnquiryNumbers(customer || broker || vendor);
   const leads = useLeadNumbers(builder || developer);
-  const { today } = useBookNumber(broker);
-  const news = useNews(!member.look);
+  const { today } = useBookNumber(broker && !house);
+  const news = useNews(!member.look && !house);
   /** One customer, deal, contact or private property of a broker, or the form for one (Phase 5.3 to 5.5). */
   const bookPage = !broker
     ? undefined
@@ -195,7 +199,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
   const title = bookPage ?? (ownPage ? ownPage.title : onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onBanner ? messages.banners.title : onRecords ? (pathname === '/app/agreements' ? messages.records.title : messages.agreement.one) : onListings ? messages.listings.title : onProjects ? (onMoney ? messages.projectMoney.title : onLocker ? messages.locker.title : messages.projects.admin.title) : onFind ? (pathname === '/app/find' ? messages.find.title : pathname.startsWith('/app/find/projects/') ? messages.lead.project : pathname.startsWith('/app/find/vendors/') ? messages.enquiry.ofShop.owner : messages.find.one) : onSaved ? messages.find.savedTitle : oneAgreement ? messages.agreement.one : pageWords ? pageWords[0] : onAsked ? t.title.enquiries : onEnquiry ? messages.enquiry.one : onNeed ? (pathname.endsWith('/add') ? messages.help.need.add : messages.help.need.change) : helpPage ? messages.help.pages[helpPage][0] : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current]);
   const sub = bookPage ? (pathname.endsWith('/send') ? messages.agreement.b2b.page[1] : messages.book.onlyYou) : ownPage ? ownPage.sub : onPlan ? (customer ? messages.help.plan[1] : t.sub.plan) : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onBanner ? messages.banners.sub : onRecords ? (pathname === '/app/agreements' ? messages.records.sub : messages.records.oneSub) : onListings ? messages.listings.sub : onProjects ? (onMoney ? messages.projectMoney.ofMember : onLocker ? messages.locker.sub : messages.projects.admin.sub) : onFind ? (pathname.startsWith('/app/find/vendors/') ? messages.enquiry.ofShop.pageSub : messages.find.sub) : onSaved ? messages.find.savedSub : oneAgreement ? messages.agreement.oneSub : pageWords ? pageWords[1] : onAsked ? t.sub.enquiries : onEnquiry ? messages.enquiry.oneSub : helpPage ? messages.help.pages[helpPage][1] : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
-  const roleLabel = member.team && member.team.role !== 'OUT' ? messages.myTeam.roles[member.team.role] : t.role[member.role];
+  const roleLabel = house ? messages.own.role : member.team && member.team.role !== 'OUT' ? messages.myTeam.roles[member.team.role] : t.role[member.role];
 
   useEffect(() => {
     const look = () => setGreeting(greetingAt(new Date().getHours()));
@@ -279,7 +283,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className={styles.whoText}>
         <p className={styles.whoName}>{member.fullName}</p>
         {/* A test account (Switch panel) has none. */}
-        <OneLineText className={styles.whoEmail}>{member.email || messages.switchPanel.account}</OneLineText>
+        <OneLineText className={styles.whoEmail}>{member.email || (house ? messages.own.role : messages.switchPanel.account)}</OneLineText>
         {chip ? <span className={styles.roleChip}>{roleLabel}</span> : null}
       </div>
     </div>
@@ -342,11 +346,12 @@ export function Shell({ children }: { children: ReactNode }) {
 
   // Icons only (owner, 24/12/2026); the name stays for screen readers.
   /** Staff have the first pages of their own menu in the bar: which ones depends on the rights (Phase 9.1). */
-  const staffTabs = staff ? menu.filter(({ rights }) => rights).slice(0, def.add.length ? 2 : 3) : null;
+  const staffTabs = staff ? menu.filter(({ rights }) => rights).slice(0, def.add.length ? 2 : 3) : house ? menu.slice(1, 3) : null;
   const staffTab = (page: (typeof menu)[number]) => (
     <Link key={page.href} href={page.href} prefetch={false} className={styles.tab} aria-label={messages.panelMenu[page.word]} aria-current={line === page ? 'page' : undefined}>
       <span className={styles.tabMark}>
         <Icon path={page.icon} size={24} strokeWidth={1.9} />
+        {inMenu(page.word) > 0 ? <span className={styles.tabCount}>{inMenu(page.word) > 99 ? '99+' : inMenu(page.word)}</span> : null}
       </span>
     </Link>
   );
@@ -400,7 +405,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <LanguageSwitch size={40} />
             <ThemeToggle size={40} />
             {supported ? <HelpButton className={styles.webOnly} /> : null}
-            <Bell unread={news?.unread ?? 0} />
+            {house ? null : <Bell unread={news?.unread ?? 0} />}
             <button type="button" className={styles.profileButton} aria-label={t.profile} aria-haspopup="menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((v) => !v)}>
               <Icon path={PERSON} size={19} />
             </button>
@@ -415,14 +420,18 @@ export function Shell({ children }: { children: ReactNode }) {
                   <Icon path={ICON.chevronRight} size={16} className={styles.chev} />
                 </Link>
                 <div className={styles.hr} />
-                <Link href="/app/account" role="menuitem" className={styles.profileItem}>
-                  <span className={styles.profileIcon}>
-                    <Icon path={PERSON} size={18} strokeWidth={1.9} />
-                  </span>
-                  <span className={styles.menuLabel}>{t.title.account}</span>
-                  <Icon path={ICON.chevronRight} size={16} className={styles.chev} />
-                </Link>
-                <div className={styles.hr} />
+                {house ? null : (
+                  <>
+                    <Link href="/app/account" role="menuitem" className={styles.profileItem}>
+                      <span className={styles.profileIcon}>
+                        <Icon path={PERSON} size={18} strokeWidth={1.9} />
+                      </span>
+                      <span className={styles.menuLabel}>{t.title.account}</span>
+                      <Icon path={ICON.chevronRight} size={16} className={styles.chev} />
+                    </Link>
+                    <div className={styles.hr} />
+                  </>
+                )}
                 <button type="button" role="menuitem" className={`${styles.profileItem} ${styles.profileLogout}`} onClick={logout} disabled={leaving}>
                   <span className={styles.profileIcon}>
                     <Icon path={LOGOUT} size={18} strokeWidth={1.9} />
@@ -469,7 +478,7 @@ export function Shell({ children }: { children: ReactNode }) {
             ) : null}
           </div>
           <div className={styles.content}>
-            {pathname === '/app' && !member.test ? <NewsStrip push={news?.key} /> : null}
+            {pathname === '/app' && !member.test && !house ? <NewsStrip push={news?.key} /> : null}
             {children}
           </div>
         </main>

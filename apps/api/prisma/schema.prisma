@@ -105,6 +105,8 @@ model User {
   staffRoleId              String?        @map("staff_role_id") @db.Uuid
   /// One of the six test accounts of "Switch panel" (Phase 2.9): made by a migration, no email, no phone, nobody can log in to it.
   isTest                   Boolean        @default(false) @map("is_test")
+  /// "Aangan" itself (Phase 10.9): one account, opened only by Super Admin.
+  isHouse                  Boolean        @default(false) @map("is_house")
   /// The member's own words to everybody whose enquiry reached him (Phase 3.7).
   autoReply                String?        @map("auto_reply")
   /// Of the member's "Invite friends" link; made when he opens that page the first time (Phase 3.8).

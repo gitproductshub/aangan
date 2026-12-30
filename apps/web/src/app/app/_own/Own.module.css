@@ -1,0 +1,103 @@
+/* Aangan's own properties (Phase 10.9). The lists use the styles of Members, Listings and Approvals. */
+.two {
+  display: grid;
+  gap: var(--space-14);
+}
+@media (min-width: 900px) {
+  .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-22);
+    align-items: start;
+  }
+}
+.card {
+  padding: var(--space-18);
+  border-radius: var(--radius-20);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.card h2 {
+  margin: 0;
+  font-size: var(--text-17);
+  font-weight: var(--weight-heavy);
+}
+.card p {
+  margin: var(--space-6) 0 var(--space-18);
+  color: var(--muted);
+  font-size: var(--text-14);
+  line-height: 1.55;
+}
+.mark {
+  width: 52px;
+  height: 52px;
+  margin-bottom: var(--space-12);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+}
+.steps {
+  margin: var(--space-14) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: var(--space-14);
+}
+.steps li {
+  counter-increment: step;
+  display: flex;
+  gap: var(--space-12);
+  font-size: var(--text-14);
+  line-height: 1.55;
+}
+.steps li::before {
+  content: counter(step);
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary);
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+/* Where one stands. */
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.lines .places {
+  margin-top: var(--space-6);
+}
+/* What to do with those that are ticked: on a phone the number over three buttons. */
+.bulk > div {
+  display: flex;
+  gap: var(--space-8);
+}
+@media (max-width: 899px) {
+  .bulk.bulk {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-12);
+    gap: var(--space-10);
+  }
+  .bulk > div > button {
+    flex: 1;
+    min-width: 0;
+    padding: 0 var(--space-6);
+    white-space: nowrap;
+    font-size: var(--text-13);
+  }
+}
+@media (max-width: 1199px) {
+  .add.add {
+    min-height: 46px;
+    justify-content: center;
+    font-size: var(--text-15);
+  }
+}

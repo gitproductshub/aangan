@@ -34,7 +34,7 @@ const ALLOW_LOCKED = 'aangan:allowLocked';
 export const AllowLocked = () => SetMetadata(ALLOW_LOCKED, true);
 
 const NOT_FOR_TESTS = 'aangan:notForTests';
-/** Not with a test account ("Switch panel"): it has no email, phone or authenticator, and it cannot be deleted. */
+/** Not with a test account ("Switch panel") or that of Aangan: they have no email, phone or authenticator, and cannot be deleted. */
 export const NotForTests = () => SetMetadata(NOT_FOR_TESTS, true);
 
 /** Who this browser is: a member (`locked` = only the lock screen), or a test session or a look that is over. */
@@ -76,7 +76,7 @@ export class SessionGuard implements CanActivate {
     // Staff look at a member's screens: nothing is changed, and only what is marked is shown (default: nothing).
     const ends = marked(ENDS_A_LOOK);
     if (member.look && !ends && (req.method !== 'GET' || !(marked(FOR_A_LOOK) || (member.look.private && marked(FOR_A_PRIVATE_LOOK))))) throw new AuthError('LOOK_ONLY', HttpStatus.FORBIDDEN);
-    if (member.test && marked(NOT_FOR_TESTS)) throw new AuthError('TEST_ACCOUNT', HttpStatus.FORBIDDEN);
+    if ((member.test || member.house) && marked(NOT_FOR_TESTS)) throw new AuthError('TEST_ACCOUNT', HttpStatus.FORBIDDEN);
     req.authMember = member;
     // In the log stands who really asks.
     setRequestMember(member.look?.byId ?? member.userId, member.look?.byRole ?? member.role, ends ? undefined : member.look?.id);

@@ -53,7 +53,7 @@ export class ListingHelpService {
 
   /** The first step of a new one: what kind of property. It is a draft of the member from here on. */
   async start(by: AuthMember, memberId: string, input: { purpose: ListingPurpose; typeId: string }): Promise<{ id: string }> {
-    const member = await this.memberOf(by, (db) => db.user.findFirst({ where: { id: memberId, role: { in: ['CUSTOMER', 'BROKER', 'DEVELOPER'] } }, select: WHO }), null);
+    const member = await this.memberOf(by, (db) => db.user.findFirst({ where: { id: memberId, isHouse: false, role: { in: ['CUSTOMER', 'BROKER', 'DEVELOPER'] } }, select: WHO }), null);
     return this.told(by, member, this.mine.start(member, input));
   }
 

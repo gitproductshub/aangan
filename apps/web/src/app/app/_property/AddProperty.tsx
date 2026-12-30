@@ -30,7 +30,7 @@ function mineFirst(types: Entry[], kinds: CustomerKind[]): Entry[] {
 export function AddProperty({ rent }: { rent: boolean }) {
   const messages = useMessages();
   const router = useRouter();
-  const { role } = useMember();
+  const { role, house } = useMember();
   const may = role === 'CUSTOMER' || role === 'BROKER' || role === 'DEVELOPER';
   const { summary } = useMySummary(may);
   const [types, setTypes] = useState<Entry[] | null>(null);
@@ -60,7 +60,7 @@ export function AddProperty({ rent }: { rent: boolean }) {
     setError(failText(res.error.code, messages));
   };
   return (
-    <WizardFrame kind={{ form: null, purpose }} step="type" steps={listingSteps({ form: 'FLAT', purpose, byBroker: role === 'BROKER' })} close={messages.common.cancel} busy={busy} onClose={() => router.push('/app/listings')} aside={<Preview listing={null} />} notes={isFull(summary) ? <PlacesFull most={summary.most} /> : null} error={error ? <OneLine className={guide.failed}>{error}</OneLine> : null}>
+    <WizardFrame kind={{ form: null, purpose }} step="type" steps={listingSteps({ form: 'FLAT', purpose, byBroker: role === 'BROKER' && !house })} close={messages.common.cancel} busy={busy} onClose={() => router.push('/app/listings')} aside={<Preview listing={null} />} notes={isFull(summary) ? <PlacesFull most={summary.most} /> : null} error={error ? <OneLine className={guide.failed}>{error}</OneLine> : null}>
       <TypeCards purpose={purpose} onPurpose={setPurpose} types={types} value={null} busy={busy} onPick={(type) => void start(type)} />
     </WizardFrame>
   );

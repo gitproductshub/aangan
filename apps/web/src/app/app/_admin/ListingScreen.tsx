@@ -13,6 +13,7 @@ import { SkeletonList } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
+import { isHouse } from '../../../lib/house';
 import { dateText, timeText } from '../../../lib/date';
 import { initials } from '../../../lib/panel-nav';
 import { endUnfinished } from '../../../lib/unfinished';
@@ -67,6 +68,7 @@ export function ListingScreen({ id }: { id: string }) {
   }
   if (!listing) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
   const { owner, status } = listing;
+  const own = isHouse(owner.id);
   const whose = (
     <>
       <span className={`${members.avatar} ${members.square}`} aria-hidden="true">
@@ -74,7 +76,7 @@ export function ListingScreen({ id }: { id: string }) {
       </span>
       <span className={members.whoText}>
         <span className={members.lineName}>{owner.fullName}</span>
-        <RoleAndCity role={owner.role} city={owner.city} />
+        {own ? <span className={members.lineSub}>{messages.own.role}</span> : <RoleAndCity role={owner.role} city={owner.city} />}
       </span>
     </>
   );
@@ -105,7 +107,7 @@ export function ListingScreen({ id }: { id: string }) {
                 {whose}
                 <Badge tone="warn">{messages.switchPanel.tag}</Badge>
               </div>
-            ) : !admin && !rights?.includes('members.view') ? (
+            ) : own || (!admin && !rights?.includes('members.view')) ? (
               <div className={look.owner}>{whose}</div>
             ) : (
               <Link href={`/app/members/${owner.id}`} prefetch={false} className={look.owner} aria-label={`${t.openMember}: ${owner.fullName}`}>
@@ -116,7 +118,7 @@ export function ListingScreen({ id }: { id: string }) {
               </Link>
             )}
             <dl className={members.facts}>
-              {test ? null : (
+              {test || own ? null : (
                 <Fact label={messages.admin.email}>
                   <span className={look.wrap}>{owner.email}</span>
                 </Fact>

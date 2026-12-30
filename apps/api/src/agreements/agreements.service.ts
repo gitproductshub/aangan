@@ -239,13 +239,15 @@ export class AgreementsService {
     const now = new Date();
     const made = await this.database.run(marketOf(member), async (db) => {
       await oneAtATime(db, input.listingId);
-      const listing = await ownListing(db, member, input.listingId);
-      if (stateOf(listing, now) !== 'LIVE') throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      let listing = await ownListing(db, member, input.listingId);
       fits(kind, input.terms, listing.purpose);
+      // "Saved" of Aangan, given to one broker: it is up for him alone, not on the website (V4 point 9).
+      if (member.house && listing.status === 'DRAFT') listing = await this.listings.publish(db, member, listing, false);
+      if (stateOf(listing, now) !== 'LIVE') throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
       await settleAgreements(db, { listingId: listing.id }, now);
       if ((await db.agreement.count({ where: { listingId: listing.id, ...(kind === 'BROKER_BROKER' ? { kind: { in: SHARES }, toId: brokerId } : { kind }), status: { in: OPEN } } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
       await demoAllows(db, member, brokerId);
-      if ((await db.agreement.count({ where: { fromId: member.userId, createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
+      if (!member.house && (await db.agreement.count({ where: { fromId: member.userId, createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
       return makeAgreement(db, member, { kind, listingId: listing.id, about: this.paper(listing, now), toId: brokerId, terms: input.terms, ticks: input.ticks }, rules, now);
     });
     this.live.tell(brokerId, 'agreements');

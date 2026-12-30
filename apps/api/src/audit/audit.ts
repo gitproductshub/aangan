@@ -20,6 +20,8 @@ export type AuditAction =
   // "Switch panel" (Phase 2.9), written on the test account.
   | 'test.open'
   | 'test.close'
+  | 'house.open'
+  | 'house.close'
   | 'test.empty'
   | 'test.fill'
   | 'test.switch.change'
@@ -169,6 +171,8 @@ export type AuditAction =
   | 'listing.website'
   // A rented-out one put up again as it was, without a new check (Phase 3.5a).
   | 'listing.again'
+  | 'listing.publish'
+  | 'listing.unpublish'
   // Super Admin about a property (P1 Listing, Phase 3.4); written on its owner.
   // A builder with the projects of the company, and what Super Admin decided about one (Phase 6.2).
   | 'project.send'

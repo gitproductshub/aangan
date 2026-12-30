@@ -455,7 +455,7 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 18. Khatarnak kaam par wajah aur 2FA. **Bana, aapka test baaki** (10.6)
 19. Broker ka private data dekhne ka switch (shuru se OFF). **Bana, aapka test baaki** (10.8)
 20. Samjhaute ka record aur settings. **Bana, aapka test baaki** (10.8)
-21. Aangan ki apni property
+21. Aangan ki apni property. **Bana, aapka test baaki** (10.9)
 22. Support ki settings
 23. Limit ki settings aur blocked IP. **Bana, aapka test baaki** (10.4)
 24. Server ka istemaal kitna. **Bana, aapka test baaki** (10.4)

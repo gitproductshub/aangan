@@ -67,16 +67,34 @@ export class TestPanelService {
     if (admin.role !== 'SUPER_ADMIN' || admin.status !== 'ACTIVE' || admin.test) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
     if (!(await this.on())) throw new AuthError('TEST_OFF', HttpStatus.CONFLICT);
     await this.twoFactor.requireFresh(admin);
+    await this.numbers();
+    return this.enter(admin, { isTest: true, id });
+  }
+
+  /** "Aangan's own properties" (V4 point 9; Phase 10.9): the account that belongs to Aangan, in the same way. The switch of the test panels is not asked. */
+  async openHouse(admin: AuthMember): Promise<string> {
+    if (admin.role !== 'SUPER_ADMIN' || admin.status !== 'ACTIVE' || admin.test) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
+    await this.twoFactor.requireFresh(admin);
+    return this.enter(admin, { isHouse: true });
+  }
+
+  /** That account for its numbers on Super Admin's own page: only to read. */
+  async house(admin: AuthMember): Promise<AuthMember> {
+    const user = await this.database.run(SYSTEM, (db) => db.user.findFirstOrThrow({ where: { isHouse: true }, select: { id: true, role: true, status: true, fullName: true } }));
+    return { ...admin, userId: user.id, role: user.role, status: user.status, fullName: user.fullName, email: '', rights: [], house: { adminId: admin.userId, adminSessionId: admin.sessionId } };
+  }
+
+  private async enter(admin: AuthMember, which: { isTest: true; id: string } | { isHouse: true }): Promise<string> {
+    const house = 'isHouse' in which;
     const token = randomToken();
     const now = new Date();
-    await this.numbers();
     const { version } = await this.policy.live();
     await this.database.run(SYSTEM, async (db) => {
       const own = await db.session.findUniqueOrThrow({ where: { id: admin.sessionId }, select: { expiresAt: true, device: { select: { kind: true, label: true, fingerprintHash: true } } } });
-      const test = await db.user.findFirst({ where: { isTest: true, id }, select: { id: true, role: true } });
+      const test = await db.user.findFirst({ where: which, select: { id: true, role: true } });
       if (!test) throw new AuthError('NOT_ALLOWED', HttpStatus.NOT_FOUND);
       // A device of its own: the checks against a second free demo compare devices, and must not find the Super Admin's.
-      const fingerprintHash = keyedHash(this.config.hashSecret, 'test-device', own.device.fingerprintHash);
+      const fingerprintHash = keyedHash(this.config.hashSecret, house ? 'house-device' : 'test-device', own.device.fingerprintHash);
       const device = await db.device.upsert({
         where: { userId_fingerprintHash: { userId: test.id, fingerprintHash } },
         create: { userId: test.id, kind: own.device.kind, label: own.device.label, fingerprintHash },
@@ -84,14 +102,15 @@ export class TestPanelService {
         select: { id: true },
       });
       // The first time, as a registration would leave it. After a new version it is asked to agree again, like every member.
-      if ((await db.consent.count({ where: { userId: test.id } })) === 0) {
+      // Aangan agrees to its own terms by itself.
+      if ((await db.consent.count({ where: { userId: test.id, ...(house && { version }) } })) === 0) {
         await db.consent.createMany({ data: (['TERMS', 'PRIVACY'] as const).map((document) => ({ userId: test.id, document, version, acceptedAt: now })) });
       }
       await db.session.updateMany({ where: { parentSessionId: admin.sessionId, revokedAt: null }, data: { revokedAt: now, revokeReason: 'replaced' } });
       await db.session.create({
         data: { userId: test.id, deviceId: device.id, parentSessionId: admin.sessionId, tokenHash: this.hash(token), rememberMe: false, createdAt: now, lastSeenAt: now, expiresAt: own.expiresAt },
       });
-      await writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: 'test.open', entityType: 'user', entityId: test.id, details: { role: test.role } });
+      await writeAudit(db, { actorUserId: admin.userId, actorRole: admin.role, action: house ? 'house.open' : 'test.open', entityType: 'user', entityId: test.id, details: house ? {} : { role: test.role } });
     });
     // His other tabs change with this one: the login of a browser is one.
     this.live.tell(admin.userId, 'session');
@@ -109,19 +128,21 @@ export class TestPanelService {
     });
   }
 
-  /** The test account behind the test cookie of this Super Admin, or null: ended, somebody else's, switched off. */
+  /** The test account (or that of Aangan) behind the cookie of this Super Admin, or null: ended, somebody else's, switched off. */
   async memberOf(token: string, admin: AuthMember): Promise<AuthMember | null> {
-    if (admin.role !== 'SUPER_ADMIN' || admin.status !== 'ACTIVE' || !(await this.on())) return null;
+    if (admin.role !== 'SUPER_ADMIN' || admin.status !== 'ACTIVE') return null;
+    const on = await this.on();
     const found = await this.database.run(SYSTEM, async (db) => {
       const session = await db.session.findFirst({
-        where: { tokenHash: this.hash(token), parentSessionId: admin.sessionId, revokedAt: null, expiresAt: { gt: new Date() }, user: { isTest: true } },
-        select: { id: true, user: { select: { id: true, role: true, status: true, fullName: true, email: true, rowsPerPage: true, demoEndsAt: true, demoStartedAt: true, createdAt: true, staffRole: { select: { rights: true } } } } },
+        where: { tokenHash: this.hash(token), parentSessionId: admin.sessionId, revokedAt: null, expiresAt: { gt: new Date() }, user: { OR: [{ isHouse: true }, ...(on ? [{ isTest: true }] : [])] } },
+        select: { id: true, user: { select: { id: true, role: true, status: true, fullName: true, email: true, isHouse: true, rowsPerPage: true, demoEndsAt: true, demoStartedAt: true, createdAt: true, staffRole: { select: { rights: true } } } } },
       });
       return session && { session, team: (await accountOf(db, session.user)).team };
     });
     if (!found) return null;
     const { session, team } = found;
     const { user } = session;
+    const by = { adminId: admin.userId, adminSessionId: admin.sessionId };
     return {
       sessionId: session.id,
       userId: user.id,
@@ -136,17 +157,17 @@ export class TestPanelService {
       rowsPerPage: pageSizeFor(user.role, user.rowsPerPage),
       rights: user.staffRole?.rights ?? [],
       team,
-      test: { adminId: admin.userId, adminSessionId: admin.sessionId },
+      ...(user.isHouse ? { test: null, house: by } : { test: by }),
     };
   }
 
   /** "Back to Super Admin". */
   async end(member: AuthMember): Promise<void> {
-    const { test } = member;
+    const test = member.test ?? member.house;
     if (!test) return;
     await this.database.run(SYSTEM, async (db) => {
       const { count } = await db.session.updateMany({ where: { id: member.sessionId, revokedAt: null }, data: { revokedAt: new Date(), revokeReason: 'logout' } });
-      if (count > 0) await writeAudit(db, { actorUserId: test.adminId, actorRole: 'SUPER_ADMIN', action: 'test.close', entityType: 'user', entityId: member.userId, details: { role: member.role } });
+      if (count > 0) await writeAudit(db, { actorUserId: test.adminId, actorRole: 'SUPER_ADMIN', action: member.house ? 'house.close' : 'test.close', entityType: 'user', entityId: member.userId, details: member.house ? {} : { role: member.role } });
     });
     this.live.tell(test.adminId, 'session');
   }
