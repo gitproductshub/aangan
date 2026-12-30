@@ -235,7 +235,7 @@ describe('Add, edit, close, bring back, delete for good (e2e)', () => {
 
   it('the copy of the data: ready only when Super Admin says so, downloaded only by the member, for 7 days', async () => {
     const mail = vi.spyOn(app.get(MessagingService), 'sendDataReady').mockResolvedValue();
-    const who = await make('BROKER', 'Jignesh Rana');
+    const who = await make('BROKER', 'Bhargav Rana');
     await put(who.id);
     await post('broker/diary/contacts', who, { kind: 'OWNER', name: 'Harsh Dave', phone: '9825011111' });
     await get('account/data-copy', who).expect(409);
@@ -248,7 +248,7 @@ describe('Add, edit, close, bring back, delete for good (e2e)', () => {
     expect((await get('account/profile', who).expect(200)).body).toMatchObject({ dataRequestOpen: false, dataReadyUntil: expect.any(String) });
     const { sections } = (await get('account/data-copy', who).expect(200)).body as { sections: { what: string; rows: Record<string, unknown>[] }[] };
     expect(sections.map((s) => s.what)).toEqual(['account', 'devices', 'properties', 'contacts']);
-    expect(sections[0]!.rows[0]).toMatchObject({ name: 'Jignesh Rana' });
+    expect(sections[0]!.rows[0]).toMatchObject({ name: 'Bhargav Rana' });
     expect(sections[2]!.rows[0]).toMatchObject({ address: 'B-402, Shanti Flats', price: 4_500_000 });
     expect(sections[3]!.rows[0]).toMatchObject({ name: 'Harsh Dave' });
     expect((await log(who.id, 'account.data_download')).length).toBe(1);
@@ -262,17 +262,17 @@ describe('Add, edit, close, bring back, delete for good (e2e)', () => {
   });
 
   it('"View as user" for Super Admin: his screens, nothing can be changed, never the private stock of a broker', async () => {
-    const who = await make('BROKER', 'Jignesh Rana');
+    const who = await make('BROKER', 'Bhargav Rana');
     const [shown, hidden] = [await put(who.id), await put(who.id, { off_website: true })];
     const set = (await post(`admin/members/${who.id}/look`, admin).expect(204)).headers['set-cookie'] as unknown as string[];
     const cookie = `${admin.cookies[0]}; ${set.find((c) => c.startsWith('aangan_look='))!.split(';')[0]}`;
     // His own screen shows the whole email to Super Admin (owner, 24/12/2026).
-    expect((await get('auth/session', cookie).expect(200)).body.member).toMatchObject({ id: who.id, email: `t-${who.id}@example.com`, fullName: 'Jignesh Rana', look: { until: expect.any(String) } });
+    expect((await get('auth/session', cookie).expect(200)).body.member).toMatchObject({ id: who.id, email: `t-${who.id}@example.com`, fullName: 'Bhargav Rana', look: { until: expect.any(String) } });
     expect((await get('my-listings', cookie).expect(200)).body.items.map((l: { id: string }) => l.id)).toEqual([shown]);
     expect(hidden).toBeTruthy();
     await post('account/profile', cookie, { fullName: 'Somebody Else', city: 'Keshod' }).expect(403);
     await get('admin/members', cookie).expect(403);
-    expect([(await user(who.id)).full_name, await log(who.id, 'member.look')]).toEqual(['Jignesh Rana', [{ reason: WHY }]]);
+    expect([(await user(who.id)).full_name, await log(who.id, 'member.look')]).toEqual(['Bhargav Rana', [{ reason: WHY }]]);
     await post('auth/look/end', cookie, {}).expect(204);
     await get('admin/members', admin).expect(200);
     // The way of the staff asks no code, so it is not his.
