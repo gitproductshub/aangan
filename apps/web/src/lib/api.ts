@@ -7,7 +7,7 @@ export type ApiResult<T> =
   | { ok: false; status: number; error: { code?: string; retryAfterSeconds?: number; attemptsLeft?: number } };
 
 /** A change of the member's own (or of Super Admin): these take the key, so they may be sent once more. */
-const TWICE = /^\/(account|admin|customer|my-listings|my-tickets|tickets)(\/|$)/;
+const TWICE = /^\/(account|admin|customer|my-listings|my-tickets|tickets|news)(\/|$)/;
 export const SOFT = { 'X-Aangan-Answer': 'soft' };
 
 export function isRefusal(data: unknown): data is { refused: true; statusCode: number; code?: string } {

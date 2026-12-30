@@ -51,6 +51,42 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+// News on the phone (V4-11, Phase 10.1). The words come from our server, sealed; nothing private stands in them.
+self.addEventListener('push', (event) => {
+  let news = {};
+  try {
+    news = event.data.json();
+  } catch {
+    return;
+  }
+  if (!news.title) return;
+  event.waitUntil(
+    self.registration.showNotification(news.title, {
+      body: news.text,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/badge-96.png',
+      // The same thing again takes the place of the older one.
+      tag: news.link,
+      renotify: true,
+      data: { link: news.link },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const link = (event.notification.data || {}).link || '/app';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      // Open already: the page opens in there, and work that is not finished is asked about first.
+      const app = windows.find((w) => /^\\/app(\\/|$)/.test(new URL(w.url).pathname));
+      if (!app) return self.clients.openWindow(link);
+      app.postMessage({ type: 'aangan:open', link });
+      return app.focus();
+    }),
+  );
+});
 `;
 
 export function GET() {

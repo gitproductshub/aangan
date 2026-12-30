@@ -28,3 +28,10 @@ export const CHECK = 'M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2M4 
 export const FLAG = 'M5 21V4M5 4.500c4-2.500 8 2.500 14 0v9c-6 2.500-10-2.500-14 0';
 /** A phone that rings. */
 export const CALLS = 'M5 4h4l2 5l-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2M15 7a2 2 0 0 1 2 2M15 3a6 6 0 0 1 6 6';
+/** News: the bell of the header (locked UI). */
+export const BELL = 'M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1';
+/** Two sliders: what somebody chooses for this page (the gear is Settings, and looks like the sun of the theme beside it). */
+export const SLIDERS = 'M4 8h8M18 8h2M12 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M4 16h2M12 16h8M6 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0';
+export const CLOCK = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 2';
+/** Stays as it is. */
+export const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';

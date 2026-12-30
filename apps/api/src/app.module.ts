@@ -23,6 +23,7 @@ import { VendorModule } from './vendor/vendor.module.js';
 import { BuilderModule } from './builder/builder.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { BrokerModule } from './broker/broker.module.js';
+import { NewsModule } from './news/news.module.js';
 import { HelpModule } from './help/help.module.js';
 import { ListingsModule } from './listings/listings.module.js';
 import { SiteModule } from './site/site.module.js';
@@ -75,6 +76,7 @@ export class AppModule {
         MapModule,
         CaptchaModule,
         MessagingModule,
+        NewsModule,
         LiveModule,
         TranslationModule,
       ],

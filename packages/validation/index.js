@@ -1027,3 +1027,12 @@ export function isTalkText(value) {
   const text = cleanLines(value);
   return text.length >= 2 && text.length <= LIMITS.diaryText;
 }
+
+/* News for a member: on the phone and behind the bell (V4-11; Phase 10.1). The group is the part of the kind before the dot. */
+/** What nobody can switch off: his account and his agreements. */
+export const NEWS_ALWAYS = Object.freeze(['ACCOUNT', 'AGREEMENT']);
+/** What he can switch off. */
+export const NEWS_CHOICES = Object.freeze(['LISTING', 'ENQUIRY', 'REMINDER', 'SUPPORT', 'WORK']);
+const TEAM_OF_AANGAN = ['SUPER_ADMIN', 'STAFF'];
+/** The groups this role hears of, in the order of the screen. */
+export const newsGroupsFor = (role) => (TEAM_OF_AANGAN.includes(role) ? ['ACCOUNT', 'WORK'] : [...NEWS_ALWAYS, 'ENQUIRY', 'LISTING', 'REMINDER', 'SUPPORT']);

@@ -42,7 +42,7 @@ const STAFF_ROUTES: Partial<Record<StaffRight, string[]>> = {
   'verify.vendor': ['GET admin/shops', 'POST admin/shops/:id/again', 'POST admin/shops/:id/approve', 'POST admin/shops/:id/number', 'POST admin/shops/:id/refuse', 'POST admin/shops/:id/remove'],
 };
 /** Routes that name the role STAFF itself: every staff member, whatever the rights. */
-const EVERY_STAFF = ['GET staff/today', 'POST admin/2fa/confirm'];
+const EVERY_STAFF = ['GET news', 'GET news/choices', 'GET news/numbers', 'GET staff/today', 'POST admin/2fa/confirm', 'POST news/choices', 'POST news/device', 'POST news/device/off', 'POST news/read'];
 /** Tables a right of staff opens in the database, looked at one by one. Never here: the book of a broker, the land bank, money of a project, codes, sessions. */
 const STAFF_TABLES = ['agreement_asks', 'complaints', 'demo_grants', 'help_articles', 'listing_doubles', 'listing_files', 'listing_reports', 'listings', 'locker_files', 'member_looks', 'member_talks', 'phone_changes', 'problem_notices', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
 

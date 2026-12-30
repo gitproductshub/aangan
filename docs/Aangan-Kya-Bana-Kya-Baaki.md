@@ -471,9 +471,9 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 
 ### Notifications
 
-31. Phone par notification, app band ho tab bhi
+31. Phone par notification, app band ho tab bhi. **Bana, aapka test baaki** (10.1)
 32. Kis baat par notification: listing, lead, demo, plan, ticket
-33. Purani notification ki list, aur member ki pasand
+33. Purani notification ki list, aur member ki pasand. **Bana, aapka test baaki** (10.1)
 34. Har notification ON / OFF
 35. Shak wali baat par aapko turant alert
 36. Dashboard ke baaki card: lead, income, plan, complaint, ticket (aakhri)

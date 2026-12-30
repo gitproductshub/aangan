@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 9.11 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 10.1 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -73,6 +73,7 @@ Aakhri update: 30/12/2026 (Phase 9.11 tak; Part 1 poora, Super Admin ka shuru ka
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
 | Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
 | Launch (apna server, backup, domain) | ⏳ Baaki (Part 12) |
+| Notification: phone par khabar (app band ho tab bhi), ghanti me saari khabrein, kaunsi khabar chahiye | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2204,7 +2205,30 @@ Staff ke menu me ab **"Listings"** hai (jis role me listing ka koi haq ho). Har 
 
 **Kaise check karein:** Switch panel > "Add test properties" > Test Team Lead > Home. Phir Super Admin > Tickets > "Test accounts" > "Sent on" > Test Broker 1 ka ticket > "Allow".
 
-## 88. Aage kya banega
+## 88. Notification: phone par khabar, ghanti, meri pasand
+
+**1. Phone par khabar (app band ho tab bhi):**
+
+- Home par ek baar card aata hai: **"Get news on this phone"**. **Turn on** dabao, phone ek sawaal poochta hai, **Allow** karo. Turant pehla message aata hai: "Notifications are on".
+- **Later** dabaya to 14 din baad phir poochta hai.
+- Message member ki apni bhasha me aata hai (English / Hindi / Gujarati). Us par tap karo to seedha wahi page khulta hai.
+- Message me kabhi naam, phone number ya private baat nahi hoti, kyunki lock screen koi bhi dekh sakta hai. Sirf itna: kya hua. Baaki app ke andar.
+- iPhone par yeh sirf tab chalta hai jab Aangan "Add to Home Screen" se install ho.
+- Logout karte hi us phone par khabar aana band.
+
+**2. Ghanti (bell), upar right me, har screen par:** laal number = kitni nayi khabar. Dabao to **Notifications** page: aaj, kal, purani, din ke hisaab se. **Unread** = sirf nayi. **Mark all as read** = sab padhi hui. Jis page ki khabar hai woh page khol liya to khabar apne aap padhi hui ho jaati hai. Khabrein 90 din rehti hain.
+
+**3. Kaunsi khabar chahiye:** Notifications page ka chhota button (do line wala), ya Settings > Notifications.
+
+- **On this phone:** is phone par on / off.
+- **What you hear about:** Enquiries and visits, Properties, Reminders, Support: har ek on / off.
+- **Account** aur **Agreements** hamesha on: login, plan aur samjhaute ki khabar band nahi hoti.
+
+**4. Abhi kaunsi khabar aati hai:** support ne jawab diya, ticket solve hua, nayi poochhtaachh, property live hui, property me sudhar chahiye. Baaki sab (samjhauta, demo, yaad dilana, complaint, naya member) agle phase 10.2 me.
+
+**Kaise check karein:** apne phone par member se login > Home > "Get news on this phone" > Turn on > Allow. Phir app band karo. Doosre device se Super Admin > Listings me us member ki property Approve karo. Phone par message aana chahiye; tap karo, property khulni chahiye.
+
+## 89. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

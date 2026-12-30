@@ -21,14 +21,14 @@ Aakhri update: 30/12/2026
 | 7 | Developer panel | 94% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 8 | Vendor panel | 89% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur Featured: payment ke saath) |
 | 9 | Support / Staff panel | 100% | ✅ ho gaya, aapke OK, lock |
-| 10 | Super Admin (baaki) + notifications | 0% | ⏳ agla; plan taiyar (14 phase), aapki haan se shuru |
+| 10 | Super Admin (baaki) + notifications | 0% | 🔄 10.1 bana, owner ka test baaki; 10.2 se 10.14 baaki |
 | 11 | Payment | 0% | ⏳ baaki |
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Agla: Part 10 Super Admin ka baaki hissa aur phone par notification.** Plan taiyar hai: 14 phase, ek poora hara ho tabhi doosra. Shuru aapki haan ke baad.
+**Part 10 Super Admin ka baaki hissa chal raha hai.** 10.1 (phone par notification) ban gaya, aapka test baaki. Agla 10.2: saari khabrein jodna.
 
 **Part 9 Support / Staff panel poora (9.1 se 9.11):** aapne 30/12/2026 ko test karke OK kiya, 35 sawaalon par bhi aapki haan. Ab lock hai.
 
@@ -183,6 +183,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 30/12/2026) Phase 9.9: Staff ki "Complaints" (chetaavni, chhupana, rokna, aage bhejna, jawab) aur "Members to call" (kisko aaj call karna hai). Test: https://aangans.duckdns.org:8443/app/complaints
 - ✅ (aapne OK kiya, 30/12/2026) Phase 9.10: Staff "Help and notices" (madad ke sawaal, ready jawab, "aaj dikkat hai" ka notice) aur "Reports" (kitne ticket, jawab ka samay, stars). Test: https://aangans.duckdns.org:8443/app/settings/help
 - ✅ (aapne OK kiya, 30/12/2026) Phase 9.11: Staff ka Home: aaj kya karna hai, mere tickets aur unka samay, team ka kaam. Super Admin ke "To do today" me ticket aur complaint. Jhagde me samjhauta ka record aapki haan ke baad. Test: https://aangans.duckdns.org:8443/app
+- 🟡 (bana, aapka test baaki) Phase 10.1: Phone par notification, app band ho tab bhi. Upar ki ghanti (bell) me saari khabrein, aur kaunsi khabar chahiye woh khud chuno. Test: https://aangans.duckdns.org:8443/app/notifications
 
 ## Aage kya banega
 1. Part 10, 14 phase (aapki haan ke baad): phone par notification, login ki settings, nigrani, Master Control (feature ON / OFF, emergency), member par control, Aangan ki apni property, review ki jaanch, website ka content, branding, events, Excel / PDF, dashboard
@@ -212,6 +213,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 10.1 Phone par notification, Notification Center, meri pasand (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.1-phone-par-notification.pdf
 - **Part 9 poora, QA list (9.1 se 9.11)** (29/12/2026): testing/Testing-Guide-2026-12-29-part-9-poora-QA.pdf
 - Phase 9.11 Dashboard, samjhauta ka record dispute me, poore Part ki PDF se jaanch (29/12/2026): testing/Testing-Guide-2026-12-29-phase-9.11-dashboard-aur-jaanch.pdf
 - Phase 9.10 Help ke lekh aur video, known problem ka notice, reports (29/12/2026): testing/Testing-Guide-2026-12-29-phase-9.10-help-notices-reports.pdf

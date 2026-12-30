@@ -528,3 +528,9 @@ export type TalkResult = 'TALKED' | 'LATER' | 'INTERESTED' | 'NO';
 export declare const TALK_RESULTS: readonly TalkResult[];
 export declare const AGAIN_DAYS: readonly number[];
 export declare function isTalkText(value: unknown): boolean;
+
+export declare const NEWS_ALWAYS: readonly ['ACCOUNT', 'AGREEMENT'];
+export declare const NEWS_CHOICES: readonly ['LISTING', 'ENQUIRY', 'REMINDER', 'SUPPORT', 'WORK'];
+export type NewsChoice = (typeof NEWS_CHOICES)[number];
+export type NewsGroup = (typeof NEWS_ALWAYS)[number] | NewsChoice;
+export declare function newsGroupsFor(role: string): NewsGroup[];
