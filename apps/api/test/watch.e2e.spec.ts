@@ -111,7 +111,7 @@ describe('Watch (e2e)', () => {
     expect(looks.filter((r) => r.status === 429)).toHaveLength(2);
     expect((await until(() => alerts(ip)))[0]).toMatchObject({ kind: 'TRAFFIC', ip });
 
-    const log = (await get('admin/audit?limit=10', { who: admin }).expect(200)).body.items[0];
+    const log = (await get('admin/audit?group=settings&limit=10', { who: admin }).expect(200)).body.items[0];
     expect(log).toMatchObject({ action: 'limits.change', reason: WHY, facts: [{ what: 'limit_search', from: '600', to: '60' }] });
     // The next start of the server knows it too.
     await start();
@@ -157,7 +157,7 @@ describe('Watch (e2e)', () => {
     await get('auth/me', { who: broker, ip }).expect(200);
     await post('admin/watch/blocked', { address: ip, reason: WHY }).expect(204);
 
-    const log = (await get('admin/audit?limit=10', { who: admin }).expect(200)).body.items.map((i: { action: string; reason: string }) => [i.action, i.reason]);
+    const log = (await get('admin/audit?group=settings&limit=10', { who: admin }).expect(200)).body.items.map((i: { action: string; reason: string }) => [i.action, i.reason]);
     expect(log.slice(0, 4)).toEqual([['connection.block', WHY], ['connection.block', WHY], ['connection.open', 'It was the office of a broker'], ['connection.block', WHY]]);
     // The change log is no place for an address of a person.
     expect((await db.query('SELECT count(*)::int AS n FROM audit_logs WHERE details::text LIKE $1', [`%${ip}%`])).rows[0].n).toBe(0);
