@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import type { Locale } from '../i18n/config';
 import { MESSAGES, type Messages } from '../i18n/messages';
-import { brandFile, OUR_NAME, OWN_SITE_BRAND, type SiteBrand } from './brand';
+import { brandFile, OUR_NAME, type SiteBrand } from './brand';
+import { OWN_SITE_BRAND } from './brand-look';
 import { type Changed, NO_CHANGE, withChanges } from './changed-texts';
 
 /** Every page needs the words, so it never waits long for them; without an answer Aangan's own ones stand there. */

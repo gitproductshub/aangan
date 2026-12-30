@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { BRAND_COLOR, OWN_TOKENS } from '@aangan/validation';
 import { describe, expect, it } from 'vitest';
-import { brandCss, offlineLook, OWN_LOOK, OWN_SITE_BRAND, shownBrand } from './brand';
+import { OWN_LOOK } from './brand';
+import { brandCss, offlineLook, OWN_SITE_BRAND, shownBrand } from './brand-look';
 
 const NAME = { en: 'Griha', hi: 'गृह', gu: 'ગૃહ' };
 const css = readFileSync(path.join(__dirname, '../design/tokens.css'), 'utf8');

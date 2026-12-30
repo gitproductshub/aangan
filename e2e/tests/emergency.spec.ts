@@ -93,7 +93,11 @@ test('a feature only for some days, and "Put it back"', { tag: '@pr' }, async ({
   const row = main(page).getByText('Feature on or off', { exact: true });
   await expect(row).toHaveCount(1);
   const back = main(page).getByRole('button', { name: 'Put it back: Feature on or off' });
-  if ((page.viewportSize()?.width ?? 0) < 900) await main(page).locator('button[aria-expanded]').last().click();
+  if ((page.viewportSize()?.width ?? 0) < 900) {
+    // Only his line is left: the list of everybody is gone, so the tap stays.
+    await expect(main(page).locator('button[aria-expanded]')).toHaveCount(1);
+    await main(page).locator('button[aria-expanded]').click();
+  }
   await expect(main(page).getByText(`Last day: ${inDays(5)}`)).toBeVisible();
   await back.click();
   await expect(card(page)).toContainText(name);
