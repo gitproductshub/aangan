@@ -93,7 +93,6 @@ export function LoginSettings() {
       {saved ? (
         <section className={`${settings.card} ${styles.reset}`} aria-label={messages.reset.title}>
           <ResetToDefault
-            reason
             sub={t.resetSub}
             lines={ALL.filter((what) => saved.defaults[what] !== null && saved.now[what] !== saved.defaults[what]).map((what) => ({ label: t.names[what], now: text(what, 'now'), standard: text(what, 'defaults') }))}
             send={(reason) => api('/admin/login/reset', { method: 'POST', body: { reason } })}

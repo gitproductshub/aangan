@@ -51,8 +51,8 @@ export class TestPanelService {
   }
 
   /** Off = every running test session is over at once (`memberOf` asks the switch each time). */
-  async change(admin: AuthMember, next: boolean): Promise<void> {
-    await this.setting.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin) }, next, await this.on());
+  async change(admin: AuthMember, next: boolean, reason: string): Promise<void> {
+    await this.setting.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin), reason }, next, await this.on());
   }
 
   /** Everybody who can be opened, in the order of the panels. */

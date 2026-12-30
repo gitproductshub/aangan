@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { FEATURE_LOOKS, FEATURE_PLANS, FEATURES, type FeaturePlan, type FeatureRole } from '@aangan/validation';
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -9,6 +9,8 @@ import { CleanText, IsReason } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { type FeatureRule, FeaturesAdminService, type FeatureState } from './features-admin.service.js';
 import type { FeatureScope } from './features.service.js';
+
+const DAY = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
 class WhyBody {
   @CleanText()
@@ -37,6 +39,21 @@ class ChangeBody extends WhyBody {
 
   @IsIn(['ON', ...FEATURE_LOOKS, 'SAME'])
   to!: FeatureState | 'SAME';
+
+  /** A day in India (YYYY-MM-DD): from its first minute. With `from` or `until` it counts only in that time. */
+  @IsOptional()
+  @Matches(DAY)
+  from?: string;
+
+  /** Until the end of this day. */
+  @IsOptional()
+  @Matches(DAY)
+  until?: string;
+
+  /** With `to: SAME`: the one with a time goes, the lasting one stays. */
+  @IsOptional()
+  @IsBoolean()
+  timed?: boolean;
 }
 
 /** Super Admin > Aangan control > "Features" (P1 Master Control; Phase 10.5). */

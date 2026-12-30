@@ -35,19 +35,20 @@ async function asVisitor(): Promise<RequestInit> {
   const from = (await headers()).get('x-forwarded-for');
   return { cache: 'no-store', headers: { ...(own.length ? { Cookie: own.join('; ') } : {}), ...(from ? { 'X-Forwarded-For': from } : {}) } };
 }
+const CLOSED: Record<string, string> = { IP_BLOCKED: '/stopped', MAINTENANCE: '/stopped?why=care' };
 async function load<T>(path: string, init: RequestInit): Promise<T | 'gone' | null> {
-  let blocked: boolean;
+  let closed: string | undefined;
   const origin = (process.env.API_ORIGIN ?? 'http://localhost:4000').replace(/\/+$/, '');
   try {
     const res = await fetch(`${origin}/api/v1${path}`, { ...init, signal: AbortSignal.timeout(WAIT_MS) });
     if (res.ok) return (await res.json()) as T;
-    // Only a connection that Super Admin blocked is refused here (Phase 10.4).
-    blocked = res.status === 403 && ((await res.json()) as { code?: string }).code === 'IP_BLOCKED';
-    if (!blocked) return res.status === 404 || res.status === 400 ? 'gone' : null;
+    // Only a connection that Super Admin blocked (Phase 10.4) and "closed for a while" (Phase 10.6) are refused here.
+    closed = res.status === 403 ? CLOSED[((await res.json()) as { code?: string }).code ?? ''] : undefined;
+    if (!closed) return res.status === 404 || res.status === 400 ? 'gone' : null;
   } catch {
     return null;
   }
-  redirect('/stopped');
+  redirect(closed);
 }
 
 export const readHome = () => ask<SiteHome>('/site/home');

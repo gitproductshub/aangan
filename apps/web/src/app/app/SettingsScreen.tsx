@@ -80,10 +80,12 @@ export function SettingsScreen() {
         ["/app/settings/news", messages.control.news],
         ["/app/settings/login", messages.control.login],
         ["/app/settings/watch", messages.control.watch],
+        ["/app/settings/emergency", messages.control.emergency],
         ["/app/settings/security", messages.control.security],
         ["/app/settings/staff", messages.control.staff],
         ["/app/settings/team", messages.control.team],
         ["/app/settings/activity", messages.control.activity],
+        ["/app/settings/file", messages.control.file],
       ] as const)
     : requests;
 

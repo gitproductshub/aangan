@@ -5,6 +5,7 @@ import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
+import { CleanText, IsReason } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { askOf, mapAnswer, MapSearchQuery } from './map.controller.js';
 import { type FoundPlaces, MAP_PROVIDER, MapService } from './map.service.js';
@@ -22,6 +23,11 @@ interface MapSetting {
 class ProviderBody {
   @IsIn(MAP_PROVIDERS)
   provider!: MapProviderId;
+}
+class ChangeBody extends ProviderBody {
+  @CleanText()
+  @IsReason()
+  reason!: string;
 }
 class TrySearchQuery extends MapSearchQuery {
   @IsIn(MAP_PROVIDERS)
@@ -48,8 +54,8 @@ export class AdminMapController {
   @Post()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
-  async change(@CurrentMember() admin: AuthMember, @Body() { provider }: ProviderBody): Promise<void> {
-    await this.map.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin) }, provider);
+  async change(@CurrentMember() admin: AuthMember, @Body() { provider, reason }: ChangeBody): Promise<void> {
+    await this.map.change({ userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin), reason }, provider);
   }
 
   /** One company as it really is, before it is chosen. */

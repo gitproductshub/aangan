@@ -33,4 +33,17 @@ describe('api(): one key per change, one more try when the network drops (CLAUDE
     expect(res).toEqual({ ok: false, status: 0, error: { code: 'NETWORK' } });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it('closed for everybody just now (Phase 10.6): said for a change somebody tapped, not for a read or what the screen sends itself', async () => {
+    const said: unknown[] = [];
+    const hear = (e: Event) => said.push((e as CustomEvent).detail);
+    window.addEventListener('aangan:closed-now', hear);
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(ok({ statusCode: 403, code: 'READ_ONLY' }, 403))));
+    await api('/my-listings');
+    await api('/news/seen', { method: 'POST' });
+    expect(said).toEqual([]);
+    await api('/account/profile', { method: 'POST', body: {} });
+    expect(said).toEqual(['READ_ONLY']);
+    window.removeEventListener('aangan:closed-now', hear);
+  });
 });

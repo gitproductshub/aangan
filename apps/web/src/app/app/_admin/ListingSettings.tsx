@@ -58,7 +58,7 @@ export function ListingSettings() {
           usual={[1, 2, 3, 5, 10]}
           allowed={isFreeListings}
           words={(n) => (n === 1 ? t.limitOne : fill(t.limitN, { n }))}
-          send={(free) => api('/admin/listings/settings', { method: 'POST', body: { free } })}
+          send={(free, reason) => api('/admin/listings/settings', { method: 'POST', body: { free, reason } })}
           onSaved={() => void load()}
         >
           <Link href="/app/listings" className={`${settings.row} ${settings.link} ${look.toAll}`}>
@@ -79,7 +79,7 @@ export function ListingSettings() {
           usual={[1, 2, 4, 6, 10]}
           allowed={isVideoMinutes}
           words={(n) => (n === 1 ? t.videoOne : fill(t.videoN, { n }))}
-          send={(minutes) => api('/admin/listings/settings/video', { method: 'POST', body: { minutes } })}
+          send={(minutes, reason) => api('/admin/listings/settings/video', { method: 'POST', body: { minutes, reason } })}
           onSaved={() => void load()}
         />
         {(['listings', 'enquiries'] as const).map((what) => (
@@ -96,7 +96,7 @@ export function ListingSettings() {
             usual={[3, 5, 10, 20, 50]}
             allowed={isPerDay}
             words={(n) => (what === 'listings' ? (n === 1 ? t.limitOne : fill(t.limitN, { n })) : n === 1 ? t.askOne : fill(t.askN, { n }))}
-            send={(most) => api('/admin/listings/settings/per-day', { method: 'POST', body: { what, most } })}
+            send={(most, reason) => api('/admin/listings/settings/per-day', { method: 'POST', body: { what, most, reason } })}
             onSaved={() => void load()}
           />
         ))}
@@ -136,7 +136,7 @@ function NumberSetting({
   usual: readonly number[];
   allowed: (n: number) => boolean;
   words: (n: number) => string;
-  send: (n: number) => ReturnType<typeof api>;
+  send: (n: number, reason: string) => ReturnType<typeof api>;
   onSaved: () => void;
   children?: ReactNode;
 }) {
@@ -185,15 +185,14 @@ function NumberSetting({
       <Button fullWidth disabled={!dirty || !good} onClick={() => setSaving(true)}>
         {t.limitSave}
       </Button>
-      <ResetToDefault sub={askSub} lines={now === standard ? [] : [{ label, now: words(now), standard: words(standard) }]} send={() => send(standard)} onDone={saved} />
+      <ResetToDefault sub={askSub} lines={now === standard ? [] : [{ label, now: words(now), standard: words(standard) }]} send={(reason) => send(standard, reason)} onDone={saved} />
       {children}
       {saving ? (
         <ReasonDialog
           title={ask}
           sub={`${words(now)} → ${words(next)}. ${askSub}`}
           button={t.limitSave}
-          noReason
-          send={() => send(next)}
+          send={(reason) => send(next, reason)}
           onClose={() => setSaving(false)}
           onDone={() => {
             toast(messages.settings.saved);

@@ -19,14 +19,18 @@ export interface AuditPerson {
   fullName: string;
   role: AccountRole;
 }
-type FactKind = 'agreement' | 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'rules';
+type FactKind = 'agreement' | 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'rules' | 'from' | 'until';
+export const EMERGENCIES = ['maintenance', 'readOnly', 'signup', 'listing', 'google'] as const;
+export type EmergencyName = (typeof EMERGENCIES)[number];
 export interface AuditFact {
-  /** `limit_login`: one of the limits (watch.names); `feature_diary`: a switch (features.names). */
-  what: FactKind | `limit_${LimitName}` | `feature_${FeatureKey | SiteFeatureKey}`;
+  /** `stop_google`: an emergency switch; `limit_login`: one of the limits (watch.names); `feature_diary`: a switch (features.names). */
+  what: FactKind | `stop_${EmergencyName}` | `limit_${LimitName}` | `feature_${FeatureKey | SiteFeatureKey}`;
   role: string | null;
   from: string | null;
   to: string | null;
 }
+/** What "Who changed what" can show. */
+export const GROUPS = ['all', 'members', 'demo', 'settings', 'tickets', 'team', 'accounts'] as const;
 export interface AuditRow {
   id: string;
   at: string;
@@ -37,6 +41,8 @@ export interface AuditRow {
   on: AuditPerson | null;
   reason: string | null;
   facts: AuditFact[];
+  /** "Put it back" is possible. */
+  back?: true;
 }
 export interface TeamRow {
   id: string;

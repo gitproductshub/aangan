@@ -32,6 +32,7 @@ import { TWO_FACTOR_TICKET_MAX, TWO_FACTOR_TICKET_SECONDS } from './two-factor-t
 import { RegistrationService } from './registration.service.js';
 import { maskEmail } from '../account/account.service.js';
 import { EndsALook, LookService } from './look.service.js';
+import { GateService } from '../watch/gate.service.js';
 import { NoticesService, type RunningNotice } from './notices.service.js';
 import { TestPanelService } from './test-panel.service.js';
 
@@ -208,6 +209,9 @@ class LoginOptionsResponse {
   email!: boolean;
   /** Show +91 phone login. */
   phone!: boolean;
+  /** Emergency switches of Super Admin (Phase 10.6): "Continue with Google" and new accounts. */
+  google!: boolean;
+  signup!: boolean;
 }
 
 class SessionResponse {
@@ -309,6 +313,7 @@ export class AuthController {
     private readonly notices: NoticesService,
     private readonly captcha: CaptchaService,
     private readonly features: FeaturesService,
+    private readonly gate: GateService,
     @Inject(GOOGLE_OAUTH) private readonly google: GoogleOAuth | null,
   ) {}
 
@@ -360,8 +365,9 @@ export class AuthController {
   /** Which login ways the login screen shows (Super Admin "Login method", V5-27). Public. */
   @Get('login-options')
   @ApiOkResponse({ type: LoginOptionsResponse })
-  loginOptions(): Promise<LoginOptionsResponse> {
-    return this.loginMethod.options();
+  async loginOptions(): Promise<LoginOptionsResponse> {
+    const { google, signup } = this.gate.stopped();
+    return { ...(await this.loginMethod.options()), google: !google, signup: !signup };
   }
 
   /** Login with the email code (V3-2, V4-10). Sets the httpOnly session cookie. No passwords anywhere. */
@@ -438,6 +444,7 @@ export class AuthController {
     // The flow cookie works once: removed whatever happens.
     res.append('Set-Cookie', buildCookie(this.config, names.googleFlow, '', 0));
     if (!this.google) return res.redirect(HttpStatus.SEE_OTHER, '/login?google=GOOGLE_FAILED');
+    if (this.gate.stopped().google) return res.redirect(HttpStatus.SEE_OTHER, '/login?google=GOOGLE_OFF');
     let identity: { subject: string; email: string } | undefined;
     try {
       identity = await this.google.finish({

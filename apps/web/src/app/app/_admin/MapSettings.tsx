@@ -51,7 +51,7 @@ export function MapSettings() {
   if (!setting) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={3} label={messages.common.loading} />;
   const { provider, inUse, available, defaults } = setting;
   const next = chosen ?? provider;
-  const save = (value: MapProvider) => api('/admin/map', { method: 'POST', body: { provider: value } });
+  const save = (value: MapProvider, reason: string) => api('/admin/map', { method: 'POST', body: { provider: value, reason } });
   const saved = () => {
     setChosen(null);
     setSaving(false);
@@ -91,7 +91,7 @@ export function MapSettings() {
           <Button fullWidth disabled={!dirty} onClick={() => setSaving(true)}>
             {t.save}
           </Button>
-          <ResetToDefault sub={t.askSub} lines={provider === defaults.provider ? [] : [{ label: t.which, now: t.names[provider], standard: t.names[defaults.provider] }]} send={() => save(defaults.provider)} onDone={saved} />
+          <ResetToDefault sub={t.askSub} lines={provider === defaults.provider ? [] : [{ label: t.which, now: t.names[provider], standard: t.names[defaults.provider] }]} send={(reason) => save(defaults.provider, reason)} onDone={saved} />
         </section>
         <TryIt key={next} provider={next} />
       </div>
@@ -100,8 +100,7 @@ export function MapSettings() {
           title={t.ask}
           sub={`${t.names[provider]} → ${t.names[next]}. ${t.askSub}`}
           button={t.save}
-          noReason
-          send={() => save(next)}
+          send={(reason) => save(next, reason)}
           onClose={() => setSaving(false)}
           onDone={() => {
             toast(messages.settings.saved);

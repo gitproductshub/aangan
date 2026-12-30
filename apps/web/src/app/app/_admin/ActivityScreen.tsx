@@ -8,31 +8,35 @@ import { LoadFailed } from '../../../components/LoadFailed';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SelectBox } from '../../../components/SelectBox';
 import { SkeletonList } from '../../../components/Skeleton';
+import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
+import { api } from '../../../lib/api';
 import { timeText } from '../../../lib/date';
 import { useMedia } from '../../../lib/useMedia';
-import { actionText, byDay, detailLines } from './audit-text';
+import { actionText, backLines, byDay, detailLines } from './audit-text';
 import styles from './Control.module.css';
-import type { AuditPerson, AuditRow } from './control-types';
+import { type AuditPerson, type AuditRow, GROUPS } from './control-types';
 import demo from './Demo.module.css';
 import { FILTER, MemberSearch, SearchHelp } from './ListTools';
 import members from './Members.module.css';
 import { dayText } from './member-types';
+import { ReasonDialog } from './ReasonDialog';
 import { FIRST, type Place, useList } from './useList';
 
-const GROUPS = ['all', 'members', 'demo', 'settings', 'tickets', 'team', 'accounts'] as const;
 type Group = (typeof GROUPS)[number];
 
 /** Super Admin > Settings > "Who changed what" (P1 Security): the days as headings; on a phone a tap shows the details. */
-export function ActivityScreen() {
+export function ActivityScreen({ start = 'all' }: { start?: Group }) {
   const { messages, locale } = usePreferences();
   const t = messages.activity;
   const wide = useMedia('(min-width: 1200px)');
-  const [group, setGroup] = useState<Group>('all');
+  const [group, setGroup] = useState<Group>(start);
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
   const [place, setPlace] = useState<Place>(FIRST);
   const [opened, setOpened] = useState<string | null>(null);
+  const [putting, setPutting] = useState<AuditRow | null>(null);
+  const toast = useToast();
   const query = new URLSearchParams({ ...(group === 'all' ? {} : { group }), ...(q ? { q } : {}) }).toString();
   const list = useList<AuditRow>(`/admin/audit${query ? `?${query}` : ''}`, place, setPlace);
   const person = (p: AuditPerson) => `${p.fullName} (${messages.panel.role[p.role]})`;
@@ -45,6 +49,13 @@ export function ActivityScreen() {
         {line}
       </span>
     ));
+  /** A setting or a switch goes back to how it was before this line (P1 Master Control "Rollback"; Phase 10.6). */
+  const backButton = (row: AuditRow) =>
+    row.back ? (
+      <button type="button" className={styles.back} aria-label={`${t.back}: ${actionText(messages, row.action)}`} onClick={() => setPutting(row)}>
+        {t.back}
+      </button>
+    ) : null;
   const line = (row: AuditRow) => {
     const more = row.facts.length > 0 || row.reason !== null;
     const open = opened === row.id;
@@ -62,9 +73,12 @@ export function ActivityScreen() {
       </>
     );
     return more ? (
-      <button type="button" className={styles.entry} aria-expanded={open} onClick={() => setOpened(open ? null : row.id)}>
-        {body}
-      </button>
+      <>
+        <button type="button" className={styles.entry} aria-expanded={open} onClick={() => setOpened(open ? null : row.id)}>
+          {body}
+        </button>
+        {open ? backButton(row) : null}
+      </>
     ) : (
       <div className={styles.entry}>{body}</div>
     );
@@ -131,7 +145,10 @@ export function ActivityScreen() {
                         <td className={styles.strong}>{actionText(messages, row.action)}</td>
                         <td>{row.on ? person(row.on) : row.action.startsWith('account.') || row.action === 'auth.register' ? t.own : '—'}</td>
                         <td>{who(row)}</td>
-                        <td className={styles.more}>{details(row)}</td>
+                        <td className={styles.more}>
+                          {details(row)}
+                          {backButton(row)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -155,6 +172,27 @@ export function ActivityScreen() {
           </>
         )}
       </div>
+      {putting ? (
+        <ReasonDialog
+          title={t.backTitle}
+          sub={t.backSub}
+          button={t.back}
+          send={(reason) => api(`/admin/audit/${putting.id}/back`, { method: 'POST', body: { reason } })}
+          onClose={() => setPutting(null)}
+          onDone={() => {
+            setPutting(null);
+            toast(t.backDone);
+            void list.load();
+          }}
+        >
+          <div className={styles.putting}>
+            <p className={styles.strong}>{actionText(messages, putting.action)}</p>
+            {[...(putting.on ? [person(putting.on)] : []), ...backLines(messages, putting.facts, locale)].map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+          </div>
+        </ReasonDialog>
+      ) : null}
     </div>
   );
 }

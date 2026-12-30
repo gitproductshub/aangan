@@ -121,6 +121,7 @@ export function StaffRoleScreen({ id }: { id: string }) {
           </Button>
           {standard ? (
             <ResetToDefault
+              reason={false}
               sub={effect}
               lines={[
                 ...(saved.scope === standard.scope ? [] : [{ label: t.scope, now: t.scopes[saved.scope][0] ?? '', standard: t.scopes[standard.scope][0] ?? '' }]),

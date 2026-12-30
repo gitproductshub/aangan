@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 10.5 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 10.6 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -78,6 +78,7 @@ Aakhri update: 30/12/2026 (Phase 10.5 tak; Part 1 poora, Super Admin ka shuru ka
 | Login aur OTP ki settings: tareeka, email, Remember me, captcha, translation | 🟡 Ban gaya, aapka test baaki |
 | Nigrani: alert, seemayein, band kiye connection, istemaal | 🟡 Ban gaya, aapka test baaki |
 | Suvidhayein aur panel ON / OFF | 🟡 Ban gaya, aapka test baaki |
+| Emergency switch, wapas jaana, settings ki file | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2308,7 +2309,27 @@ Staff ke menu me ab **"Listings"** hai (jis role me listing ka koi haq ho). Har 
 
 **Kaise check karein:** Broker > Diary > Change > Coming soon > kaaran > Save. "Switch panel" se broker test account kholo: menu me Diary ke aage "Soon", page par "Coming soon". Phir wapas "Like the others".
 
-## 93. Aage kya banega
+## 93. Emergency, wapas jaana, settings ki file (Super Admin)
+
+**Emergency switches** (Settings > Aangan control). Paanch switch, har ek ke aage likha hai chal raha hai ya nahi, aur kab se:
+
+1. **Close Aangan for a while:** website aur har panel par "Aangan is back soon". Sirf aap kaam kar sakte ho. Website par aapko bhi yahi dikhega; aapka panel chalta rahega.
+2. **Only looking:** sab dekh sakte hain, koi kuch jod ya badal nahi sakta. Upar ek patti sabko batati hai. Login chalta hai.
+3. **No new accounts:** registration band, login chalta hai.
+4. **No new properties:** nayi property aur naya project band; purani rahengi aur badli ja sakti hain.
+5. **No Google login:** Google ka button hat jaata hai, email code chalta hai.
+
+Dabane par **kaaran + authenticator code**; turant sab par lagu, khuli screen par bhi. Wapas: wahi line > "Open again", ya neeche "Reset to default" se sab ek saath. **Aap khud kabhi bahar nahi hote.** SMS login ka switch "Login and OTP" me hai; yahan se seedha link hai.
+
+**Sirf kuch din ke liye:** "Features on and off" > Change > **When > Only for some days** > pehla din, aakhiri din (ek khaali bhi chalega). Apne aap shuru, apne aap khatam. Jaise: Projects page 05/01/2027 tak "Coming soon".
+
+**Put it back:** "Who changed what" me har setting aur suvidha ke badlav ke neeche ek button. Pehle dikhta hai kya wapas hoga; kaaran + code. Sirf wahi ek badlav wapas hota hai; wapas karna bhi record me aata hai.
+
+**Settings as a file:** "Save the file" se sab settings ek chhoti file me. Baad me "Choose the file": pehle dikhta hai kya-kya badlega, phir "Use these settings". File me koi chaabi, naam, ya kisi ek member ki baat nahi hoti.
+
+**Kaise check karein:** "No new accounts" > Stop it > kaaran > code. Doosre browser me registration kholo: "No new accounts for now". Phir "Open again". "Who changed what" me dono badlav dikhenge.
+
+## 94. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

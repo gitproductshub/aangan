@@ -6,7 +6,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/bootstrap.js';
 import { LiveEvents } from '../src/live/live-events.js';
-import { memberWithSessions } from './session-helpers.js';
+import { memberWithSessions, withWhy } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
 type Person = Awaited<ReturnType<typeof memberWithSessions>>;
@@ -23,7 +23,7 @@ describe('A property goes Live (e2e)', () => {
 
   const get = (path: string, who: Person) => request(app.getHttpServer()).get(`/api/v1/${path}`).set('Cookie', who.cookies[0] ?? '');
   const post = (path: string, who: Person, body: object = {}) =>
-    request(app.getHttpServer()).post(`/api/v1/${path}`).set('Cookie', who.cookies[0] ?? '').set('Idempotency-Key', randomUUID()).send(body);
+    request(app.getHttpServer()).post(`/api/v1/${path}`).set('Cookie', who.cookies[0] ?? '').set('Idempotency-Key', randomUUID()).send(withWhy(path, body));
   const make = (role = 'CUSTOMER', name?: string) => memberWithSessions(db, secret, { role, name });
   const draft = async (who: Person, areaText = 'Zanzarda Road'): Promise<string> => {
     const { id } = (await post('my-listings', who, { purpose: 'SELL', typeId: FLAT }).expect(200)).body;

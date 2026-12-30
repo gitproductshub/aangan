@@ -13,7 +13,7 @@ import { createApp } from '../src/bootstrap.js';
 import { encryptText, keyedHash } from '../src/common/crypto.js';
 import { DatabaseService } from '../src/database/database.service.js';
 import { LiveEvents } from '../src/live/live-events.js';
-import { memberWithSessions } from './session-helpers.js';
+import { memberWithSessions, withWhy } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
 // Super Admin > Members + Approvals (Phase 2.1; P1 Members / Demo, V5-21).
@@ -25,7 +25,7 @@ describe('Super Admin members and approvals (e2e)', () => {
   const http = () => request(app.getHttpServer());
   const get = (path: string, cookie = admin.cookies[0] ?? '') => http().get(`/api/v1/admin/${path}`).set('Cookie', cookie);
   const post = (path: string, body: object = {}, cookie = admin.cookies[0] ?? '') =>
-    http().post(`/api/v1/admin/${path}`).set('Cookie', cookie).send(body);
+    http().post(`/api/v1/admin/${path}`).set('Cookie', cookie).send(withWhy(path, body));
   const add = (role: string, status = 'ACTIVE', name?: string) => memberWithSessions(db, config.hashSecret, { role, status, name });
   const row = async (id: string) => (await db.query('SELECT * FROM users WHERE id = $1', [id])).rows[0];
   const stale = (id: string) => db.query(`UPDATE sessions SET two_factor_verified_at = now() - interval '6 minutes' WHERE user_id = $1`, [id]);

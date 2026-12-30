@@ -80,7 +80,6 @@ export function WatchLimits({ tabs, view, failed, load }: { tabs: ReactNode; vie
       {view ? (
         <section className={`${settings.card} ${login.reset}`} aria-label={messages.reset.title}>
           <ResetToDefault
-            reason
             sub={t.resetSub}
             lines={LIMIT_NAMES.filter((id) => view.limits.now[id] !== view.limits.defaults[id]).map((id) => ({ label: t.names[id], now: value(id, 'now'), standard: value(id, 'defaults') }))}
             send={(reason) => api('/admin/watch/limits/reset', { method: 'POST', body: { reason } })}

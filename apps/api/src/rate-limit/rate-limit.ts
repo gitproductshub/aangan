@@ -40,6 +40,10 @@ const TRIES_MS = 15 * MINUTE;
  */
 const OPEN_WHEN_BLOCKED = new Set(['auth/login-options', 'auth/login/email', 'auth/google/start', 'auth/google/callback', 'auth/2fa', 'auth/2fa/complete', 'auth/2fa/cancel', 'auth/logout', 'captcha/config', 'otp/email/send', 'otp/email/verify', 'support/contact', 'app/version-policy']);
 const WHEN_BLOCKED = 10;
+/** While "only looking" is on, the ways in and out and the marks "seen" stay; everything else that changes something waits. */
+const STAYS_OPEN = /^(auth\/(?!register|invite)|otp\/|captcha\/|account\/logout-all$|news\/)/;
+/** A new property, or an old one again (Phase 10.6 "no new properties"): the member's own, and one that staff add for him. */
+const NEW_LISTING = /^(my-listings(\/:id\/(send|again|copy))?|help-listings(\/:id\/send)?|(builder|developer)\/projects(\/:id\/send)?)$/;
 
 const hashOf = (token: string) => createHash('sha256').update(token).digest('base64url');
 
@@ -72,8 +76,10 @@ export function throttlers(config: AppConfig): ThrottlerModuleOptions {
 
 interface Asked {
   ip?: string;
+  method: string;
   headers: Record<string, string | undefined>;
   route?: { path?: string };
+  body?: { purpose?: unknown };
 }
 
 @Injectable()
@@ -93,18 +99,30 @@ export class RateLimitGuard extends ThrottlerGuard {
   }
 
   override async canActivate(context: ExecutionContext): Promise<boolean> {
-    if (context.getType() === 'http') await this.refuseBlocked(context);
+    if (context.getType() === 'http') await this.refuseClosed(context);
     return super.canActivate(context);
   }
 
-  /** Blocked by Super Admin (P1 Security "blocked IP"). His own login always passes. */
-  private async refuseBlocked(context: ExecutionContext): Promise<void> {
+  /** A blocked connection (P1 Security) or an emergency switch (P1 Master Control). Super Admin's own login always passes, and everybody can reach the login. */
+  private async refuseClosed(context: ExecutionContext): Promise<void> {
     const req = context.switchToHttp().getRequest<Asked>();
-    if (!this.blocked(req)) return;
+    const code = this.closedFor(req);
+    if (!code || (await this.gate.isSuperAdmin(readCookie(req.headers.cookie, cookieNames(this.config).session)))) return;
+    throw new HttpException({ statusCode: HttpStatus.FORBIDDEN, code }, HttpStatus.FORBIDDEN);
+  }
+  private closedFor(req: Asked): string | null {
     const path = (req.route?.path ?? '').replace(/^\/api\/v1\//, '');
-    if (path.startsWith('health') || OPEN_WHEN_BLOCKED.has(path)) return;
-    if (await this.gate.isSuperAdmin(readCookie(req.headers.cookie, cookieNames(this.config).session))) return;
-    throw new HttpException({ statusCode: HttpStatus.FORBIDDEN, code: 'IP_BLOCKED' }, HttpStatus.FORBIDDEN);
+    if (path.startsWith('health')) return null;
+    const stopped = this.gate.stopped();
+    if (!OPEN_WHEN_BLOCKED.has(path)) {
+      if (this.blocked(req)) return 'IP_BLOCKED';
+      if (stopped.maintenance) return 'MAINTENANCE';
+    }
+    if (stopped.google && path === 'auth/google/start') return 'GOOGLE_OFF';
+    if (req.method === 'GET') return null;
+    if (stopped.readOnly && !STAYS_OPEN.test(path)) return 'READ_ONLY';
+    if (stopped.signup && (/^auth\/register(\/check)?$/.test(path) || (path === 'otp/email/send' && req.body?.purpose === 'register'))) return 'SIGNUP_OFF';
+    return stopped.listing && NEW_LISTING.test(path) ? 'LISTING_OFF' : null;
   }
   private blocked(req: Asked): boolean {
     return this.gate.isBlocked(netOf(clientIp(req, this.config.trustCloudflareIp)));

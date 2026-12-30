@@ -44,7 +44,7 @@ class RoleDaysBody implements Record<DemoRole, number | null> {
   VENDOR!: number | null;
 }
 
-class DemoSettingBody implements DemoSetting {
+class DemoSettingBody extends ReasonBody implements DemoSetting {
   @IsBoolean()
   enabled!: boolean;
 
@@ -174,9 +174,9 @@ export class DemoController {
   @Idempotent()
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ type: DemoSettingBody })
-  setting(@CurrentMember() admin: AuthMember, @Body() body: DemoSettingBody): Promise<DemoSetting> {
+  setting(@CurrentMember() admin: AuthMember, @Body() { reason, ...body }: DemoSettingBody): Promise<DemoSetting> {
     // Plain objects: this is what is stored.
-    return this.demo.changeSetting(admin, { ...body, days: { ...body.days } });
+    return this.demo.changeSetting(admin, { ...body, days: { ...body.days } }, reason);
   }
 
   @Get('demo/members')

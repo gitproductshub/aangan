@@ -68,6 +68,7 @@ test('Super Admin: tries a company, chooses it, every map changes; back to defau
   await tryIt.getByRole('button', { name: /^Zanzarda Road/ }).click();
   await expect(tryIt.locator('.leaflet-tile[src*="/17/"]').first()).toBeVisible();
   await box.getByRole('button', { name: 'Save' }).click();
+  await card(page).getByRole('textbox', { name: 'Reason' }).fill('Only a try');
   await card(page).getByRole('button', { name: 'Save' }).click();
   await expect(box.getByRole('radio', { name: /Ola Maps/ })).toContainText('Used now');
 
@@ -83,6 +84,7 @@ test('Super Admin: tries a company, chooses it, every map changes; back to defau
 
   await box.getByRole('button', { name: 'Reset to default' }).click();
   await expect(card(page)).toContainText('Free map');
+  await card(page).getByRole('textbox', { name: 'Reason' }).fill('Only a try');
   await card(page).getByRole('button', { name: 'Reset to default' }).click();
   await expect(box.getByText('These are the default settings.')).toBeVisible();
   await page.goto('/app/settings/activity');

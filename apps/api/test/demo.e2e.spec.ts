@@ -9,7 +9,7 @@ import { DemoSettingService } from '../src/auth/demo-setting.service.js';
 import { createApp } from '../src/bootstrap.js';
 import { keyedHash } from '../src/common/crypto.js';
 import { LiveEvents } from '../src/live/live-events.js';
-import { livePolicyVersion, memberWithSessions } from './session-helpers.js';
+import { livePolicyVersion, memberWithSessions, withWhy } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
 const DAY = 24 * 60 * 60_000;
@@ -23,7 +23,7 @@ describe('Super Admin demo control (e2e)', () => {
   let admin: Awaited<ReturnType<typeof memberWithSessions>>;
   const http = () => request(app.getHttpServer());
   const get = (path: string) => http().get(`/api/v1/admin/${path}`).set('Cookie', admin.cookies[0] ?? '');
-  const post = (path: string, body: object = {}) => http().post(`/api/v1/admin/${path}`).set('Cookie', admin.cookies[0] ?? '').send(body);
+  const post = (path: string, body: object = {}) => http().post(`/api/v1/admin/${path}`).set('Cookie', admin.cookies[0] ?? '').send(withWhy(path, body));
   const row = async (id: string) => (await db.query('SELECT * FROM users WHERE id = $1', [id])).rows[0];
   const stale = (minutes: number) => db.query(`UPDATE sessions SET two_factor_verified_at = now() - make_interval(mins => $2) WHERE user_id = $1`, [admin.id, minutes]);
   /** A member whose demo started `ago` days ago and ends in `left` days (minus = over). */

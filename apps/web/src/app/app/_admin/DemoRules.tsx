@@ -149,7 +149,7 @@ export function DemoRules({ setting, defaults, onSaved, onApplied }: { setting: 
           <Button fullWidth className={styles.save} disabled={!dirty || !next} onClick={() => setSaving(true)}>
             {t.save}
           </Button>
-          <ResetToDefault<DemoSetting> sub={t.newOnly} lines={back} send={() => api('/admin/demo/setting', { method: 'POST', body: defaults })} onDone={done} />
+          <ResetToDefault<DemoSetting> sub={t.newOnly} lines={back} send={(reason) => api('/admin/demo/setting', { method: 'POST', body: { ...defaults, reason } })} onDone={done} />
           <p className={styles.note}>{t.newOnly}</p>
         </section>
         <section className={settings.card} aria-label={t.apply}>
@@ -166,8 +166,7 @@ export function DemoRules({ setting, defaults, onSaved, onApplied }: { setting: 
           title={t.saveTitle}
           sub={form.enabled || !setting.enabled ? t.newOnly : t.saveOffSub}
           button={t.save}
-          noReason
-          send={() => api('/admin/demo/setting', { method: 'POST', body: next })}
+          send={(reason) => api('/admin/demo/setting', { method: 'POST', body: { ...next, reason } })}
           onClose={() => setSaving(false)}
           onDone={(saved) => {
             setSaving(false);

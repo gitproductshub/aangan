@@ -13,7 +13,7 @@ import { DatabaseService } from '../src/database/database.service.js';
 import { TEST_PROPERTIES } from '../src/listings/test-properties.js';
 import { TEST_PROJECTS } from '../src/projects/test-projects.js';
 import { FAKE_STORAGE_KEY, FakeStorage } from './fake-storage.js';
-import { memberWithSessions } from './session-helpers.js';
+import { memberWithSessions, withWhy } from './session-helpers.js';
 import { testConfig } from './test-config.js';
 
 type Person = Awaited<ReturnType<typeof memberWithSessions>>;
@@ -30,7 +30,7 @@ describe('Switch panel (e2e)', () => {
 
   const http = () => request(app.getHttpServer());
   const get = (path: string, cookie: string) => http().get(`/api/v1/${path}`).set('Cookie', cookie);
-  const post = (path: string, cookie: string, body: object = {}) => http().post(`/api/v1/${path}`).set('Cookie', cookie).set('Idempotency-Key', randomUUID()).send(body);
+  const post = (path: string, cookie: string, body: object = {}) => http().post(`/api/v1/${path}`).set('Cookie', cookie).set('Idempotency-Key', randomUUID()).send(withWhy(path, body));
   const own = (who = admin) => who.cookies[0] ?? '';
   const make = (role: string, more: object = {}) => memberWithSessions(db, secret, { role, ...more });
   /** Opens the test account of a role; gives the cookies of that browser. */

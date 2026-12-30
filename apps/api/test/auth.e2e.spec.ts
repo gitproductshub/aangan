@@ -180,7 +180,7 @@ describe('Login with Email OTP and the login session (e2e)', () => {
 
   it('Login method (V5-27): email by default; phone needs an SMS provider; phone mode stops member email login only', async () => {
     const options = await http().get('/api/v1/auth/login-options').expect(200);
-    expect(options.body).toEqual({ method: 'email', email: true, phone: false });
+    expect(options.body).toEqual({ method: 'email', email: true, phone: false, google: true, signup: true });
 
     const method = app.get(LoginMethodService);
     const fresh = { userId: superAdmin, twoFactorVerifiedAt: new Date() };
@@ -196,7 +196,7 @@ describe('Login with Email OTP and the login session (e2e)', () => {
     try {
       await method.change({ ...fresh, reason: 'test' }, 'phone');
       const phoneOnly = await http().get('/api/v1/auth/login-options').expect(200);
-      expect(phoneOnly.body).toEqual({ method: 'phone', email: false, phone: true });
+      expect(phoneOnly.body).toEqual({ method: 'phone', email: false, phone: true, google: true, signup: true });
       const m = await member();
       const res = await login(m.email, true, 403);
       expect(res.body.code).toBe('LOGIN_METHOD_OFF');
@@ -210,7 +210,7 @@ describe('Login with Email OTP and the login session (e2e)', () => {
       // The SMS provider goes away: login falls back to email, nobody is locked out.
       ready.mockReturnValue(false);
       const fallback = await http().get('/api/v1/auth/login-options').expect(200);
-      expect(fallback.body).toEqual({ method: 'email', email: true, phone: false });
+      expect(fallback.body).toEqual({ method: 'email', email: true, phone: false, google: true, signup: true });
       await login(m.email, true, 200);
     } finally {
       ready.mockRestore();

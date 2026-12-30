@@ -122,8 +122,9 @@ describe('Super Admin > Listings (Phase 3.4)', () => {
     await tap('Reset to default');
     const card = within(screen.getByRole('dialog'));
     expect(card.getByText('3 listings')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'As it was' } });
     await tap('Reset to default', card);
-    expect(sent).toEqual([{ path: '/settings', body: { free: 3 } }]);
+    expect(sent).toEqual([{ path: '/settings', body: { free: 3, reason: 'As it was' } }]);
     // How long a video may be (owner, 25/12/2026): any whole number of 1 to 60; more than 4 says what that means.
     const video = screen.getByLabelText('Longest video');
     expect(screen.queryByRole('note')).toBeNull();
@@ -134,7 +135,8 @@ describe('Super Admin > Listings (Phase 3.4)', () => {
     expect(save(1).disabled).toBe(true);
     fireEvent.change(screen.getAllByLabelText('Another number').at(-1)!, { target: { value: '7' } });
     fireEvent.click(save(1));
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'As it was' } });
     await tap('Save', within(screen.getByRole('dialog')));
-    expect(sent.at(-1)).toEqual({ path: '/settings/video', body: { minutes: 7 } });
+    expect(sent.at(-1)).toEqual({ path: '/settings/video', body: { minutes: 7, reason: 'As it was' } });
   });
 });

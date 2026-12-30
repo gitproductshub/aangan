@@ -61,6 +61,7 @@ test('@pr demo control: rules are saved with a look first; invite link opens the
   await expect(save).toBeDisabled();
   await page.getByLabel('Number of days').fill(String(20 + Math.floor(Math.random() * 300)));
   await save.click();
+  await page.getByRole('dialog').getByRole('textbox', { name: 'Reason' }).fill('Longer to try it');
   await page.getByRole('dialog').getByRole('button', { name: 'Save rules' }).click();
   await expect(page.getByText('Saved')).toBeVisible();
   await expect(save).toBeDisabled();

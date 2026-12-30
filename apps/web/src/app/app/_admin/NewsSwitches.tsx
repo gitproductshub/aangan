@@ -113,7 +113,6 @@ export function NewsSwitches() {
             {t.save}
           </Button>
           <ResetToDefault
-            reason
             sub={t.askSub}
             lines={saved.kinds.filter((k) => saved.off.includes(k.kind) !== saved.defaults.includes(k.kind)).map((k) => ({ label: k.title, now: saved.off.includes(k.kind) ? offText : onText, standard: saved.defaults.includes(k.kind) ? offText : onText }))}
             send={send(saved.defaults)}

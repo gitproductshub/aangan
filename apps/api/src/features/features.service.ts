@@ -2,6 +2,7 @@ import { Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy }
 import { FEATURES, type FeatureKey, type FeatureLook, type FeaturePlan, type FeatureRole, SITE_FEATURES, type SiteFeatureKey } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
+import { LiveEvents } from '../live/live-events.js';
 
 export type FeatureScope = 'ALL' | 'ROLE' | 'PLAN' | 'MEMBER';
 export interface FeatureRuleLine {
@@ -12,6 +13,8 @@ export interface FeatureRuleLine {
   userId: string | null;
   isOn: boolean;
   look: string | null;
+  fromAt: Date | null;
+  untilAt: Date | null;
 }
 type Who = Pick<AuthMember, 'userId' | 'role' | 'status' | 'companyOwnerId'>;
 
@@ -20,9 +23,13 @@ const EVERY_MS = 15_000;
 /** The closest rule wins (P1): one member, then his plan, then his role, then everybody. */
 const RANK: Record<string, number> = { MEMBER: 3, PLAN: 2, ROLE: 1, ALL: 0 };
 
-/** The rule that counts among those that fit; null = nobody said anything: it is on. */
-export function closest<T extends { scope: string }>(rules: T[]): T | null {
-  return rules.reduce<T | null>((best, rule) => (best && RANK[best.scope]! >= RANK[rule.scope]! ? best : rule), null);
+type Timed = { fromAt?: Date | null; untilAt?: Date | null };
+export const isTimed = (rule: Timed): boolean => !!rule.fromAt || !!rule.untilAt;
+export const isRunning = (rule: Timed, now = new Date()): boolean => (!rule.fromAt || rule.fromAt <= now) && (!rule.untilAt || rule.untilAt > now);
+/** The rule that counts among those that fit; for the same people one with a time goes before the lasting one. null = nobody said anything: it is on. */
+export function closest<T extends { scope: string } & Timed>(rules: T[]): T | null {
+  const rank = (rule: T) => RANK[rule.scope]! * 2 + (isTimed(rule) ? 1 : 0);
+  return rules.filter((rule) => isRunning(rule)).reduce<T | null>((best, rule) => (best && rank(best) >= rank(rule) ? best : rule), null);
 }
 const planOf = (status: string): FeaturePlan | null => (status === 'DEMO' || status === 'ACTIVE' ? status : null);
 
@@ -34,10 +41,15 @@ const planOf = (status: string): FeaturePlan | null => (status === 'DEMO' || sta
 export class FeaturesService implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger('Features');
   private rules = new Map<string, FeatureRuleLine[]>();
+  /** The rules with a time that ran at the last look; null = not looked yet. */
+  private running: string | null = null;
   private timer: NodeJS.Timeout | undefined;
   private over = false;
 
-  constructor(private readonly database: DatabaseService) {}
+  constructor(
+    private readonly database: DatabaseService,
+    private readonly live: LiveEvents,
+  ) {}
 
   onApplicationBootstrap(): void {
     const again = async () => {
@@ -56,11 +68,15 @@ export class FeaturesService implements OnApplicationBootstrap, OnModuleDestroy 
 
   async refresh(): Promise<void> {
     const found = await this.database.run(SYSTEM, (db) =>
-      db.featureRule.findMany({ where: { endedAt: null }, select: { feature: true, scope: true, role: true, plan: true, userId: true, isOn: true, look: true } }),
+      db.featureRule.findMany({ where: { endedAt: null, OR: [{ untilAt: null }, { untilAt: { gt: new Date() } }] }, select: { id: true, feature: true, scope: true, role: true, plan: true, userId: true, isOn: true, look: true, fromAt: true, untilAt: true } }),
     );
     const next = new Map<string, FeatureRuleLine[]>();
     for (const rule of found) next.set(rule.feature, [...(next.get(rule.feature) ?? []), rule]);
     this.rules = next;
+    // The time of a rule began or is over: the open screens ask who they are again.
+    const running = found.filter((r) => isTimed(r) && isRunning(r)).map((r) => r.id).join();
+    if (this.running !== null && this.running !== running) this.live.tellAll('notices');
+    this.running = running;
   }
 
   /** Off for this member, and what he sees instead; null = on. */
@@ -89,7 +105,7 @@ export class FeaturesService implements OnApplicationBootstrap, OnModuleDestroy 
   }
 
   siteLook(key: SiteFeatureKey): FeatureLook | null {
-    const rule = this.rules.get(key)?.find((r) => r.scope === 'ALL');
+    const rule = closest(this.rules.get(key) ?? []);
     return rule && !rule.isOn ? (rule.look as FeatureLook) : null;
   }
 

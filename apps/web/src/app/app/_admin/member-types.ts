@@ -169,6 +169,12 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
   switch (res.error.code) {
     case 'MEMBER_STATE_CHANGED':
       return m.admin.changed;
+    case 'BACK_NOT_POSSIBLE':
+      return m.activity.errBack;
+    case 'FILE_NOT_OURS':
+      return m.settingsFile.errFile;
+    case 'FEATURE_TIME':
+      return m.switches.dayWrong;
     case 'MEMBER_NOT_FOUND':
       return m.admin.notFound;
     case 'MERGE_NOT_POSSIBLE':

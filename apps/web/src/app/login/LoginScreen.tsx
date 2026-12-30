@@ -80,6 +80,8 @@ export function LoginScreen({ halfDone = false }: { halfDone?: boolean }) {
   const policy = usePolicy(policyOpen !== null);
   // Super Admin "Login method" (V5-27): Google + email show unless login is phone only.
   const [emailLogin, setEmailLogin] = useState(true);
+  // Emergency switch "No Google login" (Phase 10.6).
+  const [googleLogin, setGoogleLogin] = useState(true);
   // Validation (owner rule 16 Dec, V5-28): the hint under the field shows once the member left it with a wrong email.
   const [emailTouched, setEmailTouched] = useState(false);
   const emailOk = isEmail(email);
@@ -99,8 +101,10 @@ export function LoginScreen({ halfDone = false }: { halfDone?: boolean }) {
 
   useEffect(() => {
     let cancelled = false;
-    void api<{ email: boolean }>('/auth/login-options').then((res) => {
-      if (!cancelled && res.ok) setEmailLogin(res.data.email !== false);
+    void api<{ email: boolean; google?: boolean }>('/auth/login-options').then((res) => {
+      if (cancelled || !res.ok) return;
+      setEmailLogin(res.data.email !== false);
+      setGoogleLogin(res.data.google !== false);
     });
     return () => {
       cancelled = true;
@@ -343,7 +347,7 @@ export function LoginScreen({ halfDone = false }: { halfDone?: boolean }) {
               <h1 className={styles.title}>{t.welcome}</h1>
               <p className={styles.sub}>{t.loginSub}</p>
             </div>
-            {emailLogin ? (
+            {emailLogin && googleLogin ? (
               <>
                 <button
                   type="button"

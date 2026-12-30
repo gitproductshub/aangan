@@ -3,6 +3,12 @@ import type { Messages } from './en';
 // Hindi texts. Same keys as en.ts. Texts that exist in the locked UI are copied from it.
 export const hi: Messages = {
   common: {
+    closedNow: {
+      READ_ONLY: 'अभी सिर्फ़ देख सकते हैं',
+      LISTING_OFF: 'अभी नई प्रॉपर्टी बंद है',
+      SIGNUP_OFF: 'अभी नए खाते बंद हैं',
+      GOOGLE_OFF: 'अभी Google लॉगिन बंद है',
+    },
     undo: 'वापस लाएँ',
     undone: 'वापस आ गई',
     language: 'भाषा',
@@ -107,6 +113,7 @@ export const hi: Messages = {
     googleMismatch: 'इस ईमेल के लिए ईमेल कोड से लॉगिन करें।',
   },
   register: {
+    closed: ['अभी नए खाते बंद हैं', 'नए खाते जल्द फिर खुलेंगे। खाता पहले से है? हमेशा की तरह लॉगिन करें।'],
     // Registration (locked screen, Panel-UI-LOCKED.dc.html isRegister); texts word for word.
     regTitle: '2 आसान स्टेप में आंगन से जुड़ें',
     regSub: 'एक बार अपना रोल चुनें, आपका पैनल तैयार हो जाएगा।',
@@ -785,6 +792,8 @@ export const hi: Messages = {
   },
   // Super Admin > Settings: his own pages (Part 2).
   control: {
+    emergency: 'इमरजेंसी स्विच',
+    file: 'सेटिंग्स की फ़ाइल',
     title: 'आंगन कंट्रोल',
     demo: 'डेमो (फ्री ट्रायल)',
     security: 'सुरक्षा',
@@ -955,6 +964,11 @@ export const hi: Messages = {
     errEmail: 'दूसरा ईमेल डालें।',
   },
   activity: {
+    back: 'वापस करें',
+    backTitle: 'पहले जैसा करें?',
+    backSub: 'सिर्फ़ यही एक बदलाव वापस होगा। बाद में जो बदला, वह रहेगा।',
+    backDone: 'पहले जैसा हो गया',
+    errBack: 'यह अब वापस नहीं हो सकता।',
     title: 'किसने क्या बदला',
     sub: 'हर बदलाव, नया सबसे ऊपर। इसे कोई बदल या मिटा नहीं सकता।',
     group: 'दिखाएँ',
@@ -972,6 +986,8 @@ export const hi: Messages = {
     own: 'अपना अकाउंट',
     reason: 'कारण: {r}',
     done: {
+      'emergency.change': 'इमरजेंसी स्विच',
+      'feature.restore': 'फ़ीचर पहले जैसे किए',
       'help.article_add': 'मदद का सवाल जोड़ा',
       'help.article_change': 'मदद का सवाल बदला',
       'help.article_hide': 'मदद का सवाल छुपाया',
@@ -1100,6 +1116,8 @@ export const hi: Messages = {
       'listing.free_number.change': 'फ्री लिस्टिंग की संख्या बदली',
     },
     fact: {
+      from: 'पहला दिन',
+      until: 'आखिरी दिन',
       agreement: 'समझौता',
       project: 'प्रोजेक्ट',
       paper: 'काग़ज़',
@@ -1518,7 +1536,60 @@ export const hi: Messages = {
     errSms: 'अभी कोई SMS कंपनी जुड़ी नहीं है।',
   },
   // Aangan control > Features on and off (Phase 10.5), and what a member sees instead.
+  emergency: {
+    title: 'इमरजेंसी स्विच',
+    sub: 'किसी चीज़ को सबके लिए तुरंत रोकें',
+    what: 'स्विच',
+    now: 'अभी',
+    off: 'इस्तेमाल में नहीं',
+    running: 'चालू है',
+    since: '{d}, {t} से',
+    start: 'रोकें',
+    end: 'फिर खोलें',
+    names: { maintenance: 'आंगन थोड़ी देर बंद', readOnly: 'सिर्फ़ देखना', signup: 'नए खाते बंद', listing: 'नई प्रॉपर्टी बंद', google: 'Google लॉगिन बंद' },
+    about: {
+      maintenance: 'वेबसाइट और हर पैनल पर "जल्द वापस" दिखेगा। सिर्फ़ आप काम कर सकेंगे।',
+      readOnly: 'सब देख सकेंगे; कोई कुछ जोड़ या बदल नहीं सकेगा। आप कर सकेंगे।',
+      signup: 'कोई रजिस्टर नहीं कर सकेगा। लॉगिन चलता रहेगा।',
+      listing: 'नई प्रॉपर्टी या प्रोजेक्ट नहीं। पुरानी रहेंगी और बदली जा सकेंगी।',
+      google: 'ईमेल कोड से लॉगिन चलता रहेगा।',
+    },
+    askStart: 'सबके लिए तुरंत, खुली स्क्रीन पर भी। आप कभी बाहर नहीं होंगे।',
+    askEnd: 'तुरंत फिर हमेशा की तरह चलेगा।',
+    resetSub: 'हर स्विच वापस: आंगन हमेशा की तरह चलेगा।',
+    phone: 'SMS के कोड से लॉगिन',
+    phoneSub: '"लॉगिन और OTP" में चालू या बंद करें।',
+    open: 'खोलें',
+  },
+  settingsFile: {
+    title: 'सेटिंग्स की फ़ाइल',
+    sub: 'सब सेटिंग्स रखें, फिर इस्तेमाल करें',
+    save: 'फ़ाइल में रखें',
+    saveSub: 'सब सीमाएँ, डेमो के नियम, सूचनाएँ, सुरक्षा और सबके या एक रोल के फ़ीचर, एक छोटी फ़ाइल में। कोई चाबी नहीं, कोई नाम नहीं, किसी एक सदस्य की बात नहीं।',
+    saveDo: 'फ़ाइल सेव करें',
+    use: 'रखी हुई फ़ाइल इस्तेमाल करें',
+    useSub: 'पहले दिखेगा कि क्या बदलेगा। आपके कोड से पहले कुछ नहीं बदलता।',
+    pick: 'फ़ाइल चुनें',
+    from: '{d}, {t} की फ़ाइल',
+    same: 'सब पहले से इस फ़ाइल जैसा है।',
+    changes: 'यह बदलेगा',
+    useDo: 'ये सेटिंग्स लगाएँ',
+    ask: 'इस फ़ाइल की सेटिंग्स लगाएँ?',
+    askSub: 'तुरंत लागू। एक सदस्य की और दिनों वाली सेटिंग्स वैसी ही रहेंगी।',
+    done: 'फ़ाइल की सेटिंग्स लग गईं',
+    errFile: 'यह आंगन की सेटिंग्स फ़ाइल नहीं है।',
+    history: 'हर बदलाव "किसने क्या बदला" में है। वहाँ से एक-एक वापस कर सकते हैं।',
+  },
   switches: {
+    when: 'कब',
+    lasting: 'अभी से',
+    someDays: 'सिर्फ़ कुछ दिन',
+    fromDay: 'पहला दिन',
+    untilDay: 'आखिरी दिन',
+    dayHelp: 'दोनों में से एक खाली रह सकता है।',
+    dayWrong: 'दिन सही नहीं, या बीत चुका है।',
+    noDays: ['अब कोई दिन नहीं', 'फिर सिर्फ़ हमेशा वाली सेटिंग चलेगी।'],
+    span: { both: '{a} से {b}', from: '{a} से', until: '{b} तक' },
     title: 'सुविधाएँ चालू और बंद',
     sub: 'हर पैनल और वेबसाइट पर क्या दिखे',
     where: 'कौन सा पैनल',
@@ -1732,6 +1803,7 @@ export const hi: Messages = {
     areas: { login: 'लॉगिन और रजिस्ट्रेशन', account: 'अपना खाता', website: 'वेबसाइट', search: 'प्रॉपर्टी खोज', listings: 'प्रॉपर्टी', enquiries: 'पूछताछ', agreements: 'समझौते', admin: 'सुपर एडमिन और स्टाफ़', support: 'सपोर्ट', news: 'सूचनाएं', map: 'नक्शा', files: 'फ़ोटो और फ़ाइलें', general: 'सामान्य' },
   },
   stopped: {
+    soon: ['आंगन जल्द वापस आएगा', 'आंगन पर काम चल रहा है। कुछ भी खोया नहीं है। थोड़ी देर में फिर कोशिश करें।'],
     title: 'इस कनेक्शन पर आंगन बंद है',
     sub: 'सुरक्षा के लिए इस इंटरनेट कनेक्शन पर आंगन रोका गया है। दूसरा कनेक्शन आज़माएं या हमारे सपोर्ट से पूछें।',
     again: 'फिर कोशिश करें',

@@ -6,6 +6,7 @@ import { loginAs, loginAsAdmin, randomPhone, seedListing, seedMember } from './p
 
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 const card = (page: Page) => page.getByRole('dialog');
+const why = (page: Page) => card(page).getByRole('textbox', { name: 'Reason' }).fill('Only a try');
 const main = (page: Page) => page.getByRole('main');
 
 test('listing: Super Admin does not approve, then approves; the owner sees it without a refresh', { tag: '@pr' }, async ({ page, browser }) => {
@@ -127,9 +128,11 @@ test('Super Admin: several at once, the Listings card of Home, how many are free
   await page.getByLabel('Per customer').selectOption('5');
   const free = main(page).getByRole('region', { name: 'Free listings' });
   await free.getByRole('button', { name: 'Save', exact: true }).click();
+  await why(page);
   await card(page).getByRole('button', { name: 'Save' }).click();
   await free.getByRole('button', { name: 'Reset to default' }).click();
   await expect(card(page)).toContainText('3 listings');
+  await why(page);
   await card(page).getByRole('button', { name: 'Reset to default' }).click();
   await expect(free.getByText('These are the default settings.')).toBeVisible();
 
@@ -138,9 +141,11 @@ test('Super Admin: several at once, the Listings card of Home, how many are free
   await video.getByLabel('Longest video').selectOption('10');
   await expect(video.getByRole('note')).toContainText('50 MB at most');
   await video.getByRole('button', { name: 'Save', exact: true }).click();
+  await why(page);
   await card(page).getByRole('button', { name: 'Save' }).click();
   await video.getByRole('button', { name: 'Reset to default' }).click();
   await expect(card(page)).toContainText('4 minutes');
+  await why(page);
   await card(page).getByRole('button', { name: 'Reset to default' }).click();
   await expect(video.getByText('These are the default settings.')).toBeVisible();
 
@@ -148,9 +153,11 @@ test('Super Admin: several at once, the Listings card of Home, how many are free
   const day = main(page).getByRole('region', { name: 'Enquiries in one day' });
   await day.getByLabel('Per member and day').selectOption('20');
   await day.getByRole('button', { name: 'Save', exact: true }).click();
+  await why(page);
   await card(page).getByRole('button', { name: 'Save' }).click();
   await day.getByRole('button', { name: 'Reset to default' }).click();
   await expect(card(page)).toContainText('10 enquiries');
+  await why(page);
   await card(page).getByRole('button', { name: 'Reset to default' }).click();
   await expect(day.getByText('These are the default settings.')).toBeVisible();
 });

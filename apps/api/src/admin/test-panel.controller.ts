@@ -11,12 +11,13 @@ import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { AdminListingsService } from '../listings/admin-listings.service.js';
 import { TestPropertiesService } from '../listings/test-properties.service.js';
 import { RateLimit } from '../rate-limit/rate-limit.js';
+import { ReasonBody } from './members.controller.js';
 
 class OpenBody {
   @IsUUID()
   id!: string;
 }
-class SwitchBody {
+class SwitchBody extends ReasonBody {
   @IsBoolean()
   on!: boolean;
 }
@@ -65,8 +66,8 @@ export class TestPanelController {
   @Post('switch')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
-  async change(@CurrentMember() admin: AuthMember, @Body() { on }: SwitchBody): Promise<void> {
-    await this.tests.change(admin, on);
+  async change(@CurrentMember() admin: AuthMember, @Body() { on, reason }: SwitchBody): Promise<void> {
+    await this.tests.change(admin, on, reason);
   }
 
   @Post('empty')

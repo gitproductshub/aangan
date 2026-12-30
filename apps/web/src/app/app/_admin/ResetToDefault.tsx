@@ -19,9 +19,9 @@ export interface ResetLine {
 
 /**
  * "Reset to default" under the settings of one card (owner, 24/12/2026). Says so when nothing was changed; otherwise it first
- * shows what goes back to what, then asks for the authenticator code like every change (`reason`: and why). The starting values come from the server.
+ * shows what goes back to what, then asks why and for the authenticator code like every change. The starting values come from the server.
  */
-export function ResetToDefault<T>({ lines, sub, reason = false, send, onDone }: { lines: ResetLine[]; sub: string; reason?: boolean; send: (reason: string) => Promise<ApiResult<T>>; onDone: (data: T) => void }) {
+export function ResetToDefault<T>({ lines, sub, reason = true, send, onDone }: { lines: ResetLine[]; sub: string; reason?: boolean; send: (reason: string) => Promise<ApiResult<T>>; onDone: (data: T) => void }) {
   const { messages } = usePreferences();
   const t = messages.reset;
   const toast = useToast();

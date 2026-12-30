@@ -68,3 +68,7 @@ export async function staffWith(admin: pg.Client, hashSecret: string, rights: St
   await admin.query('UPDATE users SET staff_role_id = $2 WHERE id = $1', [person.id, role]);
   return person;
 }
+
+/** Every change of a setting says why (Phase 10.6). */
+const SETTING = /(^|admin\/)(security\/(two-factor|devices)|demo\/setting|listings\/settings(\/(video|per-day))?|map|test-panel\/switch)$/;
+export const withWhy = (path: string, body: object): object => (SETTING.test(path) ? { reason: 'For the test of it', ...body } : body);

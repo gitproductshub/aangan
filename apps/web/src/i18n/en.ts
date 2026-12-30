@@ -2,6 +2,12 @@
 // Texts that exist in the locked UI are copied from it word for word.
 export const en = {
   common: {
+    closedNow: {
+      READ_ONLY: 'You can only look for now',
+      LISTING_OFF: 'No new properties for now',
+      SIGNUP_OFF: 'No new accounts for now',
+      GOOGLE_OFF: 'Google login is off for now',
+    },
     undo: 'Undo',
     undone: 'It is back',
     language: 'Language',
@@ -106,6 +112,7 @@ export const en = {
     googleMismatch: 'Use the email code for this email.',
   },
   register: {
+    closed: ['No new accounts for now', 'New accounts open again soon. You have one already? Log in as always.'],
     // Registration (locked screen, Panel-UI-LOCKED.dc.html isRegister); texts word for word.
     regTitle: 'Join Aangan in 2 easy steps',
     regSub: 'Pick your role once and your panel is set up for you.',
@@ -785,6 +792,8 @@ export const en = {
   },
   // Super Admin > Settings: his own pages (Part 2).
   control: {
+    emergency: 'Emergency switches',
+    file: 'Settings as a file',
     title: 'Aangan control',
     demo: 'Demo (free trial)',
     security: 'Security',
@@ -955,6 +964,11 @@ export const en = {
     errEmail: 'Use another email.',
   },
   activity: {
+    back: 'Put it back',
+    backTitle: 'Put it back?',
+    backSub: 'Only this one change goes back. What was changed later stays.',
+    backDone: 'It is back',
+    errBack: 'This cannot be put back any more.',
     title: 'Who changed what',
     sub: 'Every change, newest first. Nobody can edit or delete this.',
     group: 'Show',
@@ -972,6 +986,8 @@ export const en = {
     own: 'Own account',
     reason: 'Reason: {r}',
     done: {
+      'emergency.change': 'Emergency switch',
+      'feature.restore': 'Features put back',
       'help.article_add': 'Help question added',
       'help.article_change': 'Help question changed',
       'help.article_hide': 'Help question hidden',
@@ -1100,6 +1116,8 @@ export const en = {
       'listing.free_number.change': 'Free listings changed',
     },
     fact: {
+      from: 'First day',
+      until: 'Last day',
       agreement: 'Agreement',
       project: 'Project',
       paper: 'Paper',
@@ -1518,7 +1536,60 @@ export const en = {
     errSms: 'No SMS company is connected yet.',
   },
   // Aangan control > Features on and off (Phase 10.5), and what a member sees instead.
+  emergency: {
+    title: 'Emergency switches',
+    sub: 'Stop something for everybody, at once',
+    what: 'Switch',
+    now: 'Now',
+    off: 'Not used',
+    running: 'Running',
+    since: 'since {d}, {t}',
+    start: 'Stop it',
+    end: 'Open again',
+    names: { maintenance: 'Close Aangan for a while', readOnly: 'Only looking', signup: 'No new accounts', listing: 'No new properties', google: 'No Google login' },
+    about: {
+      maintenance: 'The website and every panel say "Back soon". Only you can work.',
+      readOnly: 'Everybody can look; nobody can add or change anything. You can.',
+      signup: 'Nobody can register. Login goes on.',
+      listing: 'No new property or project. The old ones stay and can be changed.',
+      google: 'Login with the email code goes on.',
+    },
+    askStart: 'Counts at once for everybody, also on open screens. You are never locked out.',
+    askEnd: 'Works as always again, at once.',
+    resetSub: 'Every switch goes back: Aangan works as always.',
+    phone: 'Login with a code by SMS',
+    phoneSub: 'On and off in "Login and OTP".',
+    open: 'Open',
+  },
+  settingsFile: {
+    title: 'Settings as a file',
+    sub: 'Keep all settings, use them again',
+    save: 'Keep them',
+    saveSub: 'All limits, demo rules, notifications, security and features for all or for a role, in one small file. No keys, no names, nothing about a single member.',
+    saveDo: 'Save the file',
+    use: 'Use a kept file',
+    useSub: 'First you see what would change. Nothing changes before your code.',
+    pick: 'Choose the file',
+    from: 'File of {d}, {t}',
+    same: 'Everything is already as in this file.',
+    changes: 'This changes',
+    useDo: 'Use these settings',
+    ask: 'Use the settings of this file?',
+    askSub: 'Counts at once. Settings of single members and those with days stay.',
+    done: 'Settings of the file are used',
+    errFile: 'This is not a settings file of Aangan.',
+    history: 'Every change stands in "Who changed what". There you can put back a single one.',
+  },
   switches: {
+    when: 'When',
+    lasting: 'From now on',
+    someDays: 'Only for some days',
+    fromDay: 'First day',
+    untilDay: 'Last day',
+    dayHelp: 'One of the two may stay empty.',
+    dayWrong: 'Not a right day, or already over.',
+    noDays: ['No days any more', 'Then only the lasting setting counts.'],
+    span: { both: '{a} to {b}', from: 'from {a}', until: 'until {b}' },
     title: 'Features on and off',
     sub: 'What each panel and the website shows',
     where: 'Which panel',
@@ -1733,6 +1804,7 @@ export const en = {
   },
   /** Shown to everybody on a connection that Super Admin blocked (Phase 10.4). */
   stopped: {
+    soon: ['Aangan is back soon', 'We are working on Aangan. Nothing is lost. Please try again in a while.'],
     title: 'Aangan is closed for this connection',
     sub: 'Aangan was stopped for this internet connection for safety. Try another one, or ask our support.',
     again: 'Try again',

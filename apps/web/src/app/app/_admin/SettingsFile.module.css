@@ -1,0 +1,41 @@
+/* Aangan control > Settings as a file (Phase 10.6). Only design tokens. */
+.history {
+  margin-top: var(--space-14);
+}
+.found {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  margin-top: var(--space-14);
+  padding-top: var(--space-14);
+  border-top: 1px solid var(--line);
+}
+.found p {
+  margin: 0;
+}
+.head {
+  font-weight: var(--weight-bold);
+}
+.changes {
+  margin: 0;
+  padding: 0 var(--space-14);
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--page);
+}
+.changes li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-10) 0;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.changes li + li {
+  border-top: 1px solid var(--line);
+}
+.changes span {
+  color: var(--muted);
+}

@@ -83,7 +83,7 @@ export function SecurityScreen() {
           <ResetToDefault
             sub={t.twoSave}
             lines={MEMBER_ROLES.filter((r) => saved.twoFactor[r] !== defaults.twoFactor[r]).map((r) => ({ label: role[r], now: onOff(saved.twoFactor[r]), standard: onOff(defaults.twoFactor[r]) }))}
-            send={() => api('/admin/security/two-factor', { method: 'POST', body: defaults.twoFactor })}
+            send={(reason) => api('/admin/security/two-factor', { method: 'POST', body: { ...defaults.twoFactor, reason } })}
             onDone={() => {
               setSaved({ ...saved, twoFactor: defaults.twoFactor });
               setTwoFactor(null);
@@ -118,7 +118,7 @@ export function SecurityScreen() {
           <ResetToDefault
             sub={t.devSave}
             lines={MEMBER_ROLES.filter((r) => saved.devices[r] !== defaults.devices[r]).map((r) => ({ label: role[r], now: devicesText(t, r, saved.devices[r]), standard: devicesText(t, r, defaults.devices[r]) }))}
-            send={() => api('/admin/security/devices', { method: 'POST', body: defaults.devices })}
+            send={(reason) => api('/admin/security/devices', { method: 'POST', body: { ...defaults.devices, reason } })}
             onDone={() => {
               setSaved({ ...saved, devices: defaults.devices });
               setDevices(null);
@@ -131,8 +131,7 @@ export function SecurityScreen() {
           title={asking === 'devices' ? t.devTitle : t.twoTitle}
           sub={asking === 'devices' ? t.devSave : t.twoSave}
           button={t.save}
-          noReason
-          send={() => api(`/admin/security/${asking}`, { method: 'POST', body: asking === 'devices' ? dev : two })}
+          send={(reason) => api(`/admin/security/${asking}`, { method: 'POST', body: { ...(asking === 'devices' ? dev : two), reason } })}
           onClose={() => setAsking(null)}
           onDone={() => {
             setSaved(asking === 'devices' ? { ...saved, devices: dev } : { ...saved, twoFactor: two });

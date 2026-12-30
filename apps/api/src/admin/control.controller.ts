@@ -16,7 +16,7 @@ import type { MemberRole } from './members.service.js';
 import { SecurityService, type SecuritySettings, type SecurityView } from './security.service.js';
 import { type TeamRow, TeamService } from './team.service.js';
 
-class TwoFactorRolesBody implements Record<MemberRole, boolean> {
+class TwoFactorRolesBody extends ReasonBody implements Record<MemberRole, boolean> {
   @IsBoolean()
   CUSTOMER!: boolean;
 
@@ -33,7 +33,7 @@ class TwoFactorRolesBody implements Record<MemberRole, boolean> {
   VENDOR!: boolean;
 }
 
-class DeviceLimitsBody implements DeviceLimits {
+class DeviceLimitsBody extends ReasonBody implements DeviceLimits {
   @IsDeviceLimit()
   CUSTOMER!: number;
 
@@ -142,16 +142,16 @@ export class ControlController {
   @Post('security/two-factor')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
-  async twoFactor(@CurrentMember() admin: AuthMember, @Body() body: TwoFactorRolesBody): Promise<void> {
+  async twoFactor(@CurrentMember() admin: AuthMember, @Body() { reason, ...body }: TwoFactorRolesBody): Promise<void> {
     // Plain objects: this is what is stored.
-    await this.security.changeTwoFactor(admin, { ...body });
+    await this.security.changeTwoFactor(admin, { ...body }, reason);
   }
 
   @Post('security/devices')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
-  async devices(@CurrentMember() admin: AuthMember, @Body() body: DeviceLimitsBody): Promise<void> {
-    await this.security.changeDevices(admin, { ...body });
+  async devices(@CurrentMember() admin: AuthMember, @Body() { reason, ...body }: DeviceLimitsBody): Promise<void> {
+    await this.security.changeDevices(admin, { ...body }, reason);
   }
 
   @Get('audit')

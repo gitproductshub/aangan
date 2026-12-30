@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { CLOSED_EVENT, type ClosedNow } from '../lib/closed-now';
 import { OneLineText } from './OneLine';
 import { usePreferences } from './PreferencesProvider';
 import styles from './Toast.module.css';
@@ -33,6 +34,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const undo = shown?.undo;
 
   useEffect(() => () => clearTimeout(timer.current), []);
+  // Something is closed for everybody just now: said on every screen in the same way.
+  useEffect(() => {
+    const closed = (e: Event) => show(t.closedNow[(e as CustomEvent<ClosedNow>).detail]);
+    window.addEventListener(CLOSED_EVENT, closed);
+    return () => window.removeEventListener(CLOSED_EVENT, closed);
+  }, [show, t]);
 
   return (
     <Ctx.Provider value={show}>
