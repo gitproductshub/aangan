@@ -21,14 +21,14 @@ Aakhri update: 30/12/2026
 | 7 | Developer panel | 94% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 8 | Vendor panel | 89% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur Featured: payment ke saath) |
 | 9 | Support / Staff panel | 100% | ✅ ho gaya, aapke OK, lock |
-| 10 | Super Admin (baaki) + notifications | 0% | 🔄 10.1 se 10.4 bane, owner ka test baaki; 10.5 se 10.14 baaki |
+| 10 | Super Admin (baaki) + notifications | 0% | 🔄 10.1 se 10.5 bane, owner ka test baaki; 10.6 se 10.14 baaki |
 | 11 | Payment | 0% | ⏳ baaki |
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 10 Super Admin ka baaki hissa chal raha hai.** 10.4 (nigrani aur alert) ban gaya, aapka test baaki. Agla 10.5: Master Control, feature aur panel ON / OFF.
+**Part 10 Super Admin ka baaki hissa chal raha hai.** 10.5 (suvidhayein aur panel ON / OFF) ban gaya, aapka test baaki. Agla 10.6: tay samay par ON / OFF, wapas jaana, emergency switch.
 
 **Part 9 Support / Staff panel poora (9.1 se 9.11):** aapne 30/12/2026 ko test karke OK kiya, 35 sawaalon par bhi aapki haan. Ab lock hai.
 
@@ -187,6 +187,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - 🟡 (bana, aapka test baaki) Phase 10.2: Har role ko uske kaam ki khabar apne aap: samjhauta, visit, demo khatam, 15 din ki jaanch, ticket, complaint, naya member. Super Admin har khabar ko on / off kar sakta hai. Test: https://aangans.duckdns.org:8443/app/settings/news
 - 🟡 (bana, aapka test baaki) Phase 10.3: Login ki saari settings ek page par: login ka tareeka, email company, Remember me ke din, robot-jaanch (captcha), translation company. Test: https://aangans.duckdns.org:8443/app/settings/login
 - 🟡 (bana, aapka test baaki) Phase 10.4: Nigrani: kuch ajeeb ho (bahut login koshish, bahut data, koi service band) to turant phone par khabar; seemayein badalna; internet connection band karna; kaun kitna istemaal karta hai. Test: https://aangans.duckdns.org:8443/app/settings/watch
+- 🟡 (bana, aapka test baaki) Phase 10.5: Koi bhi suvidha ya poora panel band karna: sabke liye, ek role, demo wale, ya sirf ek member. Unhe "Jald aa raha hai", taala, ya kuch bhi nahi dikhta. Test: https://aangans.duckdns.org:8443/app/settings/features
 
 ## Aage kya banega
 1. Part 10, 14 phase (aapki haan ke baad): phone par notification, login ki settings, nigrani, Master Control (feature ON / OFF, emergency), member par control, Aangan ki apni property, review ki jaanch, website ka content, branding, events, Excel / PDF, dashboard
@@ -216,6 +217,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 10.5 Suvidhayein aur panel ON / OFF (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.5-features-on-off.pdf
 - Phase 10.4 Nigrani, alert, seemayein aur band kiye connection (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.4-nigrani-aur-seemayein.pdf
 - Phase 10.3 Login aur OTP ki settings (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.3-login-ki-settings.pdf
 - Phase 10.2 Saari khabrein, har role ki apni; har khabar ka on / off (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.2-saari-khabrein.pdf

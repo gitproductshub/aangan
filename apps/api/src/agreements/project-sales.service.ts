@@ -4,7 +4,7 @@ import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { openWords } from '../broker/broker-book.js';
 import { MOST_CLAIMS } from '../broker/claims.service.js';
-import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
+import { emptyPage, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma, type ProjectDeal } from '../generated/prisma/client.js';
@@ -13,7 +13,7 @@ import { today } from '../listings/per-day.service.js';
 import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
 import { givenLead, keysOf, tellWatchers } from '../projects/leads.service.js';
-import { projectCompany } from '../projects/project-company.js';
+import { companyOf, projectCompany } from '../projects/project-company.js';
 
 /** Of whom he registered: YOURS = new, SAME = he had them already, TAKEN = another broker was first, THEIRS = the builder knows them already. */
 export interface SellerAnswer {
@@ -166,6 +166,7 @@ export class ProjectSalesService {
   /** Which broker brought how many customers and deals: for the owner of the company. */
   async brokers(member: AuthMember, page: ListQuery): Promise<CompanyBrokers> {
     return this.database.run(marketOf(member), async (db) => {
+      if (!(await companyOf(db))) return { ...emptyPage(), sums: { brokers: 0, given: 0, deals: 0, open: 0 } };
       await projectCompany(db);
       const [sums] = await db.$queryRaw<{ brokers: number; given: number; deals: number; open: Prisma.Decimal | null }[]>`SELECT count(*)::int AS brokers, COALESCE(sum(given), 0)::int AS given, COALESCE(sum(deals), 0)::int AS deals, sum(open_amount) AS open FROM company_brokers()`;
       const found = await readListPage(
@@ -189,6 +190,7 @@ export class ProjectSalesService {
   /** The commission record of the company: all, still to pay, or paid. */
   async deals(member: AuthMember, state: DealState | undefined, page: ListQuery): Promise<ListPage<CompanyDeal>> {
     return this.database.run(marketOf(member), async (db) => {
+      if (!(await companyOf(db))) return emptyPage<CompanyDeal>();
       const { id: companyId } = await projectCompany(db);
       const where = { project: { companyId }, ...(state === 'open' ? { paidAt: null, undoneAt: null } : state === 'paid' ? { paidAt: { not: null } } : {}) } satisfies Prisma.ProjectDealWhereInput;
       const found = await readListPage(member.role, page, 'desc', ({ where: from, ...rest }) => db.projectDeal.findMany({ where: { AND: [where, from] }, ...rest, include: { project: { select: { id: true, name: true } } } }), () => db.projectDeal.count({ where }));

@@ -56,8 +56,8 @@ const ICONS: Record<AnyFeature, string> = {
   siteHomeSetup: page.HEART,
 };
 const TONES: Record<FeatureState, BadgeTone> = { ON: 'ok', SOON: 'warn', LOCK: 'info', HIDDEN: 'off' };
-export const stateText = (m: Messages, state: FeatureState) => (state === 'ON' ? m.switches.on : m.switches.looks[state]);
-export const placeText = (m: Messages, place: Place) => (place === 'SITE' || place === 'ALL' ? m.switches.places[place] : m.panel.role[place]);
+const stateText = (m: Messages, state: FeatureState) => (state === 'ON' ? m.switches.on : m.switches.looks[state]);
+const placeText = (m: Messages, place: Place) => (place === 'SITE' || place === 'ALL' ? m.switches.places[place] : m.panel.role[place]);
 
 /** Aangan control > "Features on and off" (P1 Master Control 1, 2, 3, 6; Phase 10.5): panel by panel what is on, and for whom it is another way. */
 export function FeaturesScreen({ start }: { start: Place }) {

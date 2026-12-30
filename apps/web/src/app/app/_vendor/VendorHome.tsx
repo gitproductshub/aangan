@@ -14,6 +14,7 @@ import { useAgreementNumbers } from '../_agreement/useAgreementNumbers';
 import board from '../_board/Board.module.css';
 import home from '../_customer/Customer.module.css';
 import { useEnquiryNumbers } from '../_enquiry/useEnquiryNumbers';
+import { usePageOff } from '../member-context';
 import type { OwnShop } from './vendor-types';
 import { VendorBoard } from './VendorBoard';
 
@@ -23,7 +24,6 @@ export function VendorHome() {
   const waiting = useAgreementNumbers();
   const asked = useEnquiryNumbers(true);
   const [shop, setShop] = useState<OwnShop | null>(null);
-  useEffect(() => void api<OwnShop>('/vendor/shop').then((res) => res.ok && setShop(res.data)), []);
   const rows = [
     ['/app/enquiries', SECTION_ICON.enquiries, panel.title.enquiries, enquiry.ofShop.homeHint, asked?.in ?? 0],
     ['/app/shop', ROLE_ICONS.vendor, t.title, t.homeHint, 0],
@@ -33,21 +33,28 @@ export function VendorHome() {
     ['/app/agreements', PAPER, papers.pages.agreements[0] ?? '', papers.work.list.VENDOR, waiting],
     ['/app/plan', BILL, brokerPlan.title, brokerPlan.homeHint, 0],
   ] as const;
+  // His public page is switched off (Phase 10.5): nothing is known of the shop, the dashboard stays.
+  const off = usePageOff('/app/shop');
+  useEffect(() => {
+    if (!off) void api<OwnShop>('/vendor/shop').then((res) => res.ok && setShop(res.data));
+  }, [off]);
   const open = shop?.publicId;
   const title = open ? (shop.name ?? '') : t.homeTitle;
   return (
     <div className={home.page}>
-      {open ? <VendorBoard asked={asked?.in} works={waiting} /> : null}
+      {open || off ? <VendorBoard asked={asked?.in} works={waiting} /> : null}
       <section className={home.card} aria-label={title}>
-        <div className={home.hero} style={shop ? undefined : { visibility: 'hidden' }}>
-          <div className={home.heroText}>
-            <h2 className={home.heroTitle}>{title}</h2>
-            <p className={home.heroSub}>{open ? t.open : t.homeSub}</p>
+        {off ? null : (
+          <div className={home.hero} style={shop ? undefined : { visibility: 'hidden' }}>
+            <div className={home.heroText}>
+              <h2 className={home.heroTitle}>{title}</h2>
+              <p className={home.heroSub}>{open ? t.open : t.homeSub}</p>
+            </div>
+            <Link href={open ? `/vendors/${open}` : '/app/shop'} className={control.add} prefetch={false}>
+              {open ? t.openSee : t.homeStart}
+            </Link>
           </div>
-          <Link href={open ? `/vendors/${open}` : '/app/shop'} className={control.add} prefetch={false}>
-            {open ? t.openSee : t.homeStart}
-          </Link>
-        </div>
+        )}
         <ul className={`${home.jobs} ${board.work}`}>
           {rows.map(([href, icon, name, hint, n]) => (
             <li key={href}>

@@ -17,6 +17,7 @@ import board from '../_board/Board.module.css';
 import type { Company } from '../_builder/MyCompany';
 import home from '../_customer/Customer.module.css';
 import { useLeadNumbers } from '../_leads/useLeadNumbers';
+import { usePageOff } from '../member-context';
 import { DeveloperBoard } from './DeveloperBoard';
 import { LAND_ICON } from './land-types';
 
@@ -26,12 +27,15 @@ export function DeveloperHome() {
   const papers = useAgreementNumbers();
   const waits = useLeadNumbers(true);
   const asked = waits ? waits.waiting + Object.values(waits.others ?? {}).reduce((a, b) => a + b, 0) : 0;
+  // His public page is switched off (Phase 10.5): nothing is known of the company, the dashboard stays.
+  const off = usePageOff('/app/company');
   const [own, setOwn] = useState<Pick<Company, 'publicId' | 'name'> | null>(null);
   useRefresh(
     useCallback(async () => {
+      if (off) return;
       const res = await api<Company>('/builder/company');
       if (res.ok) setOwn(res.data);
-    }, []),
+    }, [off]),
   );
   const open = own?.publicId ?? null;
   const rows = [
@@ -50,17 +54,19 @@ export function DeveloperHome() {
   ] as [href: string, icon: string, name: string, hint: string, waits?: number][];
   return (
     <div className={home.page}>
-      {open ? <DeveloperBoard waits={waits} /> : null}
+      {open || off ? <DeveloperBoard waits={waits} /> : null}
       <section className={home.card} aria-label={t.title}>
-        <div className={home.hero} style={own ? undefined : { visibility: 'hidden' }}>
-          <div className={home.heroText}>
-            <h2 className={home.heroTitle}>{open ? own?.name : company.homeTitle}</h2>
-            <p className={home.heroSub}>{open ? company.open : t.start}</p>
+        {off ? null : (
+          <div className={home.hero} style={own ? undefined : { visibility: 'hidden' }}>
+            <div className={home.heroText}>
+              <h2 className={home.heroTitle}>{open ? own?.name : company.homeTitle}</h2>
+              <p className={home.heroSub}>{open ? company.open : t.start}</p>
+            </div>
+            <Link href={open ? `/builders/${open}` : '/app/company'} prefetch={false} className={control.add}>
+              {open ? company.openSee : <AddText text={company.homeStart} />}
+            </Link>
           </div>
-          <Link href={open ? `/builders/${open}` : '/app/company'} prefetch={false} className={control.add}>
-            {open ? company.openSee : <AddText text={company.homeStart} />}
-          </Link>
-        </div>
+        )}
         <ul className={`${home.jobs} ${board.work}`}>
           {rows.map(([href, icon, name, hint, n = 0]) => (
             <li key={href}>

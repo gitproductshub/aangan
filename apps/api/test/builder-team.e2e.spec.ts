@@ -247,7 +247,10 @@ describe('Team of a company (e2e)', () => {
     expect((await invite('SALES', email(), boss)).body.code).toBe('TEAM_DAY_FULL');
     // Strangers: another company cannot touch the line, and a builder without a company writes that first.
     expect((await post(`builder/team/${line.id}/remove`, {}, owner)).body.code).toBe('TEAM_CHANGED');
-    expect((await invite('SALES', email(), await builder())).body.code).toBe('COMPANY_FIRST');
+    const fresh = await builder();
+    expect((await invite('SALES', email(), fresh)).body.code).toBe('COMPANY_FIRST');
+    // His lists are empty until then, not an error.
+    for (const list of ['team', 'brokers', 'deals']) expect((await get(`builder/${list}`, fresh).expect(200)).body).toMatchObject({ items: [], total: 0 });
     await post(`builder/team/${line.id}/remove`, {}, boss).expect(204);
     await http().post('/api/v1/auth/invite').send({ code: invites.at(-TEAM.day + 1)?.code ?? 'x' }).expect((r) => expect([400, 404]).toContain(r.status));
     // The email did not go out: the place is there, and he is told.
