@@ -1,5 +1,5 @@
 import property from '../_property/Property.module.css';
-import { ContactActions } from '../StateScreen';
+import { ContactActions } from '../ContactActions';
 
 /** Call or WhatsApp to Aangan itself. */
 export function AskAangan({ title, sub }: { title: string; sub: string }) {

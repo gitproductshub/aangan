@@ -9,6 +9,7 @@ import { AllErrorsFilter } from './common/all-errors.filter.js';
 import { requestContext } from './common/request-context.js';
 import { SoftAnswerFilter } from './common/soft-answer.filter.js';
 import type { AppConfig } from './config.js';
+import { ApiUseService } from './watch/api-use.service.js';
 
 /** Builds the API app. Shared by main.ts and the tests so both run the same setup. */
 export async function createApp(config: AppConfig): Promise<NestExpressApplication> {
@@ -24,6 +25,7 @@ export async function createApp(config: AppConfig): Promise<NestExpressApplicati
   // Request ID for every request (log lines, audit rows, error reports); access log outside development.
   app.use(requestContext);
   if (!development) app.use(accessLog);
+  app.use(app.get(ApiUseService).count);
 
   // Real client IP for rate limits: trust exactly the proxies in front of us, never more.
   app.set('trust proxy', config.trustProxyHops);

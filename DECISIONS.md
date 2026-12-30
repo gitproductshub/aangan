@@ -1271,6 +1271,8 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 2. (10.2) **Visit ki yaad 2 ghante pehle** jaati hai (dono ko). Salah: 2 ghante theek hai; kaho to 1 ghanta ya ek din pehle bhi.
 3. (10.2) **Naye ticket ki khabar Super Admin ko** sirf tab, jab support ka koi staff nahi hai; warna sirf staff ko, aur aapko jab ticket late ho ya aage bheja jaaye. Salah: aise hi, warna din bhar message aayenge.
 4. (10.3) **Spare companies ki key:** Google reCAPTCHA aur Microsoft translation ki key abhi nahi hai, isliye woh band dikhte hain. Salah: abhi zaroorat nahi; Cloudflare aur Gemini theek chal rahe hain. Google reCAPTCHA ki key launch se pehle (Part 12) bana lenge, taaki museebat me ek tap se badal sako.
+5. (10.4) **Alert kab aaye:** 15 minute me ek jagah se 50 login koshish, ya ek member ek ghante me 50 MB (photo chhodkar) khole. Salah: isi se shuru karo; zyada khabar aaye to Limits me number badha dena.
+6. (10.4) **Connection band karna:** ek connection kai logon ka ho sakta hai (Jio / Airtel). Salah: pehle sirf 1 din ke liye band karo; button par bhi 1 din hi pehle se chuna hai.
 
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2774,6 +2776,14 @@ Technical choices:
 - Second translation company = Microsoft Azure Translator (`AZURE_TRANSLATE_KEY`, `AZURE_TRANSLATE_REGION`), written from Microsoft's documents and tested with a stand-in: there is no key to try it for real. Our own limit of 450,000 letters a month
   counts for both together.
 - `aangan extra` on the server does not ask for the keys of Google reCAPTCHA, Microsoft or an own email domain yet: the script is not changed without need (STRICT rule); it is added when he wants one of them.
+
+### Phase 10.4 Nigrani, alert, seemayein aur band kiye connection: technical choices (30/12/2026)
+
+- One page `/app/settings/watch` for lines 22, 23 and 30: an alert, the limit behind it and the connection to block belong together. API `admin/watch` (`src/watch`), tables `alerts`, `blocked_ips`, `api_use`: only the server writes them, only Super Admin reads them (row-level security).
+- Limits of the login, codes, search, one member and one connection are settings now (`limits`), read by every server within 15 seconds; the Environment Variables stay as the starting value. Every limit has a lowest number, so nobody can close Aangan by mistake.
+- A block counts for the connection as the provider gives it (IPv4 address; IPv6 the /64 of one home). The login routes stay open (10 a minute) and a logged-in Super Admin always gets through: rule 9, he can never lock himself out.
+- Alerts are joined for 6 hours per kind and connection / member / service, sent at once as `WORK.ALERT` (cannot be read on the locked phone: only "Something unusual"), and kept 90 days; use is counted per day, member and route (never an ID or a search word), kept 30 days.
+- "Data" = lists, details and papers a member opened, photos not counted: photos are what a page is made of.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

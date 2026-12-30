@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { MESSAGES, type Messages } from '../i18n/messages';
 import { getPreferences } from './preferences.server';
@@ -33,13 +34,18 @@ async function asVisitor(): Promise<RequestInit> {
   return { cache: 'no-store', headers: { ...(own.length ? { Cookie: own.join('; ') } : {}), ...(from ? { 'X-Forwarded-For': from } : {}) } };
 }
 async function load<T>(path: string, init: RequestInit): Promise<T | 'gone' | null> {
+  let blocked: boolean;
   const origin = (process.env.API_ORIGIN ?? 'http://localhost:4000').replace(/\/+$/, '');
   try {
     const res = await fetch(`${origin}/api/v1${path}`, { ...init, signal: AbortSignal.timeout(WAIT_MS) });
-    return res.ok ? ((await res.json()) as T) : res.status === 404 || res.status === 400 ? 'gone' : null;
+    if (res.ok) return (await res.json()) as T;
+    // Only a connection that Super Admin blocked is refused here (Phase 10.4).
+    blocked = res.status === 403 && ((await res.json()) as { code?: string }).code === 'IP_BLOCKED';
+    if (!blocked) return res.status === 404 || res.status === 400 ? 'gone' : null;
   } catch {
     return null;
   }
+  redirect('/stopped');
 }
 
 export const readHome = () => ask<SiteHome>('/site/home');

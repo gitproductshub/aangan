@@ -6,6 +6,7 @@ import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { ForALook } from '../auth/look.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
+import { RateLimit } from '../rate-limit/rate-limit.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { FindQuery, readFind } from './find-query.js';
 import { type FoundLine, type OpenPage, PropertiesService } from './properties.service.js';
@@ -24,6 +25,7 @@ export class PropertiesController {
   constructor(private readonly properties: PropertiesService) {}
 
   @Get()
+  @RateLimit('search')
   @ForALook()
   find(@CurrentMember() member: AuthMember, @Query() query: FindQuery): Promise<ListPage<FoundLine>> {
     const { filter, page } = readFind(query);

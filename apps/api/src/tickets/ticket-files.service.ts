@@ -1,6 +1,7 @@
 import { buffer } from 'node:stream/consumers';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { FILE_RULES, type TicketFileKind } from '@aangan/validation';
+import { alertSuperAdmin } from '../monitoring/alerts.js';
 import { storeSealed } from '../broker/diary/diary-store.js';
 import { decryptFile, timeId } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -59,7 +60,7 @@ export class TicketFilesService {
   }
 
   private off(what: string, error: unknown): never {
-    this.logger.error(`SUPER ADMIN ALERT: a file of a ticket could not be ${what}: ${error instanceof Error ? error.message : 'unknown error'}`);
+    alertSuperAdmin(this.logger, `a file of a ticket could not be ${what}: ${error instanceof Error ? error.message : 'unknown error'}`, { kind: 'COMPANY', company: 'storage' });
     throw refuse('FILES_OFF', HttpStatus.SERVICE_UNAVAILABLE);
   }
 

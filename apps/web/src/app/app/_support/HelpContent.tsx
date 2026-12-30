@@ -13,7 +13,7 @@ import { useRefresh } from '../_admin/useRefresh';
 import agreement from '../_agreement/Agreement.module.css';
 import help from '../_help/Help.module.css';
 import property from '../_property/Property.module.css';
-import { ContactActions } from '../StateScreen';
+import { ContactActions } from '../ContactActions';
 import styles from './Support.module.css';
 import { type HelpArticle, hoursText, topicOf } from './support-types';
 import { useTicketNumbers } from './useTicketNumbers';

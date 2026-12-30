@@ -29,7 +29,7 @@ describe('loadConfig', () => {
       database: { url: DB.DATABASE_URL, ssl: 'verify', poolMax: 5 },
       hashSecret: 'development-only-hash-secret-0123456789',
       email: { smtp: null, brevo: null },
-      rateLimits: { perIpPerMinute: 3000, perAccountPerMinute: 240, login: 600, otpSend: 300, otpVerify: 600 },
+      rateLimits: { perIpPerMinute: 3000, perAccountPerMinute: 240, login: 600, otpSend: 300, otpVerify: 600, search: 600 },
       captcha: { turnstile: null, recaptcha: null },
       google: null,
       support: { phone: null, whatsapp: null },

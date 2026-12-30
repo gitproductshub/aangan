@@ -2,6 +2,7 @@ import type { Readable } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { FILE_RULES, LOCKER, LOCKER_PAPERS, type LockerPaper } from '@aangan/validation';
+import { alertSuperAdmin } from '../monitoring/alerts.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { storeSealed } from '../broker/diary/diary-store.js';
@@ -141,7 +142,7 @@ export class LockerService {
     const parts = await this.parts(kind, await whole(body, FILE_RULES[kind].bytes));
     try {
       await storeSealed(storage, this.config.hashSecret, id, parts).catch((error: unknown) => {
-        this.logger.error(`SUPER ADMIN ALERT: a file could not be stored: ${error instanceof Error ? error.message : 'unknown error'}`);
+        alertSuperAdmin(this.logger, `a file could not be stored: ${error instanceof Error ? error.message : 'unknown error'}`, { kind: 'COMPANY', company: 'storage' });
         throw refuse('FILES_OFF', HttpStatus.SERVICE_UNAVAILABLE);
       });
       await this.database.run(actorOf(member), async (db) => {

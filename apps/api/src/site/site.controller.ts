@@ -98,6 +98,7 @@ export class SiteController {
 
   /** Search and list (Phase 4.2). */
   @Get('properties')
+  @RateLimit('search')
   @Header('Cache-Control', 'private, no-store')
   async properties(@Query() query: SiteFindQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteFound> {
     const { filter, page } = readFind(query);
@@ -127,6 +128,7 @@ export class SiteController {
 
   /** Map view (Phase 4.3): what the same search finds, each in its circle of about 500 m. */
   @Get('map')
+  @RateLimit('search')
   @Header('Cache-Control', 'private, no-store')
   async onMap(@Query() query: SiteMapQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteMap> {
     return this.site.onMap(await this.who.of(req, res), readFind(query).filter);
@@ -148,6 +150,7 @@ export class SiteController {
 
   /** Directory > Brokers (Phase 5.1). */
   @Get('brokers')
+  @RateLimit('search')
   @Header('Cache-Control', 'private, no-store')
   async brokerList(@Query() query: SiteListQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<ListPage<SiteBroker>> {
     return this.brokers.list(await this.who.of(req, res), query);
@@ -161,6 +164,7 @@ export class SiteController {
 
   /** Directory > Builders (Phase 6.1). */
   @Get('builders')
+  @RateLimit('search')
   @Header('Cache-Control', 'private, no-store')
   async builderList(@Query() query: SiteListQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<ListPage<CompanyCard>> {
     return this.builders.list(await this.who.of(req, res), query);
@@ -174,6 +178,7 @@ export class SiteController {
 
   /** Directory > Vendors: category and city (Phase 8.1). */
   @Get('vendors')
+  @RateLimit('search')
   @Header('Cache-Control', 'private, no-store')
   async vendorList(@Query() { category, city, ...page }: SiteVendorsQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteVendors> {
     return this.vendors.list(await this.who.of(req, res), page, { category, city });
@@ -201,6 +206,7 @@ export class SiteController {
 
   /** Township and plotting: the projects of developers (Phase 7.4). */
   @Get('projects')
+  @RateLimit('search')
   @Header('Cache-Control', 'private, no-store')
   async projectList(@Query() { type, ...query }: SiteProjectsQuery, @Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<ListPage<SiteProjectLine>> {
     return this.projects.list(await this.who.of(req, res), query, type);

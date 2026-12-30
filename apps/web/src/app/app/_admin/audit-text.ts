@@ -68,7 +68,8 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
 function factText(m: Messages, fact: AuditFact, locale: string): string {
   const role = fact.role ? (m.panel.role as Record<string, string>)[fact.role] : undefined;
   const values = [fact.from, fact.to].filter((v) => v !== null).map((v) => valueText(m, fact, v, locale));
-  return `${[role, m.activity.fact[fact.what]].filter(Boolean).join(' · ')}: ${values.join(' → ')}`;
+  const name = fact.what.startsWith('limit_') ? (m.watch.names as Record<string, string>)[fact.what.slice(6)] : m.activity.fact[fact.what as keyof typeof m.activity.fact];
+  return `${[role, name].filter(Boolean).join(' · ')}: ${values.join(' → ')}`;
 }
 
 /** The lines of one entry that the short view leaves out. */

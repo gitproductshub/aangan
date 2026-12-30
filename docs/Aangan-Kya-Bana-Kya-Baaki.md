@@ -457,8 +457,8 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 20. Samjhaute ka record aur settings. **Aadha bana:** record page ban gaya (aapne OK kiya, 25/12/2026); settings baaki
 21. Aangan ki apni property
 22. Support ki settings
-23. Limit ki settings aur blocked IP
-24. Server ka istemaal kitna
+23. Limit ki settings aur blocked IP. **Bana, aapka test baaki** (10.4)
+24. Server ka istemaal kitna. **Bana, aapka test baaki** (10.4)
 25. Account delete ki requests
 
 ### Login ki settings
@@ -475,7 +475,7 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 32. Kis baat par notification: listing, lead, demo, plan, ticket. **Bana, aapka test baaki** (10.2)
 33. Purani notification ki list, aur member ki pasand. **Bana, aapka test baaki** (10.1)
 34. Har notification ON / OFF. **Bana, aapka test baaki** (10.2)
-35. Shak wali baat par aapko turant alert
+35. Shak wali baat par aapko turant alert. **Bana, aapka test baaki** (10.4)
 36. Dashboard ke baaki card: lead, income, plan, complaint, ticket (aakhri)
 
 ## 11. Payment

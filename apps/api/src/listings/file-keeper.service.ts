@@ -7,6 +7,7 @@ import { type Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { FILE_RULES, type FileKind, videoFits } from '@aangan/validation';
+import { alertSuperAdmin } from '../monitoring/alerts.js';
 import { fileKey, type FileSize } from '../files/file-links.js';
 import { pdfIsSafe } from '../files/pdf.js';
 import { type PictureShape, readyPhoto, shapedPhoto } from '../files/photo.js';
@@ -111,7 +112,7 @@ export class FileKeeper {
 
   private async put(storage: FileStorage, id: string, size: FileSize, body: Buffer | (() => Readable), type: string, bytes: number): Promise<void> {
     await storage.put(fileKey(id, size), body, { type, bytes }).catch((error: unknown) => {
-      this.logger.error(`SUPER ADMIN ALERT: a file could not be stored: ${error instanceof Error ? error.message : 'unknown error'}`);
+      alertSuperAdmin(this.logger, `a file could not be stored: ${error instanceof Error ? error.message : 'unknown error'}`, { kind: 'COMPANY', company: 'storage' });
       throw refuse('FILES_OFF', HttpStatus.SERVICE_UNAVAILABLE);
     });
   }
