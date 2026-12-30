@@ -19,6 +19,7 @@ import { AgreementsService, type LentLine, type LentProject, type LentUnit, MARK
 import { type BrokerPage, BrokersService, MOST_PAGES } from './brokers.service.js';
 import { type HelpAsked, type HelpOffer, HelpingService } from './helping.service.js';
 import { type NeedLine, NeedsService } from './needs.service.js';
+import { PublicWords } from '../words/public-words.decorator.js';
 
 export class TicksBody implements Ticks {
   /** How many seconds ago the two boxes were ticked: the clock of a phone may be wrong. */
@@ -276,6 +277,7 @@ export class AgreementsController {
 
   /** What a customer looks for, to another broker (V4-2; Phase 5.8). */
   @Post('broker/needs')
+  @PublicWords()
   @Feature('customers')
   @Roles('BROKER')
   @Idempotent()

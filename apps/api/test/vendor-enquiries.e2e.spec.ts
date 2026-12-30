@@ -132,7 +132,7 @@ describe('Enquiries of a vendor (e2e)', () => {
     expect((await list(who, 'side=in')).total).toBe(0);
     expect((await get(`enquiries/${made.id}`, vendor).expect(200)).body).toMatchObject({ side: 'in', name: 'Bhavesh Mehta', phone: who.phone, words: NEED });
     await post(`enquiries/${made.id}/rating`, who, { stars: 5, points: ['GOOD_WORK'] }).expect(204);
-    expect((await get(`enquiries/${made.id}`, who).expect(200)).body.rating).toEqual({ stars: 5, points: ['GOOD_WORK'] });
+    expect((await get(`enquiries/${made.id}`, who).expect(200)).body.rating).toEqual({ stars: 5, points: ['GOOD_WORK'], words: null, state: null, reason: null });
     // Another one of the same role gets nothing of it, and gives no stars without having asked.
     const other = await make(role, 'Somebody');
     await get(`enquiries/${made.id}`, other).expect(404);

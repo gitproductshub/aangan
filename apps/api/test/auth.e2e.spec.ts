@@ -274,7 +274,7 @@ describe('Login with Email OTP and the login session (e2e)', () => {
 
   it('support contact is public and answers the numbers from the settings (null when not set)', async () => {
     const res = await http().get('/api/v1/support/contact').expect(200);
-    expect(res.body).toEqual({ phone: null, whatsapp: null });
+    expect(res.body).toEqual({ phone: null, whatsapp: null, opens: 10, closes: 19, days: [1, 2, 3, 4, 5, 6], answer: { URGENT: 2, NORMAL: 9 }, off: [] });
   });
 
   it('unknown email, closed account, Super Admin / 2FA accounts and wrong codes get no session', async () => {

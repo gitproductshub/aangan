@@ -33,6 +33,8 @@ export interface ComplaintRating {
   id: string;
   stars: number;
   points: string[];
+  /** His own words, also when nobody else reads them (Phase 10.10). */
+  words: string | null;
   at: string;
   /** Since when he is with Aangan, how many stars he gave in all, and how many low ones. */
   since: string;

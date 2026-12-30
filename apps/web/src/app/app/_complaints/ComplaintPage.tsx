@@ -227,6 +227,7 @@ function Stars({ one, onDone }: { one: ComplaintFull; onDone: () => Promise<void
                 <span>{dateText(r.at)}</span>
               </p>
               {r.points.length > 0 ? <p>{r.points.map((p) => points[p] ?? p).join(', ')}</p> : null}
+              {r.words ? <p>{r.words}</p> : null}
               {r.name ? <p>{r.name}</p> : null}
               <small>{fill(t.giver, { d: dateText(r.since), n: r.given, m: r.low })}</small>
             </div>

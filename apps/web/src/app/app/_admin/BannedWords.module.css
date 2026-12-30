@@ -1,0 +1,80 @@
+/* Aangan control > Words not allowed (Phase 10.10). Only design tokens. */
+.add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-10);
+}
+/* Level with the field, under its name. */
+.add > button {
+  margin-top: 27px;
+}
+.count {
+  margin: 0;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.words {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.words li {
+  max-width: 100%;
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+}
+.words li[data-new] {
+  border-color: var(--brand);
+}
+.words li[data-on] {
+  background: var(--chip);
+}
+.words button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.words button:first-child {
+  padding: 0 0 0 var(--space-16);
+}
+.words button:last-child {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.places {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.place {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.place small,
+.place span {
+  font-size: var(--text-13);
+  font-weight: var(--weight-regular, 400);
+  color: var(--muted);
+}
+.place b,
+.place span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

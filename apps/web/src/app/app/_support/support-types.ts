@@ -1,8 +1,7 @@
-import { type HelpTopic, supportDue, supportOpen, type TicketCategory, type TicketState } from '@aangan/validation';
+import { type HelpTopic, type TicketCategory, type TicketState } from '@aangan/validation';
 import type { BadgeTone } from '../../../components/Chip';
 import type { Messages } from '../../../i18n/en';
 import { fill } from '../../../i18n/config';
-import { dateText } from '../../../lib/date';
 
 export interface HelpArticle {
   id: string;
@@ -51,8 +50,6 @@ type Words = Messages['support'];
 export const eventOf = (t: Words, { event, detail }: TicketWord): string => fill((t.events as Record<string, string>)[event ?? ''] ?? '', { s: detail ?? '' });
 export const TICKET_TONE: Record<TicketState, BadgeTone> = { NEW: 'info', OPEN: 'info', WAITING: 'warn', SOLVED: 'ok', CLOSED: 'off' };
 export const ticketWrong = (t: Words, code: string | undefined): string => (code && code !== 'FAIL' && code in t.wrong ? t.wrong[code as keyof Words['wrong']] : t.wrong.FAIL);
-/** "Support is open now, till 7:00 PM", or when it opens. */
-export const hoursText = (t: Words, now = new Date()): string => (supportOpen(now) ? t.open : fill(t.closed, { d: dateText(supportDue(now, 0).toISOString()) }));
 
 /** What he wants to tell is mostly about the page he is on; he can choose another one. */
 export function categoryOf(path: string): TicketCategory | null {

@@ -13,6 +13,7 @@ import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { type MyReferrals, ReferralService } from './referral.service.js';
 import { ReportsService } from './reports.service.js';
 import { type Need, type NeedInput, RequirementsService } from './requirements.service.js';
+import { PublicWords } from '../words/public-words.decorator.js';
 
 /** null = not answered; the field itself is always sent. */
 class NeedBody implements NeedInput {
@@ -118,6 +119,7 @@ export class HelpController {
   }
 
   @Post('requirements')
+  @PublicWords()
   @Roles('CUSTOMER', 'DEVELOPER')
   @Idempotent()
   add(@CurrentMember() member: AuthMember, @Body() body: NeedBody): Promise<{ id: string }> {
@@ -125,6 +127,7 @@ export class HelpController {
   }
 
   @Post('requirements/:id')
+  @PublicWords()
   @Roles('CUSTOMER', 'DEVELOPER')
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)

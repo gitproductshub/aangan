@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { SUPPORT, type TicketCategory, type TicketPriority, type TicketState } from '@aangan/validation';
+import { type TicketCategory, type TicketPriority, type TicketState } from '@aangan/validation';
 import { maskEmail } from '../account/account.service.js';
 import { teamNames } from '../account/deciders.js';
 import { fullPhone, maskPhone } from '../account/phone-change.service.js';
@@ -15,6 +15,7 @@ import type { FileSize } from '../files/file-links.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { refuse } from '../listings/listing-refusal.js';
 import { memberSearch } from '../search/member-search.js';
+import { SupportRulesService } from '../support/support-rules.service.js';
 import type { TicketWord } from './my-tickets.service.js';
 import { type OpenedFile, TicketFilesService } from './ticket-files.service.js';
 import { openContact, openTicket, standsIn, ticketFile } from './ticket-shapes.js';
@@ -149,6 +150,7 @@ export class TeamTicketsService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly files: TicketFilesService,
+    private readonly support: SupportRulesService,
   ) {}
 
   list(by: AuthMember, filter: TicketFilter, page: ListQuery): Promise<ListPage<TeamTicketLine>> {
@@ -212,6 +214,7 @@ export class TeamTicketsService {
   }
 
   async one(by: AuthMember, asked: string): Promise<TeamTicketFull> {
+    const { closeDays } = (await this.support.current()).answer;
     const full = await this.database.run(withTests(by), async (db) => {
       const id = await standsIn(db, asked);
       const row = await db.ticket.findUnique({
@@ -241,7 +244,7 @@ export class TeamTicketsService {
         device: row.device,
         appVersion: row.appVersion,
         stars: row.stars,
-        closesAt: row.waitsSince && (row.status === 'WAITING' || row.status === 'SOLVED') ? new Date(row.waitsSince.getTime() + SUPPORT.closeDays * DAY_MS).toISOString() : null,
+        closesAt: row.waitsSince && (row.status === 'WAITING' || row.status === 'SOLVED') ? new Date(row.waitsSince.getTime() + closeDays * DAY_MS).toISOString() : null,
         others,
         otherList: otherList.map((o) => ({ id: o.id, number: o.number, category: o.category as TicketCategory, status: o.status as TicketState, at: o.createdAt.toISOString() })),
         list: messages.map((m) => ({

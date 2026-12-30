@@ -1,6 +1,5 @@
 'use client';
 
-import { STAFF_DAYS } from '@aangan/validation';
 import { useEffect, useState } from 'react';
 import { Chip, ChipGroup } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
@@ -17,6 +16,7 @@ import { whenText } from '../_admin/member-types';
 import { ReasonDialog } from '../_admin/ReasonDialog';
 import property from '../_property/Property.module.css';
 import support from '../_support/Support.module.css';
+import { useStaffDays } from '../member-context';
 import { openAnew } from '../TestBar';
 import styles from './Care.module.css';
 import type { CareHelp, CareMemberFull } from './care-types';
@@ -28,7 +28,6 @@ const GIFT = 'M3 9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-
 const PAUSE = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M10 9v6M14 9v6';
 const KEY = 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l9 6l9-6';
 const DAY_MS = 86_400_000;
-const DAYS = Array.from({ length: STAFF_DAYS }, (_, i) => i + 1);
 
 /** The steps, with the address of each on the server. */
 const PATH = { code: 'code', look: 'look', open: 'open', logOut: 'log-out', google: 'google-off', freeDays: 'free-days', suspend: 'suspend', again: 'open-again' } as const;
@@ -40,6 +39,7 @@ export function HelpCard({ member, help, onDone }: { member: CareMemberFull; hel
   const { messages, locale } = usePreferences();
   const { memberHelp: t, admin: a, look } = messages;
   const toast = useToast();
+  const staffDays = useStaffDays();
   const [step, setStep] = useState<Step | null>(null);
   const [words, setWords] = useState<Locale>(locale);
   const [days, setDays] = useState<number>();
@@ -125,7 +125,7 @@ export function HelpCard({ member, help, onDone }: { member: CareMemberFull; hel
             <div className={styles.days}>
               <p className={support.label}>{t.days}</p>
               <ChipGroup label={t.days}>
-                {DAYS.map((d) => (
+                {staffDays.map((d) => (
                   <Chip key={d} selected={days === d} onClick={() => setDays(d)}>
                     {d}
                   </Chip>

@@ -20,6 +20,8 @@ import { CareModule } from './care/care.module.js';
 import { SupportContentModule } from './support-content/support-content.module.js';
 import { ComplaintsModule } from './complaints/complaints.module.js';
 import { TicketsModule } from './tickets/tickets.module.js';
+import { PublicWordsInterceptor } from './words/public-words.interceptor.js';
+import { WordsModule } from './words/words.module.js';
 import { VendorModule } from './vendor/vendor.module.js';
 import { BuilderModule } from './builder/builder.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
@@ -30,7 +32,8 @@ import { ListingsModule } from './listings/listings.module.js';
 import { SiteModule } from './site/site.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { OtpModule } from './otp/otp.module.js';
-import { SupportController } from './support/support.controller.js';
+import { ReviewsModule } from './reviews/reviews.module.js';
+import { SupportModule } from './support/support.module.js';
 import { RateLimitGuard, throttlers } from './rate-limit/rate-limit.js';
 import { AdminAuditInterceptor } from './audit/admin-audit.interceptor.js';
 import { IdempotencyInterceptor } from './idempotency/idempotency.interceptor.js';
@@ -75,6 +78,7 @@ export class AppModule {
         ComplaintsModule,
         SupportContentModule,
         VendorModule,
+        ReviewsModule,
         ProjectsModule,
         SiteModule,
         MapModule,
@@ -86,8 +90,10 @@ export class AppModule {
         WatchModule,
         FeaturesModule,
         AgreementRulesModule,
+        SupportModule,
+        WordsModule,
       ],
-      controllers: [HealthController, SupportController, AppController],
+      controllers: [HealthController, AppController],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: APP_GUARD, useClass: RateLimitGuard },
@@ -96,6 +102,7 @@ export class AppModule {
         { provide: APP_INTERCEPTOR, useClass: AdminAuditInterceptor },
         // Same Idempotency-Key again = the first answer again (CLAUDE.md section 21 point 6).
         { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
+        { provide: APP_INTERCEPTOR, useClass: PublicWordsInterceptor },
         ProviderHealthService,
       ],
     };

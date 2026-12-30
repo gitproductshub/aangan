@@ -16,6 +16,7 @@ import { OWN_VERSION } from '../../../lib/app-version';
 import { dateText, timeText } from '../../../lib/date';
 import { lastError } from '../../../lib/last-error';
 import { REFRESH_EVENT } from '../../../lib/live';
+import { useSupport } from '../../../lib/support-hours';
 import { TALK } from '../../../lib/page-icons';
 import type { AccountRole } from '../../../lib/panel-nav';
 import { TICK } from '../_admin/ControlTable';
@@ -43,7 +44,10 @@ interface Known {
 export function ReportProblem({ page, onClose }: { /** Where he was. */ page: string; onClose: () => void }) {
   const { support: t, panel, complaints } = useMessages();
   const toast = useToast();
-  const [category, setCategory] = useState<TicketCategory | null>(() => categoryOf(page));
+  const [chosen, setCategory] = useState<TicketCategory | null>(() => categoryOf(page));
+  const off = useSupport()?.off ?? [];
+  // Switched off by Super Admin: he chooses another one.
+  const category = chosen && off.includes(chosen) ? null : chosen;
   const [words, setWords] = useState('');
   const [left, setLeft] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -99,7 +103,7 @@ export function ReportProblem({ page, onClose }: { /** Where he was. */ page: st
       <div>
         <p className={styles.label}>{t.about}</p>
         <div role="group" aria-label={t.about} className={styles.kinds}>
-          {TICKET_CATEGORIES.map((kind) => (
+          {TICKET_CATEGORIES.filter((kind) => !off.includes(kind)).map((kind) => (
             <button key={kind} type="button" aria-pressed={category === kind} className={property.pick} disabled={busy} onClick={() => setCategory(kind)}>
               {t.kinds[kind]}
             </button>

@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext } from 'react';
-import type { AgreementKindName } from '@aangan/validation';
+import { type AgreementKindName, STAFF_DAYS } from '@aangan/validation';
 import { lookOfPage, type OffList } from '../../lib/features';
 import type { AccountRole, AccountStatus } from '../../lib/panel-nav';
 
@@ -32,10 +32,15 @@ export interface Member {
   look?: { until: string; private?: true };
   /** Kinds of agreement of which no new one can be made (Phase 10.8). */
   noNew?: AgreementKindName[];
+  /** Staff: how many free days, or days on hold, he may give at most, when that is not 7 (Phase 10.10). */
+  staffDays?: number;
 }
 
 /** Sales looks at the projects of the company and changes nothing (the server says the same). */
 export const onlyLooks = (member: Member) => member.team?.role === 'SALES';
+
+/** 1, 2, 3 ...: the days that staff may give a member, or put him on hold for. */
+export const useStaffDays = (): number[] => Array.from({ length: useMember().staffDays ?? STAFF_DAYS }, (_, i) => i + 1);
 
 const Ctx = createContext<Member | null>(null);
 export const MemberProvider = Ctx.Provider;

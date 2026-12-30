@@ -432,9 +432,9 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 
 ### Listing, complaint, website
 
-1. Fake / duplicate listing pakadna
-2. Complaint sambhalna
-3. Galat shabd ki list, review ki jaanch (iske saath customer apne shabd bhi likh sakega), support tickets
+1. Fake / duplicate listing pakadna. **Bana, aapka test baaki** (10.10)
+2. Complaint sambhalna. **Bana, aapka test baaki** (10.10)
+3. Galat shabd ki list, review ki jaanch (iske saath customer apne shabd bhi likh sakega), support tickets. **Bana, aapka test baaki** (10.10)
 4. Featured listing aur ads
 5. Banner aur seminar ke event. **Aadha bana**: banner ka page ban gaya (Phase 7.11, aapne OK kiya, 28/12/2026); event yahin
 6. Event / Expo
@@ -456,7 +456,7 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 19. Broker ka private data dekhne ka switch (shuru se OFF). **Bana, aapka test baaki** (10.8)
 20. Samjhaute ka record aur settings. **Bana, aapka test baaki** (10.8)
 21. Aangan ki apni property. **Bana, aapka test baaki** (10.9)
-22. Support ki settings
+22. Support ki settings. **Bana, aapka test baaki** (10.10)
 23. Limit ki settings aur blocked IP. **Bana, aapka test baaki** (10.4)
 24. Server ka istemaal kitna. **Bana, aapka test baaki** (10.4)
 25. Account delete ki requests. **Bana, aapka test baaki** (10.7)

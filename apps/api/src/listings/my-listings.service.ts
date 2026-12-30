@@ -16,6 +16,7 @@ import { goesLive, type ListingState, markLow, stateWhere, UNDECIDED } from './l
 import { mayAdd, refuse } from './listing-refusal.js';
 import { aanganLog, TITLE } from './listing-log.js';
 import { LiveEvents } from '../live/live-events.js';
+import { refuseWord, WordsService } from '../words/words.service.js';
 import { PerDayService, today } from './per-day.service.js';
 import { isComplete, MY_FULL, MY_LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
 import { type PriceStep, pricesOf } from './open-more.js';
@@ -35,6 +36,7 @@ export class MyListingsService {
     private readonly free: FreeListingsService,
     private readonly perDay: PerDayService,
     private readonly events: LiveEvents,
+    private readonly words: WordsService,
   ) {}
 
   async list(member: AuthMember, input: ListQuery & { status?: ListingState }): Promise<ListPage<ListingLine>> {
@@ -113,9 +115,11 @@ export class MyListingsService {
    */
   async send(member: AuthMember, id: string): Promise<{ status: Sent }> {
     mayAdd(member);
-    const [most, aDay] = await Promise.all([this.free.of(member), this.perDay.most('listings')]);
+    const [most, aDay, words] = await Promise.all([this.free.of(member), this.perDay.most('listings'), this.words.current()]);
     return this.database.run(actorOf(member), async (db) => {
       const row = await ownListing(db, member, id);
+      // Written before a word came into the list, or in the diary.
+      refuseWord(words, [row.areaText, row.school, row.hospital, row.description]);
       if (!isComplete(row)) throw refuse('LISTING_NOT_COMPLETE', HttpStatus.CONFLICT);
       if (row.status !== 'DRAFT') throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
       // Written for somebody else (Phase 3.9): it goes to him, he sends it.

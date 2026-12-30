@@ -1286,6 +1286,10 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 17. (10.9) **Aangan ki property par kaun sa phone number dikhe?** Abhi koi number nahi: log app se poochhte hain aur aap wahin jawab dete ho. Salah: aap Aangan ka ek number tay karo, main jod doonga.
 18. (10.9) **"Take back" par chalta samjhauta turant khatam hota hai.** Salah: aise hi, warna broker aisi property bechta rahega jo aapne hata li. Commission ka jhagda ho to record Agreements me hai.
 19. (10.9) **Staff bhi Aangan ki property daal sake?** Abhi sirf Super Admin. Salah: abhi aise hi.
+20. (10.10) **Review staff bhi padhe?** Abhi sirf aap. Salah: shuru me sirf aap; bahut aane lagein to Team Lead ko haq de denge.
+21. (10.10) **Mana shabd ki pehli list** meri banayi hai: casino, betting, satta, lottery, escort (3 bhasha me, 9 shabd). Salah: isse shuru karo, jo gaali ya shabd aap chaho woh khud jodo.
+22. (10.10) **Der wala ticket apne aap aapke paas aaye?** Abhi band hai. Salah: jab staff kaam karne lage tab "9 support hours" chuno (ek din baad).
+23. (10.10) **Property ke maalik (dukaan nahi) ke liye bhi apne shabd?** Abhi unke liye sirf star aur taiyar shabd. Salah: abhi aise hi, ghar ke maalik ke baare me sabke saamne likhna jhagda la sakta hai.
 
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2845,6 +2849,15 @@ Technical choices:
 - "Saved" is a draft; "publish" goes Live at once because there is nobody else who checks Aangan. The team can still take it down from Listings; then it is in "Over".
 - Each property of a bulk action stands for itself: one that is not possible does not stop the others.
 - News for Aangan goes to every Super Admin and opens the right page.
+
+### Phase 10.10 Review, mana shabd aur support ki settings: technical choices (30/12/2026)
+
+- Banned words: one list (`app_settings`), checked on the server by the mark `PublicWords()` on each route that others read; a test names every such route. Text that was written before is checked again when it is sent for approval. A whole word counts, not a part of one; capitals, signs and Indian digits do not get around it.
+- Not checked: private words between two people (enquiry, ticket, diary), because nobody else reads them.
+- Own words of a rating: the state (waiting / shown / refused) is guarded by a database trigger; a member can only put it to "waiting". Shown only from 3 ratings on, without a name.
+- Support rules: five settings, each with its own save, change log and default. A ticket keeps the time it was promised. The limit of staff (1 to 30 days) is kept by the database too.
+- "Escalation" (P1): by itself after so many support hours; 0 = off from the start, so nothing changes until he sets it.
+- The website keeps the approved line "Support: ..." as long as the hours are the first ones.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

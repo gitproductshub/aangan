@@ -7,7 +7,8 @@ import { MESSAGES, type Messages } from '../i18n/messages';
 import type { OffList } from './features';
 import { getPreferences } from './preferences.server';
 import type { HomeSetupData } from '../components/vendor/setup-picks';
-import type { Contact, SiteBrokerPage, SiteBrokers, SiteBuilderPage, SiteBuilders, SiteFound, SiteHome, SiteProject, SiteProperty, SiteTowns, SiteVendorPage, SiteVendors } from '../app/(site)/_site/site-types';
+import type { SupportContact } from './support-hours';
+import type { SiteBrokerPage, SiteBrokers, SiteBuilderPage, SiteBuilders, SiteFound, SiteHome, SiteProject, SiteProperty, SiteTowns, SiteVendorPage, SiteVendors } from '../app/(site)/_site/site-types';
 
 /** The page never waits longer for the API; the browser asks again then. */
 const WAIT_MS = 3000;
@@ -65,8 +66,8 @@ export const readSetup = (city?: string) => ask<HomeSetupData>(`/site/home-setup
 export const readTowns = (path: string) => ask<SiteTowns>(path);
 export const readProject = cache(async (id: string) => load<SiteProject>(`/site/projects/${encodeURIComponent(id)}`, await asVisitor()));
 /** Aangan's own numbers; the same for everybody, so five minutes old is good enough. */
-export async function readContact(): Promise<Contact | null> {
-  const contact = await load<Contact>('/support/contact', { next: { revalidate: 300 } } as RequestInit);
+export async function readContact(): Promise<SupportContact | null> {
+  const contact = await load<SupportContact>('/support/contact', { next: { revalidate: 300 } } as RequestInit);
   return contact === 'gone' ? null : contact;
 }
 

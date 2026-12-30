@@ -660,17 +660,22 @@ model Complaint {
 
 /// Stars for the person who put a property up, from somebody who asked him (Common p3 "Rating"; Phase 3.8).
 model Rating {
-  id         String    @id @default(uuid(7)) @db.Uuid
-  fromId     String    @map("from_id") @db.Uuid
-  toId       String    @map("to_id") @db.Uuid
-  stars      Int       @db.SmallInt
-  /// Ready words (RATING_POINTS); no free text.
-  points     String[]  @default([])
-  isTest     Boolean   @default(false) @map("is_test")
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id          String    @id @default(uuid(7)) @db.Uuid
+  fromId      String    @map("from_id") @db.Uuid
+  toId        String    @map("to_id") @db.Uuid
+  stars       Int       @db.SmallInt
+  /// Ready words (`ratingPoints`).
+  points      String[]  @default([])
+  isTest      Boolean   @default(false) @map("is_test")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   /// Found unfair by Aangan (Phase 9.9): not counted any more.
-  takenOutAt DateTime? @map("taken_out_at") @db.Timestamptz(3)
+  takenOutAt  DateTime? @map("taken_out_at") @db.Timestamptz(3)
+  /// His own words about a shop (Phase 10.10): WAITING, SHOWN, or REFUSED with a reason.
+  words       String?
+  wordsState  String?   @map("words_state")
+  wordsAt     DateTime? @map("words_at") @db.Timestamptz(3)
+  wordsReason String?   @map("words_reason")
 
   from User @relation("rated", fields: [fromId], references: [id], onDelete: Cascade)
   to   User @relation("ratedBy", fields: [toId], references: [id], onDelete: Cascade)

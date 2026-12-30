@@ -11,6 +11,7 @@ import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { ListingBody } from './listing-body.js';
 import type { ListingFile } from './listing-files.js';
 import { type HelpedListing, ListingHelpService } from './listing-help.service.js';
+import { PublicWords } from '../words/public-words.decorator.js';
 
 class StartBody {
   @IsUUID()
@@ -53,6 +54,7 @@ export class ListingHelpController {
   }
 
   @Post(':id/save')
+  @PublicWords()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async save(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: ListingBody): Promise<void> {

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { FEATURE_LOOKS, FEATURE_PLANS, FEATURES, isFeature, SITE_FEATURES } from '@aangan/validation';
+import { BANNED_WORDS, FEATURE_LOOKS, FEATURE_PLANS, FEATURES, isFeature, SITE_FEATURES } from '@aangan/validation';
 import { AGREEMENT_DEFAULTS } from '../agreements/agreement-rules.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DEFAULT_DEMO } from '../auth/demo-setting.service.js';
@@ -17,6 +17,7 @@ import { LiveEvents } from '../live/live-events.js';
 import { MapService } from '../map/map.service.js';
 import type { MapProviderId } from '../map/map.types.js';
 import { settingNamed } from '../settings/provider-setting.js';
+import { SupportRulesService } from '../support/support-rules.service.js';
 import { GateService } from '../watch/gate.service.js';
 import { type AuditFact, auditFacts } from './audit-facts.js';
 import { type LoginSetting, LoginSettingsService } from './login-settings.service.js';
@@ -27,7 +28,7 @@ const BY_LOGIN: Record<string, LoginSetting> = { 'login.method': 'method', 'logi
 const MAP = 'map.provider';
 
 /** What the settings file holds: no company (its keys belong to one server), no emergency switch, nothing about one member, and not who may look at the private data of a broker. */
-const IN_FILE = ['limits', 'security.two_factor_roles', 'security.device_limits', 'security.login_session', 'demo.config', 'news.off', 'listings.per_day', 'enquiries.per_day', 'listings.free_per_customer', 'listings.video_minutes', 'agreement.days', 'agreement.line', 'agreement.off'] as const;
+const IN_FILE = ['limits', 'security.two_factor_roles', 'security.device_limits', 'security.login_session', 'demo.config', 'news.off', 'listings.per_day', 'enquiries.per_day', 'listings.free_per_customer', 'listings.video_minutes', 'agreement.days', 'agreement.line', 'agreement.off', 'words.banned', 'support.time', 'support.answer', 'support.kinds', 'support.numbers', 'support.staff'] as const;
 const FILE = { aangan: 'settings', version: 1 } as const;
 export interface SettingsFile {
   aangan: 'settings';
@@ -69,6 +70,7 @@ export class SettingsBackService {
     private readonly map: MapService,
     private readonly gate: GateService,
     private readonly live: LiveEvents,
+    private readonly support: SupportRulesService,
   ) {}
 
   /** One line of the change log back. It is a change like every other: reason, authenticator code, a line of its own. */
@@ -153,6 +155,8 @@ export class SettingsBackService {
       'agreement.days': AGREEMENT_DEFAULTS.days,
       'agreement.line': { ...AGREEMENT_DEFAULTS.line },
       'agreement.off': [],
+      'words.banned': [...BANNED_WORDS],
+      ...Object.fromEntries(Object.entries(this.support.defaults).map(([name, value]) => [`support.${name}`, value as Json])),
     };
   }
 

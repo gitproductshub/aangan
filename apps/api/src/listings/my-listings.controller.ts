@@ -15,6 +15,7 @@ import { LISTING_STATES, type ListingState } from './listing-life.js';
 import type { ListingFull, ListingLine } from './listing-view.js';
 import { MyListingsService, type Sent } from './my-listings.service.js';
 import { MyLiveService, type MySummary } from './my-live.service.js';
+import { PublicWords } from '../words/public-words.decorator.js';
 
 class MyListingsQuery extends ListQuery {
   @IsOptional()
@@ -82,6 +83,7 @@ export class MyListingsController {
   }
 
   @Post(':id/save')
+  @PublicWords()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async save(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: ListingBody): Promise<void> {

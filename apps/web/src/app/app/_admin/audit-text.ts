@@ -1,11 +1,16 @@
 import type { Messages } from '../../../i18n/messages';
-import { dayDate } from '../../../lib/date';
+import { fill } from '../../../i18n/config';
+import { dayDate, minuteText } from '../../../lib/date';
 import { rupees } from '../../../lib/money';
+import { daysText as daysOfWeek } from '../../../lib/support-hours';
 import type { AuditFact, AuditRow } from './control-types';
 import { days as daysText } from './member-types';
 
 /** A role of the PDF is stored by its key, one of Super Admin by its name. */
 export const staffRoleName = (m: Messages, keyOrName: string) => (m.staff.names as Record<string, string>)[keyOrName] ?? keyOrName;
+
+/** "9 support hours". */
+export const hoursN = (t: Messages['supportRules'], n: number): string => (n === 1 ? t.hour : fill(t.hoursN, { n }));
 
 /** What happened, in words. An action this version does not know yet is shown by its name (never hidden: it is a record). */
 export function actionText(m: Messages, action: string): string {
@@ -37,6 +42,26 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
     case 'kindOn':
     case 'kindOff':
       return (m.agreementRules.kinds as Record<string, string[]>)[value]?.[0] ?? value;
+    case 'supportHours':
+      return value.split('-').map((h) => minuteText(Number(h) * 60)).join(' – ');
+    case 'supportDays':
+      return daysOfWeek(m.supportHours, value.split(',').map(Number), locale, 'short');
+    case 'answerUrgent':
+    case 'answerNormal':
+      return hoursN(m.supportRules, Number(value));
+    case 'lateUp':
+      return value === '0' ? m.supportRules.never : hoursN(m.supportRules, Number(value));
+    case 'closesAfter':
+    case 'staffDays':
+      return daysText(Number(value), locale);
+    case 'kindUrgent':
+    case 'kindNormal':
+    case 'kindClosed':
+    case 'kindOpen':
+      return (m.support.kinds as Record<string, string>)[value] ?? value;
+    case 'supportPhone':
+    case 'supportWhatsapp':
+      return value === '-' ? m.supportRules.none : value;
     case 'demoStart':
       return value === 'APPROVAL' ? m.demo.startApp : m.demo.startReg;
     case 'provider':
@@ -87,7 +112,7 @@ export function factText(m: Messages, fact: AuditFact, locale: string): string {
 }
 
 /** Kinds of news and of agreements: taken back, "on" becomes "off". */
-const TURNED: Partial<Record<string, AuditFact['what']>> = { newsOn: 'newsOff', newsOff: 'newsOn', kindOn: 'kindOff', kindOff: 'kindOn' };
+const TURNED: Partial<Record<string, AuditFact['what']>> = { newsOn: 'newsOff', newsOff: 'newsOn', kindOn: 'kindOff', kindOff: 'kindOn', wordOn: 'wordOff', wordOff: 'wordOn', kindUrgent: 'kindNormal', kindNormal: 'kindUrgent', kindClosed: 'kindOpen', kindOpen: 'kindClosed' };
 
 /** What would happen when this entry is taken back, for the question before it. */
 export const backLines = (m: Messages, facts: AuditFact[], locale: string): string[] =>

@@ -2,7 +2,7 @@ import type { AuditRow } from './control-types';
 import type { MemberListRow, MemberRole } from './member-types';
 
 /** Answers of apps/api/src/admin/dashboard.controller.ts. */
-export const TODO_KINDS = ['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'locker', 'phone', 'demo'] as const;
+export const TODO_KINDS = ['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'review', 'locker', 'phone', 'demo'] as const;
 export type TodoKind = (typeof TODO_KINDS)[number];
 export type TodoCounts = Record<TodoKind, number>;
 
@@ -43,7 +43,7 @@ export interface DashboardData {
 }
 
 /** The page where this kind of work is done, and the same page with one item open. */
-const PAGE: Record<TodoKind, string> = { account: '/app/approvals', listing: '/app/listings?show=WAITING', project: '/app/projects?show=WAITING', ticket: '/app/todo?kind=ticket', complaint: '/app/todo?kind=complaint', rera: '/app/settings/rera', shop: '/app/settings/shops', locker: '/app/settings/locker', phone: '/app/settings/phones', demo: '/app/settings/demo?show=ending' };
+const PAGE: Record<TodoKind, string> = { account: '/app/approvals', listing: '/app/listings?show=WAITING', project: '/app/projects?show=WAITING', ticket: '/app/todo?kind=ticket', complaint: '/app/todo?kind=complaint', rera: '/app/settings/rera', shop: '/app/settings/shops', review: '/app/reviews', locker: '/app/settings/locker', phone: '/app/settings/phones', demo: '/app/settings/demo?show=ending' };
 const plus = (path: string, query: string) => `${path}${path.includes('?') ? '&' : '?'}${query}`;
 /** With a `day` the pages of the work cannot help (they show all): the to-do list of that day. */
 export const todoPage = (kind: TodoKind | null, late = false, day: string | null = null) => (day ? `/app/todo?day=${day}${kind ? `&kind=${kind}` : ''}` : kind ? late ? plus(PAGE[kind], 'late=1') : PAGE[kind] : '/app/todo');

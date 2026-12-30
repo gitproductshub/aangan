@@ -176,6 +176,14 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'agreement.line.change': 'settings',
   'agreement.kinds.change': 'settings',
   'broker.private.change': 'settings',
+  'words.change': 'settings',
+  'review.show': 'accounts',
+  'review.refuse': 'accounts',
+  'support.time.change': 'settings',
+  'support.answer.change': 'settings',
+  'support.kinds.change': 'settings',
+  'support.numbers.change': 'settings',
+  'support.staff.change': 'settings',
   'limits.change': 'settings',
   'emergency.change': 'settings',
   'feature.change': 'settings',
@@ -230,7 +238,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
+  what: 'state' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'wordOn' | 'wordOff' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -277,6 +285,44 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       for (const kind of from) if (!to.includes(kind)) add('kindOn', null, kind);
       break;
     }
+    case 'words.change': {
+      const [from, to] = [d.from, d.to].map((v) => (Array.isArray(v) ? v.map(String) : [])) as [string[], string[]];
+      for (const word of to) if (!from.includes(word)) add('wordOn', null, word);
+      for (const word of from) if (!to.includes(word)) add('wordOff', null, word);
+      break;
+    }
+    case 'review.show':
+    case 'review.refuse':
+      add('shopName', null, d.shop);
+      break;
+    case 'support.time.change': {
+      const hours = (v: Json) => (v.opens === undefined ? null : `${String(v.opens)}-${String(v.closes)}`);
+      const days = (v: Json) => (Array.isArray(v.days) ? v.days.join() : null);
+      add('supportHours', hours(object(d.from)), hours(object(d.to)));
+      add('supportDays', days(object(d.from)), days(object(d.to)));
+      break;
+    }
+    case 'support.answer.change':
+      add('answerUrgent', object(d.from).urgent, object(d.to).urgent);
+      add('answerNormal', object(d.from).normal, object(d.to).normal);
+      add('closesAfter', object(d.from).closeDays, object(d.to).closeDays);
+      break;
+    case 'support.kinds.change':
+      for (const [field, on, off] of [['urgent', 'kindUrgent', 'kindNormal'], ['off', 'kindClosed', 'kindOpen']] as const) {
+        const [from, to] = [d.from, d.to].map((v) => (Array.isArray(object(v)[field]) ? (object(v)[field] as unknown[]).map(String) : [])) as [string[], string[]];
+        for (const kind of to) if (!from.includes(kind)) add(on, null, kind);
+        for (const kind of from) if (!to.includes(kind)) add(off, null, kind);
+      }
+      break;
+    case 'support.numbers.change':
+      // "-" = none any more.
+      add('supportPhone', object(d.from).phone, object(d.to).phone ?? '-');
+      add('supportWhatsapp', object(d.from).whatsapp, object(d.to).whatsapp ?? '-');
+      break;
+    case 'support.staff.change':
+      add('staffDays', object(d.from).days, object(d.to).days);
+      add('lateUp', object(d.from).late, object(d.to).late);
+      break;
     case 'broker.private.change': {
       // Never which brokers: only on or off, and how many ("all" = every one).
       const many = (v: Json) => (v.on !== true ? 0 : v.all === true ? 'all' : Array.isArray(v.ids) ? v.ids.length : 0);

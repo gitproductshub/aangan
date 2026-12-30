@@ -157,6 +157,21 @@ export const NEWS_TEXTS = {
     hi: ['प्रोजेक्ट के कागज़ नहीं खुले', 'आपकी मांग मंज़ूर नहीं हुई।'],
     gu: ['પ્રોજેક્ટના કાગળ ખૂલ્યા નથી', 'તમારી માંગ મંજૂર થઈ નથી.'],
   },
+  'ENQUIRY.REVIEW_SHOWN': {
+    en: ['Your review is up', 'Everybody can read it now, without your name.'],
+    hi: ['आपका रिव्यू दिख रहा है', 'अब इसे सब पढ़ सकते हैं, आपके नाम के बिना।'],
+    gu: ['તમારો રિવ્યૂ દેખાય છે', 'હવે બધા તેને વાંચી શકે છે, તમારા નામ વિના.'],
+  },
+  'ENQUIRY.REVIEW_REFUSED': {
+    en: ['Your review is not shown', 'Your stars still count. Tap to read why.'],
+    hi: ['आपका रिव्यू नहीं दिखेगा', 'आपके स्टार गिने जाएंगे। कारण पढ़ने के लिए टैप करें।'],
+    gu: ['તમારો રિવ્યૂ નહીં દેખાય', 'તમારા સ્ટાર ગણાશે. કારણ વાંચવા ટેપ કરો.'],
+  },
+  'ENQUIRY.REVIEW': {
+    en: ['A customer wrote a review', 'It stands on the page of your shop.'],
+    hi: ['एक ग्राहक ने रिव्यू लिखा', 'यह आपकी दुकान के पेज पर है।'],
+    gu: ['એક ગ્રાહકે રિવ્યૂ લખ્યો', 'તે તમારી દુકાનના પેજ પર છે.'],
+  },
   'ENQUIRY.SAME_CUSTOMER': {
     en: ['Your customer stays yours', 'Another broker brought him; you were first.'],
     hi: ['आपका ग्राहक आपका ही रहेगा', 'दूसरा ब्रोकर भी उसे लाया; आप पहले थे।'],
@@ -326,6 +341,11 @@ export const NEWS_TEXTS = {
     en: ['Something needs your look', 'An unusual thing on Aangan. Tap to see it.'],
     hi: ['एक बात पर आपका ध्यान चाहिए', 'आंगन पर कुछ असामान्य हुआ। देखने के लिए टैप करें।'],
     gu: ['એક વાત પર તમારું ધ્યાન જોઈએ', 'આંગન પર કંઈક અસામાન્ય થયું. જોવા ટેપ કરો.'],
+  },
+  'WORK.REVIEW': {
+    en: ['A review waits for you', 'Read it, then show it or not.'],
+    hi: ['एक रिव्यू आपकी राह देख रहा है', 'पढ़ें, फिर दिखाएं या न दिखाएं।'],
+    gu: ['એક રિવ્યૂ તમારી રાહ જુએ છે', 'વાંચો, પછી બતાવો કે ન બતાવો.'],
   },
   'WORK.CALL': {
     en: ['You promised to call back today', 'Tap to see whom.'],

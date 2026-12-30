@@ -129,7 +129,7 @@ describe('Super Admin dashboard (e2e)', () => {
       expect(Math.abs(total - lines.length), kind).toBeLessThan(20);
     }
     const { todo } = (await get('dashboard').expect(200)).body;
-    expect(Object.keys((await get('todo/counts').expect(200)).body)).toEqual(['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'locker', 'phone', 'demo']);
+    expect(Object.keys((await get('todo/counts').expect(200)).body)).toEqual(['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'review', 'locker', 'phone', 'demo']);
     for (const kind of Object.keys(pages)) {
       const first = todo.first.filter((l: Line) => l.kind === kind);
       expect(first).toHaveLength(Math.min(6, todo.counts[kind]));

@@ -579,3 +579,14 @@
 .opens li[data-part] svg {
   color: var(--muted);
 }
+
+/* Own words about a shop: Aangan reads them, shows them or not (Phase 10.10). */
+.wordsState {
+  margin: 0;
+  font-weight: var(--weight-bold);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.own {
+  margin: var(--space-6) 0;
+}

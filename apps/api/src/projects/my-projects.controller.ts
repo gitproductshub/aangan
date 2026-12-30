@@ -14,6 +14,7 @@ import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { type MyProjects, MyProjectsService, type ProjectBody } from './my-projects.service.js';
 import { ProjectFilesService } from './project-files.service.js';
 import { PROJECT_STATES, type ProjectFileView, type ProjectFull, type ProjectLine, type ProjectState } from './project-view.js';
+import { PublicWords } from '../words/public-words.decorator.js';
 
 /** Left out = not changed, null = the answer was taken away. The rule of each answer is the one of the website. */
 const Answer = () =>
@@ -146,6 +147,7 @@ export class MyProjectsController {
   }
 
   @Post(':id/save')
+  @PublicWords()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async save(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: SaveProjectBody): Promise<void> {

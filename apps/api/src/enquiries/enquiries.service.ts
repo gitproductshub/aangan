@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { type EnquirySide, type EnquiryState, type RatingPoint, ratingPoints } from '@aangan/validation';
+import { type EnquirySide, type EnquiryState, type RatingPoint, ratingPoints, type ReviewState } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { CaptchaService } from '../captcha/captcha.service.js';
 import { decryptText, encryptText } from '../common/crypto.js';
@@ -73,7 +73,7 @@ export interface EnquiryFull extends EnquiryLine {
   /** The owner's words to everybody who asks. */
   autoReply: string | null;
   /** What this member said about the owner; only for the one who asked. */
-  rating: { stars: number; points: RatingPoint[] } | null;
+  rating: { stars: number; points: RatingPoint[]; /** His own words about a shop, and what Aangan said to them. */ words: string | null; state: ReviewState | null; reason: string | null } | null;
 }
 /** What it is about beside a property. */
 type Business = { projectId: string } | { shopId: string };
@@ -271,14 +271,14 @@ export class EnquiriesService {
       const [found] = row ? await this.lines(db, member, [row]) : [];
       if (!row || !found) throw refuse('ENQUIRY_GONE', HttpStatus.NOT_FOUND);
       const { line, person } = found;
-      const rating = line.side === 'out' ? await db.rating.findUnique({ where: { fromId_toId: { fromId: member.userId, toId: row.toId } }, select: { stars: true, points: true } }) : null;
+      const rating = line.side === 'out' ? await db.rating.findUnique({ where: { fromId_toId: { fromId: member.userId, toId: row.toId } }, select: { stars: true, points: true, words: true, wordsState: true, wordsReason: true } }) : null;
       return {
         ...line,
         contact: person?.contact ?? null,
         phone: person?.phone_encrypted ? decryptText(this.config.hashSecret, 'phone', person.phone_encrypted) : null,
         note: line.side === 'in' && row.noteEncrypted ? decryptText(this.config.hashSecret, 'enquiry-note', row.noteEncrypted) : null,
         autoReply: person?.auto_reply ?? null,
-        rating: rating && { stars: rating.stars, points: rating.points as RatingPoint[] },
+        rating: rating && { stars: rating.stars, points: rating.points as RatingPoint[], words: rating.words, state: rating.wordsState as ReviewState | null, reason: rating.wordsReason },
       };
     });
   }
@@ -318,13 +318,14 @@ export class EnquiriesService {
   }
 
   /** Stars for the owner, or for the shop of a vendor (P6; Phase 8.4), by somebody who asked him (Common p3; Phase 3.8). Said again = the new one counts. */
-  async rate(member: AuthMember, id: string, stars: number, points: RatingPoint[]): Promise<void> {
+  async rate(member: AuthMember, id: string, stars: number, points: RatingPoint[], words: string | null): Promise<void> {
     mayAdd(member);
     await this.database.run(marketOf(member), async (db) => {
       // A company is not rated: whoever of its team answered would get the stars of its owner.
       const row = await db.enquiry.findFirst({ where: { id, fromId: member.userId, projectId: null }, select: { toId: true, shopId: true } });
       if (!row) throw refuse('ENQUIRY_GONE', HttpStatus.NOT_FOUND);
-      const said = { stars, points: ratingPoints(stars, row.shopId !== null).filter((p) => points.includes(p)) };
+      // New words wait for Aangan; the database sees to that.
+      const said = { stars, points: ratingPoints(stars, row.shopId !== null).filter((p) => points.includes(p)), ...(row.shopId !== null && { words }) };
       const people = { fromId: member.userId, toId: row.toId };
       await db.rating.upsert({ where: { fromId_toId: people }, create: { ...people, ...said }, update: said });
     });

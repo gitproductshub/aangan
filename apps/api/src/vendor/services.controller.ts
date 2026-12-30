@@ -14,6 +14,7 @@ import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { type ServiceInput, ServicesService } from './services.service.js';
 import { ShopFilesService } from './shop-files.service.js';
 import type { ServiceView, ShopFileView } from './shop-work.js';
+import { PublicWords } from '../words/public-words.decorator.js';
 
 class ServiceBody implements ServiceInput {
   @CleanText()
@@ -59,6 +60,7 @@ export class ServicesController {
   }
 
   @Post()
+  @PublicWords()
   @Idempotent()
   @HttpCode(HttpStatus.OK)
   add(@CurrentMember() member: AuthMember, @Body() body: ServiceBody): Promise<{ id: string }> {
@@ -66,6 +68,7 @@ export class ServicesController {
   }
 
   @Post(':id')
+  @PublicWords()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async change(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() body: ServiceBody): Promise<void> {

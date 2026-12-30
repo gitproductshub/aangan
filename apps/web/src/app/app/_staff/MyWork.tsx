@@ -1,6 +1,7 @@
 'use client';
 
-import { SUPPORT, supportOpen, supportTime } from '@aangan/validation';
+import { supportOpen, supportTime } from '@aangan/validation';
+import { type SupportContact, useSupport } from '../../../lib/support-hours';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePreferences } from '../../../components/PreferencesProvider';
@@ -17,7 +18,7 @@ const HOUR_MS = 3_600_000;
 const minutesOf = (ms: number) => Math.max(1, Math.round(ms / 60_000));
 
 /** The time to the first answer, counted in support hours (owner, 28/12/2026): it stands still at night and on Sunday. */
-function Timer({ ticket, now }: { ticket: TeamLine; now: Date }) {
+function Timer({ ticket, now, support }: { ticket: TeamLine; now: Date; support: SupportContact }) {
   const { messages, locale } = usePreferences();
   const { staffToday: t, supportReport: span } = messages;
   if (!ticket.dueAt) {
@@ -31,8 +32,8 @@ function Timer({ ticket, now }: { ticket: TeamLine; now: Date }) {
   }
   const due = new Date(ticket.dueAt);
   const late = due <= now;
-  const left = late ? supportTime(due, now) : supportTime(now, due);
-  const part = late ? 1 : 1 - Math.min(1, left / (SUPPORT.answer[ticket.priority] * HOUR_MS));
+  const left = late ? supportTime(due, now, support) : supportTime(now, due, support);
+  const part = late ? 1 : 1 - Math.min(1, left / (support.answer[ticket.priority] * HOUR_MS));
   const tone = late ? styles.over : left <= HOUR_MS ? styles.soon : styles.good;
   return (
     <span className={`${styles.timer} ${tone}`}>
@@ -48,13 +49,14 @@ function Timer({ ticket, now }: { ticket: TeamLine; now: Date }) {
 /** "My tickets + SLA timer" (P7 Dashboard; Phase 9.11): who waits for the first answer on top, then who wrote again. */
 export function MyWork({ n, first }: { n: number; first: TeamLine[] }) {
   const { messages } = usePreferences();
-  const { staffToday: t, support } = messages;
+  const { staffToday: t, support: s } = messages;
+  const support = useSupport();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const clock = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(clock);
   }, []);
-  const still = !supportOpen(now) && first.some((l) => l.dueAt);
+  const still = support !== null && !supportOpen(now, support) && first.some((l) => l.dueAt);
   return (
     <DashCard title={t.mine} sub={n > 0 ? t.mineSub : undefined} side={n > 0 ? <ViewAll href="/app/tickets?show=MINE" text={fill(t.allMine, { n })} label={`${t.mine}: ${fill(t.allMine, { n })}`} /> : null}>
       {n === 0 ? (
@@ -70,11 +72,11 @@ export function MyWork({ n, first }: { n: number; first: TeamLine[] }) {
                 <span className={styles.who}>
                   <b>{nameOf(messages, l)}</b>
                   <small>
-                    {support.kinds[l.category]} · {fill(t.number, { n: l.number })}
+                    {s.kinds[l.category]} · {fill(t.number, { n: l.number })}
                     {l.priority === 'URGENT' ? <em>{messages.tickets.priorities.URGENT}</em> : null}
                   </small>
                 </span>
-                <Timer ticket={l} now={now} />
+                {support ? <Timer ticket={l} now={now} support={support} /> : null}
               </Link>
             </li>
           ))}

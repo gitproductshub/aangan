@@ -11,6 +11,7 @@ import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { type BrokerProfileInput, BrokerProfileService, type OwnBrokerProfile, type Pictures } from './broker-profile.service.js';
+import { PublicWords } from '../words/public-words.decorator.js';
 
 class ProfileBody implements BrokerProfileInput {
   @CleanText()
@@ -48,6 +49,7 @@ export class BrokerProfileController {
   }
 
   @Post()
+  @PublicWords()
   @Idempotent()
   @HttpCode(HttpStatus.NO_CONTENT)
   async save(@CurrentMember() member: AuthMember, @Body() body: ProfileBody): Promise<void> {

@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { isPrivatePage, LIMITS, pageForSupport, SUPPORT, supportDue, type PersonComplaint, type TicketCategory, type TicketFileKind, type TicketState } from '@aangan/validation';
+import { isPrivatePage, LIMITS, pageForSupport, type PersonComplaint, type TicketCategory, type TicketFileKind, type TicketState } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { deviceKind, deviceLabel } from '../auth/device.js';
@@ -12,6 +12,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import type { Sent } from '../listings/file-keeper.service.js';
 import { refuse } from '../listings/listing-refusal.js';
 import { today } from '../listings/per-day.service.js';
+import { SupportRulesService } from '../support/support-rules.service.js';
 import { type OpenedFile, TicketFilesService } from './ticket-files.service.js';
 import { TicketNewsService } from './ticket-news.service.js';
 import { openTicket, sealTicket, standsIn, ticketFile, type TicketFileLine } from './ticket-shapes.js';
@@ -79,11 +80,16 @@ export class MyTicketsService {
     private readonly database: DatabaseService,
     private readonly files: TicketFilesService,
     private readonly news: TicketNewsService,
+    private readonly support: SupportRulesService,
   ) {}
 
   async add(member: AuthMember, ticket: NewTicket, agent: { userAgent?: string; mobile?: string }): Promise<{ id: string; number: number; messageId: string; answerBy: string }> {
     const now = new Date();
-    const dueAt = supportDue(now, SUPPORT.answer.NORMAL);
+    // A kind that Super Admin switched off meanwhile: it comes in as "something else", nothing is lost.
+    const { kinds } = await this.support.current();
+    const category = kinds.off.includes(ticket.category) ? 'OTHER' : ticket.category;
+    const priority = await this.support.priorityOf(category);
+    const dueAt = await this.support.due(priority, now);
     const made = await this.database.run(actorOf(member), async (db) => {
       await this.hold(db, member);
       if ((await db.ticket.count({ where: { userId: member.userId, createdAt: { gte: today(now) } } })) >= MOST_A_DAY.tickets) throw refuse('TICKET_DAY_FULL', HttpStatus.TOO_MANY_REQUESTS);
@@ -91,7 +97,8 @@ export class MyTicketsService {
         data: {
           userId: member.userId,
           source: ticket.fromError ? 'ERROR' : 'APP',
-          category: ticket.category,
+          category,
+          priority,
           screen: pageForSupport(ticket.page),
           listingId: await this.listing(db, ticket.page),
           errorCode: ticket.errorCode ?? null,
@@ -179,13 +186,14 @@ export class MyTicketsService {
   /** Writing to a solved or closed ticket opens it again (owner, 28/12/2026), and the clock for the answer starts anew. */
   async reply(member: AuthMember, asked: string, words: string): Promise<{ messageId: string }> {
     const now = new Date();
+    const dueAt = await this.support.due('NORMAL', now);
     const said = await this.database.run(actorOf(member), async (db) => {
       const { id, status } = await this.own(db, member, asked);
       if ((await db.ticketMessage.count({ where: { fromId: member.userId, side: 'MEMBER', createdAt: { gte: today(now) } } })) >= MOST_A_DAY.replies) throw refuse('TICKET_DAY_FULL', HttpStatus.TOO_MANY_REQUESTS);
       const over = status === 'SOLVED' || status === 'CLOSED';
       await db.ticket.update({
         where: { id },
-        data: { askedAt: now, unread: false, waitsSince: null, ...(status !== 'NEW' && { status: 'OPEN' }), ...(over && { closedAt: null, answeredAt: null, dueAt: supportDue(now, SUPPORT.answer.NORMAL) }) },
+        data: { askedAt: now, unread: false, waitsSince: null, ...(status !== 'NEW' && { status: 'OPEN' }), ...(over && { closedAt: null, answeredAt: null, dueAt }) },
       });
       // Its place is before the words, also within the same millisecond.
       if (over) await db.ticketMessage.create({ data: { id: timeId(now.getTime() - 1), ticketId: id, fromId: member.userId, side: 'MEMBER', event: 'REOPENED' } });
