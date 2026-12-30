@@ -1427,6 +1427,9 @@ properties: "All fine", "Take down" and "Approve" tell who reported it, in the a
 - 9.11: The website check was red once after the merge (71879e1): the sample data of the dashboard test had no numbers for the new kinds "ticket" and "complaint". The website itself was right. The local run had shown it, but only as one more in a long list of known local reds (no captcha key there): from now on the whole list of reds is compared with the one of the phase before, by name.
 - 30/12/2026: Both ways to decide about a report (page of the property, page "Complaints") take the same lock first, so in the same moment one of them decides and the member gets one answer. The words come from the same function of the database (`app_complaint_tell`), which now also lets staff with "Approve" or "Check" answer the reports of a property, nothing else. `TicketNewsModule` stands alone, because properties and tickets both need it.
 - 30/12/2026: Super Admin answering for a test account no longer gets that test ticket as his own (test and real never meet).
+43. (10.2) **Raat ko khabar nahi:** demo, 15 din ki jaanch, samjhaute ka aakhri din jaisi khabar sirf subah 9 se raat 9 ke beech jaati hai. Salah: aise hi rehne do.
+44. (10.2) **Visit ki yaad 2 ghante pehle** jaati hai (dono ko). Salah: 2 ghante theek hai; kaho to 1 ghanta ya ek din pehle bhi.
+45. (10.2) **Naye ticket ki khabar Super Admin ko** sirf tab, jab support ka koi staff nahi hai; warna sirf staff ko, aur aapko jab ticket late ho ya aage bheja jaaye. Salah: aise hi, warna din bhar message aayenge.
 
 ## Raat ka kaam: Part 8 Vendor panel (plan of 28/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2749,6 +2752,15 @@ Technical choices:
 - A phone hangs on a login: silent after a logout, a lock or "log out everywhere"; 30 days after a login that only ran out. Ten failures in a row = the address is dropped.
 - News is kept 90 days. The push is sent also when the app is open. Reading or choosing is not in the change log (his own thing).
 - While staff look at the screens of a member there is no bell.
+
+### Phase 10.2 Saari khabrein, har role ki apni; har khabar ka on / off: technical choices (30/12/2026)
+
+- All news is written by the database, in the same step as the thing itself (triggers of migration `20270214000000_news_events`); no service of a panel was changed. What only the clock brings (demo, expiry, reminders, late tickets) is
+  asked every 2 minutes by the queue worker (`app_news_due`, only for the system, one server at a time); a mark (`once`) makes that each of them is told one time.
+- News of the team goes only to active staff whose role has the right for that work; a test account never tells the real team, and the other way round.
+- The switch of Super Admin is `news.off` in `platform_settings` and is read inside `app_tell`, so nothing can go around it. He may switch off account and agreement news too (the member can not).
+- By day = 9 in the morning to 9 in the evening, India. Outside of it only what cannot wait: call / note / visit of a broker and tickets that get late.
+- 10.1 linked an enquiry about the land of a developer to the wrong page; corrected here.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import pg from 'pg';
 import { FakePush } from '../../apps/api/test/fake-push';
-import { loginAs, randomPhone, seedListing, seedMember } from './panel-helpers';
+import { loginAs, loginAsAdmin, randomPhone, seedListing, seedMember } from './panel-helpers';
 
 // Phase 10.1 (V4-11, Common p3): the bell, the list, what somebody wants to hear, and the message on the phone.
 
@@ -44,9 +44,10 @@ test('the bell: comes by itself, all and unread, a tap opens it, read; switching
   await main(page).getByRole('link', { name: 'Choose notifications' }).click();
   await expect(main(page).getByText('Always on')).toHaveCount(2);
   const properties = main(page).getByRole('switch', { name: 'Properties, projects and shop' });
+  const kept = page.waitForResponse((r) => r.url().endsWith('/news/choices') && r.request().method() === 'POST');
   await properties.click();
   await expect(properties).toHaveAttribute('aria-checked', 'false');
-  await page.waitForResponse((r) => r.url().endsWith('/news/choices') && r.request().method() === 'POST').catch(() => undefined);
+  await kept;
   await page.reload();
   await expect(properties).toHaveAttribute('aria-checked', 'false');
   await decide(await seedListing(email));
@@ -106,4 +107,54 @@ test('the phone: "Turn on" on Home, the message arrives sealed, the phone shows 
   await expect(page.getByText('Notifications are off on this device')).toBeVisible();
   await expect(here).toHaveAttribute('aria-checked', 'false');
   await push.stop();
+});
+
+// Phase 10.2 (V4-11): every kind ON / OFF by Super Admin. One setting for the whole platform, so only one of the two browsers saves it.
+test('Super Admin switches one kind off: reason, saved, nobody gets it; back to default', { tag: '@pr' }, async ({ page, browser }, info) => {
+  test.setTimeout(90_000);
+  await loginAsAdmin(page);
+  await page.goto('/app/settings');
+  await main(page).getByRole('link', { name: 'Notifications', exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/settings\/news$/);
+  const subject = main(page).getByRole('button', { name: /^Properties, projects and shop/ });
+  await subject.click();
+  const kind = main(page).getByRole('switch', { name: 'Your project needs a change' });
+  await kind.click();
+  await expect(subject).toContainText('1 of 8 off');
+  await expect(main(page).getByText('Not saved yet: 1')).toBeVisible();
+  if (info.project.name !== 'phone') {
+    // Leaving with something not saved asks first.
+    await page.goBack();
+    const ask = page.getByRole('alertdialog', { name: 'Cancel this work?' });
+    await ask.getByRole('button', { name: 'No' }).click();
+    await expect(ask).toHaveCount(0);
+    await expect(kind).toHaveAttribute('aria-checked', 'false');
+    return;
+  }
+  const change = async (button: string) => {
+    await main(page).getByRole('button', { name: button, exact: true }).click();
+    const card = page.getByRole('dialog');
+    await card.getByRole('textbox', { name: 'Reason' }).fill('Asked for by the members');
+    await card.getByRole('button', { name: button, exact: true }).click();
+    await expect(card).toHaveCount(0);
+  };
+  await change('Save');
+  await page.reload();
+  await expect(subject).toContainText('1 of 8 off');
+  const kinds = async () => {
+    const other = await browser.newContext();
+    const his = await other.newPage();
+    const email = await seedMember('BUILDER', 'ACTIVE', undefined, randomPhone());
+    await sql(`SELECT app_tell(u.id, k, '/app/projects', NULL, NULL) FROM users u, unnest(ARRAY['LISTING.PROJECT_REFUSED', 'LISTING.PROJECT_LIVE']) k WHERE u.email = $1`, [email]);
+    await loginAs(his, email);
+    await his.goto('/app/notifications');
+    await expect(his.getByRole('link', { name: 'Your project is live' })).toBeVisible();
+    const n = await his.getByRole('main').getByRole('listitem').count();
+    await other.close();
+    return n;
+  };
+  expect(await kinds()).toBe(1);
+  await change('Reset to default');
+  await expect(main(page).getByText('These are the default settings.')).toBeVisible();
+  expect(await kinds()).toBe(2);
 });

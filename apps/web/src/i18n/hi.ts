@@ -799,6 +799,7 @@ export const hi: Messages = {
     listings: 'लिस्टिंग',
     projects: 'प्रोजेक्ट',
     maps: 'नक्शा',
+    news: 'सूचनाएँ',
     agreements: 'समझौते',
   },
   demo: {
@@ -1019,6 +1020,7 @@ export const hi: Messages = {
       'demo.apply_all': 'चल रहे डेमो के नए दिन',
       'demo.invite_new': 'डेमो न्योता बनाया',
       'demo.invite_end': 'डेमो न्योता बंद किया',
+      'news.kinds.change': 'सूचनाएँ चालू या बंद कीं',
       'demo.config.change': 'डेमो के नियम बदले',
       'security.captcha_provider.change': 'सुरक्षा जाँच बदली',
       'login.email_provider.change': 'ईमेल सेवा बदली',
@@ -1103,6 +1105,8 @@ export const hi: Messages = {
       ticketSent: 'आगे भेजा',
       complaint: 'शिकायत',
       words: 'टेक्स्ट',
+      newsOn: 'सूचना चालू',
+      newsOff: 'सूचना बंद',
       complaintEnd: 'फ़ैसला',
       ticketPriority: 'कितना ज़रूरी',
       state: 'स्थिति',
@@ -5322,6 +5326,18 @@ export const hi: Messages = {
     gone: 'यह समझौता आप नहीं पढ़ सकते',
     goneSub: 'सुपर एडमिन ने इजाज़त नहीं दी, या टिकट बंद है।',
     back: 'टिकट पर वापस',
+  },
+  // Super Admin: which news goes out at all (V4-11; Phase 10.2).
+  newsSwitch: {
+    title: 'सूचनाएँ',
+    sub: 'आंगन कौन सी ख़बर भेजे',
+    allOn: '{n} तरह की, सब चालू',
+    someOff: '{all} में से {n} बंद',
+    changed: 'अभी सेव नहीं हुआ: {n}',
+    how: 'बंद = यह ख़बर अब किसी को नहीं जाएगी, न फ़ोन पर, न घंटी में। जो चालू है, उसमें सदस्य ख़ुद चुनते हैं।',
+    save: 'सेव करें',
+    ask: 'सूचनाएँ बदलें?',
+    askSub: 'अभी से। जो ख़बर जा चुकी, वह रहेगी।',
   },
   // News: the bell, the phone, what somebody wants to hear (V4-11; Phase 10.1).
   news: {

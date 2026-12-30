@@ -6,6 +6,8 @@ import { newsWords } from './news-texts.js';
 import { PushService } from './push.service.js';
 
 const EVERY_MS = 2000;
+/** How often the clock is asked: demo over, visit soon, "still available?" ... */
+const DUE_MS = 2 * 60_000;
 const AT_ONCE = 100;
 /** So many messages go out side by side. */
 const SIDE_BY_SIDE = 20;
@@ -23,6 +25,7 @@ export class NewsSenderService implements OnModuleDestroy {
   private timer: NodeJS.Timeout | undefined;
   private over = false;
   private swept = 0;
+  private asked = 0;
 
   constructor(
     private readonly database: DatabaseService,
@@ -35,6 +38,7 @@ export class NewsSenderService implements OnModuleDestroy {
     const again = async () => {
       let sent = 0;
       try {
+        if (Date.now() - this.asked > DUE_MS) await this.askClock();
         sent = await this.sendDue();
         if (Date.now() - this.swept > SWEEP_MS) await this.sweep();
       } catch {
@@ -50,6 +54,12 @@ export class NewsSenderService implements OnModuleDestroy {
   onModuleDestroy(): void {
     this.over = true;
     clearTimeout(this.timer);
+  }
+
+  /** What nobody did, but the clock brings: written once each by the database (app_news_due). */
+  async askClock(): Promise<void> {
+    this.asked = Date.now();
+    await this.database.run(SYSTEM, (db) => db.$executeRaw`SELECT app_news_due()`);
   }
 
   async sendDue(): Promise<number> {
