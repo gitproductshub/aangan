@@ -95,6 +95,8 @@ test('put right, looked at, closed, opened again; a deleted property comes back;
 
   // The copy: ready for him alone.
   await main(page).getByRole('button', { name: /^Data copies/ }).click();
+  // Her property stood in the list before: this is the one of the copies.
+  await expect(main(page).getByText(/^3 BHK/)).toHaveCount(0);
   await open('Hansaben Patel', 'Make ready');
   await card(page).getByRole('button', { name: 'Make ready', exact: true }).click();
   await expect(page.getByText(/Ready, email sent/)).toBeVisible();

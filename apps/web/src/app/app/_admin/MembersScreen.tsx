@@ -150,11 +150,18 @@ export function MembersScreen({ start }: { start: MembersStart }) {
           <div className={styles.quiet}>
             <EmptyState
               title={t.noneTitle}
-              sub={t.noneSub}
+              sub={noFilter && !view.status ? undefined : t.noneSub}
               action={
-                <Button size="md" onClick={() => setView(NO_FILTER)}>
-                  {t.clear}
-                </Button>
+                // A new Aangan has no member yet: then this is what to do, on a phone too.
+                noFilter && !view.status ? (
+                  <Button size="md" onClick={() => setAdding(true)}>
+                    {messages.memberControl.add}
+                  </Button>
+                ) : (
+                  <Button size="md" onClick={() => setView(NO_FILTER)}>
+                    {t.clear}
+                  </Button>
+                )
               }
             />
           </div>
