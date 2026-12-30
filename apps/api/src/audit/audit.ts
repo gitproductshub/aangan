@@ -248,6 +248,9 @@ export type AuditAction =
   | 'broker.private.change'
   // Words that are not allowed, reviews and the settings of support (Phase 10.10).
   | 'words.change'
+  // The words of Aangan and the start page of the website (Phase 10.11).
+  | 'text.change'
+  | 'site.home.change'
   | 'review.show'
   | 'review.refuse'
   | 'support.time.change'

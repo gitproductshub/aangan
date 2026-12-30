@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
-import { MESSAGES, type Messages } from '../i18n/messages';
+import type { Messages } from '../i18n/messages';
 import type { OffList } from './features';
 import { getPreferences } from './preferences.server';
+import { readTexts } from './texts.server';
 import type { HomeSetupData } from '../components/vendor/setup-picks';
 import type { SupportContact } from './support-hours';
 import type { SiteBrokerPage, SiteBrokers, SiteBuilderPage, SiteBuilders, SiteFound, SiteHome, SiteProject, SiteProperty, SiteTowns, SiteVendorPage, SiteVendors } from '../app/(site)/_site/site-types';
@@ -103,6 +104,6 @@ export async function siteOrigin(): Promise<string> {
 }
 /** Name and line of a page in the tab, in Google and where its link is sent around. */
 export async function pageMeta(page: keyof Messages['site']['google'], path: string): Promise<Metadata> {
-  const [title = '', description = ''] = MESSAGES[(await getPreferences()).locale].site.google[page];
+  const [title = '', description = ''] = (await readTexts((await getPreferences()).locale)).site.google[page];
   return { metadataBase: new URL(await siteOrigin()), title, description, alternates: { canonical: path }, openGraph: { type: 'website', siteName: 'Aangan', url: path, title, description, images: ['/icons/icon-512.png'] } };
 }

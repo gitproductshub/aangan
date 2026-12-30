@@ -59,6 +59,7 @@ export declare const LIMITS: Readonly<{
   noticeWords: number;
   reviewWords: number;
   bannedWord: number;
+  ownText: number;
   helpVideo: number;
   notices: number;
   project: number;
@@ -580,3 +581,15 @@ export declare const FEATURE_PLANS: readonly FeaturePlan[];
 export declare function isFeature(key: string): key is FeatureKey | SiteFeatureKey;
 export declare function featureOfPage(path: string): FeatureKey | null;
 export declare function featureOfPage(path: string, all: typeof SITE_FEATURES): SiteFeatureKey | null;
+
+/** Words of Aangan that Super Admin may write in another way (Phase 10.11). */
+export declare const TEXT_AREAS: readonly ['APP', 'NEWS', 'EMAIL'];
+export type TextArea = (typeof TEXT_AREAS)[number];
+export declare const TEXT_LANGUAGES: readonly ['en', 'hi', 'gu'];
+export type TextLanguage = (typeof TEXT_LANGUAGES)[number];
+export declare function isTextKey(value: unknown): value is string;
+export declare function textHoles(text: string): string[];
+export declare function longestText(was: string): number;
+export type TextProblem = 'EMPTY' | 'HOLES' | 'LINES' | 'LONG';
+export declare function textProblem(was: string, next: unknown): TextProblem | null;
+export declare const HOME_NEWEST: readonly [0, 3, 6, 9, 12];

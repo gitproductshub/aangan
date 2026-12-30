@@ -3,8 +3,8 @@ import type { TargetLanguage } from './translation.types.js';
 
 /** Our name as the locked texts write it. */
 const NAME: Record<TargetLanguage, string> = { hi: 'आंगन', gu: 'આંગણ' };
-/** Never translated: our name (put in by us afterwards), email addresses and links. The part before the @ has an end (64 signs, as in every address), so that a long line of "+++" costs no time. */
-const KEEP = /\bAangan\b|[\w.+-]{1,64}@[\w-]+\.[\w-]+(?:\.[\w-]+)*|https?:\/\/\S+/g;
+/** Never translated: our name (put in by us afterwards), the places that are filled in later ({n}), email addresses and links. The part before the @ has an end (64 signs, as in every address), so that a long line of "+++" costs no time. */
+const KEEP = /\bAangan\b|\{\w+\}|[\w.+-]{1,64}@[\w-]+\.[\w-]+(?:\.[\w-]+)*|https?:\/\/\S+/g;
 
 const SIGNS: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

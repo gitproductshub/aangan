@@ -1,4 +1,5 @@
 import type { Locale } from '../common/locale.js';
+import { type Changed, NO_CHANGE } from '../texts/changed.js';
 
 type Text = readonly [title: string, text: string];
 
@@ -372,10 +373,10 @@ export interface NewsWords {
 const words = ([title, text]: Text): NewsWords => ({ title, text });
 
 /** null = a kind this version does not know (an older server beside a newer database). */
-export function newsWords(kind: string, number: number | null, locale: Locale): NewsWords | null {
+export function newsWords(kind: string, number: number | null, locale: Locale, changed: Changed = NO_CHANGE): NewsWords | null {
   const texts: Record<Locale, Text> | undefined = (NEWS_TEXTS as Record<string, Record<Locale, Text>>)[kind];
   if (!texts) return null;
-  const [title, text] = texts[locale];
+  const [title, text] = texts[locale].map((ours, i) => changed[locale][`${kind}.${i}`] ?? ours) as [string, string];
   // Without a number (the list of Super Admin): "Ticket. Tap to read the answer."
   return { title, text: number === null ? text.replace(' {n}', '') : text.replace('{n}', String(number)) };
 }

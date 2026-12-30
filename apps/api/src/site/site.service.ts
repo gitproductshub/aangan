@@ -1,6 +1,7 @@
 import { buffer } from 'node:stream/consumers';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { type BannerKind, LIMITS, type PropertyForm } from '@aangan/validation';
+import { SiteHomeService } from './site-home.service.js';
 import type { ListPage, ListQuery } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
@@ -73,8 +74,6 @@ export interface SitePage {
 export interface SitePlace extends Names {
   id: string;
 }
-/** Two rows of three on a computer, as in the locked design. */
-const NEWEST = 6;
 /** The list of kinds is short. */
 const MOST_TYPES = 100;
 const MOST_PLACES = 500;
@@ -93,10 +92,12 @@ export class SiteService {
     private readonly database: DatabaseService,
     private readonly search: PropertySearch,
     @Inject(FILE_STORAGE) private readonly storage: FileStorage | null,
+    private readonly start: SiteHomeService,
   ) {}
 
-  home(who: DbActor): Promise<SiteHome> {
-    return this.database.run(who, async (db) => ({ ads: await this.ads(db), newest: await this.lines(db, await this.search.newest(db, NEWEST, new Date())), types: await this.types(db) }));
+  async home(who: DbActor): Promise<SiteHome> {
+    const many = await this.start.newest();
+    return this.database.run(who, async (db) => ({ ads: await this.ads(db), newest: many ? await this.lines(db, await this.search.newest(db, many, new Date())) : [], types: await this.types(db) }));
   }
 
   private async ads(db: Db): Promise<SiteAd[]> {

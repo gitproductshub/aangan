@@ -62,6 +62,8 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
     case 'supportPhone':
     case 'supportWhatsapp':
       return value === '-' ? m.supportRules.none : value;
+    case 'homeNewest':
+      return value === '0' ? m.ownTexts.none : value;
     case 'demoStart':
       return value === 'APPROVAL' ? m.demo.startApp : m.demo.startReg;
     case 'provider':

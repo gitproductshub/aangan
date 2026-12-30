@@ -438,9 +438,9 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 4. Featured listing aur ads
 5. Banner aur seminar ke event. **Aadha bana**: banner ka page ban gaya (Phase 7.11, aapne OK kiya, 28/12/2026); event yahin
 6. Event / Expo
-7. Home page aur website badalna
-8. App ke shabd 3 bhasha me badalna
-9. Notification, email, WhatsApp ke message badalna
+7. Home page aur website badalna. **Bana, aapka test baaki** (10.11)
+8. App ke shabd 3 bhasha me badalna. **Bana, aapka test baaki** (10.11)
+9. Notification, email, WhatsApp ke message badalna. **Bana, aapka test baaki** (10.11)
 10. Data Excel / PDF me nikaalna
 11. Naam, logo, rang, contact badalna
 

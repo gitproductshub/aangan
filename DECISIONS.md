@@ -1290,6 +1290,8 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 21. (10.10) **Mana shabd ki pehli list** meri banayi hai: casino, betting, satta, lottery, escort (3 bhasha me, 9 shabd). Salah: isse shuru karo, jo gaali ya shabd aap chaho woh khud jodo.
 22. (10.10) **Der wala ticket apne aap aapke paas aaye?** Abhi band hai. Salah: jab staff kaam karne lage tab "9 support hours" chuno (ek din baad).
 23. (10.10) **Property ke maalik (dukaan nahi) ke liye bhi apne shabd?** Abhi unke liye sirf star aur taiyar shabd. Salah: abhi aise hi, ghar ke maalik ke baare me sabke saamne likhna jhagda la sakta hai.
+24. (10.11) **Website par aur kya khud badalna hai?** Abhi har page ke shabd aur Home par nayi property ki ginti. Page ka dhancha (kaun sa card kahan) nahi badalta, kyunki design lock hai. Salah: aise hi rehne do.
+25. (10.11) **Shabd badalne par kaaran likhna?** Abhi sirf code maangta hai, kaaran nahi, kyunki purane aur naye shabd khud record me aate hain. Salah: aise hi.
 
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2858,6 +2860,15 @@ Technical choices:
 - Support rules: five settings, each with its own save, change log and default. A ticket keeps the time it was promised. The limit of staff (1 to 30 days) is kept by the database too.
 - "Escalation" (P1): by itself after so many support hours; 0 = off from the start, so nothing changes until he sets it.
 - The website keeps the approved line "Support: ..." as long as the hours are the first ones.
+
+### Phase 10.11 Website, app ke shabd aur message khud badalna: technical choices (30/12/2026)
+
+- One table `changed_texts` (area, key, language, text). No line = the words in our files, so a new version of Aangan still brings its own words, and "back" is a delete. Read for all, written only by Super Admin (row-level security).
+- A changed text must have the same places to fill in ({n}), one line where one line was, and at most one and a half times the letters. The server looks at every one for messages; for the website and the panels, whose words stand in the website's own files, the website looks again before it shows it: what does not fit counts for nothing.
+- The website asks for the changes every 15 seconds for all visitors together, waits at most 1.5 seconds, and shows Aangan's own words when the server does not answer.
+- The authenticator code is asked, no reason: the new and the old words stand in the change log (`text.change`).
+- Texts are always text, never HTML: they are escaped in the emails.
+- Not here: Terms / Privacy (own page, consent), names of cities and categories ("Categories and cities"), help questions ("Help and notices").
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

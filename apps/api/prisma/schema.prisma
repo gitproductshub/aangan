@@ -1852,6 +1852,19 @@ model SiteBanner {
   @@map("site_banners")
 }
 
+/// Words of Aangan that Super Admin wrote in another way (Phase 10.11); no line = our own words.
+model ChangedText {
+  /// APP (website and panels), NEWS or EMAIL.
+  area      String
+  key       String
+  locale    String
+  text      String
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([area, key, locale])
+  @@map("changed_texts")
+}
+
 /// "My notes" on Super Admin's dashboard (Phase 2.8). Only its writer sees it (row-level security); the text is encrypted.
 model AdminNote {
   id            String    @id @default(uuid(7)) @db.Uuid

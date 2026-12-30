@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { WithTexts } from '../../components/PreferencesProvider';
-import { MESSAGES } from '../../i18n/messages';
 import { getPreferences } from '../../lib/preferences.server';
+import { readTexts } from '../../lib/texts.server';
 import { AppGate } from './AppGate';
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const { locale } = await getPreferences();
   return (
-    <WithTexts messages={MESSAGES[locale]}>
+    <WithTexts messages={await readTexts(locale)}>
       <AppGate>{children}</AppGate>
     </WithTexts>
   );

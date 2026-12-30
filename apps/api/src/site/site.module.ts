@@ -5,6 +5,8 @@ import { ListingsModule } from '../listings/listings.module.js';
 import { MapModule } from '../map/map.module.js';
 import { MessagingModule } from '../messaging/messaging.module.js';
 import { SiteController } from './site.controller.js';
+import { SiteHomeController } from './site-home.controller.js';
+import { SiteHomeService } from './site-home.service.js';
 import { SiteBuildersService } from './site-builders.service.js';
 import { SiteBrokersService } from './site-brokers.service.js';
 import { SiteMessagesService } from './site-messages.service.js';
@@ -16,7 +18,7 @@ import { SiteWho } from './site-who.js';
 /** The public website (Part 4). */
 @Module({
   imports: [AuthModule, CaptchaModule, ListingsModule, MapModule, MessagingModule],
-  controllers: [SiteController],
-  providers: [SiteBrokersService, SiteBuildersService, SiteMessagesService, SiteProjectsService, SiteService, SiteVendorsService, SiteWho],
+  controllers: [SiteController, SiteHomeController],
+  providers: [SiteHomeService, SiteBrokersService, SiteBuildersService, SiteMessagesService, SiteProjectsService, SiteService, SiteVendorsService, SiteWho],
 })
 export class SiteModule {}

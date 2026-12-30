@@ -1,0 +1,141 @@
+/* The words of Aangan (Phase 10.11): lines with a pen, by their place. The frame is the one of NewsSwitches. Only design tokens. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.how {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: 44px;
+}
+.top > p {
+  padding: 0;
+}
+.see {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.lines > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lines li {
+  border-top: 1px solid var(--line);
+}
+.line {
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-10) 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  text-align: left;
+}
+.said {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.said > small {
+  font-size: var(--text-12-5);
+  color: var(--muted);
+}
+.said > .first {
+  font-weight: var(--weight-bold);
+}
+.said > .first + span {
+  color: var(--muted);
+}
+.changed {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--warnBg);
+  color: var(--warnInk);
+  font-size: var(--text-12);
+  font-weight: var(--weight-bold);
+}
+.pen {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.some.some {
+  color: var(--warnInk);
+  font-weight: var(--weight-bold);
+}
+.notes {
+  display: grid;
+  gap: var(--space-6);
+}
+.notes > p {
+  margin: 0;
+  font-size: var(--text-13-5);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.cell {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.cell > .changed {
+  margin-right: var(--space-6);
+}
+.search {
+  flex: 1 1 260px;
+}
+@media (max-width: 1199px) {
+  .top:not([data-link]) {
+    display: none;
+  }
+}
+@media (min-width: 1200px) {
+  .lines.lines {
+    display: block;
+  }
+  .lines li:first-child {
+    border-top: 0;
+  }
+  .top {
+    padding-bottom: var(--space-6);
+  }
+  .line:hover .pen {
+    background: var(--chip);
+  }
+}

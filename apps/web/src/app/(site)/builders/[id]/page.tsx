@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fill } from '../../../../i18n/config';
-import { MESSAGES } from '../../../../i18n/messages';
 import { getPreferences } from '../../../../lib/preferences.server';
+import { readTexts } from '../../../../lib/texts.server';
 import { isClosed, readBuilder, siteOrigin } from '../../../../lib/site.server';
 import { BuilderScreen } from '../../_site/BuilderScreen';
 import { SiteClosed } from '../../_site/SiteClosed';
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [builder, { locale }] = [await readBuilder(id), await getPreferences()];
   if (!builder || builder === 'gone') return { title: 'Aangan: Builder' };
-  const t = MESSAGES[locale].site.builders;
+  const t = (await readTexts(locale)).site.builders;
   const title = `${builder.city ? fill(t.titles[builder.role], { n: builder.name, c: builder.city }) : builder.name} | Aangan`;
   const description = [fill(t.since, { y: builder.since }), builder.rera && t.verified, builder.about?.split('\n')[0]].filter(Boolean).join(' · ').slice(0, 200);
   const url = `/builders/${id}`;

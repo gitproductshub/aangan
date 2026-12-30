@@ -5,6 +5,7 @@ import { TwoFactorService } from '../auth/two-factor.service.js';
 import type { Locale } from '../common/locale.js';
 import { DatabaseService } from '../database/database.service.js';
 import { SuperAdminSetting } from '../settings/provider-setting.js';
+import { ChangedTexts } from '../texts/changed-texts.service.js';
 import { NEWS_KINDS, type NewsKind, newsWords } from './news-texts.js';
 
 export interface NewsSwitches {
@@ -24,13 +25,15 @@ export class NewsSwitchService {
   constructor(
     database: DatabaseService,
     private readonly twoFactor: TwoFactorService,
+    private readonly texts: ChangedTexts,
   ) {
     this.setting = new SuperAdminSetting(database, 'news.off', read, 'news.kinds.change');
   }
 
   async view(locale: Locale): Promise<NewsSwitches> {
+    const changed = await this.texts.current('NEWS');
     const kinds = NEWS_KINDS.map((kind) => {
-      const { title, text } = newsWords(kind, null, locale) ?? { title: kind, text: '' };
+      const { title, text } = newsWords(kind, null, locale, changed) ?? { title: kind, text: '' };
       return { kind, group: kind.split('.')[0] as NewsGroup, title, text };
     });
     return { kinds, off: (await this.setting.read()) ?? [], defaults: [] };

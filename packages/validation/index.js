@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, shop: 80, serviceAbout: 300, rate: 9_999_999, ticketWords: 2000, ticketFiles: 3, helpQuestion: 120, helpAnswer: 1500, replyName: 40, noticeWords: 160, reviewWords: 300, bannedWord: 40, helpVideo: 200, notices: 3 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, shop: 80, serviceAbout: 300, rate: 9_999_999, ticketWords: 2000, ticketFiles: 3, helpQuestion: 120, helpAnswer: 1500, replyName: 40, noticeWords: 160, reviewWords: 300, bannedWord: 40, ownText: 2000, helpVideo: 200, notices: 3 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -1140,3 +1140,21 @@ export function featureOfPage(path, all = FEATURES) {
   const clean = String(path).split(/[?#]/)[0];
   return Object.keys(all).find((key) => all[key].pages.some((page) => onPage(page, clean))) ?? null;
 }
+
+/** Words of Aangan that Super Admin may write in another way (Phase 10.11). APP = the website and the panels, NEWS = notifications, EMAIL = emails. */
+export const TEXT_AREAS = Object.freeze(['APP', 'NEWS', 'EMAIL']);
+export const TEXT_LANGUAGES = Object.freeze(['en', 'hi', 'gu']);
+export const isTextKey = (value) => typeof value === 'string' && value.length <= 120 && /^[\w-]+(?:\.[\w-]+)*$/.test(value);
+/** The places that are filled in later, like {n}: always the same ones. */
+export const textHoles = (text) => [...new Set(String(text).match(/\{\w+\}/g) ?? [])].sort();
+/** A text keeps about its length: the room on a phone is made for it. */
+export const longestText = (was) => Math.max(Math.ceil(was.length * 1.5), was.length + 20);
+/** What is wrong with the new words for `was`; null = they fit. */
+export function textProblem(was, next) {
+  if (typeof next !== 'string' || next.trim() === '') return 'EMPTY';
+  if (textHoles(next).join() !== textHoles(was).join()) return 'HOLES';
+  if (next.includes('\n') && !was.includes('\n')) return 'LINES';
+  return next.length > longestText(was) ? 'LONG' : null;
+}
+/** The newest properties on the start page of the website: rows of three on a computer; 0 = none stand there. */
+export const HOME_NEWEST = Object.freeze([0, 3, 6, 9, 12]);

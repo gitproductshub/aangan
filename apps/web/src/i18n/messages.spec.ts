@@ -89,6 +89,6 @@ describe('the website, the login and the registration do without the texts of th
   });
 
   it('they get all the others', () => {
-    expect(Object.keys(publicTexts('gu')).sort()).toEqual(Object.keys(MESSAGES.gu).filter((part) => !PANEL_TEXTS.includes(part)).sort());
+    expect(Object.keys(publicTexts(MESSAGES.gu)).sort()).toEqual(Object.keys(MESSAGES.gu).filter((part) => !PANEL_TEXTS.includes(part)).sort());
   });
 });

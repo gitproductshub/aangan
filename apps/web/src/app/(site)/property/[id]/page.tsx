@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fill } from '../../../../i18n/config';
-import { MESSAGES } from '../../../../i18n/messages';
 import { priceText, rupees } from '../../../../lib/money';
 import { getPreferences } from '../../../../lib/preferences.server';
+import { readTexts } from '../../../../lib/texts.server';
 import { loggedIn, readProperty, siteOrigin } from '../../../../lib/site.server';
 import { headOf, placeOf, sizeText } from '../../../app/_property/property-types';
 import { PropertyScreen } from '../../_site/PropertyScreen';
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [listing, { locale }] = [await readProperty(id), await getPreferences()];
   if (!listing || listing === 'gone') return { title: 'Aangan: Property' };
-  const messages = MESSAGES[locale];
+  const messages = await readTexts(locale);
   const { site: t, property } = messages;
   const price = listing.price && (listing.purpose === 'RENT' ? fill(t.aMonth, { p: rupees(listing.price) }) : priceText(listing.price, t.money));
   const title = [headOf(listing, messages, locale), listing.sold ? property.status.SOLD : price].filter(Boolean).join(' · ');
@@ -40,7 +40,7 @@ async function ForGoogle({ listing }: { listing: SiteProperty }) {
   const facts = {
     '@context': 'https://schema.org',
     '@type': 'RealEstateListing',
-    name: headOf(listing, MESSAGES[locale], locale),
+    name: headOf(listing, await readTexts(locale), locale),
     url,
     ...(listing.description && { description: listing.description }),
     ...(listing.cover && { image: `${origin}/api/v1/site/properties/${listing.id}/photo` }),

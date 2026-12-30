@@ -5,6 +5,7 @@ import { SMTPServer } from 'smtp-server';
 import { afterAll, describe, expect, it } from 'vitest';
 import { DatabaseService } from '../database/database.service.js';
 import { testConfig } from '../../test/test-config.js';
+import { ChangedTexts } from '../texts/changed-texts.service.js';
 import { ChannelNotConnectedError, MessagingService } from './messaging.service.js';
 import type { EmailAdapter, EmailProviderId } from './messaging.types.js';
 import { SmtpEmailAdapter } from './smtp.adapter.js';
@@ -68,13 +69,13 @@ describe('MessagingService (email provider switch with 2FA + change log)', () =>
     checkKeys: async () => 'ok',
   });
   const admin = () => ({ userId: randomUUID(), twoFactorVerifiedAt: new Date() });
-  const both = () => new MessagingService(database, [fake('smtp'), fake('brevo')], []);
+  const both = () => new MessagingService(database, [fake('smtp'), fake('brevo')], [], new ChangedTexts(database));
 
   // A stored choice left by these tests is harmless: with only one provider's keys, that provider sends.
   afterAll(() => database.onModuleDestroy());
 
   it('SMS / WhatsApp are not connected yet; no email keys = "not connected"', async () => {
-    const service = new MessagingService(database, [], []);
+    const service = new MessagingService(database, [], [], new ChangedTexts(database));
     expect(service.canSend('SMS')).toBe(false);
     expect(service.canSend('WHATSAPP')).toBe(false);
     expect(service.canSend('EMAIL')).toBe(false);
@@ -105,7 +106,7 @@ describe('MessagingService (email provider switch with 2FA + change log)', () =>
   });
 
   it('needs a fresh 2FA check and keys for the chosen provider', async () => {
-    const onlyBrevo = new MessagingService(database, [fake('brevo')], []);
+    const onlyBrevo = new MessagingService(database, [fake('brevo')], [], new ChangedTexts(database));
     const old = { userId: randomUUID(), twoFactorVerifiedAt: new Date(Date.now() - 6 * 60_000) };
     await expect(onlyBrevo.changeEmailProvider(old, 'brevo')).rejects.toMatchObject({
       response: { code: 'TWO_FACTOR_REQUIRED' },
@@ -117,7 +118,7 @@ describe('MessagingService (email provider switch with 2FA + change log)', () =>
 
   it('if the chosen provider loses its keys, login email still goes out through the other one', async () => {
     await both().changeEmailProvider(admin(), 'smtp');
-    const onlyBrevo = new MessagingService(database, [fake('brevo')], []);
+    const onlyBrevo = new MessagingService(database, [fake('brevo')], [], new ChangedTexts(database));
     expect(await onlyBrevo.emailProvider()).toBe('brevo');
     await onlyBrevo.sendEmailOtp('a@b.co', '222222', 'en');
     expect(sent.at(-1)).toBe('brevo:Aangan login code: 222222');

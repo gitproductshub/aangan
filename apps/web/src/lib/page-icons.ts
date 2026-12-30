@@ -35,3 +35,8 @@ export const SLIDERS = 'M4 8h8M18 8h2M12 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M4 16h2M12
 export const CLOCK = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 2';
 /** Stays as it is. */
 export const LOCK = 'M6 11h12v9H6zM8 11V7a4 4 0 0 1 8 0v4';
+/** A pen: words that can be written another way. */
+export const PEN = 'M4 20h4L18.500 9.500a2.828 2.828 0 0 0-4-4L4 16v4M13.500 6.500l4 4';
+/** A page of the website. */
+export const GLOBE = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3.600 9h16.800M3.600 15h16.800M11.500 3a17 17 0 0 0 0 18M12.500 3a17 17 0 0 1 0 18';
+export const LETTER = 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l9 6l9-6';

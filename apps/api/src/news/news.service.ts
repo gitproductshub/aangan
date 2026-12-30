@@ -7,6 +7,7 @@ import { type ListPage, type ListQuery, readListPage } from '../common/list-page
 import type { Locale } from '../common/locale.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import { LiveEvents } from '../live/live-events.js';
+import { ChangedTexts } from '../texts/changed-texts.service.js';
 import { newsAreOn, newsWords } from './news-texts.js';
 import { PushService } from './push.service.js';
 import type { PushAddress } from './web-push.js';
@@ -38,9 +39,11 @@ export class NewsService {
     private readonly database: DatabaseService,
     private readonly live: LiveEvents,
     private readonly push: PushService,
+    private readonly texts: ChangedTexts,
   ) {}
 
-  list(member: AuthMember, query: ListQuery & { unread?: '1' }, locale: Locale): Promise<ListPage<NewsLine>> {
+  async list(member: AuthMember, query: ListQuery & { unread?: '1' }, locale: Locale): Promise<ListPage<NewsLine>> {
+    const changed = await this.texts.current('NEWS');
     const where = { userId: member.userId, ...(query.unread && { readAt: null }) };
     return this.database.run(asMember(member), async (db) => {
       const page = await readListPage(
@@ -52,7 +55,7 @@ export class NewsService {
       );
       return {
         ...page,
-        items: page.items.map(({ id, kind, link, number, createdAt, readAt }) => ({ id, kind, ...(newsWords(kind, number, locale) ?? { title: '', text: '' }), link, createdAt: createdAt.toISOString(), read: readAt !== null })),
+        items: page.items.map(({ id, kind, link, number, createdAt, readAt }) => ({ id, kind, ...(newsWords(kind, number, locale, changed) ?? { title: '', text: '' }), link, createdAt: createdAt.toISOString(), read: readAt !== null })),
       };
     });
   }
