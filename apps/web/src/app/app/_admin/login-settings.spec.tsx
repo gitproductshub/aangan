@@ -18,7 +18,7 @@ const card = () => within(screen.getByRole('dialog'));
 const open = async (what: keyof typeof t.names) => {
   renderWithPrefs(<LoginSettings />, { locale: 'en' });
   await act(async () => {});
-  fireEvent.click(button(new RegExp(`: ${t.names[what]}$`)));
+  fireEvent.click(button(`${en.admin.view}: ${t.names[what]}`));
 };
 const pick = (name: RegExp) => fireEvent.click(card().getByRole('radio', { name }));
 const why = () => fireEvent.change(card().getByLabelText(en.admin.reason), { target: { value: 'The old one is down' } });
