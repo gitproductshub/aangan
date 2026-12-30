@@ -24,7 +24,7 @@ describe('which feature a page belongs to', () => {
     expect(featureOfPage('/vendors/7', SITE_FEATURES)).toBe('siteDirectory');
     expect(featureOfPage('/properties', SITE_FEATURES)).toBeNull();
     // Every page of a feature is found again.
-    for (const [key, { pages }] of Object.entries(FEATURES)) for (const page of pages) expect(featureOfPage(page.replace('*', '1'))).toBe(key);
+    for (const [key, { pages }] of Object.entries(FEATURES)) for (const page of pages) expect(featureOfPage(page.replaceAll('*', '1'))).toBe(key);
   });
 
   it('the closest rule wins: one member, plan, role, everybody', () => {
