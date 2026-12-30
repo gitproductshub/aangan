@@ -15,6 +15,8 @@ interface HttpResponse {
   once(event: 'finish', listener: () => void): void;
 }
 
+/** The bell of an admin (Phase 10.1): only about himself, nothing anybody could ask about later. */
+const HIS_OWN = /^\/api\/v1\/news(\/|$)/;
 const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
@@ -36,6 +38,7 @@ export class AdminAuditInterceptor implements NestInterceptor {
       if (member && (member.role === 'SUPER_ADMIN' || member.role === 'STAFF') && !READS.has(req.method)) {
         const res = http.getResponse<HttpResponse>();
         const route = `${req.baseUrl ?? ''}${req.route?.path ?? ''}` || 'unknown';
+        if (HIS_OWN.test(route)) return next.handle();
         res.once('finish', () => {
           void this.database
             .run({ kind: 'member', userId: member.userId, role: member.role }, (db) =>

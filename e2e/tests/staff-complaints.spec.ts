@@ -67,15 +67,17 @@ test('a member complains about a vendor; staff warn the vendor, both get their m
   await expect(async () => {
     if (!(await nita.count())) await main(team).getByRole('button', { name: 'Next', exact: true }).click({ timeout: 1000 });
     await expect(nita).toBeVisible({ timeout: 1500 });
+    // Another new member in this moment moves her down, maybe to the next page: looked for again.
+    await nita.click({ timeout: 1500 });
   }).toPass({ timeout: 40_000 });
-  await nita.click();
   await step.getByRole('button', { name: 'Show number' }).click();
   await expect(step.getByText(/^\+91 \d{5} \d{5}$/)).toBeVisible();
   await step.getByRole('button', { name: 'Add call' }).click();
   await step.getByRole('button', { name: 'We talked' }).click();
   await step.getByRole('button', { name: 'Save' }).click();
   await expect(team.getByRole('button', { name: new RegExp(`Nita ${tag}`) })).toHaveCount(0);
-  const log = await db.query('SELECT action FROM audit_logs WHERE entity_id = $1 ORDER BY created_at', [await idOf(caller)]);
-  expect(log.rows.map((r) => r.action)).toEqual(['member.phone_show', 'member.call']);
+  const id = await idOf(caller);
+  // The change log is written a moment after the answer.
+  await expect.poll(async () => (await db.query('SELECT action FROM audit_logs WHERE entity_id = $1 ORDER BY created_at', [id])).rows.map((r) => r.action)).toEqual(['member.phone_show', 'member.call']);
   await db.end();
 });

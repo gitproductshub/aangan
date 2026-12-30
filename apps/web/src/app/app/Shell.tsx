@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { BackToTop } from '../../components/BackToTop';
-import { IconButton } from '../../components/IconButton';
 import { Icon, ICON } from '../../components/icons';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { OneLineText } from '../../components/OneLine';
@@ -22,6 +21,9 @@ import { BackArrow } from './BackArrow';
 import { useBookNumber } from './_customers/useBookNumber';
 import { useLeadNumbers } from './_leads/useLeadNumbers';
 import { useEnquiryNumbers } from './_enquiry/useEnquiryNumbers';
+import { Bell } from './_news/Bell';
+import { NewsStrip } from './_news/NewsStrip';
+import { useNews } from './_news/useNews';
 import { HelpButton } from './_support/HelpButton';
 import { asksSupport } from './_support/MembersOnly';
 import { onlyLooks, useMember } from './member-context';
@@ -31,7 +33,6 @@ import { useLogout } from './useLogout';
 const HOUSE = ['M5 12l-2 0l9-9l9 9l-2 0', 'M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7'];
 const LOGOUT = 'M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2M9 12h12l-3-3M18 15l3-3';
 const GLOBE = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18';
-const BELL = 'M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1';
 const PERSON = 'M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2';
 const MENU_LINES = 'M4 6h16M4 12h16M4 18h16';
 const PLUS = 'M12 5v14M5 12h14';
@@ -157,7 +158,8 @@ export function Shell({ children }: { children: ReactNode }) {
   /** What staff do in a property, or for a member (Phase 9.7). */
   const h = messages.listingHelp;
   const helpedPage = pathname === '/app/listings/check' && (staff || superAdmin) ? messages.checks : !staff ? undefined : pathname === '/app/locker' ? messages.paperRoom : /^\/app\/members\/[^/]+\/add$/.test(pathname) ? { title: h.addFor, sub: h.forSub } : !LISTINGS.test(pathname) ? undefined : pathname.endsWith('/edit') ? { title: h.addFor, sub: h.forSub } : pathname.endsWith('/correct') ? { title: h.correct, sub: h.whatSub } : { title: messages.listings.title, sub: messages.listings.sub };
-  const ownPage = helpedPage ?? teamPage ?? supportPage ?? lockerPage ?? partnerPage ?? askedPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
+  const newsPage = pathname === '/app/notifications' ? messages.news : pathname === '/app/notifications/choose' ? { title: messages.news.choose, sub: messages.news.chooseSub } : undefined;
+  const ownPage = newsPage ?? helpedPage ?? teamPage ?? supportPage ?? lockerPage ?? partnerPage ?? askedPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
   const onNeed = helpPage === 'requirements' && pathname !== '/app/requirements';
@@ -167,6 +169,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const numbers = useEnquiryNumbers(customer || broker || vendor);
   const leads = useLeadNumbers(builder || developer);
   const { today } = useBookNumber(broker);
+  const news = useNews(!member.look);
   /** One customer, deal, contact or private property of a broker, or the form for one (Phase 5.3 to 5.5). */
   const bookPage = !broker
     ? undefined
@@ -389,7 +392,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <LanguageSwitch size={40} />
             <ThemeToggle size={40} />
             {supported ? <HelpButton className={styles.webOnly} /> : null}
-            <IconButton size={40} icon={BELL} label={t.notif} onClick={() => toast(messages.common.comingSoon)} />
+            <Bell unread={news?.unread ?? 0} />
             <button type="button" className={styles.profileButton} aria-label={t.profile} aria-haspopup="menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((v) => !v)}>
               <Icon path={PERSON} size={19} />
             </button>
@@ -457,7 +460,10 @@ export function Shell({ children }: { children: ReactNode }) {
               </Link>
             ) : null}
           </div>
-          <div className={styles.content}>{children}</div>
+          <div className={styles.content}>
+            {pathname === '/app' && !member.test ? <NewsStrip push={news?.key} /> : null}
+            {children}
+          </div>
         </main>
         <BackToTop />
 

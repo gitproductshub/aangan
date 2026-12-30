@@ -18,6 +18,7 @@ const ELSEWHERE: Record<string, string> = {
   'add-for': 'Home, or the link of a friend',
   network: 'Home of a broker (not in the list of the owner)',
   help: 'the Help button on every screen',
+  notifications: 'the bell on every screen',
   'my-tickets': 'Help',
   locker: 'the project whose papers he asked for, and Enquiries',
   invest: 'one project',

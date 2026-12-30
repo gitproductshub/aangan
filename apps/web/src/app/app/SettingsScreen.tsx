@@ -159,6 +159,16 @@ export function SettingsScreen() {
             </Button>
           </section>
         ) : null}
+        {/* What he hears, and on which phone (Phase 10.1). */}
+        <section className={styles.card} aria-label={messages.news.title}>
+          <p className={styles.heading}>{messages.news.title}</p>
+          <div className={styles.rows}>
+            <Link href="/app/notifications/choose" className={`${styles.row} ${styles.link}`}>
+              {messages.news.choose}
+              <Icon path={CHEVRON} size={16} />
+            </Link>
+          </div>
+        </section>
         <section className={styles.card} aria-label={t.legal}>
           <p className={styles.heading}>{t.legal}</p>
           <div className={styles.rows}>

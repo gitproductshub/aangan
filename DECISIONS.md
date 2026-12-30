@@ -1253,7 +1253,7 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
 
 He asked for the plan and said again: one phase starts, everything is green everywhere, only then the next. 14 phases, 10.1 to 10.14: "Part 10 ke phase" in PROGRESS.md.
 Rules 1 to 6, 13 and 14 of "Raat ka kaam: Part 5 Broker panel" count here word for word, with 10.x for 5.x and "Baad me poochna hai (Super Admin, baaki hissa)" for the questions; "Live" = the Hostinger
-server and the GitHub check "Website" green, and `tools/main-is-green.sh` green before the next phase starts. One hourly reminder into the chat that builds it, deleted at the end. In place of its rules 7 to 12:
+server and the GitHub check "Website" green, and `tools/main-is-green.sh` green before the next phase starts. One hourly reminder into the chat that builds it, deleted at the end. (Its id: `trig_01PA21sBaLWNChaC13z3WG5y`, made 30/12/2026.) In place of its rules 7 to 12:
 
 7. **Order:** notifications first (10.1, 10.2), because every later phase has something to tell; dashboard and the final check against the PDF last (10.14, owner rule 22/12/2026).
 8. **Notifications (V4-11):** real Web Push, sent from the background queue. No name, phone or private word on a locked phone: the message says what happened, the rest is in the app. Nobody gets news of something he may not open.
@@ -1264,6 +1264,8 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 11. **Delete and restore:** 30 days, only Super Admin; after the final delete the rules of 19/12/2026 stay (never a second free demo by itself).
 12. **Not now:** money for Featured, banner and events, plans and income cards (Part 11); an SMS / WhatsApp company (Phase 2): only the switch and the texts, never a dead button.
 15. **Line 16a (Super Admin adds a member himself) is built in 10.7:** he said yes to the flow on 30/12/2026 ("Super Admin adds a member himself").
+
+### Baad me poochna hai (Super Admin, baaki hissa)
 
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2736,6 +2738,17 @@ Technical choices:
 - Result: PR #144 (140f0f8) went Live at once, API and website; staging 114 / 114. So probably a one-time failure at Render; its log was not read.
 - Way out without the owner: a small commit under `apps/api` (Render deploys again, the website waits for it again). Never merge a
   docs-only PR in between: it does not change the API, so the new website would be built at once against the old API.
+
+### Phase 10.1 Phone par notification, Notification Center, meri pasand: technical choices (30/12/2026)
+
+- **Our own Web Push code** (`apps/api/src/news/web-push.ts`, node:crypto, RFC 8291 / 8292) in place of a package: about 100 lines, tested with the example of the RFC. An address is only taken from the four push companies of the
+  browsers (allow-list), so the server never calls an address a user made up.
+- **The key pair (VAPID) is made from `HASH_SECRET`** (HKDF): the owner has nothing to set on the server. If that secret ever changes, each phone registers again by itself at the next visit.
+- **News is written only by the database** (`app_tell`, triggers), in the same step as what happened: no page and no service can forget it, and nobody can write news for somebody else. Who did it himself hears nothing; the same news twice in
+  10 minutes is one. The worker sends it (queue in the table, `FOR UPDATE SKIP LOCKED`, more servers are fine).
+- A phone hangs on a login: silent after a logout, a lock or "log out everywhere"; 30 days after a login that only ran out. Ten failures in a row = the address is dropped.
+- News is kept 90 days. The push is sent also when the app is open. Reading or choosing is not in the change log (his own thing).
+- While staff look at the screens of a member there is no bell.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

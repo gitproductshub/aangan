@@ -185,6 +185,9 @@ model User {
   talks           MemberTalk[]          @relation("TalksAbout")
   talksWritten    MemberTalk[]          @relation("TalksBy")
   problemNotices  ProblemNotice[]
+  news            News[]
+  newsDevices     NewsDevice[]
+  newsChoice      NewsChoice?
 
   @@index([role, status])
   @@index([role, id])
@@ -237,11 +240,12 @@ model Session {
   /// Only a test account's session: the Super Admin login it belongs to and ends with.
   parentSessionId     String?   @map("parent_session_id") @db.Uuid
 
-  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  device   Device       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
-  parent   Session?     @relation("TestSessions", fields: [parentSessionId], references: [id], onDelete: Cascade)
-  children Session[]    @relation("TestSessions")
-  looks    MemberLook[]
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device      Device       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  parent      Session?     @relation("TestSessions", fields: [parentSessionId], references: [id], onDelete: Cascade)
+  children    Session[]    @relation("TestSessions")
+  looks       MemberLook[]
+  newsDevices NewsDevice[]
 
   @@index([parentSessionId])
   @@index([userId, revokedAt])
@@ -2482,4 +2486,56 @@ model MemberTalk {
   @@index([byId, id])
   @@index([againOn])
   @@map("member_talks")
+}
+
+/// One thing somebody is told (V4-11; Phase 10.1): on the phone and in the list behind the bell. Written only by triggers of the database; no name, number or word of anybody.
+model News {
+  id        String    @id @default(dbgenerated("app_uuid7()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  /// "GROUP.WHAT"; the texts stand in news-texts.ts.
+  kind      String
+  link      String
+  number    Int?
+  once      String?
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  readAt    DateTime? @map("read_at") @db.Timestamptz(3)
+  sentAt    DateTime? @map("sent_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, id])
+  @@index([createdAt])
+  @@map("news")
+}
+
+/// A phone or computer that shows news also when the app is closed (Web Push). It hangs on a login.
+model NewsDevice {
+  id               String   @id @default(dbgenerated("app_uuid7()")) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  sessionId        String   @map("session_id") @db.Uuid
+  addressHash      String   @map("address_hash")
+  addressEncrypted String   @map("address_encrypted")
+  locale           String
+  failures         Int      @default(0) @db.SmallInt
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, addressHash])
+  @@index([addressHash])
+  @@index([sessionId])
+  @@map("news_devices")
+}
+
+/// Which groups of news a member switched off.
+model NewsChoice {
+  userId    String   @id @map("user_id") @db.Uuid
+  off       String[] @default([])
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("news_choices")
 }

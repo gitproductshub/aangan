@@ -62,6 +62,7 @@ const METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];
 
 // What somebody of Sales may ask for (P2 Team): each one looked at; what it gives is only of the own company, and only what is theirs.
 const SUPPORT = ['GET help-articles', 'GET my-tickets', 'GET my-tickets/:id', 'GET my-tickets/:id/files/:file/:size', 'GET my-tickets/numbers', 'GET my-tickets/people', 'POST my-tickets', 'POST my-tickets/:id/messages/:message/files', 'POST my-tickets/:id/rate', 'POST my-tickets/:id/reply', 'POST my-tickets/:id/seen'];
+const NEWS = ['GET news', 'GET news/choices', 'GET news/numbers', 'POST news/choices', 'POST news/device', 'POST news/device/off', 'POST news/read'];
 const SALES = [
   'GET builder/dashboard',
   ...['GET builder/leads', 'GET builder/leads/:id', 'GET builder/leads/numbers'],
@@ -69,6 +70,7 @@ const SALES = [
   ...['POST builder/leads', 'POST builder/leads/:id/note', 'POST builder/leads/:id/opened', 'POST builder/leads/:id/status', 'POST builder/leads/:id/visit', 'POST builder/leads/:id/visit/answer'],
   // Help for everybody with a login (Phase 9.2).
   ...SUPPORT,
+  ...NEWS,
 ].sort();
 
 describe('Deny by default (security audit)', () => {
@@ -124,7 +126,7 @@ describe('Deny by default (security audit)', () => {
       }
     }
     expect(open.SALES.sort()).toEqual(SALES);
-    expect(open.OUT.sort()).toEqual([...SUPPORT, 'GET builder/team/offers', 'POST builder/team/offers/:id/join'].sort());
+    expect(open.OUT.sort()).toEqual([...SUPPORT, ...NEWS, 'GET builder/team/offers', 'POST builder/team/offers/:id/join'].sort());
     for (const route of ['GET builder/company', 'POST builder/company', 'POST builder/team/:id/role', 'POST enquiries/auto-reply']) expect(open.MANAGER).not.toContain(route);
   });
 
