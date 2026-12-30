@@ -15,6 +15,7 @@ import { RateLimit } from '../rate-limit/rate-limit.js';
 import { Inject } from '@nestjs/common';
 import { PhoneChangeService, type PhoneChangeState } from './phone-change.service.js';
 import { ReraService, type ReraState } from './rera.service.js';
+import { type DataSection, MyDataService } from './my-data.service.js';
 import { AccountService, type DeviceView, type ProfileView } from './account.service.js';
 
 class ProfileBody {
@@ -178,6 +179,7 @@ class ProfileResponse implements ProfileView {
   phoneChange!: PhoneChangeStateResponse;
   rera!: ReraStateResponse | null;
   dataRequestOpen!: boolean;
+  dataReadyUntil!: string | null;
   twoFactor!: { enabled: boolean; forced: boolean; backupCodesLeft: number };
 }
 
@@ -193,6 +195,8 @@ class ConsentResponse {
   /** The member agreed to the Terms and Privacy Policy version that is live now. */
   current!: boolean;
   policyVersion!: string;
+  /** Never agreed to any version: an account that Super Admin made (Phase 10.7). */
+  first!: boolean;
 }
 
 interface HttpResponse {
@@ -208,6 +212,7 @@ export class AccountController {
     private readonly account: AccountService,
     private readonly phoneChange: PhoneChangeService,
     private readonly rera: ReraService,
+    private readonly data: MyDataService,
   ) {}
 
   @Get('profile')
@@ -251,6 +256,14 @@ export class AccountController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async dataRequest(@CurrentMember() member: AuthMember): Promise<void> {
     await this.account.requestDataExport(member);
+  }
+
+  /** The copy of his own data, once Super Admin made it ready. A GET, so the answer is never kept beside an idempotency key; not for a look. */
+  @Get('data-copy')
+  @NotForTests()
+  @RateLimit('otpVerify')
+  dataCopy(@CurrentMember() member: AuthMember): Promise<{ sections: DataSection[] }> {
+    return this.data.download(member);
   }
 
   @Post('2fa/start')

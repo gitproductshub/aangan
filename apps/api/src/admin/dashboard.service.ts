@@ -11,7 +11,7 @@ import { type AccountStatus, Prisma } from '../generated/prisma/client.js';
 import { openContact } from '../tickets/ticket-shapes.js';
 import { AuditLogService, type AuditRow } from './audit-log.service.js';
 import { SOON_DAYS } from './demo.service.js';
-import { actorOf, DAY_MS, MEMBER_ROLES, type MemberListView, type MemberRole, ROW, view, weekStart } from './members.service.js';
+import { A_MEMBER, actorOf, DAY_MS, MEMBER_ROLES, type MemberListView, type MemberRole, ROW, view, weekStart } from './members.service.js';
 
 /** What can wait for Super Admin now. A later Part adds its own kind here (see DECISIONS.md). */
 export const TODO_KINDS = ['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'locker', 'phone', 'demo'] as const;
@@ -174,7 +174,7 @@ export class DashboardService {
         ...(await this.cities(db, numbers.total)),
         joined: await this.joined(db, indiaDay(new Date(now.getTime() - (CHART_DAYS - 1) * DAY_MS)), indiaDay(now)),
         todo: await this.todoFirst(db, now),
-        newest: (await db.user.findMany({ where: { role: { in: [...MEMBER_ROLES] } }, orderBy: { id: 'desc' }, take: LATEST, select: ROW })).map((row) => ({
+        newest: (await db.user.findMany({ where: A_MEMBER, orderBy: { id: 'desc' }, take: LATEST, select: ROW })).map((row) => ({
           ...view(row, now),
           email: row.email,
         })),
@@ -259,7 +259,7 @@ export class DashboardService {
         count(*) FILTER (WHERE created_at >= ${weekStart(now)}) AS fresh,
         count(*) FILTER (WHERE demo_ends_at <= ${now}) AS over,
         count(*) FILTER (WHERE demo_ends_at > ${now} AND demo_ends_at <= ${soon}) AS ending
-      FROM users WHERE role::text = ANY(${[...MEMBER_ROLES]}) GROUP BY 1, 2`;
+      FROM users WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND forgotten_at IS NULL GROUP BY 1, 2`;
     const sum = (pick: (g: (typeof groups)[number]) => boolean, of: 'n' | 'fresh' | 'over' | 'ending' = 'n') => groups.filter(pick).reduce((n, g) => n + Number(g[of]), 0);
     const demo = (g: (typeof groups)[number]) => g.status === 'DEMO';
     return {
@@ -287,7 +287,7 @@ export class DashboardService {
       WITH days AS (SELECT generate_series(date_trunc(${by}, ${from}::date::timestamp), ${to}::date::timestamp, ('1 ' || ${by})::interval)::date AS day),
       new AS (
         SELECT date_trunc(${by}, created_at AT TIME ZONE ${ZONE})::date AS day, count(*) AS n FROM users
-        WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND created_at >= ${dayStart(from)} AND created_at < ${new Date(dayStart(to).getTime() + DAY_MS)} GROUP BY 1
+        WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND forgotten_at IS NULL AND created_at >= ${dayStart(from)} AND created_at < ${new Date(dayStart(to).getTime() + DAY_MS)} GROUP BY 1
       )
       SELECT to_char(days.day, 'YYYY-MM-DD') AS day, coalesce(new.n, 0) AS members FROM days LEFT JOIN new USING (day) ORDER BY 1`;
     return rows.map((r) => ({ day: r.day, members: Number(r.members) }));

@@ -283,7 +283,7 @@ function toResponse(member: AuthMember): MemberResponse {
     id: member.userId,
     fullName: member.fullName,
     // A test account has none.
-    email: member.test ? '' : member.look ? maskEmail(member.email) : member.email,
+    email: member.test ? '' : member.look?.byRole === 'STAFF' ? maskEmail(member.email) : member.email,
     role: member.role,
     status: member.status,
     sessionKind: member.sessionKind,

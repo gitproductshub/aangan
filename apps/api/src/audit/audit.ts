@@ -77,6 +77,17 @@ export type AuditAction =
   | 'complaint.decide'
   // Member tools (Phase 2.2).
   | 'member.logout'
+  // Super Admin's own hand on an account, a property and the copy of the data (Phase 10.7).
+  | 'member.add'
+  | 'member.edit'
+  | 'member.close'
+  | 'member.open_closed'
+  | 'member.forget'
+  | 'member.data_ready'
+  | 'account.data_download'
+  | 'listing.take_away'
+  | 'listing.bring_back'
+  | 'listing.forget'
   // Help of the staff for one member (Phase 9.6).
   | 'member.google_off'
   | 'member.free_days'

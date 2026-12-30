@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, ParseUUIDPipe, Post, Query, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, HttpCode, HttpStatus, Inject, Param, ParseUUIDPipe, Post, Query, Res, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
 import { AGAIN_DAYS, LIMITS, TALK_RESULTS, type TalkResult } from '@aangan/validation';
@@ -178,6 +178,8 @@ export class CareController {
   @OrStaffWith('members.view_as')
   @HttpCode(HttpStatus.NO_CONTENT)
   async look(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody, @Res({ passthrough: true }) res: HttpResponse): Promise<void> {
+    // Super Admin has his own way, with the authenticator code (admin/members/:id/look).
+    if (by.role !== 'STAFF') throw new ForbiddenException();
     const token = await this.looks.open(by, id, reason);
     res.append('Set-Cookie', buildCookie(this.config, cookieNames(this.config).look, token, LOOK_MINUTES * 60));
   }

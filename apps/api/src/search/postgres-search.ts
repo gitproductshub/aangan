@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { cleanInviteInput, cleanRera, type ListKind } from '@aangan/validation';
 import { inviteRow } from '../admin/demo.service.js';
-import { actorOf, MEMBER_ROLES, ROW, view } from '../admin/members.service.js';
+import { A_MEMBER, actorOf, ROW, view } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { type ListPage, type ListQuery, type ListRead, readListPage } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -79,7 +79,7 @@ export class PostgresSearch extends SearchService {
   private members(q: string): Prisma.UserWhereInput {
     const rera = cleanRera(q);
     const byRera = rera.length >= CODE_LETTERS && /\d/.test(rera) ? [{ reraNumbers: { some: { kind: 'RERA', number: { contains: rera }, status: { in: ['WAITING', 'VERIFIED'] } } } }] : [];
-    return { role: { in: [...MEMBER_ROLES] }, OR: [memberSearch(this.config.hashSecret, q), ...byRera] };
+    return { ...A_MEMBER, OR: [memberSearch(this.config.hashSecret, q), ...byRera] };
   }
 
   private readonly team = (q: string): Prisma.UserWhereInput => ({ role: { in: ['SUPER_ADMIN', 'STAFF'] }, ...memberSearch(this.config.hashSecret, q) });

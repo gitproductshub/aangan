@@ -93,6 +93,34 @@ export interface ReraRow extends MemberRequest {
   /** Of a shop (Phase 8.4): its page, the number to call, what it does. */
   shop: { id: string; phone: string | null; categories: Names[] } | null;
 }
+/** Deleted accounts and data (Phase 10.7). */
+export const DELETION_TABS = ['back', 'over', 'data', 'listings'] as const;
+export type DeletionTab = (typeof DELETION_TABS)[number];
+interface DeletionPerson {
+  id: string;
+  fullName: string;
+  role: MemberRole;
+  city: string | null;
+  email: string;
+}
+export interface ClosedAccount extends DeletionPerson {
+  closedAt: string;
+  until: string;
+  by: 'MEMBER' | 'DOUBLE' | 'AANGAN';
+}
+export interface DataAsk {
+  id: string;
+  at: string;
+  member: DeletionPerson;
+}
+export interface TakenListing {
+  id: string;
+  title: string;
+  owner: DeletionPerson;
+  at: string;
+  until: string;
+  over: boolean;
+}
 export interface ListEntry {
   id: string;
   kind: ListKind;

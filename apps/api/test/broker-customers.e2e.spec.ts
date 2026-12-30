@@ -221,8 +221,10 @@ describe('Customers of a broker (e2e)', () => {
     const id = await add();
     const [own, given, foreign] = [await put(broker), await put(buyer), await put(other)];
     const ticks = { terms: 5, money: 3, lang: 'en' };
-    await db.query(`UPDATE users SET full_name = 'Jignesh Unadkat' WHERE id = $1`, [broker.id]);
-    const { pick } = (await get(`brokers?listingId=${given}&q=Jignesh`, buyer).expect(200)).body.items[0];
+    // A name nobody else in this database has, also not one of an earlier run.
+    const surname = randomUUID().replace(/[^a-f]/g, '');
+    await db.query(`UPDATE users SET full_name = $2 WHERE id = $1`, [broker.id, `Jignesh ${surname}`]);
+    const { pick } = (await get(`brokers?listingId=${given}&q=${encodeURIComponent(`Jignesh ${surname}`)}`, buyer).expect(200)).body.items[0];
     const agreement = (await post('agreements', buyer, { listingId: given, pick, terms: { feeKind: 'PERCENT', fee: 1, days: 90, exclusive: false, words: '' }, ticks }).expect(201)).body.id;
     // Asked, not accepted: nothing is his to show yet.
     expect((await get('broker/customers/places').expect(200)).body.map((p: { id: string }) => p.id)).toEqual([own]);

@@ -5,7 +5,7 @@ import type { AgreementKind, AgreementState } from '../agreements/agreement-stat
 import { agreementLine, countedTerms, type Terms, VERSIONS } from '../agreements/agreement-view.js';
 import { maskEmail } from '../account/account.service.js';
 import { maskPhone } from '../account/phone-change.service.js';
-import { actorOf, type MemberRole, withTests } from '../admin/members.service.js';
+import { actorOf, backSince, type MemberRole, withTests } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
@@ -371,6 +371,66 @@ export class AdminListingsService {
     });
     for (const who of [from, memberId]) this.live.tell(who, 'listings');
     for (const who of others) this.live.tell(who, 'agreements');
+  }
+
+  /**
+   * "Delete" by Super Admin (P1 Master Control; Phase 10.7): off everywhere at once, its agreements end, who reported it hears it. For 30 days he can
+   * bring it back; its owner cannot.
+   */
+  async takeAway(admin: AuthMember, id: string, reason: string): Promise<void> {
+    await this.twoFactor.requireFresh(admin);
+    const now = new Date();
+    const { owner, others, told } = await this.database.run(withTests(admin), async (db) => {
+      await this.oneByOne(db, [id]);
+      const row = await db.listing.findFirst({ where: { id, status: { not: 'DRAFT' }, ...THERE }, select: { id: true, ownerId: true, ...TITLE } });
+      if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
+      const { count } = await db.listing.updateMany({ where: { id, deletedAt: null }, data: { deletedAt: now, takenAwayAt: now, undoUntil: null } });
+      if (count === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      const others = await closeAgreements(db, [id], 'PROPERTY_REMOVED');
+      const { told } = await this.lookedAt(db, [row], 'DOWN', now);
+      await aanganLog(db, admin, 'listing.take_away', row.ownerId, row, reason);
+      return { owner: row.ownerId, others, told };
+    });
+    this.answer(told);
+    this.changed(admin, owner);
+    for (const who of others) this.live.tell(who, 'agreements');
+  }
+
+  /** As it was, while the 30 days run. What was agreed about it does not come back. */
+  async bringBack(admin: AuthMember, id: string, reason: string): Promise<void> {
+    await this.twoFactor.requireFresh(admin);
+    const owner = await this.database.run(withTests(admin), async (db) => {
+      const row = await this.taken(db, id);
+      if (!row.takenAwayAt || row.takenAwayAt <= backSince()) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      await db.listing.updateMany({ where: { id, takenAwayAt: row.takenAwayAt }, data: { deletedAt: null, takenAwayAt: null } });
+      await aanganLog(db, admin, 'listing.bring_back', row.ownerId, row, reason);
+      return row.ownerId;
+    });
+    this.changed(admin, owner);
+  }
+
+  /** For good, once the 30 days are over: the address, the words and the photos go. The agreements about it stay on record. */
+  async forget(admin: AuthMember, id: string, reason: string): Promise<void> {
+    await this.twoFactor.requireFresh(admin);
+    await this.database.run(withTests(admin), async (db) => {
+      const row = await this.taken(db, id);
+      if (!row.takenAwayAt || row.takenAwayAt > backSince()) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+      await db.listing.updateMany({ where: { id, takenAwayAt: row.takenAwayAt }, data: { takenAwayAt: null, addressEncrypted: null, surveyEncrypted: null, description: null, lat: null, lng: null } });
+      await db.listingFile.updateMany({ where: { listingId: id, deletedAt: null }, data: { deletedAt: new Date() } });
+      await aanganLog(db, admin, 'listing.forget', row.ownerId, row, reason);
+    });
+    this.live.tell(admin.userId, 'approvals');
+  }
+
+  private async taken(db: Db, id: string) {
+    const row = await db.listing.findFirst({ where: { id, takenAwayAt: { not: null }, owner: { status: { not: 'CLOSED' } } }, select: { id: true, ownerId: true, takenAwayAt: true, ...TITLE } });
+    if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
+    return row;
+  }
+
+  private changed(admin: AuthMember, owner: string): void {
+    this.live.tell(owner, 'listings');
+    this.live.tell(admin.userId, 'approvals');
   }
 
   /** "Empty the test properties": out of every list, like one that its owner deleted; their files leave the storage. */

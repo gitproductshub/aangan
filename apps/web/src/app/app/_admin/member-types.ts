@@ -82,6 +82,8 @@ export interface MemberDetail extends MemberRow {
   lastSeenAt: string | null;
   oldEmails: OldEmail[];
   mergedInto: { id: string; fullName: string } | null;
+  /** `gone`: deleted for good; only the record is left. */
+  closed: { at: string; until: string; by: 'MEMBER' | 'DOUBLE' | 'AANGAN'; gone: string | null } | null;
   history: { action: string; at: string; reason: string | null }[];
 }
 
@@ -169,6 +171,20 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
   switch (res.error.code) {
     case 'MEMBER_STATE_CHANGED':
       return m.admin.changed;
+    case 'DEMO_USED':
+      return m.memberControl.errDemo;
+    case 'NOTHING_CHANGED':
+      return m.memberControl.errSame;
+    case 'BACK_OVER':
+      return m.memberControl.errOver;
+    case 'BACK_RUNS':
+      return m.memberControl.errRuns;
+    case 'EMAIL_TAKEN':
+      return m.memberControl.errEmail;
+    case 'EMAIL_RESERVED':
+      return m.memberControl.errKept;
+    case 'EMAIL_DISPOSABLE':
+      return m.memberControl.errMail;
     case 'BACK_NOT_POSSIBLE':
       return m.activity.errBack;
     case 'FILE_NOT_OURS':

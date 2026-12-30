@@ -1277,6 +1277,9 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 8. (10.5) **Customer ko taala:** customer kabhi paisa nahi deta, isliye customer panel me "Locked" nahi diya, sirf Coming soon aur Hidden. Salah: aise hi rehne do.
 9. (10.6) **"Close Aangan for a while" me staff bhi band:** kaam ke waqt sirf aap andar ho. Salah: aise hi, kyunki yeh switch tab hai jab kuch bigda ho ya server badal rahe ho.
 10. (10.6) **Settings ki file me emergency aur company (email, map) ki setting nahi:** taaki purani file se galti se kuch band na ho. Salah: aise hi.
+11. (10.7) **30 din baad apne aap delete nahi hota:** aap "Closed and deleted" me khud dabate ho. Salah: aise hi, taaki galti se kisi ka data na jaaye.
+12. (10.7) **Data ki copy member khud download karta hai, email se file nahi jaati:** 7 din tak, login karke. Salah: aise hi, email me private data bhejna surakshit nahi.
+13. (10.7) **Builder ke project ke liye "Delete" button nahi:** aap use website se pehle jaise hata sakte ho. Salah: aise hi, kyunki project ke saath customer aur hisaab jude hote hain.
 
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2806,6 +2809,17 @@ Technical choices:
 - "Put it back" sets only what that one change touched; companies whose key is gone, and changes of members or agreements, cannot go back that way (`BACK_NOT_POSSIBLE`).
 - The settings file holds no emergency switches, no companies (email, map, captcha, translation), no single members and no rules with days: used months later these would surprise him. A file is checked by the same rules as the screens; wrong = refused as a whole.
 - Every POST route of Super Admin asks for the authenticator code and a reason, or stands in the reviewed list of `test/fresh-code.e2e.spec.ts`. New reasons: security, demo rules, listing numbers, map, Switch panel ON / OFF.
+
+### Phase 10.7 Member jodna, badalna, band karna, 30 din me wapas: technical choices (30/12/2026)
+
+- Closing keeps everything: `users.closed_at` and `status_before_close` are set by the database itself, whoever closes. "Open again" gives the old state back while 30 days run (strict: the server checks the time, not the screen). What was merged into another account stays there.
+- "Delete for good" is never automatic (rule 11). `app_forget_member` runs only for a closed account whose 30 days are over: name, email, phone, photos, private book, diary and leads go; agreements, change log and consents stay without them. What had a demo stays known as a keyed hash, so a new account with the same email or number gets no second demo by itself.
+- What others got from him stays theirs (an enquiry he sent, an agreement both signed), without his contact.
+- Add a member: the checks of the registration are now one piece of code used by both (`auth/account-free.ts`). Terms are not ticked for him and the email is not marked verified: his first login does both.
+- "View as user" is the look of Phase 9.6, now also for Super Admin, with his code and a reason; the staff route stays for staff only (a test found that he could use it without the code; closed).
+- The copy of the data is read as the member, by the member, for 7 days after "Make ready"; nobody at Aangan opens it and no email carries it. One page that opens in every browser. Names and numbers of the other side are not in it.
+- "Delete property" (`listings.taken_away_at`) is apart from the owner's own delete with Undo, so nobody else's list changes. Projects of builders are not in it: they are taken off the website from their own page, as before.
+- New news for the owner of a property: taken away / back. The news to Super Admin about a delete request opens "Closed and deleted".
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

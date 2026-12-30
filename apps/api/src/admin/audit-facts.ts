@@ -103,6 +103,16 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'member.block': 'members',
   'member.restore': 'members',
   'member.hold_over': 'members',
+  'member.add': 'members',
+  'member.edit': 'members',
+  'member.close': 'members',
+  'member.open_closed': 'members',
+  'member.forget': 'members',
+  'member.data_ready': 'members',
+  'account.data_download': 'accounts',
+  'listing.take_away': 'listings',
+  'listing.bring_back': 'listings',
+  'listing.forget': 'listings',
   'member.logout': 'members',
   'member.google_off': 'members',
   'member.free_days': 'members',
@@ -387,6 +397,9 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       add('property', null, d.property);
       break;
     case 'listing.reports_done':
+    case 'listing.take_away':
+    case 'listing.bring_back':
+    case 'listing.forget':
     case 'listing.photo_add':
     case 'listing.photos_fine':
     case 'listing.photo_remove':

@@ -18,6 +18,7 @@ import { OtpService } from '../otp/otp.service.js';
 import { PolicyService } from '../policy/policy.service.js';
 import { openPendingSecret, sealPendingSecret } from '../auth/two-factor-ticket.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
+import { dataReady } from './my-data.service.js';
 import { maskPhone, PhoneChangeService, type PhoneChangeState } from './phone-change.service.js';
 import { ReraService, type ReraState } from './rera.service.js';
 import { newTotpSecret } from '../auth/totp.js';
@@ -32,6 +33,8 @@ export interface ProfileView {
   /** Builder and developer only. */
   rera: ReraState | null;
   dataRequestOpen: boolean;
+  /** The copy of his data can be downloaded until then (Phase 10.7). */
+  dataReadyUntil: string | null;
   /** Two-step login (authenticator): on / off, whether the member can switch it off (V5-23), unused backup codes. */
   twoFactor: { enabled: boolean; forced: boolean; backupCodesLeft: number };
 }
@@ -90,6 +93,7 @@ export class AccountService {
         phoneChange: await this.phoneChange.state(db, member.userId),
         rera: (RERA_ROLES as readonly string[]).includes(member.role) && !member.team ? await this.rera.state(db, member.userId) : null,
         dataRequestOpen: open > 0,
+        dataReadyUntil: (await dataReady(db, member.userId))?.toISOString() ?? null,
         twoFactor: { enabled: user.twoFactorEnabledAt !== null, forced: await this.twoFactor.forced(member.role), backupCodesLeft },
       };
     });
@@ -214,14 +218,15 @@ export class AccountService {
    * Did the member agree to the Terms and Privacy Policy that count now (V3-2)? A small fix after that is not asked again
    * (owner, 23 Dec 2026). Super Admin publishes them for Aangan, so he is not asked to agree to his own text.
    */
-  async consent(member: AuthMember): Promise<{ current: boolean; policyVersion: string }> {
+  async consent(member: AuthMember): Promise<{ current: boolean; policyVersion: string; first: boolean }> {
     const { version, enough } = await this.policy.live();
-    if (member.role === 'SUPER_ADMIN') return { current: true, policyVersion: version };
-    const rows = await this.database.run(actorOf(member), (db) =>
-      db.consent.findMany({ where: { userId: member.userId, version: { in: enough } }, select: { document: true } }),
-    );
+    if (member.role === 'SUPER_ADMIN') return { current: true, policyVersion: version, first: false };
+    const [rows, ever] = await this.database.run(actorOf(member), async (db) => [
+      await db.consent.findMany({ where: { userId: member.userId, version: { in: enough } }, select: { document: true } }),
+      await db.consent.count({ where: { userId: member.userId } }),
+    ]);
     const docs = new Set(rows.map((r) => r.document));
-    return { current: docs.has('TERMS') && docs.has('PRIVACY'), policyVersion: version };
+    return { current: docs.has('TERMS') && docs.has('PRIVACY'), policyVersion: version, first: ever === 0 };
   }
 
   /** The member agrees again after the policy changed. The old rows stay (append-only record). */

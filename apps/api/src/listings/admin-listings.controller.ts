@@ -297,4 +297,26 @@ export class AdminListingsController {
   async show(@CurrentMember() by: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody): Promise<void> {
     await this.help.show(by, id, reason);
   }
+
+  /** Super Admin only, and each with the authenticator code: away for 30 days, back again, for good (Phase 10.7). */
+  @Post(':id/delete')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async takeAway(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody): Promise<void> {
+    await this.listings.takeAway(admin, id, reason);
+  }
+
+  @Post(':id/bring-back')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async bringBack(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody): Promise<void> {
+    await this.listings.bringBack(admin, id, reason);
+  }
+
+  @Post(':id/forget')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async forget(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody): Promise<void> {
+    await this.listings.forget(admin, id, reason);
+  }
 }

@@ -109,6 +109,11 @@ model User {
   autoReply                String?        @map("auto_reply")
   /// Of the member's "Invite friends" link; made when he opens that page the first time (Phase 3.8).
   referralCode             String?        @unique @map("referral_code")
+  /// Since when it is closed, and how it was before (the database writes both); Super Admin may open it again for 30 days (Phase 10.7).
+  closedAt                 DateTime?      @map("closed_at") @db.Timestamptz(3)
+  statusBeforeClose        AccountStatus? @map("status_before_close")
+  /// Deleted for good: nothing personal is left, only the row that the records of others point to.
+  forgottenAt              DateTime?      @map("forgotten_at") @db.Timestamptz(3)
   createdAt                DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -398,6 +403,8 @@ model Listing {
   comparedAt       DateTime? @map("compared_at") @db.Timestamptz(3)
   /// It was the same property as that one: its photos, hearts and questions went there.
   joinedIntoId     String?   @map("joined_into_id") @db.Uuid
+  /// Deleted by Super Admin (then `deletedAt` too): he may bring it back for 30 days (Phase 10.7).
+  takenAwayAt      DateTime? @map("taken_away_at") @db.Timestamptz(3)
   /// How often "still available?" was not answered in time; `low`: its owner does that again and again, so it stands lower (V3-7).
   leftTimes        Int       @default(0) @map("left_times") @db.SmallInt
   low              Boolean   @default(false)
@@ -1703,6 +1710,8 @@ model AccountRequest {
   createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   handledAt DateTime?            @map("handled_at") @db.Timestamptz(3)
   handledBy String?              @map("handled_by") @db.Uuid
+  /// OPENED again, DELETED for good, or READY (the copy of the data) (Phase 10.7).
+  outcome   String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 

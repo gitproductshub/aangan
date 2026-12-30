@@ -259,7 +259,7 @@ describe('Terms / Privacy editor (e2e)', () => {
     const agree = async (policyVersion: string) => (await post('account/consent', { acceptTerms: true, acceptPrivacy: true, policyVersion }, cookie)).status;
     const old = await livePolicyVersion(db);
     expect(await agree(old)).toBe(204);
-    expect((await get('account/consent', cookie)).body).toEqual({ current: true, policyVersion: old });
+    expect((await get('account/consent', cookie)).body).toEqual({ current: true, policyVersion: old, first: false });
 
     const before = (await view()).live;
     const word = `Changed ${before.number}`;
@@ -274,7 +274,7 @@ describe('Terms / Privacy editor (e2e)', () => {
     expect(now.live).toMatchObject({ number, texts: draft.texts });
     expect((await http().get('/api/v1/policy?locale=hi').expect(200)).body).toMatchObject({ number, version: `v${number}`, terms: draft.texts.terms.map((s: PolicyTexts['terms'][number]) => s.hi) });
 
-    expect((await get('account/consent', cookie)).body).toEqual({ current: false, policyVersion: `v${number}` });
+    expect((await get('account/consent', cookie)).body).toEqual({ current: false, policyVersion: `v${number}`, first: false });
     expect(await agree(old)).toBe(409);
     expect(await agree(`v${number}`)).toBe(204);
     expect((await get('account/consent', cookie)).body.current).toBe(true);
@@ -311,8 +311,8 @@ describe('Terms / Privacy editor (e2e)', () => {
     await agree(big, agreed.cookies[0]).expect(204);
     const fix = [await release(false), await release(false)];
     expect((await http().get('/api/v1/policy').expect(200)).body.version).toBe(fix[1]);
-    expect(await consent(agreed.cookies[0])).toEqual({ current: true, policyVersion: fix[1] });
-    expect(await consent(late.cookies[0])).toEqual({ current: false, policyVersion: fix[1] });
+    expect(await consent(agreed.cookies[0])).toEqual({ current: true, policyVersion: fix[1], first: false });
+    expect(await consent(late.cookies[0])).toEqual({ current: false, policyVersion: fix[1], first: false });
 
     // Before the big change: too old. The text read a moment before a small fix went live: enough.
     await agree(first, late.cookies[0]).expect(409);

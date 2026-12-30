@@ -158,8 +158,8 @@ export function ExpiredScreen() {
 const CHECK = 'M5 12l5 5l10-10';
 const DOC = 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6';
 
-/** After the Terms / Privacy changed (V3-2): the member agrees again (two boxes, never pre-ticked) before the panel. */
-export function ConsentScreen({ policyVersion, onDone }: { policyVersion: string; onDone: () => void }) {
+/** After the Terms / Privacy changed (V3-2), or at the first login of a member Super Admin added (`first`, Phase 10.7): the member agrees again (two boxes, never pre-ticked) before the panel. */
+export function ConsentScreen({ policyVersion, first, onDone }: { policyVersion: string; first?: boolean; onDone: () => void }) {
   const { messages } = usePreferences();
   const t = messages.consent;
   const [terms, setTerms] = useState(false);
@@ -180,7 +180,7 @@ export function ConsentScreen({ policyVersion, onDone }: { policyVersion: string
     window.dispatchEvent(new Event('aangan:profile'));
   };
   return (
-    <StateFrame icon={DOC} title={t.title} sub={t.sub}>
+    <StateFrame icon={DOC} title={first ? t.first : t.title} sub={first ? t.firstSub : t.sub}>
       <div className={styles.consentList}>
         {(
           [

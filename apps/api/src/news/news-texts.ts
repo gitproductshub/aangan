@@ -172,6 +172,16 @@ export const NEWS_TEXTS = {
     hi: ['आपकी प्रॉपर्टी में सुधार चाहिए', 'क्या ठीक करना है, देखने के लिए टैप करें।'],
     gu: ['તમારી પ્રોપર્ટીમાં સુધારો જોઈએ', 'શું સુધારવું તે જોવા ટેપ કરો.'],
   },
+  'LISTING.TAKEN_AWAY': {
+    en: ['Aangan took your property down', 'Write to support if you have a question.'],
+    hi: ['Aangan ने आपकी प्रॉपर्टी हटा दी', 'कोई सवाल हो तो सपोर्ट को लिखें।'],
+    gu: ['Aangan એ તમારી પ્રોપર્ટી હટાવી', 'કોઈ સવાલ હોય તો સપોર્ટને લખો.'],
+  },
+  'LISTING.BACK': {
+    en: ['Your property is back', 'Aangan brought it back. Tap to see it.'],
+    hi: ['आपकी प्रॉपर्टी वापस आ गई', 'Aangan इसे वापस लाया है। देखने के लिए टैप करें।'],
+    gu: ['તમારી પ્રોપર્ટી પાછી આવી', 'Aangan તેને પાછી લાવ્યું છે. જોવા ટેપ કરો.'],
+  },
   'LISTING.ASK': {
     en: ['Is your property still available?', 'One tap keeps it on the website.'],
     hi: ['क्या आपकी प्रॉपर्टी अब भी उपलब्ध है?', 'एक टैप से यह वेबसाइट पर बनी रहेगी।'],

@@ -21,7 +21,9 @@ import { useToast } from "../../components/Toast";
 import { fill } from "../../i18n/config";
 import { ago } from "../../lib/ago";
 import { api } from "../../lib/api";
+import { dateText } from "../../lib/date";
 import { holdLiveLogout } from "../../lib/live";
+import { dataPage, type MyData } from "../../lib/my-data";
 import { otpErrorText } from "../../lib/otp-errors";
 import { useScrollLock } from "../../lib/useScrollLock";
 import { useUnfinished } from "../../lib/unfinished";
@@ -46,6 +48,8 @@ interface Profile {
   /** Builder and developer only. */
   rera: Rera | null;
   dataRequestOpen: boolean;
+  /** Super Admin made the copy ready: it can be downloaded till then. */
+  dataReadyUntil?: string | null;
   twoFactor?: { enabled: boolean; forced: boolean; backupCodesLeft: number };
 }
 interface Device {
@@ -149,6 +153,23 @@ export function AccountScreen() {
     setProfile({ ...profile, dataRequestOpen: true });
   };
 
+  const downloadData = async () => {
+    setBusy(true);
+    setError(null);
+    const res = await api<MyData>("/account/data-copy");
+    setBusy(false);
+    if (!res.ok) {
+      setError(messages.myData.fail);
+      return void load();
+    }
+    const url = URL.createObjectURL(new Blob([dataPage(messages, res.data, locale, new Date())], { type: "text/html" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "aangan-my-data.html";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
+
   return (
     <div className={styles.wrap}>
       <div className={styles.col}>
@@ -218,8 +239,17 @@ export function AccountScreen() {
           <section className={styles.card} aria-label={t.data}>
             <p className={styles.heading}>{t.data}</p>
             <p className={styles.sub}>
-              {profile.dataRequestOpen ? t.dataPending : t.dataSub}
+              {profile.dataReadyUntil
+                ? fill(messages.myData.ready, { d: dateText(profile.dataReadyUntil) })
+                : profile.dataRequestOpen
+                  ? t.dataPending
+                  : t.dataSub}
             </p>
+            {profile.dataReadyUntil ? (
+              <Button size="md" fullWidth disabled={busy} className={styles.dataGet} onClick={() => void downloadData()}>
+                {messages.myData.get}
+              </Button>
+            ) : null}
             <Button
               variant="outline"
               size="md"

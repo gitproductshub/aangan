@@ -181,7 +181,8 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ hashFiles('pnpm-lock.yaml') }}
-      - run: pnpm --filter @aangan/e2e exec playwright install --with-deps chromium
+      # Without --with-deps: GitHub's machine has what Chrome needs, our fonts come with the app; the extra fonts took 6 of the 15 minutes (30/12/2026).
+      - run: pnpm --filter @aangan/e2e exec playwright install chromium
       - run: pnpm --filter @aangan/api db:migrate
       - run: pnpm build
       - run: pnpm e2e:pr --project=${{ matrix.size }} --no-deps

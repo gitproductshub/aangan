@@ -21,7 +21,7 @@ export const LOOK_MINUTES = 15;
 const SYSTEM: DbActor = { kind: 'system', reason: 'look at a member' };
 
 /**
- * "View as user" (P7; Phase 9.6): staff with the right see the screens of one member, and can change nothing. Tied to their own login, which is looked
+ * "View as user" (P7; Phase 9.6; Super Admin: Phase 10.7): he sees the screens of one member, and can change nothing. Tied to their own login, which is looked
  * at first each time. Three locks: only GET, only routes marked `ForALook`, and a read-only database in which the private tables are shut.
  */
 @Injectable()
@@ -34,8 +34,8 @@ export class LookService {
 
   /** Opens it; gives the token for its cookie. The database asks once more whether he may, and whether it is a member of his. */
   async open(by: AuthMember, id: string, reason: string): Promise<string> {
-    // Only staff (Super Admin's own way is Part 10); the route asked for the right already.
-    if (by.role !== 'STAFF' || by.look) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
+    // Staff with the right (the route asked for it already) and Super Admin (Phase 10.7).
+    if ((by.role !== 'STAFF' && by.role !== 'SUPER_ADMIN') || by.look) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
     const token = randomToken();
     const now = new Date();
     const actor: DbActor = { kind: 'member', userId: by.userId, role: by.role };
@@ -53,7 +53,8 @@ export class LookService {
 
   /** The member this browser looks at, or null: over, somebody else's, the right was taken away, the account closed. */
   async memberOf(token: string, by: AuthMember): Promise<AuthMember | null> {
-    if (by.role !== 'STAFF' || by.status !== 'ACTIVE' || !by.rights.includes('members.view') || !by.rights.includes('members.view_as')) return null;
+    const may = by.role === 'SUPER_ADMIN' || (by.role === 'STAFF' && by.rights.includes('members.view') && by.rights.includes('members.view_as'));
+    if (!may || by.status !== 'ACTIVE') return null;
     const found = await this.database.run(SYSTEM, async (db) => {
       const look = await db.memberLook.findFirst({
         where: { tokenHash: this.hash(token), sessionId: by.sessionId, byId: by.userId, endedAt: null, endsAt: { gt: new Date() }, user: { isTest: by.test !== null, status: { not: 'CLOSED' } } },

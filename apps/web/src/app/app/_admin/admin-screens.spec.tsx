@@ -345,6 +345,7 @@ describe('Super Admin screens (Phase 2.1)', () => {
     lastSeenAt: null,
     oldEmails: [{ changeId: 'c1', email: 'old@example.com', changedAt: '2026-12-17T10:00:00.000Z' }],
     mergedInto: null,
+    closed: null,
     rera: { verified: null, waiting: null },
     history: [],
     ...more,
@@ -402,15 +403,15 @@ describe('Super Admin screens (Phase 2.1)', () => {
     expect(calls.find((c) => c.url.startsWith('/admin/members?'))?.url).toBe('/admin/members?role=BROKER&q=Ramesh&limit=10');
     expect(within(dialog).queryByRole('button', { name: /Ramesh [18]/ })).toBeNull();
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Same person' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Close account' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close account' }));
     expect((await screen.findByRole('alert')).textContent).toBe('That one is active. Keep it.');
-    fireEvent.click(screen.getByRole('button', { name: 'Close account' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close account' }));
     expect((await screen.findByText(/: Duplicate account closed/)).parentElement?.textContent).toBe('Ramesh 1: Duplicate account closed');
     expect(calls.find((c) => c.url.endsWith('/merge'))?.body).toEqual({ otherId: '7', reason: 'Same person' });
   });
 
   it('member page: a merged, closed account says where it went and has no tools left', async () => {
-    serve(() => detail({ status: 'CLOSED', twoFactorOn: false, devices: [], oldEmails: [], mergedInto: { id: '9', fullName: 'Ramesh Main' } }));
+    serve(() => detail({ status: 'CLOSED', twoFactorOn: false, devices: [], oldEmails: [], mergedInto: { id: '9', fullName: 'Ramesh Main' }, closed: { at: '2026-12-20T05:00:00.000Z', until: '2027-01-19T05:00:00.000Z', by: 'DOUBLE', gone: null } }));
     show(<MemberScreen id="1" />);
     expect((await screen.findByRole('link', { name: 'Ramesh Main' })).getAttribute('href')).toBe('/app/members/9');
     for (const name of ['Logged in on', 'Old emails', 'Duplicate account', 'Account control']) expect(screen.queryByRole('region', { name })).toBeNull();

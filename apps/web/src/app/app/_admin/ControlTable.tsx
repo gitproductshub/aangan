@@ -39,9 +39,9 @@ export function ControlCard({ head, right, children }: { head: ReactNode; right?
 }
 
 /** "+ Add city": the main button of the card. */
-export function AddButton({ text, onClick }: { text: string; onClick: () => void }) {
+export function AddButton({ text, label, onClick }: { text: string; label?: string; onClick: () => void }) {
   return (
-    <button type="button" className={styles.add} onClick={onClick}>
+    <button type="button" className={styles.add} aria-label={label} onClick={onClick}>
       <AddText text={text} />
     </button>
   );

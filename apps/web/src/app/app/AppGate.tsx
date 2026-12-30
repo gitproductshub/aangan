@@ -40,6 +40,8 @@ interface Consent {
   of: string;
   current: boolean;
   policyVersion: string;
+  /** Never agreed yet: Super Admin added this member. */
+  first?: boolean;
 }
 
 /**
@@ -216,7 +218,7 @@ function MemberView({ member, notices, consent, onConsent, children }: { member:
   const path = usePathname();
   const closed = lookOfPage(member.off, path);
   if (consent && !consent.current && !['SUSPENDED', 'BLOCKED', 'CLOSED'].includes(member.status)) {
-    return <ConsentScreen policyVersion={consent.policyVersion} onDone={onConsent} />;
+    return <ConsentScreen policyVersion={consent.policyVersion} first={consent.first} onDone={onConsent} />;
   }
 
   // Whose panel is closed now still writes to support and reads its answers (Common p4; Phase 9.2).

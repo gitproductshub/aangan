@@ -224,7 +224,7 @@ describe('News of every role (e2e)', () => {
     expect(await news(phones)).toEqual([{ kind: 'WORK.PHONE', link: '/app/settings/phones', number: null }]);
     expect(await kinds(reras)).toEqual(['WORK.RERA']);
     expect(await kinds(nobody)).toEqual([]);
-    expect(await news(admin)).toMatchObject([{ kind: 'WORK.PHONE', link: `/app/settings/phones?open=${change}` }, { kind: 'WORK.RERA' }, { kind: 'WORK.SHOP' }, { kind: 'WORK.DELETE', link: `/app/members/${broker.id}` }]);
+    expect(await news(admin)).toMatchObject([{ kind: 'WORK.PHONE', link: `/app/settings/phones?open=${change}` }, { kind: 'WORK.RERA' }, { kind: 'WORK.SHOP' }, { kind: 'WORK.DELETE', link: '/app/settings/deletions' }]);
     await set('phone_changes', change, { status: 'APPROVED', decided_at: new Date() });
     await set('rera_numbers', rera, { status: 'VERIFIED', decided_at: new Date() });
     await set('rera_numbers', shop, { status: 'REFUSED', decided_at: new Date(), reason: 'The paper is of another shop' });
