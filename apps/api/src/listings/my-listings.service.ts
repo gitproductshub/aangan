@@ -68,7 +68,7 @@ export class MyListingsService {
       // The member's own city stands there already, when Aangan works in it.
       const { city } = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { city: true } });
       const own = city ? await db.listEntry.findFirst({ where: { kind: 'CITY', hiddenAt: null, nameEn: { equals: city, mode: 'insensitive' } }, select: { id: true } }) : null;
-      const asked = member.role === 'BROKER' && !forOwner && !member.helper;
+      const asked = member.role === 'BROKER' && !forOwner && !member.helper && !member.house;
       const made = await db.listing.create({ data: { ownerId: member.userId, ...input, cityId: own?.id ?? null, unit: firstUnit(form), offWebsite, byStaff: !!member.helper, step: asked ? 'owner' : 'place' }, select: { id: true } });
       if (asked) await startSource(db, member, made.id);
       if (member.helper) await ownerLog(db, member, 'listing.help_add', made.id);
@@ -122,7 +122,7 @@ export class MyListingsService {
       if (row.helper) throw refuse('LISTING_FOR_OWNER', HttpStatus.CONFLICT);
       await takePlace(db, member, most);
       // Also the ones he deleted since: sending and deleting all day is what the number is for (V5-24).
-      if ((await db.listing.count({ where: { ownerId: member.userId, sentAt: { gte: today(new Date()) } } })) >= aDay) throw refuse('LISTING_DAY_FULL', HttpStatus.CONFLICT);
+      if (!member.house && (await db.listing.count({ where: { ownerId: member.userId, sentAt: { gte: today(new Date()) } } })) >= aDay) throw refuse('LISTING_DAY_FULL', HttpStatus.CONFLICT);
       return { status: await this.goUp(db, member, row) };
     });
   }
@@ -204,27 +204,41 @@ export class MyListingsService {
   }
 
   /** Only what was rented out keeps what was approved: a sold one may have another owner now, everything else was changed on purpose. */
-  private async toDraft(db: Db, member: AuthMember, row: ListingRow, data: Prisma.ListingUpdateManyMutationInput): Promise<number> {
+  private async toDraft(db: Db, member: AuthMember, row: ListingRow, data: Prisma.ListingUpdateManyMutationInput, what: 'listing.reopen' | 'listing.unpublish' = 'listing.reopen'): Promise<number> {
     const { approvedLook, ...undecided } = UNDECIDED;
     const rented = row.status === 'SOLD' && row.purpose === 'RENT';
     const { count } = await db.listing.updateMany({
       where: { id: row.id, ownerId: member.userId, status: { equals: row.status, not: 'DRAFT' }, deletedAt: null },
       data: { status: 'DRAFT', sentAt: null, ...undecided, ...(rented ? {} : { approvedLook }), ...data },
     });
-    if (count > 0) await ownerLog(db, member, 'listing.reopen', row.id);
+    if (count > 0) await ownerLog(db, member, what, row.id);
     return count;
   }
 
+  /** Aangan's own from "Saved" (V4 point 9): on the website, or only for brokers. */
+  async publish(db: Db, member: AuthMember, row: ListingRow, website: boolean): Promise<ListingRow> {
+    if (!isComplete(row)) throw refuse('LISTING_NOT_COMPLETE', HttpStatus.CONFLICT);
+    if (row.offWebsite === website) await db.listing.updateMany({ where: { id: row.id, ownerId: member.userId, status: 'DRAFT' }, data: { offWebsite: !website } });
+    await this.goUp(db, member, row);
+    return ownListing(db, member, row.id);
+  }
+
+  /** "Unpublish" (V4 point 9): back to "Saved", as it is. */
+  async unpublish(db: Db, member: AuthMember, row: ListingRow): Promise<void> {
+    if (row.status !== 'LIVE' || (await this.toDraft(db, member, row, { step: 'words' }, 'listing.unpublish')) === 0) throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
+  }
+
+  /** Aangan's own is up at once: there is nobody else who checks it. */
   private async goUp(db: Db, member: AuthMember, row: ListingRow): Promise<Sent> {
     const now = new Date();
     const where = { id: row.id, ownerId: member.userId, status: 'DRAFT', deletedAt: null };
     await db.listing.updateMany({ where, data: { ...notAsked({ form: (row.type?.form ?? 'OTHER') as PropertyForm, purpose: row.purpose as ListingPurpose }), ...(row.areaId ? { areaText: null } : {}) } });
     const [same] = await db.$queryRaw<{ yes: boolean | null }[]>`SELECT l.purpose = 'RENT' AND listing_look(l) = l.approved_look AS yes FROM listings l WHERE l.id = ${row.id}::uuid`;
-    const live = same?.yes === true;
+    const live = !!member.house || same?.yes === true;
     const { count } = await db.listing.updateMany({ where, data: { sentAt: now, ...(live ? goesLive(now) : { status: 'WAITING', approvedLook: null, rejectReason: null }) } });
     if (count === 0) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
     if (live) await markLow(db, [member.userId], now);
-    await ownerLog(db, member, live ? 'listing.again' : 'listing.send', row.id);
+    await ownerLog(db, member, member.house ? 'listing.publish' : live ? 'listing.again' : 'listing.send', row.id);
     return live ? 'LIVE' : 'WAITING';
   }
 
@@ -235,6 +249,8 @@ export class MyListingsService {
   }
 
   private async roomForDraft(db: Db, member: AuthMember): Promise<void> {
+    // "Saved" of Aangan holds as many as it likes (V4 point 9).
+    if (member.house) return;
     if ((await db.listing.count({ where: { ownerId: member.userId, status: 'DRAFT', deletedAt: null } })) >= MOST_DRAFTS) throw refuse('LISTING_DRAFTS_FULL', HttpStatus.CONFLICT);
   }
 

@@ -32,8 +32,8 @@ export function testName(messages: Messages, role: AccountRole, name: string): s
 /** The whole page anew: nothing of one login stays in the memory of the other. */
 export const openAnew = (path: string) => window.location.replace(path);
 
-/** "Switch panel" (Phase 2.9): over every screen while Super Admin works as a test account, with the way back. */
-export function TestBar({ role, name }: { role: AccountRole; name: string }) {
+/** "Switch panel" (Phase 2.9): over every screen while Super Admin works as a test account, or as Aangan (`house`, Phase 10.9), with the way back. */
+export function TestBar({ role, name, house }: { role: AccountRole; name: string; house?: boolean }) {
   const { messages } = usePreferences();
   const t = messages.switchPanel;
   const [leaving, setLeaving] = useState(false);
@@ -42,11 +42,11 @@ export function TestBar({ role, name }: { role: AccountRole; name: string }) {
     await api('/auth/test/end', { method: 'POST' });
     // Over already (another tab): the page shows it.
     await endUnfinished();
-    openAnew('/app/switch-panel');
+    openAnew(house ? '/app/own' : '/app/switch-panel');
   };
   return (
-    <div className={styles.bar} role="region" aria-label={t.title}>
-      <OneLineText className={styles.text}>{fill(t.testing, { role: testName(messages, role, name) })}</OneLineText>
+    <div className={styles.bar} role="region" aria-label={house ? messages.own.title : t.title}>
+      <OneLineText className={styles.text}>{house ? messages.own.bar : fill(t.testing, { role: testName(messages, role, name) })}</OneLineText>
       <button type="button" className={styles.back} aria-label={t.back} disabled={leaving} aria-busy={leaving} onClick={() => void back()}>
         <Icon path={ICON.chevronLeft} size={16} strokeWidth={2.4} />
         <span className={styles.long}>{t.back}</span>

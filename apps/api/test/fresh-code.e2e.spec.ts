@@ -93,6 +93,7 @@ const NO_REASON: Record<string, string> = {
   'admin/shops/:id/approve': 'a yes to what the member asked',
   'admin/shops/:id/again': 'a yes to what the member asked',
   'admin/test-panel/open': 'only test accounts',
+  'admin/own/open': 'his own work as Aangan; every step stands in the change log',
   'admin/test-panel/empty': 'only test accounts',
   'admin/test-panel/fill': 'only test accounts',
 };

@@ -38,7 +38,7 @@ const CHEVRON = "M9 6l6 6l-6 6";
 export function SettingsScreen() {
   const canInstall = useCanInstall();
   // Super Admin changes the two texts himself (owner, 23/12/2026).
-  const { role, rights } = useMember();
+  const { role, rights, house } = useMember();
   const isAdmin = role === "SUPER_ADMIN";
   const {
     messages,
@@ -169,7 +169,7 @@ export function SettingsScreen() {
           </section>
         ) : null}
         {/* What he hears, and on which phone (Phase 10.1). */}
-        <section className={styles.card} aria-label={messages.news.title}>
+        {house ? null : <section className={styles.card} aria-label={messages.news.title}>
           <p className={styles.heading}>{messages.news.title}</p>
           <div className={styles.rows}>
             <Link href="/app/notifications/choose" className={`${styles.row} ${styles.link}`}>
@@ -177,7 +177,7 @@ export function SettingsScreen() {
               <Icon path={CHEVRON} size={16} />
             </Link>
           </div>
-        </section>
+        </section>}
         <section className={styles.card} aria-label={t.legal}>
           <p className={styles.heading}>{t.legal}</p>
           <div className={styles.rows}>

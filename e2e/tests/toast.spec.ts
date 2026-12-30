@@ -24,6 +24,7 @@ const all = (m: Texts): string[] => {
     ...[m.myShop.saved, m.myShop.photo.saved, m.myShop.photo.gone],
     ...[m.myCompany.saved, m.myCompany.logo.saved, m.myCompany.logo.gone, m.myCompany.banner.saved, m.myCompany.banner.gone],
     ...[m.watch.blockedNow, m.watch.openedNow, m.privateData.added, m.privateData.removed],
+    ...[m.own.saved, m.own.part, ...Object.values(m.own.done)],
     ...[m.banners.removed, m.banners.errFull, m.banners.errPhoto, m.admin.changed, m.brokerProfile.photoFail],
     ...[m.projectMoney.saved, m.projectMoney.deleted, m.projectMoney.planSaved, m.projectMoney.work.saved, ...Object.values(m.projectMoney.wrong)],
     ...[m.locker.added, m.locker.removed, ...Object.values(m.locker.done), m.locker.ask.sent, m.locker.ask.stopped, ...Object.values(m.locker.wrong), m.partner.sent],

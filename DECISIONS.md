@@ -1283,6 +1283,9 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 14. (10.8) **Broker ko bataya jaaye ki Aangan zaroorat par dekh sakta hai?** Abhi uski diary par likha hai "Only you can see this". Salah: switch pehli baar chalu karne se pehle Privacy Policy me ek line jodo ("kanooni zaroorat par Aangan ka maalik dekh sakta hai, har baar record hota hai") aur vakil ko padha lo. Terms khud publish nahi kiye.
 15. (10.8) **Dekhne ki khabar broker ko nahi jaati:** sirf aapke record me rehti hai. Salah: aise hi, kyunki police ki jaanch me khabar dena galat ho sakta hai.
 16. (10.8) **Aangan ki line badalne par purane samjhaute nahi badalte:** jo haan ho chuke unme us din ke shabd rehte hain. Salah: aise hi, yahi saboot hai.
+17. (10.9) **Aangan ki property par kaun sa phone number dikhe?** Abhi koi number nahi: log app se poochhte hain aur aap wahin jawab dete ho. Salah: aap Aangan ka ek number tay karo, main jod doonga.
+18. (10.9) **"Take back" par chalta samjhauta turant khatam hota hai.** Salah: aise hi, warna broker aisi property bechta rahega jo aapne hata li. Commission ka jhagda ho to record Agreements me hai.
+19. (10.9) **Staff bhi Aangan ki property daal sake?** Abhi sirf Super Admin. Salah: abhi aise hi.
 
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2833,6 +2836,15 @@ Technical choices:
 - `AgreementRulesService` is the one place that says how long, with which line, and whether a new one may be made; every kind of agreement asks it. "Off" is refused by the server too, not only hidden.
 - A record keeps the line of the day of the yes. One that still waits shows the line of today.
 - Aangan's line can be changed but never emptied (20 to 400 letters, all three languages): CLAUDE.md section 5.
+
+### Phase 10.9 Aangan ki apni property: technical choices (30/12/2026)
+
+- Aangan's own account is one row in `users` (`is_house`, made by the migration). Nobody can log in as it, change, close or delete it: the database refuses. It is no member: not counted, not in Members, not in the lists of brokers, no email goes to it.
+- Super Admin works as it with the same door as "Switch panel" (a second session tied to his own login); so every rule of a broker (network, agreements, enquiries) counts without a second copy of the code. What a broker has besides (diary, customers, deals, friends, plan) is closed for it on the server.
+- Real data, never test data: the wall between the two stays.
+- "Saved" is a draft; "publish" goes Live at once because there is nobody else who checks Aangan. The team can still take it down from Listings; then it is in "Over".
+- Each property of a bulk action stands for itself: one that is not possible does not stop the others.
+- News for Aangan goes to every Super Admin and opens the right page.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

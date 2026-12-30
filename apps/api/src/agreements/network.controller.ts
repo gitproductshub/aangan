@@ -30,7 +30,7 @@ class AccessBody {
   @IsIn(NETWORK_ACCESS)
   access!: NetworkAccess;
 }
-class PutBody extends TicksOnly {
+export class PutBody extends TicksOnly {
   @IsObject()
   @ValidateNested()
   @Type(() => TermsBody)

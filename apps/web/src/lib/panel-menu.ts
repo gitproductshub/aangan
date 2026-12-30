@@ -47,14 +47,17 @@ const MENUS: Record<AccountRole, MenuPage[]> = {
   BUILDER: [HOME, PROJECTS, ENQUIRIES, page('visits', ADD_ICON.visit, 'visits', 'ALL'), BROKERS, AGREEMENTS, COMPANY, page('team', ADD_ICON.member, 'team', 'MANAGER'), REPORTS, PLAN, SETTINGS],
   DEVELOPER: [HOME, PROJECTS, page('land', LAND, 'land'), page('listings', SECTION_ICON.home, 'forSale'), ENQUIRIES, page('enquiries?of=investors', COIN, 'investors'), BROKERS, AGREEMENTS, COMPANY, REPORTS, PLAN, SETTINGS],
   VENDOR: [HOME, ENQUIRIES, page('shop', ROLE_ICONS.vendor, 'shop'), page('services', TAG, 'services'), page('old-work', PICTURES, 'oldWork'), page('ratings', STAR, 'ratings'), AGREEMENTS, PLAN, SETTINGS],
-  SUPER_ADMIN: [HOME, page('approvals', SECTION_ICON.approvals, 'approvals'), page('members', SECTION_ICON.members, 'members'), page('listings', SECTION_ICON.listings, 'listings'), page('projects', SECTION_ICON.projects, 'projects'), page('tickets', SECTION_ICON.tickets, 'tickets'), page('complaints', FLAG, 'complaints'), AGREEMENTS, page('banner', MEGAPHONE, 'banner'), page('switch-panel', SWAP, 'switchPanel'), SETTINGS],
+  SUPER_ADMIN: [HOME, page('approvals', SECTION_ICON.approvals, 'approvals'), page('members', SECTION_ICON.members, 'members'), page('listings', SECTION_ICON.listings, 'listings'), page('projects', SECTION_ICON.projects, 'projects'), page('tickets', SECTION_ICON.tickets, 'tickets'), page('complaints', FLAG, 'complaints'), AGREEMENTS, page('banner', MEGAPHONE, 'banner'), page('own', SECTION_ICON.home, 'ownProperty'), page('switch-panel', SWAP, 'switchPanel'), SETTINGS],
   // Every staff role sees only the lines of its rights (Phase 9.1).
   STAFF: [HOME, staff('tickets', SECTION_ICON.tickets, 'tickets', 'tickets.work'), staff('complaints', FLAG, 'complaints', 'complaints.work'), staff('members', SECTION_ICON.members, 'members', 'members.view'), staff('follow-up', CALLS, 'followUp', 'outreach.work'), staff('listings', SECTION_ICON.listings, 'listings', ...LISTING_RIGHTS), staff('listings/check', CHECK, 'checks', 'listings.check'), staff('settings/phones', PHONE, 'phones', 'members.phone'), staff('settings/rera', BADGE, 'rera', 'verify.rera'), staff('settings/shops', ROLE_ICONS.vendor, 'shops', 'verify.vendor'), staff('locker', PAPER, 'projectPapers', 'verify.documents'), staff('settings/help', QUESTION, 'helpContent', 'content.help'), staff('reports', REPORT, 'reports', ...REPORT_RIGHTS), SETTINGS],
 };
 
-export function menuOf(member: { role: AccountRole; team?: { role: string }; rights?: string[]; off?: OffList }): MenuPage[] {
+/** Aangan's own property (Phase 10.9): what is up, who asks, and the agreements about it. */
+const HOUSE: MenuPage[] = [{ ...HOME, icon: SECTION_ICON.listings, word: 'ownProperty' }, page('enquiries', TALK, 'enquiries'), AGREEMENTS, SETTINGS];
+
+export function menuOf(member: { role: AccountRole; house?: boolean; team?: { role: string }; rights?: string[]; off?: OffList }): MenuPage[] {
   // What Super Admin switched off and hid has no line (Phase 10.5); "Coming soon" and a lock keep theirs.
-  const all = MENUS[member.role].filter(({ href }) => lookOfPage(member.off, href) !== 'HIDDEN').filter(({ rights }) => !rights || rights.some((right) => member.rights?.includes(right)));
+  const all = (member.house ? HOUSE : MENUS[member.role]).filter(({ href }) => lookOfPage(member.off, href) !== 'HIDDEN').filter(({ rights }) => !rights || rights.some((right) => member.rights?.includes(right)));
   const place = member.team?.role;
   return place ? all.filter(({ team }) => team === 'ALL' || (team === 'MANAGER' && place === 'MANAGER')) : all;
 }

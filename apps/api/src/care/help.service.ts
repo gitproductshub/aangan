@@ -78,7 +78,7 @@ export class HelpService {
 
   /** A login code once more, to the email of the account, with the same limits as when he asks himself. The staff member never sees the code. */
   async sendCode(by: AuthMember, id: string, locale: Locale, reason: string): Promise<void> {
-    const member = await this.database.run(actorOf(by), (db) => db.user.findFirst({ where: { id, role: { in: [...MEMBER_ROLES] }, status: { in: LOGS_IN as AccountStatus[] } }, select: { email: true } }));
+    const member = await this.database.run(actorOf(by), (db) => db.user.findFirst({ where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] }, status: { in: LOGS_IN as AccountStatus[] } }, select: { email: true } }));
     if (!member) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
     await this.otp.sendEmail({ email: member.email, purpose: 'LOGIN', locale });
     await this.database.run(actorOf(by), (db) => writeAudit(db, memberEntry(by, 'member.code_sent', id, { reason })));

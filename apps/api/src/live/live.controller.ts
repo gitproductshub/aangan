@@ -100,7 +100,8 @@ export class LiveController {
     };
     const unsubscribe = [this.live.bus.subscribe(userId, send)];
     // A test session ("Switch panel") ends with the login of its Super Admin.
-    if (member.test) unsubscribe.push(this.live.bus.subscribe(member.test.adminId, (event) => event === 'session' && send(event)));
+    const by = member.test ?? member.house;
+    if (by) unsubscribe.push(this.live.bus.subscribe(by.adminId, (event) => event === 'session' && send(event)));
     const ping = setInterval(() => !closed && res.write(': ping\n\n'), PING_MS);
     const lifetime = setTimeout(close, MAX_LINE_MS);
     req.once('close', close);

@@ -259,7 +259,7 @@ export class DashboardService {
         count(*) FILTER (WHERE created_at >= ${weekStart(now)}) AS fresh,
         count(*) FILTER (WHERE demo_ends_at <= ${now}) AS over,
         count(*) FILTER (WHERE demo_ends_at > ${now} AND demo_ends_at <= ${soon}) AS ending
-      FROM users WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND forgotten_at IS NULL GROUP BY 1, 2`;
+      FROM users WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND NOT is_house AND forgotten_at IS NULL GROUP BY 1, 2`;
     const sum = (pick: (g: (typeof groups)[number]) => boolean, of: 'n' | 'fresh' | 'over' | 'ending' = 'n') => groups.filter(pick).reduce((n, g) => n + Number(g[of]), 0);
     const demo = (g: (typeof groups)[number]) => g.status === 'DEMO';
     return {
@@ -276,7 +276,7 @@ export class DashboardService {
   private async cities(db: Db, total: number): Promise<Pick<Dashboard, 'cities' | 'otherCities'>> {
     const rows = await db.$queryRaw<{ city: string; members: Count }[]>`${KEEP_PLAN}
       SELECT mode() WITHIN GROUP (ORDER BY city) AS city, count(*) AS members
-      FROM users WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND city IS NOT NULL
+      FROM users WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND NOT is_house AND city IS NOT NULL
       GROUP BY lower(city) ORDER BY 2 DESC, 1 LIMIT ${CITIES}`;
     const cities = rows.map((r) => ({ city: r.city, members: Number(r.members) }));
     return { cities, otherCities: total - cities.reduce((n, c) => n + c.members, 0) };
@@ -287,7 +287,7 @@ export class DashboardService {
       WITH days AS (SELECT generate_series(date_trunc(${by}, ${from}::date::timestamp), ${to}::date::timestamp, ('1 ' || ${by})::interval)::date AS day),
       new AS (
         SELECT date_trunc(${by}, created_at AT TIME ZONE ${ZONE})::date AS day, count(*) AS n FROM users
-        WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND forgotten_at IS NULL AND created_at >= ${dayStart(from)} AND created_at < ${new Date(dayStart(to).getTime() + DAY_MS)} GROUP BY 1
+        WHERE role::text = ANY(${[...MEMBER_ROLES]}) AND NOT is_house AND forgotten_at IS NULL AND created_at >= ${dayStart(from)} AND created_at < ${new Date(dayStart(to).getTime() + DAY_MS)} GROUP BY 1
       )
       SELECT to_char(days.day, 'YYYY-MM-DD') AS day, coalesce(new.n, 0) AS members FROM days LEFT JOIN new USING (day) ORDER BY 1`;
     return rows.map((r) => ({ day: r.day, members: Number(r.members) }));

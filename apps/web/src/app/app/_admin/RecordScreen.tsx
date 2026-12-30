@@ -12,6 +12,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
+import { isHouse } from '../../../lib/house';
 import { dateText } from '../../../lib/date';
 import { initials } from '../../../lib/panel-nav';
 import agreement from '../_agreement/Agreement.module.css';
@@ -165,14 +166,14 @@ function Person({ who, label, test }: { who: RecordPerson; label: string; test: 
       </span>
       <dl className={members.facts}>
         {who.phone ? <Fact label={messages.admin.phone}>{who.phone}</Fact> : null}
-        {test ? null : <Fact label={messages.admin.email}>{who.email}</Fact>}
+        {test || isHouse(who.id) ? null : <Fact label={messages.admin.email}>{who.email}</Fact>}
       </dl>
       {who.closed ? <Badge tone="off">{messages.records.closed}</Badge> : null}
     </>
   );
   return (
     <section className={`${property.card} ${property.part}`} aria-label={label}>
-      {test ? (
+      {test || isHouse(who.id) ? (
         inside
       ) : (
         <Link href={`/app/members/${who.id}`} prefetch={false} className={styles.person}>

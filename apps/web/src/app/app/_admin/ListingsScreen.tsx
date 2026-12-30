@@ -12,6 +12,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
+import { isHouse } from '../../../lib/house';
 import { SECTION_ICON } from '../../../lib/panel-nav';
 import { useMember } from '../member-context';
 import { nameIn, typeIcon } from '../_property/property-types';
@@ -51,7 +52,7 @@ const waits = (l: AdminListingLine) => l.status === 'WAITING';
 const isUp = (l: AdminListingLine) => l.status === 'LIVE' || l.status === 'HIDDEN' || l.status === 'EXPIRED';
 
 /** The picture of a listing in a list: its photo, else its kind. */
-export const Mark = ({ listing: l, size = 20 }: { listing: AdminListingLine; size?: number }) => (l.cover ? <img src={l.cover} alt="" loading="lazy" className={look.photo} /> : <Icon path={typeIcon(l.typeId, l.form)} size={size} />);
+export const Mark = ({ listing: l, size = 20 }: { listing: Pick<AdminListingLine, 'cover' | 'typeId' | 'form'>; size?: number }) => (l.cover ? <img src={l.cover} alt="" loading="lazy" className={look.photo} /> : <Icon path={typeIcon(l.typeId, l.form)} size={size} />);
 
 /**
  * Super Admin > Listings (P1 Listing; Phase 3.4): the approval queue and every property of the members. A computer has a
@@ -201,7 +202,7 @@ export function ListingsScreen({ start }: { start: ListingsStart }) {
       cell: (l) => (
         <>
           <p className={look.strong}>{l.owner.fullName}</p>
-          <p className={members.whoMail}>{messages.panel.role[l.owner.role]}</p>
+          <p className={members.whoMail}>{isHouse(l.owner.id) ? messages.own.role : messages.panel.role[l.owner.role]}</p>
         </>
       ),
     },

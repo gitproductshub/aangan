@@ -44,7 +44,7 @@ export class LookService {
     const now = new Date();
     const actor: DbActor = { kind: 'member', userId: by.userId, role: by.role };
     await this.database.run(actor, async (db) => {
-      const user = await db.user.findFirst({ where: { id, role: { in: ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'] }, status: { not: 'CLOSED' } }, select: { id: true } });
+      const user = await db.user.findFirst({ where: { id, role: { in: ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'] }, isHouse: false, status: { not: 'CLOSED' } }, select: { id: true } });
       if (!user) throw new AuthError('NOT_ALLOWED', HttpStatus.NOT_FOUND);
       if (isPrivate && !(await privateOpen(db, id))) throw new AuthError('PRIVATE_SHUT', HttpStatus.CONFLICT);
       await db.memberLook.updateMany({ where: { sessionId: by.sessionId, endedAt: null }, data: { endedAt: now } });

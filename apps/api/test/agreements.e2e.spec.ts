@@ -51,7 +51,7 @@ describe('Agreements (e2e)', () => {
     return row.id;
   };
   const pickOf = async (listing: string, name: string, who = owner): Promise<string> => (await get(`brokers?listingId=${listing}&q=${encodeURIComponent(name)}`, who).expect(200)).body.items[0].pick;
-  const send = async (listing: string, terms: object = TERMS) => (await post('agreements', owner, { listingId: listing, pick: await pickOf(listing, 'Bharat Properties'), terms, ticks: TICKS }).expect(201)).body.id as string;
+  const send = async (listing: string, terms: object = TERMS) => (await post('agreements', owner, { listingId: listing, pick: await pickOf(listing, 'Bharat Realtors'), terms, ticks: TICKS }).expect(201)).body.id as string;
   const one = async (id: string, who: Person) => (await get(`agreements/${id}`, who).expect(200)).body;
   const tab = async (name: string, who: Person) => (await get(`agreements?tab=${name}`, who).expect(200)).body.items.map((a: { id: string }) => a.id);
   const accept = (id: string, who: Person, no = 1) => post(`agreements/${id}/accept`, who, { no, ticks: TICKS });
@@ -70,7 +70,7 @@ describe('Agreements (e2e)', () => {
   });
   beforeEach(async () => {
     await db.query(`UPDATE users SET status = 'SUSPENDED' WHERE role = 'BROKER' AND city = $1`, [cityName]);
-    [owner, broker, buyer] = [await make('Meena Shah'), await make('Bharat Properties', 'BROKER'), await make('Kiran Joshi')];
+    [owner, broker, buyer] = [await make('Meena Shah'), await make('Bharat Realtors', 'BROKER'), await make('Kiran Joshi')];
   });
   afterAll(async () => {
     await db.query('DELETE FROM helper_links WHERE owner_id IN (SELECT id FROM users WHERE city = $1)', [cityName]);
@@ -120,12 +120,12 @@ describe('Agreements (e2e)', () => {
     stop();
     expect(told).toEqual(['agreements']);
     const waits = await one(id, broker);
-    expect(waits).toMatchObject({ kind: 'OWNER_BROKER', state: 'PENDING', turn: 'ME', mine: false, other: 'Meena Shah', me: 'Bharat Properties', no: 1, agreedNo: null, terms: TERMS, phone: null, open: null, listingId: null, property: { purpose: 'SELL', bhk: 3, price: 4_500_000, area: { en: 'Zanzarda Road' } } });
+    expect(waits).toMatchObject({ kind: 'OWNER_BROKER', state: 'PENDING', turn: 'ME', mine: false, other: 'Meena Shah', me: 'Bharat Realtors', no: 1, agreedNo: null, terms: TERMS, phone: null, open: null, listingId: null, property: { purpose: 'SELL', bhk: 3, price: 4_500_000, area: { en: 'Zanzarda Road' } } });
     expect(waits.number).toMatch(/^AG-\d{5,}$/);
     expect(waits.line.en).toContain('not responsible');
     expect((await get('agreements/line', owner).expect(200)).body).toEqual(waits.line);
     expect(JSON.stringify(waits)).not.toMatch(new RegExp(`Shanti|${owner.id}|${listing}|${phones.get(owner.id)}`));
-    expect(await one(id, owner)).toMatchObject({ turn: 'OTHER', mine: true, other: 'Bharat Properties', phone: null, listingId: listing });
+    expect(await one(id, owner)).toMatchObject({ turn: 'OTHER', mine: true, other: 'Bharat Realtors', phone: null, listingId: listing });
     expect([await tab('waiting', broker), await tab('sent', owner), await tab('waiting', owner), await tab('active', broker)]).toEqual([[id], [id], [], []]);
     expect((await get('agreements/numbers', broker).expect(200)).body).toEqual({ waiting: 1 });
     const database = app.get(DatabaseService);
@@ -151,7 +151,7 @@ describe('Agreements (e2e)', () => {
     const third = await make('Third Person');
     expect((await get(`properties/${listing}`, third).expect(200)).body).toMatchObject({ broker: true, asked: null });
     const asked = (await post('enquiries', third, { listingId: listing }).expect(200)).body;
-    expect(asked).toMatchObject({ name: 'Bharat Properties', phone: phones.get(broker.id), broker: true });
+    expect(asked).toMatchObject({ name: 'Bharat Realtors', phone: phones.get(broker.id), broker: true });
     expect((await get('enquiries?side=in', broker).expect(200)).body).toMatchObject({ total: 1, items: [{ id: asked.id, name: 'Third Person', property: { id: listing, mine: false } }] });
     expect((await get('enquiries?side=in', owner).expect(200)).body.items.map((e: { id: string }) => e.id)).toEqual([old.id]);
     await post(`enquiries/${asked.id}/status`, broker, { status: 'CONTACTED' }).expect(204);
@@ -163,7 +163,7 @@ describe('Agreements (e2e)', () => {
     await get(`my-listings/${listing}`, broker).expect(404);
 
     // One broker at a time.
-    expect((await post('agreements', owner, { listingId: listing, pick: await pickOf(listing, 'Bharat Properties'), terms: TERMS, ticks: TICKS }).expect(409)).body.code).toBe('AGREEMENT_OPEN');
+    expect((await post('agreements', owner, { listingId: listing, pick: await pickOf(listing, 'Bharat Realtors'), terms: TERMS, ticks: TICKS }).expect(409)).body.code).toBe('AGREEMENT_OPEN');
 
     // Ended with a reason by one of them: closed at once, the record stays.
     await post(`agreements/${id}/end`, owner, { reason: 'x' }).expect(400);
@@ -208,7 +208,7 @@ describe('Agreements (e2e)', () => {
     const now = async () => (await get(`my-listings/${listing}/broker`, owner).expect(200)).body.agreement;
     expect(await now()).toBeNull();
     const first = await send(listing);
-    expect(await now()).toMatchObject({ id: first, name: 'Bharat Properties', state: 'PENDING' });
+    expect(await now()).toMatchObject({ id: first, name: 'Bharat Realtors', state: 'PENDING' });
     expect((await get(`my-listings/${listing}/broker`, buyer).expect(200)).body.agreement).toBeNull();
     expect((await post(`agreements/${first}/withdraw`, broker, { no: 1 }).expect(409)).body.code).toBe('AGREEMENT_CHANGED');
     await post(`agreements/${first}/withdraw`, owner, { no: 1 }).expect(204);
@@ -235,7 +235,7 @@ describe('Agreements (e2e)', () => {
 
   it('what does not fit is refused: terms, property, broker, too many a day', async () => {
     const listing = await put();
-    const pick = await pickOf(listing, 'Bharat Properties');
+    const pick = await pickOf(listing, 'Bharat Realtors');
     const body = (terms: object, more: object = {}) => ({ listingId: listing, pick, terms: { ...TERMS, ...terms }, ticks: TICKS, ...more });
     for (const bad of [{ fee: 0 }, { fee: 21 }, { fee: 1.234 }, { feeKind: 'AMOUNT', fee: 1.5 }, { feeKind: 'MONTHS' }, { days: 45 }, { exclusive: null }, { words: 'Call me on 98250 12345' }, { words: 'x'.repeat(501) }, { more: 1 }]) await post('agreements', owner, body(bad)).expect(400);
     const rent = await put(owner, { purpose: 'RENT', price: 12_000, deposit: 24_000, tenants: ['FAMILY'], furnishing: 'SEMI' });
@@ -282,7 +282,7 @@ describe('Agreements (e2e)', () => {
       await expect(database.run(who, (d) => d.agreementVersion.updateMany({ where: { agreementId: id }, data: { fee: 5 } }))).rejects.toThrow();
     }
     // Super Admin reads it at the property.
-    expect((await get(`admin/listings/${listing}`, admin).expect(200)).body.agreements).toMatchObject([{ id, state: 'ENDED', from: 'Meena Shah', to: 'Bharat Properties', terms: TERMS }]);
+    expect((await get(`admin/listings/${listing}`, admin).expect(200)).body.agreements).toMatchObject([{ id, state: 'ENDED', from: 'Meena Shah', to: 'Bharat Realtors', terms: TERMS }]);
   });
 
   it('the property is deleted, gets another owner, or the broker is stopped: he loses it at once', async () => {
@@ -311,9 +311,9 @@ describe('Agreements (e2e)', () => {
     await post(`my-listings/${listing}/remove`, owner).expect(200);
     const record = (await get(`admin/agreements/${id}`, admin).expect(200)).body;
     expect(record).toMatchObject({
-      state: 'ENDED', kind: 'OWNER_BROKER', mine: true, me: 'Meena Shah', other: 'Bharat Properties', terms: TERMS, agreedNo: 1, test: false,
+      state: 'ENDED', kind: 'OWNER_BROKER', mine: true, me: 'Meena Shah', other: 'Bharat Realtors', terms: TERMS, agreedNo: 1, test: false,
       from: { id: owner.id, fullName: 'Meena Shah', role: 'CUSTOMER', phone: phones.get(owner.id), city: cityName, closed: false },
-      to: { id: broker.id, fullName: 'Bharat Properties', role: 'BROKER', phone: phones.get(broker.id) },
+      to: { id: broker.id, fullName: 'Bharat Realtors', role: 'BROKER', phone: phones.get(broker.id) },
       listing: { id: listing, there: false, address: 'B-402, Shanti Flats', deletedAt: expect.any(String) },
       acts: [{ what: 'SENT', mine: true }, { what: 'ACCEPTED', mine: false }, { what: 'ENDED', mine: null, note: 'PROPERTY_REMOVED' }],
     });

@@ -3,7 +3,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { LENDS } from './agreement-state.js';
 
 /** Why Aangan or a date closed it, not one of the two; the screen has words for these. */
-type CloseReason = 'PROPERTY_REMOVED' | 'PROJECT_REMOVED' | 'OWNER_CHANGED' | 'NETWORK_OUT' | 'PROJECT_OUT';
+type CloseReason = 'PROPERTY_REMOVED' | 'PROJECT_REMOVED' | 'OWNER_CHANGED' | 'NETWORK_OUT' | 'PROJECT_OUT' | 'UNPUBLISHED';
 const OPEN = { OR: [{ status: { in: ['PENDING', 'COUNTER'] } }, { status: 'ACTIVE', kind: { in: LENDS } }] } satisfies Prisma.AgreementWhereInput;
 const NO_TURN = { turnId: null, answerBy: null } as const;
 

@@ -16,7 +16,9 @@ export interface FeatureRuleLine {
   fromAt: Date | null;
   untilAt: Date | null;
 }
-type Who = Pick<AuthMember, 'userId' | 'role' | 'status' | 'companyOwnerId'>;
+type Who = Pick<AuthMember, 'userId' | 'role' | 'status' | 'companyOwnerId' | 'house'>;
+/** The account of Aangan has only what its own properties need (Phase 10.9), and is on no switch. */
+const OF_THE_HOUSE: FeatureKey[] = ['panel', 'listings', 'enquiries', 'network'];
 
 const SYSTEM: DbActor = { kind: 'system', reason: 'what is switched off' };
 const EVERY_MS = 15_000;
@@ -81,6 +83,7 @@ export class FeaturesService implements OnApplicationBootstrap, OnModuleDestroy 
 
   /** Off for this member, and what he sees instead; null = on. */
   lookOf(key: FeatureKey, who: Who): FeatureLook | null {
+    if (who.house) return OF_THE_HOUSE.includes(key) ? null : 'HIDDEN';
     const rules = this.rules.get(key);
     if (!rules || !FEATURES[key].roles.includes(who.role as FeatureRole)) return null;
     // A team works under the rules of its company.
@@ -97,7 +100,7 @@ export class FeaturesService implements OnApplicationBootstrap, OnModuleDestroy 
 
   /** Everything that is off for this member, for his screens. */
   offFor(who: Who): Partial<Record<FeatureKey, FeatureLook>> {
-    if (this.rules.size === 0) return {};
+    if (this.rules.size === 0 && !who.house) return {};
     return Object.fromEntries((Object.keys(FEATURES) as FeatureKey[]).flatMap((key) => {
       const look = this.lookOf(key, who);
       return look ? [[key, look]] : [];

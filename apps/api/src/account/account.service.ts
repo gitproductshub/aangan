@@ -164,6 +164,8 @@ export class AccountService {
   }
 
   async updateProfile(member: AuthMember, input: { fullName: string; city: string }): Promise<void> {
+    // Aangan's own account keeps its name (Phase 10.9).
+    if (member.house) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
     await this.database.run(actorOf(member), async (db) => {
       await db.user.update({ where: { id: member.userId }, data: { fullName: input.fullName, city: input.city } });
       await this.audit(db, member, 'account.profile_update', 'user', member.userId);

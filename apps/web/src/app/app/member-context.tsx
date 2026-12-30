@@ -24,6 +24,8 @@ export interface Member {
   team?: { role: TeamPlace; company: string | null };
   /** "Switch panel" (Phase 2.9): Super Admin is working as this test account. */
   test?: boolean;
+  /** "Aangan's own property" (Phase 10.9): Super Admin is working as Aangan. */
+  house?: boolean;
   /** What Super Admin switched off for him and on the website (Phase 10.5), and what stands there instead. */
   off?: OffList;
   /** "View as user" (Phase 9.6): somebody of the staff looks at this member's screens, until then. */

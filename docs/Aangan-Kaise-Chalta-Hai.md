@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 10.8 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 10.9 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -81,6 +81,7 @@ Aakhri update: 30/12/2026 (Phase 10.8 tak; Part 1 poora, Super Admin ka shuru ka
 | Emergency switch, wapas jaana, settings ki file | 🟡 Ban gaya, aapka test baaki |
 | Member jodna, badalna, band karna, 30 din me wapas | 🟡 Ban gaya, aapka test baaki |
 | Broker ka private data, samjhauta ke niyam | 🟡 Ban gaya, aapka test baaki |
+| Aangan ki apni property | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2376,7 +2377,24 @@ Har badlav me kaaran + code, "Who changed what" me record, aur "Reset to default
 
 **Kaise check karein:** test broker se diary me ek contact likho. Super Admin me us broker ko chuno, "Open" karo, contact dikhe. "Stop looking", phir "Switch off". "Who looked, when" me aapka naam dikhe.
 
-## 96. Aage kya banega
+## 96. Aangan ki apni property (Super Admin)
+
+Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a broker. Koi poochhtaachh ya samjhauta jawab maange to narangi patti dikhti hai.
+
+- **"Open"** dabao (zaroorat ho to authenticator code). Ab aap **Aangan ke naam se** kaam karte ho; upar patti rehti hai "You work as Aangan". Wapas: "Back to Super Admin".
+- **"Add property":** wahi sawal jo sabke liye hain. Aakhir me "Save": property **Saved** me jaati hai, sirf aapko dikhti hai.
+- **Kahan jaaye** (property kholo, "Where should it go?"):
+  - **Website:** turant sabko dikhti hai, 60 din. Upar "Listed by Aangan" likha aata hai. Kisi ki manzoori nahi chahiye.
+  - **Broker Network:** sab broker, ek commission par. Website par bhi ya sirf network, aap chuno.
+  - **One broker:** ek broker chuno, samjhauta jaata hai. Uske haan ke baad hi use poori jaankari milti hai.
+- **Kai ek saath:** list me "Select" > property chuno > Website / Network / To a broker. Ek baar me 50 tak. Jo adhoori hai woh chuni nahi jaati. Jo na ho saki uski ginti bata di jaati hai.
+- **"Take back":** website aur network se hat kar phir Saved. Us par broker ke saath jo samjhauta chal raha ho woh khatam hota hai; record rehta hai aur broker ko khabar jaati hai.
+- **Poochhtaachh aur samjhaute:** neeche ke button ya menu se. Khabar (bell) aapke Super Admin me aati hai; dabane par seedha wahin khulta hai.
+- 15 din wala "Still available?" aur 60 din ki seema yahan bhi hai.
+
+**Kaise check karein:** Aangan's property > Open > Add property > Save. Phir "Website" par Publish. Phone se website kholo: "Listed by Aangan". Phir "Take back": website se gayab.
+
+## 97. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

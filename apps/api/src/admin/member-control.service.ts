@@ -95,7 +95,7 @@ export class MemberControlService {
     const phone = `+91${input.phone}`;
     const phoneHash = this.phoneHash(phone);
     const oldEmail = await this.database.run(actorOf(admin), async (db) => {
-      const user = await db.user.findFirst({ where: { id, role: { in: [...MEMBER_ROLES] } }, select: { fullName: true, city: true, email: true, emailNormalized: true, phoneHash: true, status: true } });
+      const user = await db.user.findFirst({ where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] } }, select: { fullName: true, city: true, email: true, emailNormalized: true, phoneHash: true, status: true } });
       if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       if (user.status === 'CLOSED') throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
       const other = { email: user.email !== email, phone: user.phoneHash !== phoneHash };
@@ -137,7 +137,7 @@ export class MemberControlService {
   async close(admin: AuthMember, id: string, reason: string): Promise<void> {
     await this.twoFactor.requireFresh(admin);
     await this.database.run(actorOf(admin), async (db) => {
-      const user = await db.user.findFirst({ where: { id, role: { in: [...MEMBER_ROLES] } }, select: { status: true } });
+      const user = await db.user.findFirst({ where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] } }, select: { status: true } });
       if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       const { count } = await db.user.updateMany({ where: { id, status: { equals: user.status, not: 'CLOSED' } }, data: { status: 'CLOSED' } });
       if (count === 0) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
@@ -153,7 +153,7 @@ export class MemberControlService {
   async open(admin: AuthMember, id: string, reason: string): Promise<void> {
     await this.twoFactor.requireFresh(admin);
     await this.database.run(actorOf(admin), async (db) => {
-      const user = await db.user.findFirst({ where: { id, role: { in: [...MEMBER_ROLES] } }, select: { status: true, statusBeforeClose: true, closedAt: true, forgottenAt: true } });
+      const user = await db.user.findFirst({ where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] } }, select: { status: true, statusBeforeClose: true, closedAt: true, forgottenAt: true } });
       if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       if (user.status !== 'CLOSED' || user.forgottenAt || !user.closedAt) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
       if (user.closedAt <= backSince()) throw refuse('BACK_OVER', HttpStatus.CONFLICT);
@@ -173,7 +173,7 @@ export class MemberControlService {
   async forget(admin: AuthMember, id: string, reason: string): Promise<void> {
     await this.twoFactor.requireFresh(admin);
     const { pictures, others } = await this.database.run(actorOf(admin), async (db) => {
-      const user = await db.user.findFirst({ where: { id, role: { in: [...MEMBER_ROLES] } }, select: { emailNormalized: true, phoneHash: true, closedAt: true, forgottenAt: true } });
+      const user = await db.user.findFirst({ where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] } }, select: { emailNormalized: true, phoneHash: true, closedAt: true, forgottenAt: true } });
       if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       if (!user.closedAt || user.forgottenAt) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
       if (user.closedAt > backSince()) throw refuse('BACK_RUNS', HttpStatus.CONFLICT);

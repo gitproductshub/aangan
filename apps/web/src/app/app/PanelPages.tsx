@@ -21,6 +21,7 @@ import { EnquiryPage } from './_enquiry/EnquiryPage';
 import { LeadPage } from './_leads/LeadPage';
 import { DeveloperEnquiries, ENQUIRIES_OF } from './_partner/DeveloperEnquiries';
 import { LeadsScreen } from './_leads/LeadsScreen';
+import { OwnList } from './_own/OwnList';
 import { ProjectScreen } from './_projects/ProjectScreen';
 import { ProjectsScreen } from './_projects/ProjectsScreen';
 import { MyProperty } from './_property/MyProperty';
@@ -31,8 +32,9 @@ import { useMember } from './member-context';
 
 /** Home of the panel: Super Admin's dashboard, the customer's BUY / SELL / RENT; each other role its own Home. */
 export function PanelHome() {
-  const { role } = useMember();
+  const { role, house } = useMember();
   if (role === 'SUPER_ADMIN') return <Dashboard />;
+  if (house) return <OwnList />;
   if (role === 'CUSTOMER') return <CustomerHome />;
   if (role === 'BROKER') return <BrokerHome />;
   if (role === 'BUILDER') return <BuilderHome />;
@@ -85,7 +87,7 @@ export function PanelSection({ section }: { section: string }) {
   }, [known, router]);
 
   if (!known) return null;
-  if (sells) return <MyProperty />;
+  if (sells) return member.house ? <OwnList /> : <MyProperty />;
   return (
     <EmptyState
       title={t.soonTitle}

@@ -24,6 +24,7 @@ import { ShareLink } from '../_find/ShareLink';
 import { SendToOwner } from '../_agreement/SendToOwner';
 import { WithBroker, WithBrokers } from '../_agreement/WithBroker';
 import { DoorsCard } from '../_network/DoorsCard';
+import { PlaceCard, useOwnAct } from '../_own/PlaceCard';
 import { AskCard } from './AskCard';
 import { BIN, PEN } from './DeleteDraft';
 import { OwnerCard } from './OwnerStep';
@@ -39,7 +40,7 @@ import { useRemoved } from './useUndo';
 const TWO = 'M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2';
 const RUPEE = 'M18 5H7h3a4 4 0 0 1 0 8H7l6 6M7 9h11';
 
-type Asking = 'edit' | 'again' | 'copy' | 'remove' | 'sold' | 'price' | 'owner';
+type Asking = 'edit' | 'back' | 'again' | 'copy' | 'remove' | 'sold' | 'price' | 'owner';
 /** The date that stands in the line under the title of a state. */
 const dateOf = (l: ListingFull): string | null => ({ DRAFT: null, WAITING: l.sentAt, LIVE: l.liveUntil, HIDDEN: null, EXPIRED: l.liveUntil, HELD: null, REJECTED: null, SOLD: l.soldAt })[l.status];
 /** Buyers see it, or would again after one tap. */
@@ -51,7 +52,7 @@ export function PropertyScreen({ id }: { id: string }) {
   const router = useRouter();
   const toast = useToast();
   const removed = useRemoved();
-  const { role } = useMember();
+  const { role, house } = useMember();
   const customer = role === 'CUSTOMER';
   /** He sells his land himself (Phase 7.8), or gives it to one broker like an owner (Phase 7.10). */
   const developer = role === 'DEVELOPER';
@@ -68,6 +69,7 @@ export function PropertyScreen({ id }: { id: string }) {
   useRefresh(load);
   const { act: quick, busy } = useOwnerAct(load);
   const { summary, reload } = useMySummary(may);
+  const own = useOwnAct();
   const { send, sending } = useSend(async () => {
     await Promise.all([load(), reload()]);
     // Wanted only in the Broker Network: now its terms.
@@ -107,7 +109,7 @@ export function PropertyScreen({ id }: { id: string }) {
   const unsent = status === 'DRAFT' && listing.complete;
   // Written for somebody else it takes no place of the member.
   const full = isFull(summary) && !helping;
-  const now = helping ? helpingText(helping, listing.complete, messages) : unsent ? { title: full ? t.limit.title : t.limit.ready, sub: full ? null : t.limit.readySub } : t.now[status];
+  const now = house && status === 'DRAFT' ? { title: messages.own.tabs.saved, sub: listing.complete ? messages.own.placeSub : messages.own.halfSub } : helping ? helpingText(helping, listing.complete, messages) : unsent ? { title: full ? t.limit.title : t.limit.ready, sub: full ? null : t.limit.readySub } : t.now[status];
   const rented = status === 'SOLD' && listing.purpose === 'RENT' && listing.complete;
   /** Free again: Live at once with the rent of now, or a draft that waits for a place. */
   const again = async (money: { price: number; deposit?: number }): Promise<string | null> => {
@@ -124,11 +126,12 @@ export function PropertyScreen({ id }: { id: string }) {
     <>
       <PropertyView
         listing={listing}
-        state={helping ? <Badge tone="info">{fill(messages.agreement.draft.forWho, { n: helping.name })}</Badge> : <Badge tone={unsent ? 'warn' : STATUS_TONE[status]}>{unsent ? t.limit.chip : t.status[status]}</Badge>}
+        state={house && status === 'DRAFT' ? <Badge tone={unsent ? 'info' : 'warn'}>{messages.own[unsent ? 'ready' : 'half']}</Badge> : helping ? <Badge tone="info">{fill(messages.agreement.draft.forWho, { n: helping.name })}</Badge> : <Badge tone={unsent ? 'warn' : STATUS_TONE[status]}>{unsent ? t.limit.chip : t.status[status]}</Badge>}
         side={
           <>
-            {helping ? null : customer || developer ? <WithBroker listing={listing} /> : <><DoorsCard listing={listing} onChange={load} /><WithBrokers listing={listing} />{status === 'DRAFT' ? null : <ClaimsCard listingId={id} open={status === 'LIVE'} />}</>}
-            <OwnerCard listing={listing} />
+            {house && unsent ? <PlaceCard id={id} onChange={load} /> : null}
+            {helping ? null : customer || developer ? <WithBroker listing={listing} /> : <><DoorsCard listing={listing} onChange={load} /><WithBrokers listing={listing} />{status === 'DRAFT' || house ? null : <ClaimsCard listingId={id} open={status === 'LIVE'} />}</>}
+            {house ? null : <OwnerCard listing={listing} />}
             {listing.ask || listing.renew ? (
               <StillThereCard listing={listing} busy={busy} onAct={quick} />
             ) : null}
@@ -157,7 +160,7 @@ export function PropertyScreen({ id }: { id: string }) {
                 </div>
               ) : null}
               <div className={styles.acts}>
-                {unsent && !full && helping?.state !== 'SENT' && helping?.state !== 'CLOSED' ? <Act icon={SEND} text={helping ? fill(messages.agreement.draft.send, { n: helping.name }) : t.send} first disabled={sending || !summary} onClick={() => (helping ? setAsking('owner') : void send(listing))} /> : null}
+                {unsent && !house && !full && helping?.state !== 'SENT' && helping?.state !== 'CLOSED' ? <Act icon={SEND} text={helping ? fill(messages.agreement.draft.send, { n: helping.name }) : t.send} first disabled={sending || !summary} onClick={() => (helping ? setAsking('owner') : void send(listing))} /> : null}
                 {helping?.agreementId ? (
                   <Link href={`/app/agreements/${helping.agreementId}`} className={`${styles.act} ${styles.first}`}>
                     {messages.agreement.give.open}
@@ -165,7 +168,7 @@ export function PropertyScreen({ id }: { id: string }) {
                   </Link>
                 ) : null}
                 {status === 'DRAFT' && (!helping || helping.state === 'WRITING') ? (
-                  <Link href={edit} className={unsent && !full ? styles.act : `${styles.act} ${styles.first}`}>
+                  <Link href={edit} className={unsent && (house || !full) ? styles.act : `${styles.act} ${styles.first}`}>
                     {unsent ? t.edit : t.goOn}
                     <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
                   </Link>
@@ -174,6 +177,7 @@ export function PropertyScreen({ id }: { id: string }) {
                 {up || status === 'EXPIRED' || status === 'HELD' ? <Act icon={TICK} text={t.markSold} first={!listing.ask && !listing.renew} onClick={() => setAsking('sold')} /> : null}
                 {up ? <Act icon={RUPEE} text={t.newPrice} onClick={() => setAsking('price')} /> : null}
                 {status === 'DRAFT' || status === 'REJECTED' || status === 'SOLD' ? null : editButton}
+                {house && (up || status === 'EXPIRED') ? <Act icon={REDO} text={messages.own.acts.unpublish} onClick={() => setAsking('back')} /> : null}
                 {status === 'DRAFT' || status === 'WAITING' ? null : (
                   <Link href={`/app/enquiries?${developer ? 'of=land&' : ''}property=${id}`} className={styles.act} aria-label={messages.enquiry.ofThis}>
                     <Icon path={TALK} size={18} strokeWidth={1.9} />
@@ -189,7 +193,8 @@ export function PropertyScreen({ id }: { id: string }) {
         }
       />
       {asking === 'owner' && helping ? <SendToOwner id={id} owner={helping.name} onDone={async () => (setAsking(null), await load())} onClose={() => setAsking(null)} /> : null}
-      {asking === 'edit' ? <AskCard title={t.editAsk.title} sub={up ? `${t.editAsk.sub} ${t.editAsk.live}` : t.editAsk.sub} button={editWord} yes={() => act('reopen', () => edit)} onClose={() => setAsking(null)} /> : null}
+      {asking === 'edit' ? <AskCard title={t.editAsk.title} sub={house ? messages.own.editAsk : up ? `${t.editAsk.sub} ${t.editAsk.live}` : t.editAsk.sub} button={editWord} yes={() => act('reopen', () => edit)} onClose={() => setAsking(null)} /> : null}
+      {asking === 'back' ? <AskCard title={messages.own.unpublishAsk[0] ?? ''} sub={messages.own.unpublishAsk[1] ?? ''} button={messages.own.acts.unpublish} yes={() => own('unpublish', [id], () => (setAsking(null), void load()))} onClose={() => setAsking(null)} /> : null}
       {asking === 'copy' ? <AskCard {...t.copyAsk} button={t.copy} yes={() => act<{ id: string }>('copy', (d) => `/app/listings/${d.id}/edit`, t.copied)} onClose={() => setAsking(null)} /> : null}
       {asking === 'remove' ? <AskCard danger {...(status === 'DRAFT' ? t.draftAsk : t.removeAsk)} button={t.remove} yes={() => act<{ undo: boolean }>('remove', (d) => (removed(id, d.undo), '/app/listings'))} onClose={() => setAsking(null)} /> : null}
       {asking === 'sold' ? <AskCard {...t.soldAsk} button={t.markSold} yes={() => stay('sold', t.soldDone)} onClose={() => setAsking(null)} /> : null}

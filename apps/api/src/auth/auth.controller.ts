@@ -286,7 +286,7 @@ function toResponse(member: AuthMember): MemberResponse {
     id: member.userId,
     fullName: member.fullName,
     // A test account has none.
-    email: member.test ? '' : member.look?.byRole === 'STAFF' ? maskEmail(member.email) : member.email,
+    email: member.test || member.house ? '' : member.look?.byRole === 'STAFF' ? maskEmail(member.email) : member.email,
     role: member.role,
     status: member.status,
     sessionKind: member.sessionKind,
@@ -296,6 +296,7 @@ function toResponse(member: AuthMember): MemberResponse {
     rights: member.rights,
     ...(member.team ? { team: member.team } : {}),
     ...(member.test ? { test: true as const } : {}),
+    ...(member.house ? { house: true as const } : {}),
     ...(member.look ? { look: { until: member.look.until.toISOString(), ...(member.look.private && { private: true as const }) } } : {}),
   };
 }

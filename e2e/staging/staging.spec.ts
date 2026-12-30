@@ -1317,6 +1317,64 @@ test('Aangan control 4: routes 401; broker private data, rules for agreements; 3
   expect(w.errors).toEqual([]);
 });
 
+// Phase 10.9: Aangan's own property, from Super Admin's page and while he works as Aangan.
+test("Aangan's own property: routes 401; the page of Super Admin, the lists, several at once, the forms; 3 languages, Light and Dark; no console error", async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['admin/own', 'own?tab=saved', 'own/numbers']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['admin/own/open', 'own/publish', 'own/network', 'own/give', 'own/unpublish']) {
+    expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const who = (more: object) => give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [], ...more } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  const numbers = { saved: 2, website: 1, network: 1, broker: 1, sold: 0, over: 0, enquiries: 3, agreements: 1 };
+  await give('/admin/own', numbers);
+  await give('/own/numbers', numbers);
+  await give('/enquiries/numbers', { in: 3, out: 0 });
+  await give('/my-listings/summary', { ...SUMMARY, ask: [], renew: [] });
+  const other = 'aaaaaaaa-0000-7000-8000-000000000002';
+  const saved = { ...LISTED('DRAFT'), complete: true, network: false, brokers: 0, asked: 0 };
+  await give('/own?*', { items: [saved, { ...saved, id: other, complete: false, price: null }], total: 2 });
+  await give(`/my-listings/${ID}`, saved);
+  await give(`/my-listings/${ID}/doors`, { website: false, offer: null });
+  await give(`/my-listings/${ID}/brokers`, { items: [] });
+  await give('/brokers?*', { items: [], more: false, area: null, seed: 1 });
+  const main = page.getByRole('main');
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${lang}-${theme}`;
+      const shot = async (name: string) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${at} ${name}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`own-${info.project.name}-${at}-${name}.png`) });
+      };
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await who({});
+      await page.goto('/app/own');
+      await expect(main.getByRole('listitem')).toHaveCount(3);
+      await shot('start');
+      await who({ role: 'BROKER', fullName: 'Aangan', email: '', house: true });
+      await page.goto('/app');
+      await expect(main.locator(`a[href="/app/listings/${ID}"]`)).toBeVisible();
+      await expect(page.locator('a[href="/app/diary"]')).toHaveCount(0);
+      await main.locator('button', { has: page.locator('path[d^="M9 11l3 3"]') }).click();
+      await main.getByRole('checkbox').first().click();
+      await shot('several');
+      await page.goto(`/app/listings/${ID}`);
+      await expect(main.locator('a[href^="/app/listings/to-network?ids="]')).toBeVisible();
+      await shot('one');
+      await page.goto(`/app/listings/to-network?ids=${ID}`);
+      await expect(main.getByRole('textbox').first()).toBeVisible();
+      await shot('network');
+      await page.goto(`/app/listings/to-broker?ids=${ID}`);
+      await expect(main.getByRole('searchbox')).toBeVisible();
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 3.5: on rent, farm land, godown and industrial land.
 const ON_RENT = { ...LISTED('LIVE'), purpose: 'RENT', price: 12_500, deposit: 30_000, tenants: ['FAMILY', 'COMPANY'], furnishing: 'SEMI', ask: true, hiddenFrom: day(2), ownership: null };
 const FARM = { ...PROPERTY, form: 'FARM', typeId: '01992000-0000-7000-8000-000000000106', type: NAMED('Farm', 'खेत', 'ખેતર'), size: 5.5, unit: 'VIGHA', price: 6_000_000, bhk: null, amenities: [], water: ['BOREWELL', 'CANAL'], road: true, survey: '142/2' };

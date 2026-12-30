@@ -18,6 +18,7 @@ const NOT_IDEMPOTENT: Record<string, string> = {
   'POST auth/logout': 'ends the session: a repeat gets 401 (nothing done twice)',
   'POST auth/test/end': 'ends the test session: a repeat finds none',
   'POST admin/test-panel/open': 'the answer sets a new cookie; a repeat only takes the place of the one before',
+  'POST admin/own/open': 'the answer sets a new cookie; a repeat only takes the place of the one before',
   'POST admin/phone-changes/:id/number': '"Show number": the answer holds full phone numbers (never stored); a repeat is written down again',
   'POST admin/shops/:id/number': 'the same for a shop',
   'POST care/members/:id/number': 'the same for the page of a member',

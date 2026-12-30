@@ -43,6 +43,8 @@ export function EditProperty({ id }: { id: string }) {
 }
 
 function Steps({ id, base, helps = false }: { id: string; /** Its address in the API. */ base: string; helps?: boolean }) {
+  /** Aangan's own stays in "Saved"; where it goes is chosen on its page (Phase 10.9). */
+  const house = useMember().house === true;
   const messages = useMessages();
   const router = useRouter();
   const toast = useToast();
@@ -107,6 +109,16 @@ function Steps({ id, base, helps = false }: { id: string; /** Its address in the
   const send = async () => {
     setBusy(true);
     setError(null);
+    if (house) {
+      const kept = await flush();
+      if (!kept) {
+        setError(messages.customer.saveFail);
+        return setBusy(false);
+      }
+      toast(messages.own.saved);
+      await endUnfinished();
+      return router.replace(page);
+    }
     if (listing.helping || helps) {
       if (await flush()) setGiving(true);
       else setError(messages.customer.saveFail);
@@ -165,7 +177,7 @@ function Steps({ id, base, helps = false }: { id: string; /** Its address in the
       notes={
         <>
           {full && step === 'type' ? <PlacesFull most={summary?.most ?? 0} text={helps ? messages.listingHelp.full : undefined} /> : null}
-          {step === 'words' && ready && !helps ? <p className={styles.hint}>{listing.helping ? fill(messages.agreement.offer.sub, { n: listing.helping.name }) : listing.again ? t.againHint : t.sendHint}</p> : null}
+          {step === 'words' && ready && !helps ? <p className={styles.hint}>{listing.helping ? fill(messages.agreement.offer.sub, { n: listing.helping.name }) : house ? messages.own.saveHint : listing.again ? t.againHint : t.sendHint}</p> : null}
           {files.busy && (busy || step === 'words') ? (
             <p className={styles.hint} role="status">
               {t.files.wait}
@@ -183,7 +195,7 @@ function Steps({ id, base, helps = false }: { id: string; /** Its address in the
           ) : null}
           {step === 'words' ? (
             <Button className={guide.next} disabled={!ready || busy || files.busy} aria-busy={busy} onClick={() => void send()}>
-              {listing.helping ? fill(messages.agreement.draft.send, { n: listing.helping.name }) : helps ? messages.listingHelp[give ? 'give' : 'send'] : t.send}
+              {listing.helping ? fill(messages.agreement.draft.send, { n: listing.helping.name }) : helps ? messages.listingHelp[give ? 'give' : 'send'] : house ? messages.own.save : t.send}
             </Button>
           ) : (
             <Button className={guide.next} disabled={!ready || busy} onClick={() => go(steps[at + 1])}>

@@ -18,8 +18,8 @@ import { memberSearch } from '../search/member-search.js';
 /** The 5 member roles. Super Admin and staff accounts are never listed or changed here (staff list: Part 2 line 19). */
 export const MEMBER_ROLES = ['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'] as const;
 export type MemberRole = (typeof MEMBER_ROLES)[number];
-/** Everybody but those deleted for good (Phase 10.7): of them only their number is left. */
-export const A_MEMBER = { role: { in: [...MEMBER_ROLES] }, forgottenAt: null } satisfies Prisma.UserWhereInput;
+/** Everybody but Aangan itself and those deleted for good (Phase 10.7): of them only their number is left. */
+export const A_MEMBER = { role: { in: [...MEMBER_ROLES] }, isHouse: false, forgottenAt: null } satisfies Prisma.UserWhereInput;
 const MEMBER_STATES = ['PENDING', 'DEMO', 'ACTIVE', 'DEMO_EXPIRED', 'SUSPENDED', 'BLOCKED', 'CLOSED'] as const;
 export type MemberState = (typeof MEMBER_STATES)[number];
 /** HELD = suspended or blocked together (the fourth card of Members). */
@@ -404,7 +404,7 @@ export class MembersService {
     const setting = await this.demo.current();
     return this.database.run(actorOf(admin), async (db) => {
       const user = await db.user.findFirst({
-        where: { id, role: { in: [...MEMBER_ROLES] } },
+        where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] } },
         select: { ...ROW, email: true, phoneEncrypted: true, twoFactorEnabledAt: true, customerProfile: { select: { kinds: true } }, mergedInto: { select: { id: true, fullName: true } }, ...CLOSED },
       });
       if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
@@ -455,7 +455,7 @@ export class MembersService {
   async approve(admin: AuthMember, id: string, as: 'demo' | 'active'): Promise<void> {
     const setting = await this.demo.current();
     const opened = await this.database.run(actorOf(admin), async (db) => {
-      const user = await db.user.findFirst({ where: { id, role: { in: [...MEMBER_ROLES] } }, select: { role: true } });
+      const user = await db.user.findFirst({ where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] } }, select: { role: true } });
       if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       const days = as === 'demo' ? DemoSettingService.daysFor(setting, user.role) : null;
       if (as === 'demo' && days === null) throw refuse('ROLE_HAS_NO_DEMO', HttpStatus.BAD_REQUEST);
@@ -560,7 +560,7 @@ export class MembersService {
   async restore(admin: AuthMember, id: string, reason: string): Promise<void> {
     await this.twoFactor.requireFresh(admin);
     await this.database.run(actorOf(admin), async (db) => {
-      if ((await db.user.count({ where: { id, role: { in: [...MEMBER_ROLES] } } })) === 0) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
+      if ((await db.user.count({ where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] } } })) === 0) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);
       const [opened] = await openAgain(db, Prisma.sql`id = ${id}::uuid`);
       if (!opened) throw refuse('MEMBER_STATE_CHANGED', HttpStatus.CONFLICT);
       await writeAudit(db, memberEntry(admin, 'member.restore', id, { from: opened.from, to: opened.to, reason }));
@@ -580,7 +580,7 @@ export class MembersService {
   ): Promise<void> {
     await this.database.run(actorOf(admin), async (db) => {
       const user = await db.user.findFirst({
-        where: { id, role: { in: [...MEMBER_ROLES] } },
+        where: { id, isHouse: false, role: { in: [...MEMBER_ROLES] } },
         select: { status: true, statusBeforeHold: true },
       });
       if (!user) throw refuse('MEMBER_NOT_FOUND', HttpStatus.NOT_FOUND);

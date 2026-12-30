@@ -21,7 +21,7 @@ export interface BrokerCard {
 }
 
 /** Can work now, `users u`: the account is open, the demo is not over, and no report "it is fake" about it was right (V4-8). */
-const openMember = (...roles: ('BROKER' | 'BUILDER' | 'DEVELOPER' | 'VENDOR')[]) => Prisma.sql`u.role = ANY(${roles}::account_role[]) AND (u.status = 'ACTIVE' OR (u.status = 'DEMO' AND (u.demo_ends_at IS NULL OR u.demo_ends_at > now())))
+const openMember = (...roles: ('BROKER' | 'BUILDER' | 'DEVELOPER' | 'VENDOR')[]) => Prisma.sql`u.role = ANY(${roles}::account_role[]) AND NOT u.is_house AND (u.status = 'ACTIVE' OR (u.status = 'DEMO' AND (u.demo_ends_at IS NULL OR u.demo_ends_at > now())))
   AND NOT EXISTS (SELECT 1 FROM listing_reports r JOIN listings l ON l.id = r.listing_id WHERE l.owner_id = u.id AND r.reason = 'FAKE' AND r.outcome = 'DOWN')`;
 export const OPEN_BROKER = openMember('BROKER');
 /** Who has a company: a builder, and a developer (Phase 7.1). */

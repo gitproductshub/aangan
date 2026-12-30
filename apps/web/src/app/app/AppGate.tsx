@@ -199,7 +199,7 @@ export function AppGate({ children }: { children: ReactNode }) {
       ) : member ? (
         // Another member in the same tab: everything starts anew.
         <Fragment key={member.id}>
-          {member.look ? <LookBar name={member.fullName} until={member.look.until} privateData={member.look.private} /> : member.test ? <TestBar role={member.role} name={member.fullName} /> : null}
+          {member.look ? <LookBar name={member.fullName} until={member.look.until} privateData={member.look.private} /> : member.test || member.house ? <TestBar role={member.role} name={member.fullName} house={member.house} /> : null}
           <MemberView member={member} notices={notices} consent={consent?.of === member.id ? consent : null} onConsent={() => consent && setConsent({ ...consent, current: true })}>
             {children}
           </MemberView>
