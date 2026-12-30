@@ -10,6 +10,7 @@ import { api } from '../../../lib/api';
 import { endUnfinished, useUnfinished } from '../../../lib/unfinished';
 import styles from '../_agreement/Agreement.module.css';
 import type { Ticks } from '../_agreement/agreement-types';
+import { KindOff, useKindOff } from '../_agreement/KindOff';
 import { SureCard } from '../_agreement/SureCard';
 import { type Draft, firstTerms, TermsForm, termsFrom } from '../_agreement/TermsForm';
 import enquiry from '../_enquiry/Enquiry.module.css';
@@ -22,7 +23,9 @@ export function OfferToAll({ id, price, which, unitIds }: { id: string; price: n
   const toast = useToast();
   const [draft, setDraft] = useState<Draft>(() => firstTerms('PROJECT', 'SELL', price));
   const [sure, setSure] = useState(false);
-  useUnfinished(!sure, 'page');
+  const off = useKindOff('PROJECT');
+  useUnfinished(!sure && !off, 'page');
+  if (off) return <KindOff />;
   const terms = termsFrom(draft, 'PROJECT', 'SELL');
   const send = async (ticks: Ticks): Promise<string | null> => {
     const res = await api(`/builder/projects/${id}/open`, { method: 'POST', body: { unitIds, terms, ticks } });

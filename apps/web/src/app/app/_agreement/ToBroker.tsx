@@ -31,6 +31,7 @@ import property from '../_property/Property.module.css';
 import { nameIn, type Names } from '../_property/property-types';
 import styles from './Agreement.module.css';
 import { type AgreementKind, ofBrokers, type Terms, type Ticks } from './agreement-types';
+import { KindOff, useKindOff } from './KindOff';
 import { SureCard } from './SureCard';
 import { type Draft, firstTerms, TermsForm, termsFrom } from './TermsForm';
 
@@ -63,6 +64,7 @@ export function ToBroker({ kind, purpose, price, which, quiet, list, send }: { k
   const t = usePreferences().messages.agreement;
   const router = useRouter();
   const toast = useToast();
+  const off = useKindOff(kind);
   const brokers = ofBrokers(kind);
   const work = kind === 'WORK';
   const pick = { ...t.pick, ...(work && t.work.pick) };
@@ -70,6 +72,7 @@ export function ToBroker({ kind, purpose, price, which, quiet, list, send }: { k
   const [draft, setDraft] = useState<Draft | null>(null);
   const [sure, setSure] = useState(false);
   useUnfinished(broker !== null && !sure, 'page');
+  if (off) return <KindOff />;
   if (!broker) {
     return (
       <div className={styles.form}>

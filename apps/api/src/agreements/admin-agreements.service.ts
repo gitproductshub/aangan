@@ -8,6 +8,7 @@ import { DatabaseService } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { refuse } from '../listings/listing-refusal.js';
 import { memberSearch } from '../search/member-search.js';
+import { AgreementRulesService } from './agreement-rules.service.js';
 import { type Stand, STANDS, standWhere } from './agreement-state.js';
 import { type AgreementLine, agreementLine, type AgreementRecord, agreementRecord, RECORD, VERSIONS } from './agreement-view.js';
 import { coversOf } from './agreements.service.js';
@@ -64,6 +65,7 @@ export class AdminAgreementsService {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
+    private readonly rules: AgreementRulesService,
   ) {}
 
   async list(admin: AuthMember, input: ListQuery & AdminAgreementFilter): Promise<ListPage<AdminAgreementLine>> {
@@ -93,13 +95,14 @@ export class AdminAgreementsService {
   }
 
   async one(admin: AuthMember, id: string): Promise<AdminAgreementFull> {
+    const { line } = await this.rules.current();
     return this.database.run(withTests(admin), async (db) => {
       const row = await db.agreement.findUnique({ where: { id }, include: { ...RECORD, from: PERSON, to: PERSON, listing: { select: { id: true, deletedAt: true, addressEncrypted: true, owner: { select: { status: true } } } }, project: { select: { id: true, deletedAt: true, address: true } } } });
       if (!row) throw refuse('AGREEMENT_GONE', HttpStatus.NOT_FOUND);
       const { from, to, listing, project } = row;
       const covers = await coversOf(db, this.config.hashSecret, [row]);
       return {
-        ...agreementRecord(row, row.fromId, covers.get(row.id) ?? null, new Date()),
+        ...agreementRecord(row, row.fromId, covers.get(row.id) ?? null, new Date(), line),
         from: this.person(from, row.fromName),
         to: this.person(to, row.toName),
         listing: listing && {

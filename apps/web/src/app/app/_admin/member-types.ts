@@ -173,6 +173,10 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.admin.changed;
     case 'DEMO_USED':
       return m.memberControl.errDemo;
+    case 'PRIVATE_SHUT':
+      return m.privateData.errShut;
+    case 'PRIVATE_NOBODY':
+      return m.privateData.errNobody;
     case 'NOTHING_CHANGED':
       return m.memberControl.errSame;
     case 'BACK_OVER':

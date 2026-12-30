@@ -19,7 +19,7 @@ export interface AuditPerson {
   fullName: string;
   role: AccountRole;
 }
-type FactKind = 'agreement' | 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'rules' | 'from' | 'until';
+type FactKind = 'agreement' | 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'kindOn' | 'kindOff' | 'answerDays' | 'aanganLine' | 'privateData' | 'privateBrokers' | 'rules' | 'from' | 'until';
 export const EMERGENCIES = ['maintenance', 'readOnly', 'signup', 'listing', 'google'] as const;
 export type EmergencyName = (typeof EMERGENCIES)[number];
 export interface AuditFact {

@@ -21,6 +21,7 @@ import { AskCard } from '../_property/AskCard';
 import property from '../_property/Property.module.css';
 import styles from './Agreement.module.css';
 import { agreementWrong } from './agreement-types';
+import { useKindOff } from './KindOff';
 
 /** Answer of GET /helping (apps/api/src/agreements/helping.service.ts). */
 interface HelpAsked {
@@ -37,6 +38,7 @@ export function AddForMe() {
   const { messages } = usePreferences();
   const t = messages.agreement.help;
   const toast = useToast();
+  const off = useKindOff('FOR_OWNER');
   const [links, setLinks] = useState<HelpAsked[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -69,8 +71,8 @@ export function AddForMe() {
       <div className={help.column}>
         <section className={`${property.card} ${property.part}`}>
           <h2 className={help.big}>{t.title}</h2>
-          <p className={property.nowText}>{t.sub}</p>
-          <Button fullWidth className={help.print} variant={links.length > 0 ? 'secondary' : 'primary'} disabled={busy} aria-busy={busy} onClick={() => void make()}>
+          <p className={property.nowText}>{off ? messages.agreement.offNow[0] : t.sub}</p>
+          <Button fullWidth className={help.print} variant={links.length > 0 ? 'secondary' : 'primary'} disabled={busy || off} aria-busy={busy} onClick={() => void make()}>
             {t.make}
           </Button>
         </section>

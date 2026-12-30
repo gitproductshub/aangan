@@ -48,7 +48,7 @@ export interface AuthMember {
   /** "Switch panel": this is a test account, and the Super Admin login it hangs on. Null = a real member. */
   test: { adminId: string; adminSessionId: string } | null;
   /** "View as user" (Phase 9.6): somebody of the staff looks at this member's screens. Then `sessionId` is his. */
-  look?: { id: string; byId: string; byRole: AccountRole; until: Date };
+  look?: { id: string; byId: string; byRole: AccountRole; until: Date; private: boolean };
   /** Aangan works on something of this member (Phase 9.7): then the database is asked as the one who works, never as the member. */
   helper?: { by: AuthMember; reason: string | null };
 }

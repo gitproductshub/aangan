@@ -206,6 +206,8 @@ export function agreementWrong(code: string | undefined, t: Messages['agreement'
       return t.CHANGED;
     case 'AGREEMENT_OPEN':
       return t.OPEN;
+    case 'AGREEMENT_OFF':
+      return t.OFF;
     case 'AGREEMENT_DAY_FULL':
       return t.DAY;
     case 'AGREEMENT_TOO_MANY':

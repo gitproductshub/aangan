@@ -7,6 +7,7 @@ import { DatabaseService } from '../database/database.service.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { MyListingsService } from '../listings/my-listings.service.js';
 import { LiveEvents } from '../live/live-events.js';
+import { AgreementRulesService } from './agreement-rules.service.js';
 
 /** One link of the owner, and how far it is. */
 export interface HelpAsked {
@@ -38,6 +39,7 @@ export class HelpingService {
     private readonly database: DatabaseService,
     private readonly listings: MyListingsService,
     private readonly live: LiveEvents,
+    private readonly rules: AgreementRulesService,
   ) {}
 
   async asked(member: AuthMember): Promise<HelpAsked[]> {
@@ -54,6 +56,7 @@ export class HelpingService {
 
   async ask(member: AuthMember): Promise<{ code: string }> {
     mayAdd(member);
+    await this.rules.forNew('FOR_OWNER');
     const now = new Date();
     return this.database.run(actorOf(member), async (db) => {
       await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`helping:${member.userId}`}, 0))`;
@@ -90,6 +93,7 @@ export class HelpingService {
     const offer = await this.look(member, code);
     if (offer.listingId) return { id: offer.listingId };
     if (offer.state !== 'OPEN' && offer.state !== 'MINE') throw refuse('HELP_GONE', HttpStatus.CONFLICT);
+    await this.rules.forNew('FOR_OWNER');
     // Nobody but the owner and Aangan may read a link that is not taken yet, so the server itself gives it to the first one.
     const { count } = await this.database.run(SYSTEM, (db) => db.helperLink.updateMany({ where: { code, closedAt: null, listingId: null, OR: [{ helperId: null }, { helperId: member.userId }] }, data: { helperId: member.userId } }));
     if (count === 0) return this.made(member, code);

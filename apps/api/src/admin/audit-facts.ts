@@ -118,6 +118,7 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'member.free_days': 'members',
   'member.code_sent': 'members',
   'member.look': 'members',
+  'member.look_private': 'members',
   'member.look_end': 'members',
   'member.two_factor_reset': 'members',
   'member.email_back': 'members',
@@ -167,6 +168,10 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'demo.invite_end': 'demo',
   'demo.config.change': 'demo',
   'news.kinds.change': 'settings',
+  'agreement.days.change': 'settings',
+  'agreement.line.change': 'settings',
+  'agreement.kinds.change': 'settings',
+  'broker.private.change': 'settings',
   'limits.change': 'settings',
   'emergency.change': 'settings',
   'feature.change': 'settings',
@@ -221,7 +226,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
+  what: 'state' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -253,6 +258,26 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       const [from, to] = [d.from, d.to].map((v) => (Array.isArray(v) ? v.map(String) : [])) as [string[], string[]];
       for (const kind of to) if (!from.includes(kind)) add('newsOff', null, newsTitle(kind));
       for (const kind of from) if (!to.includes(kind)) add('newsOn', null, newsTitle(kind));
+      break;
+    }
+    case 'agreement.days.change':
+      add('answerDays', d.from, d.to);
+      break;
+    case 'agreement.line.change':
+      // The new words, in each language that has other ones now.
+      for (const lang of ['en', 'hi', 'gu']) if (object(d.from)[lang] !== object(d.to)[lang]) add('aanganLine', null, object(d.to)[lang]);
+      break;
+    case 'agreement.kinds.change': {
+      const [from, to] = [d.from, d.to].map((v) => (Array.isArray(v) ? v.map(String) : [])) as [string[], string[]];
+      for (const kind of to) if (!from.includes(kind)) add('kindOff', null, kind);
+      for (const kind of from) if (!to.includes(kind)) add('kindOn', null, kind);
+      break;
+    }
+    case 'broker.private.change': {
+      // Never which brokers: only on or off, and how many ("all" = every one).
+      const many = (v: Json) => (v.on !== true ? 0 : v.all === true ? 'all' : Array.isArray(v.ids) ? v.ids.length : 0);
+      add('privateData', object(d.from).on, object(d.to).on);
+      add('privateBrokers', many(object(d.from)), many(object(d.to)));
       break;
     }
     case 'limits.change':

@@ -16,6 +16,7 @@ import { PUBLIC_SHOP, type ShopCard, shopCards } from '../vendor/shop-cards.js';
 import { kinds } from '../vendor/shop.service.js';
 import { settleAgreements } from './agreement-close.js';
 import type { Terms } from './agreement-view.js';
+import { AgreementRulesService } from './agreement-rules.service.js';
 import { fits, makeAgreement, MOST_A_DAY, openOnes, projectIsUp, type Ticks, type WithBroker } from './agreements.service.js';
 import { MOST_PAGES } from './brokers.service.js';
 import { ownProject, projectGlimpse } from './project-shares.service.js';
@@ -56,6 +57,7 @@ export class ProjectWorksService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly live: LiveEvents,
+    private readonly rules: AgreementRulesService,
   ) {}
 
   /** The vendors who work on it or were asked, the newest first. */
@@ -97,6 +99,7 @@ export class ProjectWorksService {
   /** The work, the price of all of it and for how long. The vendor reads name and place of the project; its page and both numbers open with the yes of both (V4-4). */
   async send(member: AuthMember, projectId: string, input: { pick: string; terms: Terms; ticks: Ticks }): Promise<{ id: string }> {
     mayAdd(member);
+    const rules = await this.rules.forNew('WORK');
     const toId = await this.open(member, input.pick);
     fits('WORK', input.terms, 'SELL');
     const now = new Date();
@@ -108,7 +111,7 @@ export class ProjectWorksService {
       await settleAgreements(db, { projectId }, now);
       if ((await db.agreement.count({ where: { projectId, toId, status: { in: OPEN } } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
       if ((await db.agreement.count({ where: { fromId: member.userId, createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
-      return makeAgreement(db, member, { kind: 'WORK', projectId, about: projectGlimpse(projectLine(this.config.hashSecret, row), null, null), toId, terms: input.terms, ticks: input.ticks }, now);
+      return makeAgreement(db, member, { kind: 'WORK', projectId, about: projectGlimpse(projectLine(this.config.hashSecret, row), null, null), toId, terms: input.terms, ticks: input.ticks }, rules, now);
     });
     this.live.tell(toId, 'agreements');
     return made;

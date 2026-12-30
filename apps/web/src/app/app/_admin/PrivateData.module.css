@@ -1,0 +1,47 @@
+/* Aangan control > Broker private data (V3-10; Phase 10.8): how it stands now, and the one thing to do about it. Only design tokens. */
+.state {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.mark {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-14);
+  background: var(--chip);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mark[data-on] {
+  background: var(--warnBg);
+  color: var(--warnInk);
+}
+.words p {
+  margin: 0;
+}
+.words .now {
+  margin-bottom: var(--space-6);
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+  line-height: 1.35;
+}
+.does {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-10);
+}
+@media (min-width: 1200px) {
+  .state {
+    grid-template-columns: 48px minmax(0, 1fr) 260px;
+    align-items: center;
+    column-gap: var(--space-20);
+  }
+  .does {
+    grid-column: 3;
+  }
+  .words > :last-child {
+    max-width: 760px;
+  }
+}

@@ -21,7 +21,8 @@ import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
 import { lookedProject, type LookedProject, PROJECT_FULL, PROJECT_LINE, projectFull, projectLine, type ProjectLine } from '../projects/project-view.js';
 import { unitsOf } from '../projects/unit-view.js';
-import { AANGAN_LINE, type Lang } from './aangan-line.js';
+import type { AanganLine, Lang } from './aangan-line.js';
+import { type AgreementRules, AgreementRulesService } from './agreement-rules.service.js';
 import { settleAgreements } from './agreement-close.js';
 import { type AgreementKind, agreementState, type AgreementTab, answerUntil, LENDS, running, tabWhere, turnOf, validUntil, BROKERS, SHARES } from './agreement-state.js';
 import { type AgreementFull, type AgreementLine, agreementLine, agreementRecord, type AgreementRow, countedTerms, type Glimpse, glimpse, numberText, RECORD, type Terms, VERSIONS } from './agreement-view.js';
@@ -90,6 +91,7 @@ export class AgreementsService {
     private readonly database: DatabaseService,
     private readonly brokers: BrokersService,
     private readonly listings: MyListingsService,
+    private readonly rules: AgreementRulesService,
     private readonly live: LiveEvents,
   ) {}
 
@@ -119,11 +121,12 @@ export class AgreementsService {
   async one(member: AuthMember, id: string): Promise<AgreementFull> {
     mayAdd(member);
     const now = new Date();
+    const { line } = await this.rules.current();
     return this.database.run(marketOf(member), async (db) => {
       const row = await db.agreement.findFirst({ where: { id, OR: [{ fromId: member.userId }, { toId: member.userId }] }, include: RECORD });
       if (!row) throw refuse('AGREEMENT_GONE', HttpStatus.NOT_FOUND);
       const covers = await coversOf(db, this.config.hashSecret, [row]);
-      const record = agreementRecord(row, member.userId, covers.get(row.id) ?? null, now);
+      const record = agreementRecord(row, member.userId, covers.get(row.id) ?? null, now, line);
       const [phone] = await db.$queryRaw<{ sealed: string | null }[]>`SELECT agreement_phone(${id}::uuid) AS sealed`;
       const own = row.listingId ? await db.listing.findFirst({ where: { id: row.listingId, ownerId: member.userId, deletedAt: null }, select: { id: true } }) : null;
       const need = row.kind === 'NEED' && record.mine ? await db.customerNeed.findFirst({ where: { agreementId: id, brokerId: member.userId, customer: { deletedAt: null } }, select: { customer: { select: { id: true, nameEncrypted: true } } } }) : null;
@@ -230,8 +233,9 @@ export class AgreementsService {
   /** An owner asks one broker (V3-5, V4-3), or a broker gives his property to another one (V3-8, V4-2); nothing is shared yet. */
   async send(member: AuthMember, input: { listingId: string; pick: string; terms: Terms; ticks: Ticks }): Promise<{ id: string }> {
     mayAdd(member);
-    const brokerId = await this.brokers.open(member, input.pick);
     const kind: AgreementKind = member.role === 'BROKER' ? 'BROKER_BROKER' : 'OWNER_BROKER';
+    const rules = await this.rules.forNew(kind);
+    const brokerId = await this.brokers.open(member, input.pick);
     const now = new Date();
     const made = await this.database.run(marketOf(member), async (db) => {
       await oneAtATime(db, input.listingId);
@@ -242,7 +246,7 @@ export class AgreementsService {
       if ((await db.agreement.count({ where: { listingId: listing.id, ...(kind === 'BROKER_BROKER' ? { kind: { in: SHARES }, toId: brokerId } : { kind }), status: { in: OPEN } } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
       await demoAllows(db, member, brokerId);
       if ((await db.agreement.count({ where: { fromId: member.userId, createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
-      return makeAgreement(db, member, { kind, listingId: listing.id, about: this.paper(listing, now), toId: brokerId, terms: input.terms, ticks: input.ticks }, now);
+      return makeAgreement(db, member, { kind, listingId: listing.id, about: this.paper(listing, now), toId: brokerId, terms: input.terms, ticks: input.ticks }, rules, now);
     });
     this.live.tell(brokerId, 'agreements');
     return made;
@@ -251,6 +255,7 @@ export class AgreementsService {
   /** "Add a property for me" (P5 Extra, V4-2): the helper sends what he wrote; the owner says that it is his and right. */
   async sendToOwner(member: AuthMember, listingId: string, ticks: Ticks): Promise<{ id: string }> {
     mayAdd(member);
+    const rules = await this.rules.forNew('FOR_OWNER');
     const now = new Date();
     const { id, ownerId } = await this.database.run(marketOf(member), async (db) => {
       await oneAtATime(db, listingId);
@@ -261,7 +266,7 @@ export class AgreementsService {
       if (!link) throw refuse('HELP_GONE', HttpStatus.CONFLICT);
       await settleAgreements(db, { listingId }, now);
       if ((await db.agreement.count({ where: { listingId, status: 'PENDING' } })) > 0) throw refuse('AGREEMENT_OPEN', HttpStatus.CONFLICT);
-      const made = await makeAgreement(db, member, { kind: 'FOR_OWNER', listingId, about: this.paper(listing, now), toId: link.ownerId, terms: null, ticks }, now);
+      const made = await makeAgreement(db, member, { kind: 'FOR_OWNER', listingId, about: this.paper(listing, now), toId: link.ownerId, terms: null, ticks }, rules, now);
       await db.helperLink.update({ where: { id: link.id }, data: { agreementId: made.id } });
       return { ...made, ownerId: link.ownerId };
     });
@@ -271,6 +276,7 @@ export class AgreementsService {
 
   /** Yes to exactly the version `no`. From now on it is shared; what was written for the owner is his, and goes to Aangan when a place is free. */
   async accept(member: AuthMember, id: string, no: number, ticks: Ticks): Promise<{ sent: Sent | null; listingId: string | null }> {
+    const { line } = await this.rules.current();
     const { row, listingId } = await this.act(member, id, no, async (db, a, now) => {
       if (turnOf(a, now) !== member.userId) throw changed();
       const seller = LENDS.includes(a.kind);
@@ -279,7 +285,7 @@ export class AgreementsService {
       if (a.projectId && a.status !== 'ACTIVE' && !(await projectIsUp(db, a.projectId))) throw refuse('PROJECT_GONE', HttpStatus.CONFLICT);
       if (a.offerId && a.listingId) await oneAtATime(db, a.listingId);
       if (a.offerId && (await placesLeft(db, a.offerId)) === 0) throw refuse('NETWORK_FULL', HttpStatus.CONFLICT);
-      await db.agreementEvent.create({ data: { agreementId: id, no, byId: member.userId, what: 'ACCEPTED', at: now, ...said(ticks, now) } });
+      await db.agreementEvent.create({ data: { agreementId: id, no, byId: member.userId, what: 'ACCEPTED', at: now, ...said(ticks, line, now) } });
       await db.agreement.update({ where: { id }, data: { status: 'ACTIVE', agreedNo: no, acceptedAt: now, validUntil: seller ? validUntil(now, a.versions[0]?.days ?? 0) : null, turnId: null, answerBy: null } });
       if (seller) return { row: a, listingId: null };
       const [taken] = await db.$queryRaw<{ id: string }[]>`SELECT agreement_take(${id}::uuid) AS id`;
@@ -298,6 +304,7 @@ export class AgreementsService {
 
   /** "Ask for a change" (V4-4): a new version; the other one answers now. Also while it is active: the old terms count until both said yes. */
   async counter(member: AuthMember, id: string, no: number, terms: Terms, ticks: Ticks): Promise<void> {
+    const { line, days } = await this.rules.current();
     await this.act(member, id, no, async (db, a, now) => {
       const turn = turnOf(a, now);
       const active = agreementState(a, now) === 'ACTIVE';
@@ -308,8 +315,8 @@ export class AgreementsService {
       fits(a.kind, terms, (newest.property as { purpose?: string }).purpose ?? 'SELL');
       const next = a.lastNo + 1;
       await db.agreementVersion.create({ data: { agreementId: id, no: next, byId: member.userId, ...terms, property: newest.property as Prisma.InputJsonObject } });
-      await db.agreementEvent.create({ data: { agreementId: id, no: next, byId: member.userId, what: 'COUNTER', at: now, ...said(ticks, now) } });
-      await db.agreement.update({ where: { id }, data: { status: active ? 'ACTIVE' : 'COUNTER', lastNo: next, turnId: member.userId === a.fromId ? a.toId : a.fromId, answerBy: answerUntil(now) } });
+      await db.agreementEvent.create({ data: { agreementId: id, no: next, byId: member.userId, what: 'COUNTER', at: now, ...said(ticks, line, now) } });
+      await db.agreement.update({ where: { id }, data: { status: active ? 'ACTIVE' : 'COUNTER', lastNo: next, turnId: member.userId === a.fromId ? a.toId : a.fromId, answerBy: answerUntil(now, days) } });
       return { row: a };
     });
   }
@@ -394,11 +401,11 @@ export class AgreementsService {
 }
 
 /** The first version of a new one, with both ticks of the one who sends it: now the other one has to answer. */
-export async function makeAgreement(db: Db, member: AuthMember, input: { kind: AgreementKind; listingId?: string; projectId?: string; about: Glimpse; toId: string; terms: Terms | null; ticks: Ticks }, now: Date): Promise<{ id: string }> {
+export async function makeAgreement(db: Db, member: AuthMember, input: { kind: AgreementKind; listingId?: string; projectId?: string; about: Glimpse; toId: string; terms: Terms | null; ticks: Ticks }, rules: AgreementRules, now: Date): Promise<{ id: string }> {
   const { kind, listingId, projectId, about, toId, terms, ticks } = input;
-  const { id } = await db.agreement.create({ data: { kind, listingId, projectId, fromId: member.userId, toId, turnId: toId, answerBy: answerUntil(now) }, select: { id: true } });
+  const { id } = await db.agreement.create({ data: { kind, listingId, projectId, fromId: member.userId, toId, turnId: toId, answerBy: answerUntil(now, rules.days) }, select: { id: true } });
   await db.agreementVersion.create({ data: { agreementId: id, no: 1, byId: member.userId, ...terms, property: { ...about } as unknown as Prisma.InputJsonObject } });
-  await db.agreementEvent.create({ data: { agreementId: id, no: 1, byId: member.userId, what: 'SENT', at: now, ...said(ticks, now) } });
+  await db.agreementEvent.create({ data: { agreementId: id, no: 1, byId: member.userId, what: 'SENT', at: now, ...said(ticks, rules.line, now) } });
   return { id };
 }
 
@@ -428,9 +435,9 @@ export async function oneAtATime(db: Db, listingId: string): Promise<void> {
 }
 
 /** Both ticks with their time, and the words of Aangan that stood there. */
-export function said(ticks: Ticks, now: Date): { termsAt: Date; moneyAt: Date; line: string } {
+export function said(ticks: Ticks, line: AanganLine, now: Date): { termsAt: Date; moneyAt: Date; line: string } {
   const ago = (seconds: number) => new Date(now.getTime() - seconds * 1000);
-  return { termsAt: ago(ticks.terms), moneyAt: ago(ticks.money), line: AANGAN_LINE[ticks.lang] };
+  return { termsAt: ago(ticks.terms), moneyAt: ago(ticks.money), line: line[ticks.lang] };
 }
 /** Between two brokers it is a part of the commission, of a project a percent of the price of each unit or rupees per unit (V4-2); nobody has them alone. The work of a vendor: what he does, and the price of all of it in rupees. */
 export function fits(kind: string, terms: Terms, purpose: string): void {

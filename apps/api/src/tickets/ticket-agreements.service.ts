@@ -1,6 +1,7 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { actorOf, type MemberRole, withTests } from '../admin/members.service.js';
 import type { AgreementRecord, RECORD } from '../agreements/agreement-view.js';
+import { AgreementRulesService } from '../agreements/agreement-rules.service.js';
 import { agreementRecord, numberText } from '../agreements/agreement-view.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
@@ -33,6 +34,7 @@ export class TicketAgreementsService {
     private readonly database: DatabaseService,
     private readonly work: TicketWorkService,
     private readonly news: TicketNewsService,
+    private readonly rules: AgreementRulesService,
   ) {}
 
   /** The ticket goes on to Super Admin with it. Only an agreement of the member who wrote the ticket; the answer never says why not. */
@@ -68,14 +70,15 @@ export class TicketAgreementsService {
   }
 
   /** The record itself, only to read; the database gives it only after the yes and while the ticket goes on. */
-  open(by: AuthMember, id: string, askId: string): Promise<AgreementForStaff> {
+  async open(by: AuthMember, id: string, askId: string): Promise<AgreementForStaff> {
+    const { line } = await this.rules.current();
     return this.database.run(actorOf(by), async (db) => {
       const ticket = await this.work.hold(db, id);
       const [found] = await db.$queryRaw<{ record: object | null }[]>`SELECT app_agreement_for_staff(k.id) AS record FROM agreement_asks k JOIN tickets t ON t.id = k.ticket_id WHERE k.id = ${askId}::uuid AND ${ticket.id}::uuid IN (t.id, t.merged_into_id)`;
       if (!found?.record) throw refuse('AGREEMENT_GONE', HttpStatus.NOT_FOUND);
       const row = JSON.parse(JSON.stringify(found.record), (key, value: unknown) => (typeof value === 'string' && DATES.includes(key) ? new Date(value) : value)) as Row & { from: Omit<Side, 'name'>; to: Omit<Side, 'name'> };
       await this.work.log(db, by, 'ticket.agreement_look', ticket.id, { ticket: ticket.number, agreement: numberText(row.number) });
-      const { property, ...record } = agreementRecord(row, row.fromId, null, new Date());
+      const { property, ...record } = agreementRecord(row, row.fromId, null, new Date(), line);
       return { ...record, property: 'purpose' in property ? property : null, from: { ...row.from, name: row.fromName }, to: { ...row.to, name: row.toName } };
     });
   }

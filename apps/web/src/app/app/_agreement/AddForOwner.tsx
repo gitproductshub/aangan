@@ -77,7 +77,7 @@ export function AddForOwner({ code }: { code: string }) {
     if (res.ok) return router.replace(`/app/listings/${res.data.id}/edit`);
     setBusy(false);
     if (res.error.code === 'HELP_GONE') void load();
-    else setError(failText(res.error.code, messages));
+    else setError(res.error.code === 'AGREEMENT_OFF' ? messages.agreement.wrong.OFF : failText(res.error.code, messages));
   };
   return (
     <section className={`${property.card} ${property.part} ${styles.first}`}>

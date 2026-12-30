@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { FEATURE_LOOKS, FEATURE_PLANS, FEATURES, isFeature, SITE_FEATURES } from '@aangan/validation';
+import { AGREEMENT_DEFAULTS } from '../agreements/agreement-rules.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DEFAULT_DEMO } from '../auth/demo-setting.service.js';
 import { DEFAULT_DEVICES } from '../auth/device-limit.service.js';
@@ -25,8 +26,8 @@ import { type Json, undone } from './settings-back.js';
 const BY_LOGIN: Record<string, LoginSetting> = { 'login.method': 'method', 'login.email_provider': 'email', 'security.captcha_provider': 'captcha', 'translation.provider': 'translation' };
 const MAP = 'map.provider';
 
-/** What the settings file holds: no company (its keys belong to one server), no emergency switch, nothing about one member. */
-const IN_FILE = ['limits', 'security.two_factor_roles', 'security.device_limits', 'security.login_session', 'demo.config', 'news.off', 'listings.per_day', 'enquiries.per_day', 'listings.free_per_customer', 'listings.video_minutes'] as const;
+/** What the settings file holds: no company (its keys belong to one server), no emergency switch, nothing about one member, and not who may look at the private data of a broker. */
+const IN_FILE = ['limits', 'security.two_factor_roles', 'security.device_limits', 'security.login_session', 'demo.config', 'news.off', 'listings.per_day', 'enquiries.per_day', 'listings.free_per_customer', 'listings.video_minutes', 'agreement.days', 'agreement.line', 'agreement.off'] as const;
 const FILE = { aangan: 'settings', version: 1 } as const;
 export interface SettingsFile {
   aangan: 'settings';
@@ -149,6 +150,9 @@ export class SettingsBackService {
       'enquiries.per_day': PER_DAY.enquiries,
       'listings.free_per_customer': FREE_LISTINGS,
       'listings.video_minutes': VIDEO_MINUTES,
+      'agreement.days': AGREEMENT_DEFAULTS.days,
+      'agreement.line': { ...AGREEMENT_DEFAULTS.line },
+      'agreement.off': [],
     };
   }
 

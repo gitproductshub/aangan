@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 10.7 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 10.8 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -80,6 +80,7 @@ Aakhri update: 30/12/2026 (Phase 10.7 tak; Part 1 poora, Super Admin ka shuru ka
 | Suvidhayein aur panel ON / OFF | 🟡 Ban gaya, aapka test baaki |
 | Emergency switch, wapas jaana, settings ki file | 🟡 Ban gaya, aapka test baaki |
 | Member jodna, badalna, band karna, 30 din me wapas | 🟡 Ban gaya, aapka test baaki |
+| Broker ka private data, samjhauta ke niyam | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2355,7 +2356,27 @@ Har kaam me kaaran + authenticator code, aur sab "Who changed what" me.
 
 **Kaise check karein:** apne doosre email se ek member jodo, us email se login karo, Terms tick karo. Phir uske page par "Close account" > woh turant logout. "Open again" > phir login chale.
 
-## 95. Aage kya banega
+## 95. Broker ka private data aur samjhauta ke niyam (Super Admin)
+
+**Broker ka private data** (Settings > Aangan control > "Broker private data"). Broker ki diary, customer, sauda aur private property sirf us broker ko dikhti hai. Shuru se **OFF**: aapko bhi nahi dikhta.
+
+- **Chalu karna:** "Choose a broker" > broker dhoondo > kaaran + authenticator code. "All brokers" bhi hai, par ek ko chunna zyada surakshit hai.
+- **Dekhna:** us broker ke aage "Open" > kaaran + code. 15 minute uski screen khulti hai: customer, sauda, diary. **Sirf dekhna:** kuch badalta nahi, Excel me bhi nahi nikalta. Upar patti me "Stop looking".
+- **"Who looked, when":** har baar kisne, kab, kiska aur kyun dekha. Yeh kabhi badal ya hat nahi sakta.
+- **"Switch off":** usi pal band. Koi khula ho to woh bhi turant band.
+- **Staff ko kabhi nahi**, chahe switch chalu ho.
+
+**Samjhauta ke niyam** (Settings > "Rules for agreements"):
+
+- **Days to answer:** saamne wale ko kitne din me haan ya na kehna hai (shuru me 7; 1 se 30). Jo bhej diya uska din wahi rehta hai.
+- **Aangan's own line:** har samjhaute par "Aangan zimmedar nahi" wali line, teeno bhasha me. Khaali nahi ho sakti. Jis samjhaute par dono haan keh chuke, usme us din ke shabd rehte hain. Badalne se pehle vakil ko padha lo.
+- **Kinds of agreement:** 7 tareeke, har ek ON / OFF. OFF = us tareeke ka naya nahi banta; jo chal raha hai woh chalta rehta hai. Member ko wahan saaf likha dikhta hai: "New agreements are switched off".
+
+Har badlav me kaaran + code, "Who changed what" me record, aur "Reset to default".
+
+**Kaise check karein:** test broker se diary me ek contact likho. Super Admin me us broker ko chuno, "Open" karo, contact dikhe. "Stop looking", phir "Switch off". "Who looked, when" me aapka naam dikhe.
+
+## 96. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

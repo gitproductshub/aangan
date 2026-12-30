@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post
 import { ApiTags } from '@nestjs/swagger';
 import { IsUUID } from 'class-validator';
 import type { AuthMember } from '../auth/auth.service.js';
+import { ForAPrivateLook } from '../auth/look.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { Feature } from '../features/feature.decorator.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -27,11 +28,13 @@ export class ClaimsController {
   constructor(private readonly claims: ClaimsService) {}
 
   @Get()
+  @ForAPrivateLook()
   list(@CurrentMember() member: AuthMember, @Query() { listingId }: ClaimsQuery): Promise<{ may: boolean; total: number; items: ClaimLine[] }> {
     return this.claims.list(member, listingId);
   }
 
   @Get('customer/:id')
+  @ForAPrivateLook()
   ofCustomer(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ items: CustomerClaimLine[] }> {
     return this.claims.ofCustomer(member, id);
   }

@@ -13,7 +13,7 @@ Overall: 75.9% done (30/12/2026)
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
 | 9 | Support / Staff panel | 6% | 100% | `[##########]` | 9.1 se 9.11 sab bane, owner OK 30/12/2026 |
-| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | 10.1 se 10.7 bane, owner ka test baaki; 10.8 se 10.14 baaki |
+| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | 10.1 se 10.8 bane, owner ka test baaki; 10.9 se 10.14 baaki |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
 
@@ -564,7 +564,7 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - 10.5 (bana, owner ka test baaki) Master Control 1: koi bhi feature ya poora panel ON / OFF; sab / role / plan / ek member; chhupa, "Jald aa raha" ya lock: line 12, 13
 - 10.6 (bana, owner ka test baaki) Master Control 2: tay samay par, history aur wapas, settings ki file, emergency switch, khatarnak kaam par kaaran + 2FA: line 14, 15, 17
 - 10.7 (bana, owner ka test baaki) Member par poora control: uski nazar se dekhna, member / listing badalna, delete ki request, 30 din me wapas laana; naya member khud jodna (owner haan 30/12/2026): line 16, 16a, 24
-- 10.8 Broker ka private data dekhne ka switch (shuru se OFF); samjhaute ki settings: line 18, 19
+- 10.8 (bana, owner ka test baaki) Broker ka private data dekhne ka switch (shuru se OFF); samjhaute ki settings: line 18, 19
 - 10.9 Aangan ki apni property: Saved, website / network / ek broker, wapas: line 20
 - 10.10 Fake / duplicate aur complaint ka baaki hissa, galat shabd ki list, review ki jaanch + customer ke apne shabd, support ki settings: line 1, 2, 3, 21
 - 10.11 Website ka content, app ke shabd 3 bhasha me, notification / email / WhatsApp ke message: line 7, 8, 9
@@ -594,8 +594,8 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - [ ] 16. View as user (banner); kisi bhi member / listing edit, approve, hide; soft delete + 30 din restore, duplicate me band hua account bhi (owner haan 23/12/2026) (P1 Master Control) (10.7: bana: "View as user" 15 minute sirf dekhna; band khaata aur delete ki property 30 din me wapas, uske baad sirf Super Admin hamesha ke liye hataye; tests pass, owner ka test baaki)
 - [ ] 16a. Super Admin khud naya member jode: role, naam, phone, email, shehar (owner 23/12/2026; PDF me nahi tha, owner ne jodha). Tareeka samjhaya, owner haan 30/12/2026 (DECISIONS.md) (10.7: bana: Members > "+ Add member"; registration wali hi jaanch, demo ya active, member ko email, Terms khud tick kare; tests pass, owner ka test baaki)
 - [ ] 17. Khatarnak kaam par confirm + wajah + dobara 2FA (P1 Master Control, V5-24) (10.6: bana: Super Admin ka har badlav kaaran + authenticator code + record; ek test naye raste ko bhi pakadta hai; owner ka test baaki)
-- [ ] 18. "Broker Private Data dekhna" switch (shuru se OFF; broker chunna; kaaran + 2FA + audit) (V3-10)
-- [ ] 19. Samjhauta record page (search, filter, timeline, PDF), settings (jawab ki avadhi, Aangan line 3 bhasha), har type ON/OFF (V4-6) (3.10a: record page, search, timeline, print / PDF bana, owner OK 25/12/2026; settings, ON/OFF BAAKI)
+- [ ] 18. "Broker Private Data dekhna" switch (shuru se OFF; broker chunna; kaaran + 2FA + audit) (V3-10) (10.8: bana: "Broker private data" shuru se OFF; chune hue broker, har baar kaaran + code, sirf 15 minute dekhna, har dekhna record me, staff kabhi nahi (server aur database); tests pass, owner ka test baaki)
+- [ ] 19. Samjhauta record page (search, filter, timeline, PDF), settings (jawab ki avadhi, Aangan line 3 bhasha), har type ON/OFF (V4-6) (3.10a: record page, search, timeline, print / PDF bana, owner OK 25/12/2026; settings, ON/OFF BAAKI) (10.8: bana: "Rules for agreements": jawab ke din, Aangan ki line 3 bhasha me, samjhaute ke tareeke ON / OFF; record pehle se (Agreements); tests pass, owner ka test baaki)
 - [ ] 20. Aangan ki apni property: Saved (draft), publish / network / ek broker, bulk, unpublish (V4-9)
 - [ ] 21. Support settings: categories, priority, SLA, samay, numbers, ready replies, staff limits, escalation (P1 Support settings) (ready replies, help ke sawaal, notice aur support ki report 9.10 se `/app/settings/help` aur `/app/reports` par hain; Super Admin ko sirf menu ki line chahiye)
 - [ ] 22. Rate limit settings + blocked IP (P1 Security) (10.4: bana (Watch and limits > Limits, Blocked); listing aur enquiry ki roz ki seema Listings ki settings me; tests pass, owner ka test baaki)

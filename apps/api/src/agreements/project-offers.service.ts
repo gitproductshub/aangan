@@ -13,6 +13,7 @@ import { LiveEvents } from '../live/live-events.js';
 import { type LookedProject, lookedProject, PROJECT_FULL, PROJECT_LINE, projectFull, projectLine, type ProjectLine } from '../projects/project-view.js';
 import { unitsOf } from '../projects/unit-view.js';
 import { closeAsked, settleAgreements } from './agreement-close.js';
+import { AgreementRulesService } from './agreement-rules.service.js';
 import { answerUntil } from './agreement-state.js';
 import type { Terms } from './agreement-view.js';
 import { fits, MOST_A_DAY, projectIsUp, said, type Ticks } from './agreements.service.js';
@@ -54,12 +55,14 @@ export class ProjectOffersService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly live: LiveEvents,
+    private readonly rules: AgreementRulesService,
   ) {}
 
   /** For all brokers from now on. A builder in the demo gives only to one or two (V3-11). */
   async open(member: AuthMember, projectId: string, { unitIds, terms, ticks }: { unitIds: string[] | null; terms: Terms; ticks: Ticks }): Promise<{ id: string }> {
     mayAdd(member);
     if (member.status !== 'ACTIVE') throw refuse('NETWORK_DEMO', HttpStatus.FORBIDDEN);
+    const { line } = await this.rules.forNew('PROJECT');
     fits('PROJECT', terms, 'SELL');
     const now = new Date();
     return this.database.run(marketOf(member), async (db) => {
@@ -69,7 +72,7 @@ export class ProjectOffersService {
       if ((await db.projectOffer.count({ where: { projectId, endedAt: null } })) > 0) throw refuse('OFFER_CHANGED', HttpStatus.CONFLICT);
       const chosen = chosenOf(await freeUnits(db, projectId), unitIds);
       const { feeKind, fee, days, words } = terms;
-      const made = await db.projectOffer.create({ data: { projectId, ownerId: member.userId, unitIds: chosen?.map((u) => u.id) ?? [], feeKind, fee, days, words, ...said(ticks, now) }, select: { id: true } });
+      const made = await db.projectOffer.create({ data: { projectId, ownerId: member.userId, unitIds: chosen?.map((u) => u.id) ?? [], feeKind, fee, days, words, ...said(ticks, line, now) }, select: { id: true } });
       await this.log(db, member, projectId, { on: true, feeKind, fee, days, units: chosen?.length ?? null });
       return made;
     });
@@ -124,6 +127,7 @@ export class ProjectOffersService {
   /** "I am interested": yes to the terms that stand there; then the builder says yes. */
   async interested(member: AuthMember, projectId: string, offerId: string, ticks: Ticks): Promise<{ id: string }> {
     wholeNetwork(member);
+    const rules = await this.rules.forNew('PROJECT');
     const now = new Date();
     const { to, ...made } = await this.database.run(marketOf(member), async (db) => {
       await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`interested:${member.userId}`}, 0))`;
@@ -135,10 +139,10 @@ export class ProjectOffersService {
       if ((await db.agreement.count({ where: { toId: member.userId, projectOfferId: { not: null }, createdAt: { gte: today(now) } } })) >= MOST_A_DAY) throw refuse('AGREEMENT_DAY_FULL', HttpStatus.CONFLICT);
       const units = offer.unitIds.length ? await this.freeOf(offer) : null;
       if (units?.length === 0) throw refuse('OFFER_CHANGED', HttpStatus.CONFLICT);
-      const { id } = await db.agreement.create({ data: { kind: 'PROJECT', projectId, projectOfferId: offerId, fromId: offer.ownerId, toId: member.userId, turnId: offer.ownerId, answerBy: answerUntil(now) }, select: { id: true } });
+      const { id } = await db.agreement.create({ data: { kind: 'PROJECT', projectId, projectOfferId: offerId, fromId: offer.ownerId, toId: member.userId, turnId: offer.ownerId, answerBy: answerUntil(now, rules.days) }, select: { id: true } });
       const about = projectGlimpse(line, (await freePrices(this.database, [offer])).get(offerId)?.from ?? null, units && units.map((u) => u.name));
       await db.agreementVersion.create({ data: { agreementId: id, no: 1, byId: member.userId, ...offerTerms(offer), property: { ...about } as unknown as Prisma.InputJsonObject } });
-      await db.agreementEvent.create({ data: { agreementId: id, no: 1, byId: member.userId, what: 'SENT', at: now, ...said(ticks, now) } });
+      await db.agreementEvent.create({ data: { agreementId: id, no: 1, byId: member.userId, what: 'SENT', at: now, ...said(ticks, rules.line, now) } });
       if (units) await db.agreementUnit.createMany({ data: units.map((u) => ({ agreementId: id, unitId: u.id })) });
       return { id, to: offer.ownerId };
     });

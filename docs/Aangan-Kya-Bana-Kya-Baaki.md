@@ -453,8 +453,8 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 16. Member ki screen dekhna; delete hua 30 din me wapas laana. **Bana, aapka test baaki** (10.7)
 17. Super Admin khud naya member jode. Tareeke par aapki haan (30/12/2026). **Bana, aapka test baaki** (10.7)
 18. Khatarnak kaam par wajah aur 2FA. **Bana, aapka test baaki** (10.6)
-19. Broker ka private data dekhne ka switch (shuru se OFF)
-20. Samjhaute ka record aur settings. **Aadha bana:** record page ban gaya (aapne OK kiya, 25/12/2026); settings baaki
+19. Broker ka private data dekhne ka switch (shuru se OFF). **Bana, aapka test baaki** (10.8)
+20. Samjhaute ka record aur settings. **Bana, aapka test baaki** (10.8)
 21. Aangan ki apni property
 22. Support ki settings
 23. Limit ki settings aur blocked IP. **Bana, aapka test baaki** (10.4)

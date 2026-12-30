@@ -14,14 +14,16 @@ const LOCK = 'M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2
 /** Home while staff look (Phase 9.6): the pages that open. His real Home has numbers of enquiries, deals and customers, and those are private. */
 export function LookHome() {
   const { panelMenu, look: t } = useMessages();
-  const pages = menuOf(useMember()).filter(({ href }) => mayLook(href));
+  const member = useMember();
+  const pages = menuOf(member).filter(({ href }) => mayLook(href, member.look));
+  const [title, sub] = member.look?.private ? t.privateHome : t.home;
   return (
     <div className={home.page}>
-      <section className={home.card} aria-label={t.home[0]}>
+      <section className={home.card} aria-label={title}>
         <div className={home.hero}>
           <div className={home.heroText}>
-            <h2 className={home.heroTitle}>{t.home[0]}</h2>
-            <p className={home.heroSub}>{t.home[1]}</p>
+            <h2 className={home.heroTitle}>{title}</h2>
+            <p className={home.heroSub}>{sub}</p>
           </div>
         </div>
         <ul className={home.jobs} aria-label={t.pages}>

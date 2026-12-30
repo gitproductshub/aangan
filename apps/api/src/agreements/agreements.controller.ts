@@ -11,9 +11,10 @@ import { type ListPage, ListQuery } from '../common/list-page.js';
 import { CleanText, IsInviteCode, IsReason } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import type { Sent } from '../listings/my-listings.service.js';
-import { AANGAN_LINE, type Lang, LANGS } from './aangan-line.js';
+import { type AanganLine, type Lang, LANGS } from './aangan-line.js';
 import { AGREEMENT_TABS, type AgreementTab } from './agreement-state.js';
 import type { AgreementFull, AgreementLine, Terms } from './agreement-view.js';
+import { AgreementRulesService } from './agreement-rules.service.js';
 import { AgreementsService, type LentLine, type LentProject, type LentUnit, MARKS, type Mark, type Ticks, type WithBroker } from './agreements.service.js';
 import { type BrokerPage, BrokersService, MOST_PAGES } from './brokers.service.js';
 import { type HelpAsked, type HelpOffer, HelpingService } from './helping.service.js';
@@ -199,6 +200,7 @@ export class AgreementsController {
     private readonly brokers: BrokersService,
     private readonly helping: HelpingService,
     private readonly needs: NeedsService,
+    private readonly rules: AgreementRulesService,
   ) {}
 
   @Get('agreements')
@@ -213,8 +215,8 @@ export class AgreementsController {
 
   /** Aangan's own line (V4-1), to be read before the boxes are ticked. */
   @Get('agreements/line')
-  line(): Record<Lang, string> {
-    return AANGAN_LINE;
+  async line(): Promise<AanganLine> {
+    return (await this.rules.current()).line;
   }
 
   /** With which broker this property of the member is, or who was asked; null = nobody. */

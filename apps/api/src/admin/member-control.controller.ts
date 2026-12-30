@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, ParseUUIDPipe, Post, Query, Res, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { IsIn } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional } from 'class-validator';
 import type { AuthMember } from '../auth/auth.service.js';
 import { buildCookie, cookieNames } from '../auth/cookies.js';
 import { LOOK_MINUTES, LookService } from '../auth/look.service.js';
@@ -44,6 +44,12 @@ class EditBody extends FactsBody {
   @CleanText()
   @IsReason()
   reason!: string;
+}
+class LookBody extends ReasonBody {
+  /** The private book of a broker too (V3-10). */
+  @IsOptional()
+  @IsBoolean()
+  private?: boolean;
 }
 class ClosedQuery extends ListQuery {
   @IsIn(DELETION_TABS)
@@ -108,12 +114,12 @@ export class MemberControlController {
     await this.control.forget(admin, id, reason);
   }
 
-  /** "View as user": from here on this browser shows the member's screens, for 15 minutes, only to look. What a broker keeps private stays shut. */
+  /** "View as user": from here on this browser shows the member's screens, for 15 minutes, only to look. What a broker keeps private stays shut, unless `private` (V3-10): only where "Broker private data" is on for him. */
   @Post('members/:id/look')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async look(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason }: ReasonBody, @Res({ passthrough: true }) res: HttpResponse): Promise<void> {
+  async look(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string, @Body() { reason, private: isPrivate }: LookBody, @Res({ passthrough: true }) res: HttpResponse): Promise<void> {
     await this.twoFactor.requireFresh(admin);
-    const token = await this.looks.open(admin, id, reason);
+    const token = await this.looks.open(admin, id, reason, isPrivate === true);
     res.append('Set-Cookie', buildCookie(this.config, cookieNames(this.config).look, token, LOOK_MINUTES * 60));
   }
 
