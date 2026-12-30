@@ -1,0 +1,38 @@
+/* The logo of the branding (Phase 10.12): as high as the house it stands for, never wider than its place. */
+.logo {
+  display: block;
+  width: auto;
+  /* A phone of 360px has 130px beside its buttons. */
+  max-width: min(200px, 30vw);
+  object-fit: contain;
+  object-position: left center;
+}
+.dark {
+  display: none;
+}
+:global([data-theme='dark']) .light {
+  display: none;
+}
+:global([data-theme='dark']) .dark {
+  display: block;
+}
+:global([data-theme='dark']) .plate {
+  box-sizing: content-box;
+  padding: 3px 8px;
+  border-radius: var(--radius-10);
+  background: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :global([data-theme='auto']) .light {
+    display: none;
+  }
+  :global([data-theme='auto']) .dark {
+    display: block;
+  }
+  :global([data-theme='auto']) .plate {
+    box-sizing: content-box;
+    padding: 3px 8px;
+    border-radius: var(--radius-10);
+    background: #ffffff;
+  }
+}

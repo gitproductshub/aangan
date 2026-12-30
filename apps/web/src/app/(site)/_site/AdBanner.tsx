@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Icon, ICON } from '../../../components/icons';
-import { useMessages } from '../../../components/PreferencesProvider';
+import { useMessages, usePreferences } from '../../../components/PreferencesProvider';
 import { Photo } from '../../../components/property/Photo';
 import { fill } from '../../../i18n/config';
 import { MEGAPHONE } from '../../../lib/page-icons';
@@ -96,7 +96,8 @@ export function AdSlide({ slide: { kind, title, line, by, place, price, link, wo
  * The next one every 5 seconds; not while somebody is on it, looks at another tab or asked his phone for less movement.
  */
 export function AdBanner({ ads }: { ads: SiteAd[] }) {
-  const t = useMessages().site.ad;
+  const { messages, brand } = usePreferences();
+  const t = messages.site.ad;
   const [chosen, setAt] = useState(0);
   const [held, setHeld] = useState(false);
   const [later, setLater] = useState(false);
@@ -147,7 +148,7 @@ export function AdBanner({ ads }: { ads: SiteAd[] }) {
         <AdSlide
           count={count(ads.length)}
           active={at === ads.length}
-          slide={{ own: true, kind: 'AANGAN', title: t.ownTitle, line: t.ownLine, by: 'Aangan Ads', place: t.ownPlace, price: t.ownPrice, link: '/about#contact', word: 'more', photo: <Icon path={MEGAPHONE} size={60} strokeWidth={1.2} /> }}
+          slide={{ own: true, kind: 'AANGAN', title: t.ownTitle, line: t.ownLine, by: `${brand.name} Ads`, place: t.ownPlace, price: t.ownPrice, link: '/about#contact', word: 'more', photo: <Icon path={MEGAPHONE} size={60} strokeWidth={1.2} /> }}
         />
       </div>
     </section>

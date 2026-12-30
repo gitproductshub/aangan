@@ -1865,6 +1865,26 @@ model ChangedText {
   @@map("changed_texts")
 }
 
+/// Name, logo, colour ... that Super Admin published (Phase 10.12): append-only, the newest one counts.
+model BrandVersion {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  data      Json
+  reason    String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("brand_versions")
+}
+
+/// A picture sent for the branding; only such a one can stand in a version.
+model BrandPicture {
+  id        String   @id @db.Uuid
+  /// logo, logoDark, icon or favicon.
+  kind      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("brand_pictures")
+}
+
 /// "My notes" on Super Admin's dashboard (Phase 2.8). Only its writer sees it (row-level security); the text is encrypted.
 model AdminNote {
   id            String    @id @default(uuid(7)) @db.Uuid

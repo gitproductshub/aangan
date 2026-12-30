@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { BackToTop } from '../../components/BackToTop';
+import { BrandLogo } from '../../components/BrandLogo';
 import { Icon, ICON } from '../../components/icons';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { OneLineText } from '../../components/OneLine';
@@ -50,6 +51,8 @@ const SOFT_PAGES = ['/app/members', '/app/approvals', '/app/search', '/app/setti
 /** Super Admin's listings: a page and one listing. */
 const LISTINGS = /^\/app\/listings(\/|$)/;
 
+/** As high as the house and its name. */
+const HIGH = 36;
 function Logo({ size = 20 }: { size?: number }) {
   return (
     <span className={styles.logo}>
@@ -86,7 +89,7 @@ function MenuRoom({ children }: { children: ReactNode }) {
  */
 export function Shell({ children }: { children: ReactNode }) {
   const member = useMember();
-  const { messages } = usePreferences();
+  const { messages, brand } = usePreferences();
   const t = messages.panel;
   const pathname = usePathname();
   const toast = useToast();
@@ -195,7 +198,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const soft = SOFT_PAGES.includes(pathname) || builder || developer || (vendor && (pathname === '/app' || pathname.startsWith('/app/enquiries'))) || ownPage !== undefined || agreementPage !== undefined || (broker && (onFind || pathname === '/app' || pathname.startsWith('/app/customers') || pathname.startsWith('/app/enquiries') || pathname.startsWith('/app/listings'))) || (staff && pathname === '/app') || (superAdmin && (pathname === '/app' || onListings || onProjects || onRecords || onBanner)) || (customer && (pathname === '/app' || pathname.startsWith('/app/enquiries') || onFind || onSaved || onPlan || helpPage !== undefined || pathname.startsWith('/app/listings')));
   // Super Admin's own pages under Settings.
   // Super Admin's own setting pages: /app/settings/<name>.
-  const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, shops: messages.shopBadge, help: messages.helpContent, lists: messages.lists, locker: messages.locker.admin, listings: { title: messages.listings.title, sub: messages.listings.limitTitle }, map: { title: messages.maps.title, sub: messages.maps.which }, news: messages.newsSwitch, website: messages.ownTexts.website, texts: messages.ownTexts.app, messages: { title: messages.ownTexts.messages, sub: messages.ownTexts.messagesSub }, login: messages.loginSet, watch: messages.watch, features: messages.switches, emergency: messages.emergency, 'broker-data': messages.privateData, agreements: messages.agreementRules, support: messages.supportRules, words: messages.bannedWords, file: messages.settingsFile, deletions: messages.deletions };
+  const adminPages: Record<string, { title: string; sub: string }> = { policy: messages.policyEdit, demo: messages.demo, security: messages.security, team: messages.team, activity: messages.activity, staff: messages.staff, phones: messages.phones, rera: messages.rera, shops: messages.shopBadge, help: messages.helpContent, lists: messages.lists, locker: messages.locker.admin, listings: { title: messages.listings.title, sub: messages.listings.limitTitle }, map: { title: messages.maps.title, sub: messages.maps.which }, news: messages.newsSwitch, branding: messages.branding, website: messages.ownTexts.website, texts: messages.ownTexts.app, messages: { title: messages.ownTexts.messages, sub: messages.ownTexts.messagesSub }, login: messages.loginSet, watch: messages.watch, features: messages.switches, emergency: messages.emergency, 'broker-data': messages.privateData, agreements: messages.agreementRules, support: messages.supportRules, words: messages.bannedWords, file: messages.settingsFile, deletions: messages.deletions };
   const adminPage = pathname.startsWith('/app/settings/') ? adminPages[pathname.split('/')[3] ?? ''] : undefined;
   const title = bookPage ?? (ownPage ? ownPage.title : onPlan ? t.title.plan : onAccount ? t.title.account : onSearch ? messages.search.title : onTodo ? messages.dash.todo : onSwitch ? messages.switchPanel.title : onBanner ? messages.banners.title : onRecords ? (pathname === '/app/agreements' ? messages.records.title : messages.agreement.one) : onListings ? messages.listings.title : onProjects ? (onMoney ? messages.projectMoney.title : onLocker ? messages.locker.title : messages.projects.admin.title) : onFind ? (pathname === '/app/find' ? messages.find.title : pathname.startsWith('/app/find/projects/') ? messages.lead.project : pathname.startsWith('/app/find/vendors/') ? messages.enquiry.ofShop.owner : messages.find.one) : onSaved ? messages.find.savedTitle : oneAgreement ? messages.agreement.one : pageWords ? pageWords[0] : onAsked ? t.title.enquiries : onEnquiry ? messages.enquiry.one : onNeed ? (pathname.endsWith('/add') ? messages.help.need.add : messages.help.need.change) : helpPage ? messages.help.pages[helpPage][0] : onAdd ? messages.property.add : adminPage ? adminPage.title : t.title[current]);
   const sub = bookPage ? (pathname.endsWith('/send') ? messages.agreement.b2b.page[1] : messages.book.onlyYou) : ownPage ? ownPage.sub : onPlan ? (customer ? messages.help.plan[1] : t.sub.plan) : onAccount ? t.sub.account : onSearch ? messages.search.sub : onTodo ? messages.dash.todoSub : onSwitch ? messages.switchPanel.sub : onBanner ? messages.banners.sub : onRecords ? (pathname === '/app/agreements' ? messages.records.sub : messages.records.oneSub) : onListings ? messages.listings.sub : onProjects ? (onMoney ? messages.projectMoney.ofMember : onLocker ? messages.locker.sub : messages.projects.admin.sub) : onFind ? (pathname.startsWith('/app/find/vendors/') ? messages.enquiry.ofShop.pageSub : messages.find.sub) : onSaved ? messages.find.savedSub : oneAgreement ? messages.agreement.oneSub : pageWords ? pageWords[1] : onAsked ? t.sub.enquiries : onEnquiry ? messages.enquiry.oneSub : helpPage ? messages.help.pages[helpPage][1] : onAdd ? messages.property.addSub : adminPage ? adminPage.sub : current === 'home' ? `${t.greet[greeting]}, ${member.fullName}` : t.sub[current as Exclude<SectionId, 'home'>];
@@ -369,8 +372,10 @@ export function Shell({ children }: { children: ReactNode }) {
       {hidden ? <style>{hidden}</style> : null}
       <aside className={styles.side}>
         <div className={styles.sideBrand}>
-          <Logo />
-          <span className={styles.logoWord}>Aangan</span>
+          <BrandLogo high={HIGH}>
+            <Logo />
+            <span className={styles.logoWord}>{brand.name}</span>
+          </BrandLogo>
         </div>
         {who(false, false)}
         <MenuRoom>
@@ -398,8 +403,10 @@ export function Shell({ children }: { children: ReactNode }) {
             ) : null}
           </div>
           <div className={styles.hdrBrand}>
-            <Logo />
-            <span className={styles.brandWord}>Aangan</span>
+            <BrandLogo high={HIGH}>
+              <Logo />
+              <span className={styles.brandWord}>{brand.name}</span>
+            </BrandLogo>
           </div>
           <div className={styles.hdrRight} ref={profileRef}>
             <LanguageSwitch size={40} />
@@ -554,8 +561,10 @@ export function Shell({ children }: { children: ReactNode }) {
           <div role="dialog" aria-modal="true" aria-label={t.menu} className={styles.drawer}>
             <div className={styles.drawerHead}>
               <div className={styles.sideBrand} style={{ padding: 0 }}>
-                <Logo />
-                <span className={styles.logoWord}>Aangan</span>
+                <BrandLogo high={HIGH}>
+                  <Logo />
+                  <span className={styles.logoWord}>{brand.name}</span>
+                </BrandLogo>
               </div>
               <button type="button" className={styles.closeRound} aria-label={messages.common.close} onClick={() => setDrawerOpen(false)}>
                 <Icon path={ICON.close} size={18} />

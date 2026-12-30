@@ -1,7 +1,8 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { AGREEMENT_KINDS, type AgreementKindName, isAanganLine, isAnswerDays } from '@aangan/validation';
+import { AGREEMENT_KINDS, type AgreementKindName, isAanganLine, isAnswerDays, renamed } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
+import { BrandService } from '../brand/brand.service.js';
 import { DatabaseService } from '../database/database.service.js';
 import { refuse } from '../listings/listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
@@ -35,6 +36,7 @@ export class AgreementRulesService {
     database: DatabaseService,
     private readonly twoFactor: TwoFactorService,
     private readonly live: LiveEvents,
+    private readonly brand: BrandService,
   ) {
     this.settings = {
       days: new SuperAdminSetting<number>(database, 'agreement.days', (stored) => (isAnswerDays(stored) ? stored : null), 'agreement.days.change'),
@@ -45,7 +47,7 @@ export class AgreementRulesService {
 
   async current(): Promise<AgreementRules> {
     const [days, line, off] = await Promise.all([this.settings.days.read(), this.settings.line.read(), this.settings.off.read()]);
-    return { days: days ?? AGREEMENT_DEFAULTS.days, line: line ?? AGREEMENT_DEFAULTS.line, off: off ?? AGREEMENT_DEFAULTS.off };
+    return { days: days ?? AGREEMENT_DEFAULTS.days, line: line ?? renamed(AGREEMENT_DEFAULTS.line, (await this.brand.current()).brand.name), off: off ?? AGREEMENT_DEFAULTS.off };
   }
 
   /** For a new one of this kind; refused while Super Admin has the kind off. */

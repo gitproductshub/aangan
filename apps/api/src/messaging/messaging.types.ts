@@ -6,6 +6,8 @@ export interface EmailMessage {
   subject: string;
   text: string;
   html: string;
+  /** Instead of the name that stands before the address in the settings (Phase 10.12). */
+  fromName?: string;
 }
 
 /**

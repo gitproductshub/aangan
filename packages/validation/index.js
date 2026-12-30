@@ -1158,3 +1158,4 @@ export function textProblem(was, next) {
 }
 /** The newest properties on the start page of the website: rows of three on a computer; 0 = none stand there. */
 export const HOME_NEWEST = Object.freeze([0, 3, 6, 9, 12]);
+export * from './brand.js';

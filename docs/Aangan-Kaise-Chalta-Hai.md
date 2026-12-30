@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 10.11 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 30/12/2026 (Phase 10.12 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -84,6 +84,7 @@ Aakhri update: 30/12/2026 (Phase 10.11 tak; Part 1 poora, Super Admin ka shuru k
 | Aangan ki apni property | 🟡 Ban gaya, aapka test baaki |
 | Review, mana shabd, support | 🟡 Ban gaya, aapka test baaki |
 | Website, app ke shabd, message | 🟡 Ban gaya, aapka test baaki |
+| Branding (naam, logo, rang, icon) | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2459,7 +2460,40 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** Settings > "Website" > Explore > "Free listing" ke neeche ki line badlo > "Save". Aadhe minute baad website par Explore kholo. Phir "Aangan's own words" > "Save".
 
-## 99. Aage kya banega
+## 99. Branding: naam, logo, rang, icon (Super Admin)
+
+**Kahan:** Super Admin > Settings > "Branding".
+
+**Kaise chalta hai**
+
+- Kisi line par tap karo, badlo, "Show in the preview". Abhi **sirf aapko** preview me dikhta hai: website, email, phone ka app aur Google, Light aur Dark dono me.
+- Jitna chaho badlo. Phir "Publish": kaaran aur code. **Aadhe minute me** sabko naya dikhta hai.
+- "Throw away" = preview ke badlav hatao, kuch publish nahi hota.
+- Bina publish kiye page chhodo to pehle poochta hai.
+- **Earlier versions:** har publish yahan rehta hai. "Use this again" = woh version wapas. "Reset to default" = jaisa Aangan shuru me tha.
+
+**Kya kya badal sakte ho**
+
+- **Naam** (teen bhasha, 24 akshar tak): website, panel, email, notification, WhatsApp ke shabd, browser ki tab, app ka naam. Aangan ki apni property par dikhne wala naam bhi.
+- **Tagline, website ke end ki line, support email:** footer me; tagline aur support email har email ke neeche bhi. Support email "Contact us" me bhi dikhta hai.
+- **Logo:** chauda, peeche se saaf (PNG) sabse achha. Dark ke liye alag logo de sakte ho; na do to Dark me logo safed patti par dikhta hai, taaki padha ja sake.
+- **App icon:** kam se kam 512 x 512, chaukor. Phone ke app aur notification par. "Small icon of the tab" alag na do to yahi chalta hai.
+- **Rang:** ek hi rang chuno; button, link, icon Light aur Dark me us se bante hain. Bahut halka rang nahi leta, kyunki dikhega nahi. Button ke upar ke shabd khud kale ya safed ho jaate hain.
+- **Google ka heading aur shabd, social link** (Facebook, Instagram, YouTube, X, LinkedIn): link usi website ka hona chahiye.
+
+**Photo par nishaan**
+
+- Aage se aane wali property ki photo par naya nishaan lagta hai: aapka logo, ya logo na ho to sirf ghar ka nishaan. Purani photo waisi hi rehti hai.
+
+**Kya nahi badalta**
+
+- Terms aur Privacy ke shabd (unka apna page hai, kyunki member ki haan lagti hai), pehle se bane agreement ka record, aur members ne khud jo likha hai.
+- Jis phone me app pehle se laga hai, wahan icon aur naam phone khud badalta hai; kuch din lag sakte hain.
+- "Continue with Google" ki khidki me naam Google ke apne page se aata hai.
+
+**Kaise check karein:** Branding > Colour > Violet > "Show in the preview". Preview me Light / Dark dabao. Phir "Throw away". Asli badlav: "Support email" bharo > Publish > website ka footer dekho > "Earlier versions" ya "Reset to default" se wapas.
+
+## 100. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

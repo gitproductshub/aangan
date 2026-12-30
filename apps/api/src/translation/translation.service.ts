@@ -1,4 +1,6 @@
+import { BrandService } from '../brand/brand.service.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { renamed } from '@aangan/validation';
 import { alertSuperAdmin } from '../monitoring/alerts.js';
 import { DatabaseService } from '../database/database.service.js';
 import { ProviderSetting, type SuperAdminChange } from '../settings/provider-setting.js';
@@ -28,6 +30,7 @@ export class TranslationService {
   constructor(
     @Inject(TRANSLATION_ADAPTERS) private readonly adapters: TranslationAdapter[],
     private readonly database: DatabaseService,
+    private readonly brand: BrandService,
   ) {
     this.setting = new ProviderSetting(database, 'translation.provider', TRANSLATION_PROVIDERS, { action: 'translation.provider.change', keysMissing: 'COMPANY_NO_KEY' });
   }
@@ -60,7 +63,10 @@ export class TranslationService {
   async fromEnglish(texts: string[], targets: readonly TargetLanguage[]): Promise<Record<TargetLanguage, string[]>> {
     const adapter = await this.active();
     if (!adapter) throw new TranslationError('TRANSLATE_OFF');
-    const html = texts.map(toHtml);
+    // A name of its own (Phase 10.12) is kept out of the translation like ours, and comes back in the letters of each language.
+    const { name } = (await this.brand.current()).brand;
+    const english = name ? texts.map((t) => t.replaceAll(name.en, 'Aangan')) : texts;
+    const html = english.map(toHtml);
     if (!(await this.reserve(html.join('').length * targets.length))) {
       alertSuperAdmin(this.logger, 'the free translation amount of this month is used up', { kind: 'COMPANY', company: 'translation_used_up' });
       throw new TranslationError('TRANSLATE_LIMIT');
@@ -69,8 +75,8 @@ export class TranslationService {
       const done = await Promise.all(
         targets.map(async (target) => {
           const out = (await adapter.translate(html, target)).map((t) => toText(t, target));
-          if (out.some((t, i) => t === '' || notTranslated(texts[i] ?? '', t, target))) throw new Error('a text came back empty or in English');
-          return [target, out] as const;
+          if (out.some((t, i) => t === '' || notTranslated(english[i] ?? '', t, target))) throw new Error('a text came back empty or in English');
+          return [target, renamed(out, name)] as const;
         }),
       );
       return Object.fromEntries(done) as Record<TargetLanguage, string[]>;

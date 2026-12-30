@@ -64,8 +64,9 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(news.title, {
       body: news.text,
-      icon: '/icons/icon-192.png',
-      badge: '/icons/badge-96.png',
+      icon: news.icon || '/icons/icon-192.png',
+      // The small white house in the bar of the phone is ours; with an icon of its own the phone takes its bell.
+      badge: news.icon ? undefined : '/icons/badge-96.png',
       // The same thing again takes the place of the older one.
       tag: news.link,
       renotify: true,

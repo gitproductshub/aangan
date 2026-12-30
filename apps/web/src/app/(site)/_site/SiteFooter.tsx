@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { Icon, ICON } from '../../../components/icons';
+import { BrandLogo } from '../../../components/BrandLogo';
+import { SocialLinks } from '../../../components/SocialLinks';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { installApp, useCanInstall } from '../../../lib/install';
 import { siteHours, type SupportContact } from '../../../lib/support-hours';
@@ -12,7 +14,7 @@ import { listPath } from './site-links';
 
 /** The end of the page on a computer; a phone has its bar instead (Website-LOCKED.dc.html). */
 export function SiteFooter({ loggedIn, contact }: { loggedIn: boolean; contact: SupportContact | null }) {
-  const { messages, locale } = usePreferences();
+  const { messages, locale, brand } = usePreferences();
   const { site: t, supportHours } = messages;
   const place = usePlace();
   const canInstall = useCanInstall();
@@ -21,12 +23,19 @@ export function SiteFooter({ loggedIn, contact }: { loggedIn: boolean; contact: 
       <div className={`${styles.wrap} ${styles.foot}`}>
         <div>
           <p className={styles.footBrand}>
-            <span className={styles.logo}>
-              <Icon path={SITE_ICON.home} size={19} />
-            </span>
-            Aangan
+            <BrandLogo high={34}>
+              <span className={styles.logo}>
+                <Icon path={SITE_ICON.home} size={19} />
+              </span>
+              {brand.name}
+            </BrandLogo>
           </p>
+          {brand.tagline ? <p className={styles.footTag}>{brand.tagline}</p> : null}
           <p className={styles.footLine}>{t.footerLine}</p>
+          <div className={styles.footReach}>
+            {brand.email ? <a href={`mailto:${brand.email}`}>{brand.email}</a> : null}
+            <SocialLinks />
+          </div>
         </div>
         <nav className={styles.footLinks} aria-label={t.nav.explore}>
           <p>{t.nav.explore}</p>
@@ -67,7 +76,7 @@ export function SiteFooter({ loggedIn, contact }: { loggedIn: boolean; contact: 
       </div>
       <div className={styles.wrap}>
         <p className={styles.rights}>
-          © {new Date().getFullYear()} Aangan. {t.rights}
+          © {new Date().getFullYear()} {brand.name}. {t.rights}
         </p>
       </div>
     </footer>

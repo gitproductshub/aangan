@@ -1292,6 +1292,7 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 23. (10.10) **Property ke maalik (dukaan nahi) ke liye bhi apne shabd?** Abhi unke liye sirf star aur taiyar shabd. Salah: abhi aise hi, ghar ke maalik ke baare me sabke saamne likhna jhagda la sakta hai.
 24. (10.11) **Website par aur kya khud badalna hai?** Abhi har page ke shabd aur Home par nayi property ki ginti. Page ka dhancha (kaun sa card kahan) nahi badalta, kyunki design lock hai. Salah: aise hi rehne do.
 25. (10.11) **Shabd badalne par kaaran likhna?** Abhi sirf code maangta hai, kaaran nahi, kyunki purane aur naye shabd khud record me aate hain. Salah: aise hi.
+26. (10.12) **Naam badle to purani photo par lage nishaan ka kya?** Abhi purani photo waisi rehti hai, nayi par naya nishaan aata hai. Salah: aise hi, kyunki sab photo dobara banana bhari kaam hai aur naam roz nahi badalta.
 
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2870,6 +2871,17 @@ Technical choices:
 - Texts are always text, never HTML: they are escaped in the emails.
 - Home of a vendor asked for properties that nobody asked him about, and for his whole shop only to know the badge; without both it needs half the time (it stood at the speed limit).
 - Not here: Terms / Privacy (own page, consent), names of cities and categories ("Categories and cities"), help questions ("Help and notices").
+
+### Phase 10.12 Naam, logo, rang aur app ka icon khud badalna: technical choices (30/12/2026)
+
+- `brand_versions`: one line per publish, never changed or deleted (the database refuses it); the newest counts, "back" writes a new line. `brand_pictures`: the picture is made anew by our own server (PNG, no hidden data, limits on size and shape); one that no version uses goes away after a day.
+- Nothing is changed in our files: null = ours, and a new version of the app brings its own words. The name is put into our own texts when they are shown (`renamed`), never into what members wrote, never into Terms / Privacy, never into agreement records.
+- One colour is chosen; `brandColors` makes the shades for Light and Dark and keeps words readable (contrast 4.5). Too light is refused by the screen and by the server.
+- The website asks for texts and brand together every 15 seconds for all visitors, waits at most 1.5 seconds, and shows our own look when the server does not answer. The offline page keeps the last look on the device.
+- The public pictures stand under names of their own (`/api/v1/site/brand/...?v=version`), so a browser can keep them for a year and still sees a new one at once.
+- Watermark: his own logo on a light plate, or only the house. Our name is not burnt into photos while another name is published. Old photos are not made again.
+- Aangan's own account carries the published name, because it is shown as the owner of Aangan's own property; the database lets only Super Admin's role change it.
+- The logo of the locked design is a mark plus the name in text; an own logo picture takes the place of both, at the same height.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

@@ -4,10 +4,13 @@ import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useTransition, type ReactNode } from 'react';
 import type { Locale } from '../i18n/config';
 import type { Messages } from '../i18n/messages';
+import { OWN_LOOK, type ShownBrand } from '../lib/brand';
 import { COOKIE, savePreference, type Preferences, type TextSize, type Theme } from '../lib/preferences';
 
 interface PreferencesValue extends Omit<Preferences, 'lite'> {
   messages: Messages;
+  /** Name, logo and links of now (Phase 10.12). */
+  brand: ShownBrand;
   /** The theme really shown now: 'auto' is resolved from the phone / computer setting. */
   shownTheme: 'light' | 'dark';
   switching: boolean;
@@ -36,10 +39,12 @@ function useSystemDark(): boolean {
 export function PreferencesProvider({
   initial,
   messages,
+  brand = OWN_LOOK,
   children,
 }: {
   initial: Preferences;
   messages: Messages;
+  brand?: ShownBrand;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -87,6 +92,7 @@ export function PreferencesProvider({
       theme,
       textSize,
       messages,
+      brand,
       shownTheme: theme === 'auto' ? (systemDark ? 'dark' : 'light') : theme,
       switching,
       lite,
@@ -95,7 +101,7 @@ export function PreferencesProvider({
       setTextSize,
       setLite,
     }),
-    [locale, theme, textSize, messages, systemDark, switching, lite, setLocale, setTheme, setTextSize, setLite],
+    [locale, theme, textSize, messages, brand, systemDark, switching, lite, setLocale, setTheme, setTextSize, setLite],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

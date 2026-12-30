@@ -1,9 +1,7 @@
-import type { Metadata } from 'next';
+import { tab } from '../../lib/texts.server';
 import { LoginScreen } from './LoginScreen';
 
-export const metadata: Metadata = {
-  title: 'Aangan · Login',
-};
+export const generateMetadata = tab('Aangan · Login');
 
 // Login (locked screen).
 // `?step=2fa` (from Google or registration): a half-done login, so the authenticator card is there from the first moment.

@@ -13,7 +13,7 @@ const all = (m: Texts): string[] => {
   return [
     ...[m.common.comingSoon, m.common.undone, m.session.loggedOut, m.system.timeUp, m.lockScreen.ended, m.customer.saveFail, m.reset.done],
     ...Object.values(m.common.closedNow),
-    ...[m.activity.backDone, m.settingsFile.done],
+    ...[m.activity.backDone, m.settingsFile.done, m.branding.published],
     ...[m.settings.saved, m.settings.failed, m.settings.phoneSent, m.settings.dataSent, m.settings.emailDoneT],
     ...[m.twoFactor.codesCopied, m.twoFactor.newPhoneDone, ...two(m.twoFactor)],
     ...[m.book.saved, m.book.known, m.book.kept, m.book.reminded, m.book.planned, m.book.deleted, ...Object.values(m.book.wrong)],

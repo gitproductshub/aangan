@@ -82,6 +82,7 @@ export function SettingsScreen() {
         ["/app/settings/words", messages.control.words],
         ["/app/settings/features", messages.control.features],
         ["/app/settings/news", messages.control.news],
+        ["/app/settings/branding", messages.control.branding],
         ["/app/settings/website", messages.control.website],
         ["/app/settings/texts", messages.control.texts],
         ["/app/settings/messages", messages.control.messages],

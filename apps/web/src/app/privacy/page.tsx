@@ -1,9 +1,7 @@
-import type { Metadata } from "next";
+import { tab } from '../../lib/texts.server';
 import { PolicyPage } from "../legal/PolicyPage";
 
-export const metadata: Metadata = {
-  title: "Aangan · Privacy Policy",
-};
+export const generateMetadata = tab('Aangan · Privacy Policy');
 
 export default function Page() {
   return <PolicyPage kind="privacy" />;

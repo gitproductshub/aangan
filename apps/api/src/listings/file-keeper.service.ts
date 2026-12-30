@@ -8,9 +8,10 @@ import { pipeline } from 'node:stream/promises';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { FILE_RULES, type FileKind, videoFits } from '@aangan/validation';
 import { alertSuperAdmin } from '../monitoring/alerts.js';
+import { BrandService } from '../brand/brand.service.js';
 import { fileKey, type FileSize } from '../files/file-links.js';
 import { pdfIsSafe } from '../files/pdf.js';
-import { type PictureShape, readyPhoto, shapedPhoto } from '../files/photo.js';
+import { brandPhoto, type PictureShape, readyPhoto, shapedPhoto } from '../files/photo.js';
 import { cleanVideo } from '../files/video.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 import type { ListingFile } from './listing-files.js';
@@ -31,6 +32,7 @@ export class FileKeeper {
   constructor(
     @Inject(FILE_STORAGE) private readonly storage: FileStorage | null,
     private readonly minutes: VideoMinutesService,
+    private readonly brand: BrandService,
   ) {}
 
   get on(): boolean {
@@ -80,6 +82,16 @@ export class FileKeeper {
     return id;
   }
 
+  /** Logo and app icon (Phase 10.12): PNG, so what is see-through stays so. */
+  async keepBrand(body: Readable, isLogo: boolean): Promise<string> {
+    const storage = this.open();
+    const picture = await brandPhoto(await whole(body, FILE_RULES.PHOTO.bytes), isLogo);
+    if (!picture) throw refuse('FILE_NOT_PHOTO', HttpStatus.UNPROCESSABLE_ENTITY);
+    const id = randomUUID();
+    await Promise.all([this.put(storage, id, 'big', picture.big, 'image/png', picture.big.length), this.put(storage, id, 'small', picture.small, 'image/png', picture.small.length)]);
+    return id;
+  }
+
   private async keepSmall(storage: FileStorage, id: string, kind: 'PHOTO' | 'PDF', body: Readable): Promise<About> {
     const file = await whole(body, FILE_RULES[kind].bytes);
     if (kind === 'PDF') {
@@ -87,7 +99,7 @@ export class FileKeeper {
       await this.put(storage, id, 'file', file, 'application/pdf', file.length);
       return { bytes: file.length, width: null, height: null, seconds: null };
     }
-    const photo = await readyPhoto(file);
+    const photo = await readyPhoto(file, { mark: await this.brand.mark() });
     if (!photo) throw refuse('FILE_NOT_PHOTO', HttpStatus.UNPROCESSABLE_ENTITY);
     await Promise.all([this.put(storage, id, 'big', photo.big, 'image/webp', photo.big.length), this.put(storage, id, 'small', photo.small, 'image/webp', photo.small.length)]);
     return { bytes: photo.big.length + photo.small.length, width: photo.width, height: photo.height, seconds: null };

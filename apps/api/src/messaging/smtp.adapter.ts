@@ -34,7 +34,7 @@ export class SmtpEmailAdapter implements EmailAdapter {
     await withRetry(
       () =>
         this.transport.sendMail({
-          from: this.config.from,
+          from: message.fromName ? { name: message.fromName, address: /[^\s<>]+@[^\s<>]+/.exec(this.config.from)?.[0] ?? '' } : this.config.from,
           to: message.to,
           subject: message.subject,
           text: message.text,

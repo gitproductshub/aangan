@@ -21,14 +21,14 @@ Aakhri update: 30/12/2026
 | 7 | Developer panel | 94% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 8 | Vendor panel | 89% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur Featured: payment ke saath) |
 | 9 | Support / Staff panel | 100% | ✅ ho gaya, aapke OK, lock |
-| 10 | Super Admin (baaki) + notifications | 0% | 🔄 10.1 se 10.11 bane, owner ka test baaki; 10.12 se 10.14 baaki |
+| 10 | Super Admin (baaki) + notifications | 0% | 🔄 10.1 se 10.12 bane, owner ka test baaki; 10.13 aur 10.14 baaki |
 | 11 | Payment | 0% | ⏳ baaki |
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 10 Super Admin ka baaki hissa chal raha hai.** 10.11 (website ka content, app ke har shabd teen bhasha me, notification / email / WhatsApp ke message) ban gaya, aapka test baaki. Agla 10.12: naam, logo, rang, app ka icon, support ka contact, SEO.
+**Part 10 Super Admin ka baaki hissa chal raha hai.** 10.12 (naam, tagline, logo, rang, app ka icon, footer, support email, Google ke shabd, social link) ban gaya, aapka test baaki. Agla 10.13: event / expo / seminar, aur Featured aur ads ka page.
 
 **Part 9 Support / Staff panel poora (9.1 se 9.11):** aapne 30/12/2026 ko test karke OK kiya, 35 sawaalon par bhi aapki haan. Ab lock hai.
 
@@ -194,6 +194,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - 🟡 (bana, aapka test baaki) Phase 10.9: Menu > "Aangan's property": Aangan ke naam se apni property daalo. Pehle "Saved" me rehti hai, phir aap chunte ho: website, sab broker, ya ek broker. Kai property ek saath bhi. Test: https://aangans.duckdns.org:8443/app/own
 - 🟡 (bana, aapka test baaki) Phase 10.10: Menu > "Reviews": customer dukaan ke baare me apne shabd likhta hai, pehle aap padhte ho, tabhi sabko dikhta hai. Settings me "Words not allowed" (mana shabd) aur "Support" (samay, number, jawab ka waqt). Test: https://aangans.duckdns.org:8443/app/reviews
 - 🟡 (bana, aapka test baaki) Phase 10.11: Settings me teen nayi line: "Website" (website ke shabd), "Words of the app" (app ka koi bhi shabd khoj kar badlo), "Messages" (notification, email, WhatsApp). Sab teen bhasha me. Test: https://aangans.duckdns.org:8443/app/settings/website
+- 🟡 (bana, aapka test baaki) Phase 10.12: Settings > "Branding": naam, logo, rang, app ka icon, footer, support email, Google ke shabd, social link khud badlo. Pehle preview, phir Publish; purana ek tap me wapas. Test: https://aangans.duckdns.org:8443/app/settings/branding
 
 ## Aage kya banega
 1. Part 10, 14 phase (aapki haan ke baad): phone par notification, login ki settings, nigrani, Master Control (feature ON / OFF, emergency), member par control, Aangan ki apni property, review ki jaanch, website ka content, branding, events, Excel / PDF, dashboard
@@ -223,6 +224,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 | Har ghante (apne aap) | Server captcha, email aur Google login keys check karta hai. Fail hone par Super Admin ko alert (abhi log mein, notifications wale Part mein asli alert). |
 
 ## Testing PDF
+- Phase 10.12 Naam, logo, rang aur app ka icon khud badalna (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.12-branding.pdf
 - Phase 10.11 Website, app ke shabd aur message khud badalna (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.11-website-shabd-message.pdf
 - Phase 10.10 Review, mana shabd aur support ki settings (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.10-review-shabd-support.pdf
 - Phase 10.9 Aangan ki apni property (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.9-aangan-ki-apni-property.pdf

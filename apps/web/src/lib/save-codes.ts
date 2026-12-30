@@ -10,8 +10,8 @@ export interface CodesFile {
 }
 
 /** The PDF is in English for everybody (see `codesPdf`). Here and not from en.ts: the login page must not load all of it. */
-export const pdfTexts = (date: string) => ({
-  title: 'Aangan backup codes',
+export const pdfTexts = (date: string, name: string) => ({
+  title: `${name} backup codes`,
   notes: ['For login when your phone is lost. Each code works once.', `Made on ${date}. Do not show them to anyone.`],
 });
 

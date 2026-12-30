@@ -100,7 +100,8 @@ export function TwoFactorCode({
 
 /** The 10 backup codes, shown this one time (owner, 21 Dec 2026): save them as a file or copy them, then "I have saved them". */
 export function BackupCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
-  const t = usePreferences().messages.twoFactor;
+  const { brand, messages } = usePreferences();
+  const t = messages.twoFactor;
   const toast = useToast();
   const lines = codes.map((c) => c.replace(/(\d{5})(\d{5})/, '$1 $2'));
   const copy = () =>
@@ -112,9 +113,9 @@ export function BackupCodes({ codes, onDone }: { codes: string[]; onDone: () => 
   const save = (pdf: boolean, txt: boolean) => {
     const now = new Date().toISOString();
     const date = dateText(now);
-    const name = `Aangan-backup-codes-${date.split('/').reverse().join('-')}`;
+    const name = `${brand.latin.replace(/[^\w-]+/g, '-')}-backup-codes-${date.split('/').reverse().join('-')}`;
     // The PDF is always in English (its built-in fonts know no Hindi / Gujarati letters), the TXT in the member's language.
-    if (pdf) saveFile(`${name}.pdf`, 'application/pdf', codesPdf({ ...pdfTexts(date), codes: lines }));
+    if (pdf) saveFile(`${name}.pdf`, 'application/pdf', codesPdf({ ...pdfTexts(date, brand.latin), codes: lines }));
     // UTF-8 mark first: old Windows programs then show Hindi / Gujarati right.
     const saveTxt = () => saveFile(`${name}.txt`, 'text/plain;charset=utf-8', `\uFEFF${codesText({ title: t.codesFileTitle, notes: [t.codesFileNote, fill(t.codesFileDate, { d: date })], codes: lines })}`);
     // Two at the very same moment: some browsers keep only one.

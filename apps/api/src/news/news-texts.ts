@@ -1,3 +1,4 @@
+import { type InThree, renamed, withBrandName } from '@aangan/validation';
 import type { Locale } from '../common/locale.js';
 import { type Changed, NO_CHANGE } from '../texts/changed.js';
 
@@ -373,11 +374,11 @@ export interface NewsWords {
 const words = ([title, text]: Text): NewsWords => ({ title, text });
 
 /** null = a kind this version does not know (an older server beside a newer database). */
-export function newsWords(kind: string, number: number | null, locale: Locale, changed: Changed = NO_CHANGE): NewsWords | null {
+export function newsWords(kind: string, number: number | null, locale: Locale, changed: Changed = NO_CHANGE, name: InThree | null = null): NewsWords | null {
   const texts: Record<Locale, Text> | undefined = (NEWS_TEXTS as Record<string, Record<Locale, Text>>)[kind];
   if (!texts) return null;
-  const [title, text] = texts[locale].map((ours, i) => changed[locale][`${kind}.${i}`] ?? ours) as [string, string];
+  const [title, text] = texts[locale].map((ours, i) => withBrandName(changed[locale][`${kind}.${i}`] ?? ours, name)) as [string, string];
   // Without a number (the list of Super Admin): "Ticket. Tap to read the answer."
   return { title, text: number === null ? text.replace(' {n}', '') : text.replace('{n}', String(number)) };
 }
-export const newsAreOn = (locale: Locale) => words(ON[locale]);
+export const newsAreOn = (locale: Locale, name: InThree | null) => renamed(words(ON[locale]), name);

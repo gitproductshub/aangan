@@ -10,7 +10,7 @@ describe('backup codes as a file', () => {
   });
 
   it('PDF: the places in its table are right, all codes and the date are in it, brackets are safe', () => {
-    const pdf = codesPdf({ ...pdfTexts('23/12/2026'), codes });
+    const pdf = codesPdf({ ...pdfTexts('23/12/2026', 'Aangan'), codes });
     const start = Number(/startxref\n(\d+)/.exec(pdf)?.[1]);
     expect(pdf.slice(start, start + 4)).toBe('xref');
     const places = [...pdf.matchAll(/(\d{10}) 00000 n/g)].map((m) => Number(m[1]));

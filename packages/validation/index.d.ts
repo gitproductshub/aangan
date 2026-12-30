@@ -593,3 +593,37 @@ export declare function longestText(was: string): number;
 export type TextProblem = 'EMPTY' | 'HOLES' | 'LINES' | 'LONG';
 export declare function textProblem(was: string, next: unknown): TextProblem | null;
 export declare const HOME_NEWEST: readonly [0, 3, 6, 9, 12];
+
+export type Social = 'facebook' | 'instagram' | 'youtube' | 'x' | 'linkedin';
+export type BrandPicture = 'logo' | 'logoDark' | 'icon' | 'favicon';
+export type InThree = Record<'en' | 'hi' | 'gu', string>;
+/** What Super Admin published (Phase 10.12); null = as Aangan came. */
+export interface Brand {
+  name: InThree | null;
+  tagline: InThree | null;
+  /** Ids of pictures in the storage. */
+  logo: string | null;
+  logoDark: string | null;
+  icon: string | null;
+  favicon: string | null;
+  color: string | null;
+  footer: InThree | null;
+  email: string | null;
+  social: Record<Social, string | null>;
+  title: InThree | null;
+  about: InThree | null;
+}
+export declare const SOCIALS: readonly Social[];
+export declare const BRAND_PICTURES: readonly BrandPicture[];
+export declare const BRAND_LENGTH: { readonly name: number; readonly tagline: number; readonly footer: number; readonly title: number; readonly about: number; readonly link: number };
+export declare const BRAND_COLOR: string;
+export declare const OWN_TOKENS: Readonly<Record<'fill' | 'light' | 'dark', Record<string, string>>>;
+export declare function isBrandName(value: unknown): boolean;
+export declare function isBrandText(value: unknown, most: number): boolean;
+export declare function isSocialLink(kind: Social, value: unknown): boolean;
+export declare function withBrandName(text: string, name: InThree | null): string;
+export declare function renamed<T>(words: T, name: InThree | null): T;
+export declare function colorProblem(value: unknown): 'NOT_COLOR' | 'LIGHT' | null;
+export declare function contrast(one: string, other: string): number;
+export declare function brandColors(color: string): Record<'light' | 'dark', Record<string, string>>;
+export declare function brandProblem(brand: Brand): string | null;

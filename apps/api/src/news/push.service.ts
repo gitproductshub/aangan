@@ -15,6 +15,8 @@ export interface PushMessage {
   title: string;
   text: string;
   link: string;
+  /** The app icon of the branding (Phase 10.12); without it our own. */
+  icon?: string;
 }
 /** GONE = this browser does not want it any more (the push company says so). */
 export type PushResult = 'SENT' | 'GONE' | 'FAILED';

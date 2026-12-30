@@ -7,6 +7,7 @@ import { type ListPage, type ListQuery, readListPage } from '../common/list-page
 import type { Locale } from '../common/locale.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import { LiveEvents } from '../live/live-events.js';
+import { BrandService } from '../brand/brand.service.js';
 import { ChangedTexts } from '../texts/changed-texts.service.js';
 import { newsAreOn, newsWords } from './news-texts.js';
 import { PushService } from './push.service.js';
@@ -40,10 +41,11 @@ export class NewsService {
     private readonly live: LiveEvents,
     private readonly push: PushService,
     private readonly texts: ChangedTexts,
+    private readonly brand: BrandService,
   ) {}
 
   async list(member: AuthMember, query: ListQuery & { unread?: '1' }, locale: Locale): Promise<ListPage<NewsLine>> {
-    const changed = await this.texts.current('NEWS');
+    const [changed, { brand }] = await Promise.all([this.texts.current('NEWS'), this.brand.current()]);
     const where = { userId: member.userId, ...(query.unread && { readAt: null }) };
     return this.database.run(asMember(member), async (db) => {
       const page = await readListPage(
@@ -55,7 +57,7 @@ export class NewsService {
       );
       return {
         ...page,
-        items: page.items.map(({ id, kind, link, number, createdAt, readAt }) => ({ id, kind, ...(newsWords(kind, number, locale, changed) ?? { title: '', text: '' }), link, createdAt: createdAt.toISOString(), read: readAt !== null })),
+        items: page.items.map(({ id, kind, link, number, createdAt, readAt }) => ({ id, kind, ...(newsWords(kind, number, locale, changed, brand.name) ?? { title: '', text: '' }), link, createdAt: createdAt.toISOString(), read: readAt !== null })),
       };
     });
   }
@@ -101,7 +103,9 @@ export class NewsService {
       await db.newsDevice.upsert({ where: { userId_addressHash: { userId: member.userId, addressHash } }, create: { id: timeId(), userId: member.userId, addressHash, ...data }, update: data });
       return !before;
     });
-    if (isNew) void this.push.send(data.addressEncrypted, { ...newsAreOn(locale), link: '/app/notifications' });
+    if (!isNew) return;
+    const { name, icon } = await this.brand.look();
+    void this.push.send(data.addressEncrypted, { ...newsAreOn(locale, name), link: '/app/notifications', ...(icon && { icon }) });
   }
 
   async deviceOff(member: AuthMember): Promise<void> {

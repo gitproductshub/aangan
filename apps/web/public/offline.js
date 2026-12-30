@@ -15,6 +15,16 @@ var root = document.documentElement;
 var lang = cookie('aangan_lang'); if (!Object.prototype.hasOwnProperty.call(T, lang)) lang = 'en';
 var theme = cookie('aangan_theme'); if (theme === 'light' || theme === 'dark') root.setAttribute('data-theme', theme);
 var size = cookie('aangan_text'); if (size === 'large' || size === 'xlarge') root.setAttribute('data-text', size);
+// Name and colours of the branding, left here by the last page (apps/web/src/components/KeptLook.tsx).
+try {
+  var brand = JSON.parse(localStorage.getItem('aangan-look') || 'null');
+  if (brand) {
+    document.title = String(brand.name);
+    var dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    var colors = brand[dark ? 'dark' : 'light'] || {};
+    ['brand', 'on', 'soft', 'teal'].forEach(function (name) { if (colors[name]) root.style.setProperty('--' + name, colors[name]); });
+  }
+} catch { /* ours */ }
 root.lang = lang;
 var t = T[lang];
 function by(id) { return document.getElementById(id); }

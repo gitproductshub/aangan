@@ -1,5 +1,6 @@
-import { TEAM } from '@aangan/validation';
+import { renamed, TEAM } from '@aangan/validation';
 import type { Locale } from '../common/locale.js';
+import type { Look } from '../brand/brand.service.js';
 import type { EmailMessage } from './messaging.types.js';
 
 // One email template per job (owner rule 17 Dec): login, registration, delete account and new device each have their
@@ -111,19 +112,24 @@ const KIND_COLOR: Record<OtpEmailKind | 'DEVICE' | 'EMAIL_CHANGED' | 'SITE', str
 const WARN_BG: Partial<Record<OtpEmailKind, string>> = { ACCOUNT_DELETE: '#FDECEA', EMAIL_CHANGE_OLD: '#F3E5F5' };
 
 /** The shared frame: coloured band with the title, white card below. */
-function frame(locale: string, color: string, title: string, inner: string): string {
+function frame(locale: string, color: string, title: string, inner: string, look: Look | undefined): string {
+  // With a branding of its own (Phase 10.12): its name in the band, and at the end its line and where help is.
+  const end = [look?.tagline?.[locale as Locale], look?.email].filter((line) => !!line).map((line) => escapeHtml(line as string));
   return `<!doctype html><html lang="${locale}"><body style="margin:0;background:#F3F6F8;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#111A1E">
 <div style="max-width:480px;margin:0 auto;padding:24px 16px">
 <div style="background:#FFFFFF;border:1.5px solid ${color};border-radius:22px;overflow:hidden">
-<div style="background:${color};color:#FFFFFF;padding:16px 24px"><p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.4px">Aangan</p><p style="margin:2px 0 0;font-size:20px;font-weight:800">${escapeHtml(title)}</p></div>
-<div style="padding:24px">${inner}</div></div></div></body></html>`;
+<div style="background:${color};color:#FFFFFF;padding:16px 24px"><p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.4px">${escapeHtml(look?.name?.[locale as Locale] ?? 'Aangan')}</p><p style="margin:2px 0 0;font-size:20px;font-weight:800">${escapeHtml(title)}</p></div>
+<div style="padding:24px">${inner}</div></div>${end.length ? `<p style="margin:14px 0 0;text-align:center;font-size:12.5px;line-height:1.6;color:#5F6F76">${end.join('<br>')}</p>` : ''}</div></body></html>`;
 }
+
+/** The two bands in our own colour take the colour of the branding; the others say what the email is about. */
+const colorOf = (kind: keyof typeof KIND_COLOR, look: Look | undefined): string => ((kind === 'LOGIN' || kind === 'SITE') && look?.color) || KIND_COLOR[kind];
 
 export function otpEmail(to: string, code: string, locale: Locale, kind: OtpEmailKind = 'LOGIN', texts: EmailTexts = EMAIL_TEXTS): EmailMessage {
   if (!/^\d{6}$/.test(code)) throw new Error('OTP code must be 6 digits');
   const w = texts[kind][locale];
   const c = texts.COMMON[locale];
-  const color = KIND_COLOR[kind];
+  const color = colorOf(kind, texts.look);
   const text = `${w.warn ? `${w.warn}\n\n` : ''}${w.intro}: ${code}\n\n${c.valid}\n${c.never}\n\n${c.ignore}\n`;
   const warn = w.warn
     ? `<p style="margin:0 0 16px;padding:12px 14px;border-radius:12px;background:${WARN_BG[kind] ?? '#FDECEA'};border:1px solid ${color};color:${color};font-size:14px;font-weight:700;line-height:1.5">${escapeHtml(w.warn)}</p>`
@@ -135,7 +141,7 @@ export function otpEmail(to: string, code: string, locale: Locale, kind: OtpEmai
 <p style="margin:0;padding:14px 12px;text-align:center;border-radius:16px;border:2px dashed ${color};background:#F8FAFB;font-size:30px;line-height:1.2;font-weight:800;letter-spacing:6px;white-space:nowrap;color:${color};-webkit-user-select:all;user-select:all">${code}</p>
 <p style="margin:16px 0 0;font-size:14px;line-height:1.6">${escapeHtml(c.valid)}<br>${escapeHtml(c.never)}</p>
 <p style="margin:16px 0 0;font-size:12.5px;color:#5F6F76">${escapeHtml(c.ignore)}</p>`;
-  return { to, subject: w.subject.replace('{code}', code), text, html: frame(locale, color, w.title, inner) };
+  return { to, subject: w.subject.replace('{code}', code), text, html: frame(locale, color, w.title, inner, texts.look) };
 }
 
 // "Your account opened on a new device" notice (device lock, V5-23). One email with all 3 languages (the member's
@@ -177,7 +183,7 @@ export function newDeviceEmail(to: string, deviceKind: 'PHONE' | 'COMPUTER', lab
 <p style="margin:0 0 8px"><a href="${escapeHtml(lockUrl)}" style="display:inline-block;background:#E65100;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px" lang="${p.l}">${escapeHtml(p.button)}</a></p>`,
     )
     .join('');
-  const html = frame('en', KIND_COLOR.DEVICE, texts.DEVICE.en.subject, blocks);
+  const html = frame('en', KIND_COLOR.DEVICE, texts.DEVICE.en.subject, blocks, texts.look);
   return { to, subject: texts.DEVICE.en.subject, text, html };
 }
 
@@ -215,18 +221,18 @@ export function emailChangedEmail(to: string, newEmailMasked: string, lockUrl: s
 <p style="margin:0 0 8px"><a href="${escapeHtml(lockUrl)}" style="display:inline-block;background:${color};color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px" lang="${p.l}">${escapeHtml(p.button)}</a></p>`,
     )
     .join('');
-  return { to, subject: texts.CHANGED.en.subject, text, html: frame('en', color, texts.CHANGED.en.subject, blocks) };
+  return { to, subject: texts.CHANGED.en.subject, text, html: frame('en', color, texts.CHANGED.en.subject, blocks, texts.look) };
 }
 
 /** The test email of "Login and OTP": Super Admin sees that this company brings our emails. */
-export function testEmail(to: string): EmailMessage {
-  const words: Record<Locale, string> = {
+export function testEmail(to: string, look?: Look): EmailMessage {
+  const words: Record<Locale, string> = renamed({
     en: 'This is a test email from Aangan. This email service works.',
     hi: 'यह Aangan का टेस्ट ईमेल है। यह ईमेल सेवा काम कर रही है।',
     gu: 'આ Aangan નો ટેસ્ટ ઇમેઇલ છે. આ ઇમેઇલ સેવા કામ કરે છે.',
-  };
+  }, look?.name ?? null);
   const inner = LOCALE_ORDER.map((l) => `<p style="margin:0 0 10px;font-size:15px;line-height:1.6" lang="${l}">${words[l]}</p>`).join('');
-  return { to, subject: 'Aangan test email', text: `${LOCALE_ORDER.map((l) => words[l]).join('\n')}\n`, html: frame('en', KIND_COLOR.SITE, 'Test email', inner) };
+  return { to, subject: renamed('Aangan test email', look?.name ?? null), text: `${LOCALE_ORDER.map((l) => words[l]).join('\n')}\n`, html: frame('en', colorOf('SITE', look), 'Test email', inner, look) };
 }
 
 const ADDED_TEXT: Record<Locale, { subject: string; body: string; how: string; note: string; button: string }> = {
@@ -236,7 +242,7 @@ const ADDED_TEXT: Record<Locale, { subject: string; body: string; how: string; n
 };
 /** Super Admin made this account (owner, 30/12/2026). In all 3 languages: nobody knows his language yet. `url` is built by us. */
 export function memberAddedEmail(to: string, url: string, texts: EmailTexts = EMAIL_TEXTS): EmailMessage {
-  return linkEmail(to, url, texts.ADDED);
+  return linkEmail(to, url, texts.ADDED, texts.look);
 }
 
 const DATA_TEXT: Record<Locale, { subject: string; body: string; how: string; note: string; button: string }> = {
@@ -246,18 +252,19 @@ const DATA_TEXT: Record<Locale, { subject: string; body: string; how: string; no
 };
 /** The copy of the data waits in the app (Phase 10.7); the email carries none of it. */
 export function dataReadyEmail(to: string, url: string, texts: EmailTexts = EMAIL_TEXTS): EmailMessage {
-  return linkEmail(to, url, texts.DATA);
+  return linkEmail(to, url, texts.DATA, texts.look);
 }
 
 /** One message in all 3 languages with one button each. */
-function linkEmail(to: string, url: string, words: typeof ADDED_TEXT): EmailMessage {
+function linkEmail(to: string, url: string, words: typeof ADDED_TEXT, look: Look | undefined): EmailMessage {
+  const color = colorOf('SITE', look);
   const text = LOCALE_ORDER.map((l) => `${words[l].body} ${words[l].how}\n${words[l].button}: ${url}\n${words[l].note}`).join('\n\n') + '\n';
   const blocks = LOCALE_ORDER.map(
     (l) => `<p style="margin:16px 0 8px;font-size:14px;line-height:1.6" lang="${l}"><b>${escapeHtml(words[l].body)}</b><br>${escapeHtml(words[l].how)}</p>
-<p style="margin:0 0 8px"><a href="${escapeHtml(url)}" style="display:inline-block;background:${KIND_COLOR.SITE};color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px" lang="${l}">${escapeHtml(words[l].button)}</a></p>
+<p style="margin:0 0 8px"><a href="${escapeHtml(url)}" style="display:inline-block;background:${color};color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px" lang="${l}">${escapeHtml(words[l].button)}</a></p>
 <p style="margin:0 0 8px;font-size:12.5px;line-height:1.6;color:#5F6F76" lang="${l}">${escapeHtml(words[l].note)}</p>`,
   ).join('');
-  return { to, subject: words.en.subject, text, html: frame('en', KIND_COLOR.SITE, words.en.subject, blocks) };
+  return { to, subject: words.en.subject, text, html: frame('en', color, words.en.subject, blocks, look) };
 }
 
 export interface SiteMessage {
@@ -267,12 +274,13 @@ export interface SiteMessage {
   text: string;
 }
 /** "Contact us" of the website, for Super Admin. The words are a stranger's: always escaped, never in the subject. */
-export function siteMessageEmail(to: string, { name, phone, text }: SiteMessage): EmailMessage {
+export function siteMessageEmail(to: string, { name, phone, text }: SiteMessage, look?: Look): EmailMessage {
+  const color = colorOf('SITE', look);
   const title = 'Message from the website';
   const row = (label: string, value: string) => `<p style="margin:0 0 4px;font-size:12.5px;color:#5F6F76">${label}</p><p style="margin:0 0 14px;font-size:15px;font-weight:700">${value}</p>`;
-  const inner = `${row('Name', escapeHtml(name))}${row('Phone', `<a href="tel:${escapeHtml(phone)}" style="color:#00838F">${escapeHtml(phone)}</a>`)}
+  const inner = `${row('Name', escapeHtml(name))}${row('Phone', `<a href="tel:${escapeHtml(phone)}" style="color:${color}">${escapeHtml(phone)}</a>`)}
 <p style="margin:0 0 4px;font-size:12.5px;color:#5F6F76">Message</p><p style="margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap">${escapeHtml(text)}</p>`;
-  return { to, subject: `Aangan: ${title.toLowerCase()}`, text: `${title}\n\nName: ${name}\nPhone: ${phone}\n\n${text}\n`, html: frame('en', KIND_COLOR.SITE, title, inner) };
+  return { to, subject: `${look?.name?.en ?? 'Aangan'}: ${title.toLowerCase()}`, text: `${title}\n\nName: ${name}\nPhone: ${phone}\n\n${text}\n`, html: frame('en', color, title, inner, look) };
 }
 
 // An invite into the team of a builder's company (Phase 6.4). All 3 languages in one email: nobody knows his language yet.
@@ -289,6 +297,7 @@ export interface TeamInvite {
   url: string;
 }
 export function teamInviteEmail(to: string, { company, role, url }: TeamInvite, texts: EmailTexts = EMAIL_TEXTS): EmailMessage {
+  const color = colorOf('SITE', texts.look);
   const parts = LOCALE_ORDER.map((l) => {
     const t = texts.TEAM[l];
     return { l, body: fillIn(t.body, { company, role: t.roles[role], days: String(TEAM.inviteDays) }), note: t.note, button: t.button };
@@ -297,11 +306,11 @@ export function teamInviteEmail(to: string, { company, role, url }: TeamInvite, 
   const blocks = parts
     .map(
       (p) => `<p style="margin:16px 0 8px;font-size:14px;line-height:1.6" lang="${p.l}">${escapeHtml(p.body)}</p>
-<p style="margin:0 0 8px"><a href="${escapeHtml(url)}" style="display:inline-block;background:#00838F;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px" lang="${p.l}">${escapeHtml(p.button)}</a></p>
+<p style="margin:0 0 8px"><a href="${escapeHtml(url)}" style="display:inline-block;background:${color};color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px" lang="${p.l}">${escapeHtml(p.button)}</a></p>
 <p style="margin:0 0 8px;font-size:12.5px;line-height:1.6;color:#5F6F76" lang="${p.l}">${escapeHtml(p.note)}</p>`,
     )
     .join('');
-  return { to, subject: texts.TEAM.en.subject, text, html: frame('en', KIND_COLOR.SITE, texts.TEAM.en.subject, blocks) };
+  return { to, subject: texts.TEAM.en.subject, text, html: frame('en', color, texts.TEAM.en.subject, blocks, texts.look) };
 }
 
 // Support answered (Common p4, P7; Phase 9.3). The language of a member is not stored: a line in each, his answer once.
@@ -320,17 +329,18 @@ export interface TicketAnswer {
 }
 export function ticketAnswerEmail(to: string, { number, words, solved, url }: TicketAnswer, texts: EmailTexts = EMAIL_TEXTS): EmailMessage {
   const t = texts.TICKET;
+  const color = colorOf('SITE', texts.look);
   const lines = (l: Locale) => [...(words ? [t[l].answer] : []), ...(solved ? [t[l].solved, t[l].stars, t[l].again] : [])].map((line) => fillIn(line, { n: String(number) }));
   const text = `${words ? `${words}\n\n` : ''}${LOCALE_ORDER.map((l) => lines(l).join('\n')).join('\n\n')}\n\n${t.en.button}: ${url}\n`;
   const said = words ? `<p style="margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#F8FAFB;font-size:15px;line-height:1.6;white-space:pre-line">${escapeHtml(words)}</p>` : '';
   const blocks = LOCALE_ORDER.map((l) => `<p style="margin:0 0 12px;font-size:14px;line-height:1.6" lang="${l}">${lines(l).map(escapeHtml).join('<br>')}</p>`).join('');
-  const button = `<p style="margin:4px 0 0"><a href="${escapeHtml(url)}" style="display:inline-block;background:#00838F;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px">${LOCALE_ORDER.map((l) => `<span lang="${l}">${t[l].button}</span>`).join(' · ')}</a></p>`;
+  const button = `<p style="margin:4px 0 0"><a href="${escapeHtml(url)}" style="display:inline-block;background:${color};color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:14px">${LOCALE_ORDER.map((l) => `<span lang="${l}">${t[l].button}</span>`).join(' · ')}</a></p>`;
   const title = `${solved ? 'Solved' : 'Answer'}: ticket ${number}`;
-  return { to, subject: `Aangan: ${title.toLowerCase()}`, text, html: frame('en', KIND_COLOR.SITE, title, said + blocks + button) };
+  return { to, subject: `${texts.look?.name?.en ?? 'Aangan'}: ${title.toLowerCase()}`, text, html: frame('en', color, title, said + blocks + button, texts.look) };
 }
 /** Every text of an email, by its kind. Super Admin may write each one in another way (Phase 10.11, `emailTexts`); the messages of the website for himself stay. */
 export const EMAIL_TEXTS = { COMMON, ...OTP_WORDS, DEVICE: DEVICE_TEXT, CHANGED: CHANGED_TEXT, ADDED: ADDED_TEXT, DATA: DATA_TEXT, TEAM: TEAM_TEXT, TICKET: TICKET_TEXT };
-export type EmailTexts = typeof EMAIL_TEXTS;
+export type EmailTexts = typeof EMAIL_TEXTS & { /** The branding of now (Phase 10.12). */ look?: Look };
 /** One email has all three languages in it, so it has one subject: the English one. */
 export const ONE_SUBJECT: readonly (keyof EmailTexts)[] = ['DEVICE', 'CHANGED', 'ADDED', 'DATA', 'TEAM'];
 

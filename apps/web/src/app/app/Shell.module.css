@@ -561,7 +561,7 @@
   border-radius: 13px;
   background: var(--brand);
   color: var(--onBrand);
-  box-shadow: 0 6px 12px -5px rgba(0, 151, 167, 0.6);
+  box-shadow: 0 6px 12px -5px color-mix(in srgb, var(--tealB) 60%, transparent);
   transform: rotate(45deg);
   display: flex;
   align-items: center;

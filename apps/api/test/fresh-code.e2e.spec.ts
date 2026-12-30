@@ -53,6 +53,7 @@ const NO_CODE: Record<string, string> = {
   'admin/banners/:id/off': 'a banner; can be changed again',
   'admin/banners/:id/remove': 'a banner; removing has Undo',
   'admin/banners/:id/restore': 'a banner; removing has Undo',
+  'admin/brand/pictures/:kind': 'only a picture for the preview; publishing it asks for the code',
   'admin/listings/together': DAILY,
   'admin/listings/together/hide': DAILY,
   'admin/listings/:id/approve': DAILY,

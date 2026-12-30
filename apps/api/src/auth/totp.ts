@@ -76,7 +76,7 @@ export function verifyTotp(secret: string, code: string, now: number, lastStep: 
 }
 
 /** otpauth:// address the authenticator app reads from the QR code. */
-export function otpauthUri(secret: string, account: string): string {
-  const label = encodeURIComponent(`Aangan:${account}`);
-  return `otpauth://totp/${label}?secret=${secret}&issuer=Aangan&algorithm=SHA1&digits=${DIGITS}&period=${STEP_SECONDS}`;
+export function otpauthUri(secret: string, account: string, name = 'Aangan'): string {
+  const label = encodeURIComponent(`${name}:${account}`);
+  return `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(name)}&algorithm=SHA1&digits=${DIGITS}&period=${STEP_SECONDS}`;
 }

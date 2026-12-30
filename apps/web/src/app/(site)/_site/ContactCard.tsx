@@ -7,6 +7,7 @@ import { Icon } from '../../../components/icons';
 import { OneLine } from '../../../components/OneLine';
 import { PhoneField } from '../../../components/PhoneField';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { SocialLinks } from '../../../components/SocialLinks';
 import { TextArea } from '../../../components/TextArea';
 import { TextField } from '../../../components/TextField';
 import { UnfinishedGuard } from '../../../components/UnfinishedGuard';
@@ -23,7 +24,7 @@ const EMPTY = { name: '', phone: '', text: '' };
 
 /** "Contact us": the message goes to Aangan by email. Call and WhatsApp only where Aangan has set its numbers. */
 export function ContactCard({ initial }: { initial: SupportContact | null }) {
-  const { messages, locale } = usePreferences();
+  const { messages, locale, brand } = usePreferences();
   const { site: t, otp, register, supportHours } = messages;
   const { data: contact } = useAnswer(initial, '/support/contact');
   const [form, setForm] = useState(EMPTY);
@@ -105,14 +106,20 @@ export function ContactCard({ initial }: { initial: SupportContact | null }) {
           </button>
         </form>
       )}
-      {contact?.phone || contact?.whatsapp ? (
+      {contact?.phone || contact?.whatsapp || brand.email ? (
         <div className={styles.direct}>
-          {contact.phone ? <a href={`tel:${contact.phone}`}>{t.call}</a> : null}
-          {contact.whatsapp ? (
+          {contact?.phone ? <a href={`tel:${contact.phone}`}>{t.call}</a> : null}
+          {contact?.whatsapp ? (
             <a href={`https://wa.me/${contact.whatsapp.replace('+', '')}`} target="_blank" rel="noopener noreferrer">
               {t.whatsapp}
             </a>
           ) : null}
+          {brand.email ? <a href={`mailto:${brand.email}`}>{messages.login.email}</a> : null}
+        </div>
+      ) : null}
+      {brand.social.length ? (
+        <div className={styles.social}>
+          <SocialLinks />
         </div>
       ) : null}
     </section>

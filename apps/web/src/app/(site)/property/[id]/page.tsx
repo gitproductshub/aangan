@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { fill } from '../../../../i18n/config';
 import { priceText, rupees } from '../../../../lib/money';
 import { getPreferences } from '../../../../lib/preferences.server';
-import { readTexts } from '../../../../lib/texts.server';
+import { readTexts, siteLook } from '../../../../lib/texts.server';
 import { loggedIn, readProperty, siteOrigin } from '../../../../lib/site.server';
 import { headOf, placeOf, sizeText } from '../../../app/_property/property-types';
 import { PropertyScreen } from '../../_site/PropertyScreen';
@@ -17,7 +17,8 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [listing, { locale }] = [await readProperty(id), await getPreferences()];
-  if (!listing || listing === 'gone') return { title: 'Aangan: Property' };
+  const { siteName } = await siteLook();
+  if (!listing || listing === 'gone') return { title: `${siteName}: Property` };
   const messages = await readTexts(locale);
   const { site: t, property } = messages;
   const price = listing.price && (listing.purpose === 'RENT' ? fill(t.aMonth, { p: rupees(listing.price) }) : priceText(listing.price, t.money));
@@ -26,10 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const images = listing.cover ? [{ url: `/api/v1/site/properties/${id}/photo`, width: 1200, height: 630 }] : [];
   return {
     metadataBase: new URL(await siteOrigin()),
-    title: `${title} | Aangan`,
+    title: `${title} | ${siteName}`,
     description,
     alternates: { canonical: `/property/${id}` },
-    openGraph: { type: 'website', siteName: 'Aangan', url: `/property/${id}`, title, description, images },
+    openGraph: { type: 'website', siteName, url: `/property/${id}`, title, description, images },
   };
 }
 
