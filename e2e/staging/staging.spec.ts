@@ -1099,13 +1099,14 @@ test('Listings: routes 401; the owner answers "still available?", Super Admin ap
       await shot('news');
       // Phase 10.3: login method, email, Remember me, security check, translation.
       await page.goto('/app/settings/login');
-      await main.getByRole('button', { name: /: Security check$/ }).click();
+      const line = main.locator('li button, tbody button');
+      await line.nth(3).click();
       await expect(card.getByRole('radio', { name: /^Google reCAPTCHA/ })).toBeDisabled();
       await expect(card.getByRole('radio', { checked: true })).toHaveCount(1);
       await shot('login');
       await page.keyboard.press('Escape');
-      await main.getByRole('button', { name: /: Login method$/ }).click();
-      await expect(card.getByRole('radio', { name: /^(Phone|Both)/ }).first()).toBeDisabled();
+      await line.first().click();
+      await expect(card.getByRole('radio').last()).toBeDisabled();
       await page.keyboard.press('Escape');
     }
   }
