@@ -85,7 +85,8 @@ describe('Settings of support (e2e)', () => {
     await db.query('UPDATE sessions SET two_factor_verified_at = now() WHERE user_id = $1', [admin.id]);
     await rule({ staff: { days: 3, late: 0 } }).expect(204);
     expect((await get('admin/support-rules', admin)).body).toEqual({ ...FIRST, staff: { days: 3, late: 0 }, defaults: FIRST });
-    const log = (await get('admin/audit?limit=20', admin).expect(200)).body.items[0];
+    // Other tests leave lines with a time of their own: this one by its name.
+    const log = (await get('admin/audit?limit=100', admin).expect(200)).body.items.find((l: { action: string }) => l.action === 'support.staff.change');
     expect(log).toMatchObject({ action: 'support.staff.change', reason: WHY, facts: [{ what: 'staffDays', role: null, from: '7', to: '3' }] });
   });
 
