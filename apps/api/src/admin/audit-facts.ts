@@ -198,6 +198,8 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'payment.method.change': 'payments',
   'payment.upi.change': 'payments',
   'payment.keys.change': 'payments',
+  'payment.sent': null,
+  'payment.overdue': null,
   'connection.block': 'settings',
   'connection.open': 'settings',
   'security.captcha_provider.change': 'settings',

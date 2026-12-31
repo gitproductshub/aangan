@@ -227,6 +227,7 @@ describe('Super Admin member tools (e2e)', () => {
       news_choices: 'his own choice for that account',
       news_devices: 'go with the logins, which the merge ends',
       partner_asks: 'moved, on both sides (test in developer-partners.e2e.spec.ts)',
+      payments: 'the bills go along, by the database itself (test in bills.e2e.spec.ts)',
       phone_changes: 'asked by the closed account; an open one cannot be approved any more',
       problem_notices: 'who of the team said it; staff are never merged',
       project_claims: 'moved by the database itself (test in builder-network.e2e.spec.ts)',

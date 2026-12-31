@@ -9,6 +9,8 @@
   background: var(--card);
 }
 .planTop {
+  /* With or without a mark beside the name: the prices of the plans stand on one line. */
+  min-height: 27px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -182,6 +184,21 @@ h2 + .has {
   font-size: var(--text-13);
   line-height: 1.5;
   color: var(--muted);
+}
+
+/* No member can pay yet: the way to the payment settings beside it. */
+.sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10) var(--space-16);
+}
+.sample > div {
+  flex: 1 1 260px;
+}
+.sample .change {
+  height: 44px;
 }
 
 /* ---------- Phone: which role, which plan, and one card ---------- */

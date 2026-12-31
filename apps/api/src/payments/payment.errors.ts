@@ -1,5 +1,18 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
 
-export type PaymentCode = 'UPI_WRONG' | 'PAYMENT_KEYS_WRONG' | 'PAYMENT_KEYS_REFUSED' | 'PAYMENT_COMPANY_DOWN' | 'PAYMENT_NOT_TESTED';
+export type PaymentCode =
+  | 'UPI_WRONG'
+  | 'PAYMENT_KEYS_WRONG'
+  | 'PAYMENT_KEYS_REFUSED'
+  | 'PAYMENT_COMPANY_DOWN'
+  | 'PAYMENT_NOT_TESTED'
+  // Of the bill of a member (Phase 11.4).
+  | 'PAY_SOON'
+  | 'PAY_PLAN_GONE'
+  | 'PAY_WAITS'
+  | 'BILL_NOT_FOUND'
+  | 'BILL_CLOSED'
+  | 'UTR_WRONG'
+  | 'UTR_USED';
 /** A refusal in our own words; the screen has a line for it (en / hi / gu). */
 export const refusePayment = (code: PaymentCode, status = HttpStatus.BAD_REQUEST) => new HttpException({ statusCode: status, code }, status);

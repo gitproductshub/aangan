@@ -1287,6 +1287,10 @@ GitHub check "Website" green, and `tools/main-is-green.sh` green before the next
 7. (11.2) **Jiska plan chhota hai uske purane kaagaz ya deal?** Kuch mita nahi, sirf page par taala lagta hai; bada plan lene par sab waisa hi khulta hai. Salah: aise hi.
 8. (11.3) **Reset to default UPI ID ko namoone par le jaata hai:** tab payment sab ke liye band ho jaata hai, jab tak aap apna ID wapas na daalo. Card yeh pehle batata hai. Salah: aise hi, galat jagah paisa jaane se behtar hai ki payment ruke.
 9. (11.3) **Razorpay ya Cashfree me khaata?** Zaroorat abhi nahi: UPI se kaam chalega (bina kharche). Jab roz bahut payment aane lage tab ek khaata banao (dono har payment par lagbhag 2% lete hain). Salah: abhi sirf UPI.
+10. (11.4) **Plan kis din se chalta hai?** Pehla plan ya usse bada plan: UTR daalte hi turant. Wahi plan aage badhana ya chhota plan: abhi wale plan ke aakhri din ke baad, taaki khareede hue din khote nahi. Salah: aise hi.
+11. (11.4) **Ek waqt me ek hi payment jaanch me.** Jab tak aap use dekh nahi lete, member doosra plan nahi le sakta. Salah: aise hi, warna ek hi paisa do jagah gina ja sakta hai.
+12. (11.4) **Galat UTR likh diya to?** Member use khud theek kar sakta hai jab tak aapne dekha nahi; 24 ghante wahi rehte hain. Salah: aise hi.
+13. (11.4) **Bill ka number** INV-1001 se shuru hota hai, test accounts ka alag TEST-1001 se. Salah: aise hi. Agar aapke CA ko koi aur tareeka chahiye (jaise saal ke saath), Part 12 se pehle bata do; bane hue bill ka number kabhi nahi badalta.
 
 ## Part 10 Super Admin (rest): plan and rules (30/12/2026; nothing is built before his "haan")
 
@@ -2981,6 +2985,22 @@ Technical choices:
 - The QR code of the preview is a real one of the ID in the field, made by the server (no new package in the website). The picture of the phone is always light, as in the locked file.
 - Addresses, headers and fields of the companies come from their own SDKs (razorpay 2.9.9, cashfree-pg 6.0.6), read, not installed.
 - Payment opens for real members only when the sample ID is gone or a company is live; 11.4 asks `PaymentSettingsService` for that.
+
+### Phase 11.4 Member plan leta hai, UPI se: technical choices (31/12/2026)
+
+- Table `payments`: one row = one bill = one payment, for everything Aangan sells (`kind` PLAN, later FEATURED, BANNER, EVENT). Number from a sequence in the database (INV-…, test accounts TEST-…). The amount is copied from the plan on the server, in whole paise; name,
+  days, numbers and features of that day go with it (`item`), so a later change of the plan changes no bill.
+- The database itself keeps the rules: which state may follow which (NEW > WAITING | PAID | CANCELLED; WAITING > PAID | REFUSED | EXPIRED; EXPIRED > PAID | REFUSED; REFUSED > PAID; PAID and CANCELLED never change), nothing else of a sent bill can be changed, no delete, one UTR once
+  (a refused one is free again), one open bill for a plan for each member, test accounts apart. Members read only their own; only the server writes.
+- Choosing the same plan again gives the same open bill; another plan closes the open one. A bill that waits blocks a new one.
+- UTR = 12 digits, not all the same (`isUtr`, shared). At the UTR a `subscriptions` row PROVISIONAL (24 hours) starts and a member in or after his demo is Active. After 24 hours without a look (`BillClock`, every minute, safe with more servers) the plan is OFF, the member is
+  what he was before, the payment is EXPIRED and can still be found right by Super Admin (11.5).
+- When it starts: at once over nothing or a smaller plan, else after the last day of the same or a bigger one (`plan-days.ts`).
+- Screenshot: optional, made small in the browser, checked and cleaned like every photo (`TicketFilesService`), private; the replaced one is deleted from the storage.
+- Real members can pay only with his own UPI ID; test accounts always (rule 10). The house account never.
+- Screens: `/app/plan` (plans beside each other on a computer, one at a time on a phone) and `/app/plan/<bill>` (the phone picture of the locked payment screen as a page; the QR code on white also in Dark; "Pay with a UPI app" only on a phone). New live event `payments`.
+- The texts of the plans and payments are panel texts (`PANEL_TEXTS`): the public pages do not load them. A new test fails when a part of the language files that no public page uses is not on that list.
+- Super Admin > Plans shows the orange strip with the way to Payment settings while the sample ID stands there.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

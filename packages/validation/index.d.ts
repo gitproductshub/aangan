@@ -642,6 +642,7 @@ export declare const SAMPLE_UPI: Readonly<UpiId>;
 export declare function isUpiId(value: unknown): value is string;
 export declare function isUpiName(value: unknown): value is string;
 export declare function isSampleUpi(id: string): boolean;
+export declare function isUtr(value: unknown): value is string;
 export declare function upiLink(order: UpiId & { paise: number; note: string }): string;
 export interface GatewayKeys {
   id: string;

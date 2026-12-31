@@ -36,6 +36,9 @@ function readUpi(stored: unknown): Stored<UpiId> | null {
   return isUpiId(id) && isUpiName(name) ? { id, name } : null;
 }
 
+/** What a member pays with now. */
+export type PayWay = PayMethod & { upi: UpiId };
+
 /** Settings > Payment (V5-17): which way the money comes, and to which UPI ID. The keys of the companies have a service of their own. */
 @Injectable()
 export class PaymentSettingsService {
@@ -57,6 +60,18 @@ export class PaymentSettingsService {
   }
   async upi(): Promise<UpiId> {
     return (await this.own.read()) ?? PAYMENT_DEFAULTS.upi;
+  }
+
+  /**
+   * How this member can pay now; null = "Payment starts soon". The sample ID takes no money: only a test account goes through it, so that everything
+   * can be tried before (DECISIONS.md "Part 11 Payment", rule 10).
+   */
+  async wayFor(member: Pick<AuthMember, 'test' | 'house' | 'status'>): Promise<PayWay | null> {
+    const [method, upi] = await Promise.all([this.method(), this.upi()]);
+    const open = member.status === 'ACTIVE' || member.status === 'DEMO' || member.status === 'DEMO_EXPIRED';
+    // Paying through a company comes with Phase 11.6.
+    if (!open || member.house || method.provider !== 'UPI') return null;
+    return member.test || !isSampleUpi(upi.id) ? { ...method, upi } : null;
   }
 
   async all(): Promise<PaymentSettings> {
@@ -89,4 +104,4 @@ export class PaymentSettingsService {
   }
 }
 
-const qrOf = (link: string): Promise<string> => QRCode.toString(link, { type: 'svg', margin: 1, width: 190, errorCorrectionLevel: 'M' });
+export const qrOf = (link: string): Promise<string> => QRCode.toString(link, { type: 'svg', margin: 1, width: 190, errorCorrectionLevel: 'M' });

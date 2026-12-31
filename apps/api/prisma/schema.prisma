@@ -151,6 +151,7 @@ model User {
   agreementsGot   Agreement[]           @relation("agreementTo")
   agreementTerms  AgreementVersion[]
   subscriptions   Subscription[]
+  payments        Payment[]
   agreementActs   AgreementEvent[]
   helperLinks     HelperLink[]          @relation("helpAsked")
   helps           HelperLink[]          @relation("helpGiven")
@@ -2770,12 +2771,53 @@ model Subscription {
   startsAt  DateTime    @map("starts_at") @db.Timestamptz(3)
   endsAt    DateTime    @map("ends_at") @db.Timestamptz(3)
   isTest    Boolean     @default(false) @map("is_test")
+  /// The payment that opened it; only one that is not OFF (partial unique index in SQL).
+  paymentId String?     @map("payment_id") @db.Uuid
   createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: Restrict)
 
   @@index([userId, endsAt])
   @@index([endsAt])
   @@map("subscriptions")
+}
+
+/// One bill of Aangan and its one payment (Phase 11.4). Only the server writes, the state only goes on, nobody deletes (payments_guard).
+model Payment {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  /// INV-1001, of a test account TEST-1001: written by the database.
+  number        String      @unique @default("")
+  userId        String      @map("user_id") @db.Uuid
+  /// PLAN, FEATURED, BANNER, EVENT.
+  kind          String
+  role          AccountRole
+  tier          String?
+  /// What is bought, as it was on that day (a plan: PlanTerms of packages/validation).
+  item          Json
+  amountPaise   Int         @map("amount_paise")
+  /// UPI, RAZORPAY, CASHFREE; TEST or LIVE.
+  provider      String
+  mode          String
+  /// NEW, WAITING, PAID, REFUSED, EXPIRED, CANCELLED.
+  state         String      @default("NEW")
+  transactionId String?     @map("transaction_id")
+  sentAt        DateTime?   @map("sent_at") @db.Timestamptz(3)
+  payTo         String?     @map("pay_to")
+  photoId       String?     @map("photo_id") @db.Uuid
+  wasDemo       Boolean     @default(false) @map("was_demo")
+  decidedAt     DateTime?   @map("decided_at") @db.Timestamptz(3)
+  decidedBy     String?     @map("decided_by") @db.Uuid
+  reason        String?
+  isTest        Boolean     @default(false) @map("is_test")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  subscriptions Subscription[]
+
+  @@index([userId, id])
+  @@index([state, sentAt])
+  @@map("payments")
 }

@@ -1185,6 +1185,8 @@ export const isUpiId = (value) => typeof value === 'string' && value.length <= L
 export const isUpiName = (value) => isOneLine(value, LIMITS.upiName);
 /** Also written with other capitals it is the sample. */
 export const isSampleUpi = (id) => String(id).toLowerCase() === SAMPLE_UPI.id;
+/** The number a UPI app shows for a payment (UTR / UPI transaction ID): 12 digits, never the same one twelve times. */
+export const isUtr = (value) => typeof value === 'string' && /^(?!(\d)\1{11}$)\d{12}$/.test(value);
 /** What every UPI app (GPay, PhonePe, Paytm) opens, also out of a QR code. `paise` are whole paise. */
 export const upiLink = ({ id, name, paise, note }) => `upi://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent(name)}&am=${(paise / 100).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`;
 /**

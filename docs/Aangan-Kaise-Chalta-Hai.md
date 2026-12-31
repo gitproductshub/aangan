@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 31/12/2026 (Phase 11.3 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 31/12/2026 (Phase 11.4 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -2631,7 +2631,35 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** Settings > Payment. UPI ID me apna ID likho (Save mat karo): QR code badlega, phone se scan karke dekho. Jab sach me shuru karna ho tab Save.
 
-## 105. Aage kya banega
+## 105. Member plan leta hai: UPI se payment (Phase 11.4)
+
+**Kahan:** har member ke menu me "Plan" (staff ko nahi). Builder ki team me sirf malik.
+
+### Plan chunna
+
+- Upar abhi ka plan, neeche uske role ke teenon plan: daam, din, ginti aur suvidha. Computer par teeno saath, phone par upar ke button se ek ek.
+- "Choose plan" dabaao to bill banta hai (jaise INV-1001). Wahi plan dobara lena ho to button "Renew plan" hai.
+- **Jab tak aapka apna UPI ID nahi hai**, asli member ko button nahi dikhta: wahan "Payment starts soon" aur madad ka number likha rehta hai. Test accounts poora raasta aazma sakte hain. Super Admin ko "Plans" page par orange patti yaad dilaati hai.
+
+### Payment
+
+1. Bill par amount, bill number, QR code aur UPI ID. Amount aur bill number QR me pehle se bhare hote hain, isliye galat rakam nahi jaati.
+2. Phone par "Pay with a UPI app" seedha GPay / PhonePe / Paytm kholta hai. Computer par QR ko phone se scan karo.
+3. Paisa bhejne ke baad member UPI app se **12 ank ka UTR number** daalta hai. "Where is this number?" batata hai ki woh kahan milta hai. Screenshot sirf chaahe to.
+4. "I have paid" dabaate hi **plan 24 ghante ke liye chalu**. Is beech aap bank me paisa dekhte ho (Phase 11.5 me "Payment mila / Nahi mila").
+
+### Niyam
+
+- Ek UTR number ek hi baar chalta hai, poore Aangan me.
+- Number galat likh diya to member khud "Correct the number" se theek kar sakta hai; 24 ghante wahi rehte hain.
+- 24 ghante me kisi ne nahi dekha to plan ruk jaata hai aur member wahi ho jaata hai jo pehle tha. Payment list me rehta hai, baad me bhi sahi maana ja sakta hai.
+- Pehla ya bada plan turant shuru hota hai. Wahi plan ya chhota plan abhi wale plan ke aakhri din ke baad, taaki khareede hue din khote nahi.
+- Jab ek payment jaanch me ho, doosra plan nahi liya ja sakta.
+- Bill me jo daam aur ginti likhi hai woh baad me kabhi nahi badalti, chaahe aap plan badal do.
+
+**Kaise check karein:** Switch panel > Broker 4 > Plan > "Choose plan" > koi bhi 12 ank (jaise 412345678901) daalo > "I have paid". Asli paisa mat bhejo: wahan abhi namoone ka UPI ID hai.
+
+## 106. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Builder, Developer, Vendor, Support panel aur Super Admin ka baaki hissa bhi ban gaya, aapne OK kiya (31/12/2026). Aage: payment aur launch.

@@ -73,7 +73,7 @@ describe('the website, the login and the registration do without the texts of th
   const PANEL_ONLY = ['app/app/_admin/member-types.ts'];
 
   /** The same word, but inside a part the page has: `site.search`, `property.deal`, `otp.network`, `site.book`. Looked at one by one. */
-  const SAME_WORD: Record<string, string> = { 'components/property/PropertyLook.tsx': 'deal', 'lib/otp-errors.ts': 'network', 'app/(site)/_site/AdBanner.tsx': 'book', 'app/(site)/_site/SearchBox.tsx': 'search' };
+  const SAME_WORD: Record<string, string> = { 'components/property/PropertyLook.tsx': 'deal', 'components/project/ProjectLook.tsx': 'plans', 'lib/otp-errors.ts': 'network', 'app/(site)/_site/AdBanner.tsx': 'book', 'app/(site)/_site/SearchBox.tsx': 'search' };
 
   it('no file of such a page takes one', () => {
     expect(files.size).toBeGreaterThan(80);
@@ -86,6 +86,13 @@ describe('the website, the login and the registration do without the texts of th
       })
       .map((file) => path.relative(src, file));
     expect(wrong).toEqual([]);
+  });
+
+  it('a part that no such page takes is on the list: else every visitor of the website loads it', () => {
+    const code = [...files].filter((file) => !PANEL_ONLY.includes(path.relative(src, file))).map((file) => readFileSync(file, 'utf8')).join('\n');
+    const taken = new Set([...code.matchAll(/(?:messages|useMessages\(\)|\bt|\bm|MESSAGES\.\w+|MESSAGES\[[^\]]+\])\??\.(\w+)/g)].map((m) => m[1]));
+    for (const [, names = ''] of code.matchAll(/\{([^{}=]*)\} = [^;\n]*essages/g)) for (const [name] of names.matchAll(/\w+/g)) taken.add(name);
+    expect(Object.keys(MESSAGES.en).filter((part) => !PANEL_TEXTS.includes(part) && !taken.has(part))).toEqual([]);
   });
 
   it('they get all the others', () => {

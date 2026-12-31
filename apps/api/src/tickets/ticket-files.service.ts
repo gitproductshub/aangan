@@ -20,7 +20,7 @@ export interface OpenedFile {
 }
 
 /**
- * Screenshots and papers of tickets (Common p4; Phase 9.2): checked and cleaned like every file, then encrypted before they lie in the storage. Whoever asks for
+ * Screenshots and papers of tickets (Common p4; Phase 9.2) and of payments (Phase 11.4): checked and cleaned like every file, then encrypted before they lie in the storage. Whoever asks for
  * one has been checked by the caller.
  */
 @Injectable()

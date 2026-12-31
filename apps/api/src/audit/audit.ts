@@ -287,6 +287,9 @@ export type AuditAction =
   | 'payment.method.change'
   | 'payment.upi.change'
   | 'payment.keys.change'
+  /** The member says he has paid; nobody looked for 24 hours (Phase 11.4). */
+  | 'payment.sent'
+  | 'payment.overdue'
   | 'connection.block'
   | 'connection.open'
   | 'demo.config.change'
