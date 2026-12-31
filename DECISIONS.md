@@ -3015,6 +3015,7 @@ Technical choices:
 - "More than 2 not received" (V5-18) counts since the last payment that was found; then the UTR only waits. Late ones (nobody looked) do not count: that is not the member's fault.
 - One decision only: the row is locked, two taps or two devices at the same second give one result, the second reads "already decided". The rules of the states stay in the database.
 - News: a new UTR to Super Admin at once, found / not found / 24 hours over to the member, and once a day (9:00 AM to 8:00 PM, only when the oldest waits 3 hours) "payments wait". No amount and no name in a message on the lock screen.
+- Website check after 11.5 was red once (two page tests, `net::ERR_ABORTED`): the test opened an address in the moment the page stepped back over its own history marks. Only the test was wrong; `staging.spec.ts` now waits for that step before every address.
 - "To do today" has the kind "Payments". Payments of test accounts are only behind the button "Test accounts" and in no number.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)

@@ -14,6 +14,16 @@ interface Watch {
   errors: string[];
 }
 
+// When a card closes or a field is empty again, the page steps back over its own marks in the history (apps/web/src/lib/unfinished.ts). An address
+// opened in that very moment is overtaken by the step (net::ERR_ABORTED), so first let it finish. Work that stays open never ends: a short look only.
+test.beforeEach(({ page }) => {
+  const go = page.goto.bind(page);
+  page.goto = async (...to) => {
+    await page.waitForFunction(() => [undefined, null, 10].includes((window.history.state as { aanganWork?: number } | null)?.aanganWork), undefined, { timeout: 800 }).catch(() => undefined);
+    return go(...to);
+  };
+});
+
 /** Records every /api/v1 answer and every console error of OUR pages (Cloudflare's own iframe is not ours). */
 function watch(page: Page, origin: string): Watch {
   const w: Watch = { api: [], errors: [] };
