@@ -54,6 +54,8 @@ const WORK = {
   rera: { right: 'verify.rera', late: DAY_LATE, from: badge('RERA') },
   shop: { right: 'verify.vendor', late: DAY_LATE, from: badge('SHOP') },
   phone: { right: 'members.phone', late: DAY_LATE, from: `SELECT p.created_at AS at, false AS over FROM phone_changes p JOIN users u ON u.id = p.user_id AND u.status <> 'CLOSED' WHERE p.status = 'WAITING'` },
+  // The 24 hours of the plan are over: nobody looked in time (V5-18). Every row is one of his side, the database keeps it so.
+  payment: { right: 'finance.view', late: 'over', from: `SELECT p.sent_at AS at, p.state = 'EXPIRED' AS over FROM payments p WHERE p.provider = 'UPI' AND p.state IN ('WAITING', 'EXPIRED')` },
   // Whom to call: no time, and never late.
   call: { right: 'outreach.work', late: 'over', from: `SELECT NULL::timestamptz AS at, false AS over FROM app_follow_up('TODAY', false)` },
   demo: { right: 'outreach.work', late: 'over', from: `SELECT u.demo_ends_at AS at, false AS over FROM app_follow_up('ENDING', false) f JOIN users u ON u.id = f.id` },

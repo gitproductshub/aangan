@@ -10,6 +10,7 @@ import { type AccountRole, Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { type OpenedFile, TicketFilesService } from '../tickets/ticket-files.service.js';
 import { refusePayment } from './payment.errors.js';
+import { world } from './payment-list.service.js';
 import { alone, type Bill, runForAll, switchOff } from './plan-of-bill.js';
 
 export interface CheckRow {
@@ -30,14 +31,14 @@ export interface CheckRow {
   reason: string | null;
 }
 
-const SYSTEM: DbActor = { kind: 'system', reason: 'Super Admin looks at a payment' };
+const SYSTEM: DbActor = { kind: 'system', reason: 'a payment is looked at' };
 /** So long a decided one stays on this list; for ever in the list of all payments. */
 const SHOWN = Prisma.sql`now() - interval '7 days'`;
 const WAITS = Prisma.sql`p.state IN ('WAITING', 'EXPIRED')`;
 /** The open ones, the longest waiting on top; then the decided ones, the newest on top. */
 const PLACE = Prisma.sql`CASE WHEN ${WAITS} THEN 0 ELSE 1 END, CASE WHEN ${WAITS} THEN extract(epoch FROM p.sent_at) ELSE - extract(epoch FROM p.decided_at) END, p.id`;
 
-/** "UPI check" (V5-18; Phase 11.5): Super Admin looks into the bank app and says whether the money is there. */
+/** "UPI check" (V5-18; Phase 11.5): Super Admin, or the Finance Manager (Phase 11.7), looks into the bank app and says whether the money is there. */
 @Injectable()
 export class PaymentCheckService {
   constructor(
@@ -48,12 +49,12 @@ export class PaymentCheckService {
 
   /** How many wait: the red number on the tab. */
   waiting(admin: AuthMember): Promise<number> {
-    return this.database.run(withTests(admin), (db) => db.payment.count({ where: { provider: 'UPI', isTest: false, state: { in: ['WAITING', 'EXPIRED'] } } }));
+    return this.database.run(withTests(admin), (db) => db.payment.count({ where: { AND: [world(admin, false), { provider: 'UPI', state: { in: ['WAITING', 'EXPIRED'] } }] } }));
   }
 
-  /** Those of the test accounts are a list of their own, never between the real ones. */
+  /** Those of the test accounts are a list of their own, never between the real ones; staff have only their own side (the database). */
   async list(admin: AuthMember, { test, ...query }: ListQuery & { test: boolean }): Promise<ListPage<CheckRow>> {
-    const mine = Prisma.sql`p.provider = 'UPI' AND p.is_test = ${test} AND (${WAITS} OR p.decided_at > ${SHOWN})`;
+    const mine = Prisma.sql`p.provider = 'UPI' AND ${admin.role === 'STAFF' ? Prisma.sql`true` : Prisma.sql`p.is_test = ${test}`} AND (${WAITS} OR p.decided_at > ${SHOWN})`;
     return this.database.run(withTests(admin), async (db) => {
       const page = await readListPage(
         admin.role,
@@ -65,7 +66,7 @@ export class PaymentCheckService {
           const way = up ? Prisma.sql`ASC` : Prisma.sql`DESC`;
           const ids = await db.$queryRaw<{ id: string }[]>`
             SELECT id FROM (SELECT p.id, row_number() OVER (ORDER BY ${PLACE}) AS n FROM payments p WHERE ${mine} AND ${from}) p ORDER BY n ${way} LIMIT ${take} OFFSET ${skip}`;
-          const rows = await db.payment.findMany({ where: { id: { in: ids.map((r) => r.id) } }, include: { user: { select: { id: true, fullName: true, role: true } } } });
+          const rows = await db.payment.findMany({ where: { id: { in: ids.map((r) => r.id) } } });
           return ids.map(({ id }) => rows.find((r) => r.id === id)!);
         },
         async () => Number((await db.$queryRaw<{ n: bigint }[]>`SELECT count(*) AS n FROM payments p WHERE ${mine}`)[0]?.n ?? 0),
@@ -93,10 +94,11 @@ export class PaymentCheckService {
   }
 
   private async decide(admin: AuthMember, id: string, state: 'PAID' | 'REFUSED', reason: string | null, then: (db: Db, bill: Bill, now: Date) => Promise<void>): Promise<void> {
+    // Read as himself: the database shows staff no payment without the right, and none of the other side (real / test).
+    const first = await this.database.run(withTests(admin), (db) => db.payment.findUnique({ where: { id }, select: { userId: true } }));
+    if (!first) throw refusePayment('BILL_NOT_FOUND', HttpStatus.NOT_FOUND);
     const userId = await this.database
       .run(SYSTEM, async (db) => {
-        const first = await db.payment.findUnique({ where: { id }, select: { userId: true } });
-        if (!first) throw refusePayment('BILL_NOT_FOUND', HttpStatus.NOT_FOUND);
         await alone(db, first.userId);
         const bill = await db.payment.findUniqueOrThrow({ where: { id } });
         // Two of the team at the same moment: the second one learns that it is done.
@@ -119,18 +121,18 @@ export class PaymentCheckService {
   }
 }
 
-/** The open lists of Super Admin ask again. */
+/** The open lists of Super Admin and of the Finance Manager ask again. */
 export async function tellPaymentTeam(database: DatabaseService, live: LiveEvents): Promise<void> {
-  for (const { id } of await database.run(SYSTEM, (db) => db.user.findMany({ where: { status: 'ACTIVE', role: 'SUPER_ADMIN' }, select: { id: true } }))) live.tell(id, 'payments');
+  for (const { id } of await database.run(SYSTEM, (db) => db.user.findMany({ where: { status: 'ACTIVE', OR: [{ role: 'SUPER_ADMIN' }, { role: 'STAFF', staffRole: { rights: { has: 'finance.view' } } }] }, select: { id: true } }))) live.tell(id, 'payments');
 }
 
-function rowOf(row: Bill & { user: CheckRow['member'] }, until: Date | null): CheckRow {
+function rowOf(row: Bill, until: Date | null): CheckRow {
   const { name, days } = row.item as unknown as PlanTerms;
   return {
     id: row.id,
     number: row.number,
     state: row.state,
-    member: { id: row.user.id, fullName: row.user.fullName, role: row.user.role },
+    member: { id: row.userId, fullName: row.payerName, role: row.role },
     tier: row.tier as PlanTier,
     name,
     days,

@@ -12,6 +12,7 @@ import { PaymentKeysService } from './payment-keys.service.js';
 import { PaymentSettingsService } from './payment-settings.service.js';
 import { PaymentCheckController } from './payment-check.controller.js';
 import { PaymentCheckService } from './payment-check.service.js';
+import { PaymentListService } from './payment-list.service.js';
 import { PaymentMessagesController } from './payment-messages.controller.js';
 import { PAYMENT_ADAPTERS } from './payment.types.js';
 import { RazorpayAdapter } from './razorpay.adapter.js';
@@ -20,7 +21,7 @@ import { RazorpayAdapter } from './razorpay.adapter.js';
 @Module({
   imports: [AuthModule, PlansModule, TicketsModule],
   controllers: [AdminPaymentController, MyBillsController, PaymentCheckController, PaymentMessagesController],
-  providers: [PaymentSettingsService, PaymentKeysService, CompanyPayService, BillsService, BillClock, PaymentCheckService, { provide: PAYMENT_ADAPTERS, useValue: [new RazorpayAdapter(), new CashfreeAdapter()] }],
+  providers: [PaymentSettingsService, PaymentKeysService, CompanyPayService, BillsService, BillClock, PaymentCheckService, PaymentListService, { provide: PAYMENT_ADAPTERS, useValue: [new RazorpayAdapter(), new CashfreeAdapter()] }],
   exports: [PaymentSettingsService],
 })
 export class PaymentsModule {}
