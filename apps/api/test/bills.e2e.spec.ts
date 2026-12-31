@@ -61,7 +61,7 @@ describe('Paying for a plan (e2e)', () => {
     await post(`my-bills/${id}/sent`, who, { utr: number }).expect(204);
     return id;
   };
-  const plansOf = async (who: Person) => (await db.query('SELECT tier, state, starts_at, ends_at, payment_id FROM subscriptions WHERE user_id = $1 ORDER BY id', [who.id])).rows;
+  const plansOf = async (who: Person) => (await db.query('SELECT tier, state, starts_at, ends_at, payment_id FROM subscriptions WHERE user_id = $1 ORDER BY starts_at, id', [who.id])).rows;
   const has = async (who: Person, tier: string, days: number) =>
     db.query(`INSERT INTO subscriptions (user_id, role, tier, terms, starts_at, ends_at) SELECT id, role, $2, '{"name":{"en":"x","hi":"x","gu":"x"},"price":1,"days":30,"limits":{}}', now() - interval '1 day', now() + $3::int * interval '24 hours' FROM users WHERE id = $1`, [who.id, tier, days]);
   const session = async (who: Person) => (await get('auth/session', who).expect(200)).body.member;
@@ -75,7 +75,8 @@ describe('Paying for a plan (e2e)', () => {
   const sendPhoto = async (who: Person, id: string) => http().post(`/api/v1/my-bills/${id}/photo`).set('Cookie', who.cookies[0] ?? '').set('Idempotency-Key', randomUUID()).set('Content-Type', 'application/octet-stream').send(await photo());
 
   beforeAll(async () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() });
+    // A little in the past, and moved on by hand from there: lines of the change log from the future would stand over those of the other tests.
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() - 30 * 60_000 });
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const config = testConfig({ RATE_LIMIT_PER_ACCOUNT: '100000', RATE_LIMIT_PER_IP: '100000', S3_ENDPOINT: await storage.start(), S3_REGION: 'ap-south-1', S3_ACCESS_KEY_ID: FAKE_STORAGE_KEY, S3_SECRET_ACCESS_KEY: 'x' });
     secret = config.hashSecret;
