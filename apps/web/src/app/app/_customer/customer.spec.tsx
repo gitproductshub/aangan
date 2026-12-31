@@ -140,8 +140,8 @@ describe('Customer Home', () => {
     board = {
       ...BOARD,
       newest: { SELL: [LINE], RENT: [] },
-      visits: [{ ...people, id: 'e1', side: 'out', name: 'Meena Shah', visit: { at: new Date(Date.now() + 86_400_000).toISOString(), state: 'AGREED', mine: true }, status: null, fresh: false }],
-      latest: [{ ...people, id: 'e2', side: 'in', name: 'Ravi Vyas', visit: null, status: 'NEW', fresh: true }],
+      visits: [{ ...people, id: 'e1', side: 'out', name: 'Meena Shah', visit: { at: new Date(Date.now() + 86_400_000).toISOString(), state: 'AGREED', mine: true }, status: null, fresh: false, waits: false }],
+      latest: [{ ...people, id: 'e2', side: 'in', name: 'Ravi Vyas', visit: null, status: 'NEW', fresh: true, waits: false }],
     };
     await open();
     const numbers = () => within(screen.getByRole('region', { name: 'My numbers' })).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]);

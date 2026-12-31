@@ -32,6 +32,7 @@ export interface MyProjectsSummary {
   /** The company has its name and year: without them nothing of it is shown to anybody. */
   company: boolean;
   videoMinutes: number;
+  photos: number;
 }
 
 export function projectFail(code: string | undefined, { projects: t, property, customer }: Messages): string {
@@ -42,6 +43,8 @@ export function projectFail(code: string | undefined, { projects: t, property, c
       return property.changedMeanwhile;
     case 'PROJECT_NOT_COMPLETE':
       return property.notComplete;
+    case 'PROJECT_PLACES_FULL':
+      return t.placesFull;
     case 'COMPANY_FIRST':
       return t.companyFirst;
     case 'LISTING_DRAFTS_FULL':

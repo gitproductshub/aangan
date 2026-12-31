@@ -14,6 +14,7 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { LiveEvents } from '../live/live-events.js';
 import { MessagingService } from '../messaging/messaging.service.js';
+import { MyPlanService } from '../plans/my-plan.service.js';
 import { companyOf, type InCompany, projectCompany } from '../projects/project-company.js';
 
 /** IN = works with us; INVITED = the email is out; LATE = its link does not work any more. */
@@ -58,6 +59,7 @@ export class TeamService {
     private readonly database: DatabaseService,
     private readonly messaging: MessagingService,
     private readonly live: LiveEvents,
+    private readonly plan: MyPlanService,
   ) {}
 
   list(member: AuthMember, query: ListQuery): Promise<ListPage<TeamLine>> {
@@ -99,12 +101,15 @@ export class TeamService {
     if (normalized === normalizeEmail(member.email)) throw refuse('TEAM_THERE', HttpStatus.CONFLICT);
     const { hashSecret } = this.config;
     const code = newInviteCode();
+    const { team: most = null } = await this.plan.limits(member);
     const company = await this.database.run(actorOf(member), async (db) => {
       const own = await this.mayWrite(db, role);
       const { name: company } = await this.held(db, own.id);
       const emailHash = teamEmailHash(hashSecret, normalized);
       if ((await db.companyMember.count({ where: { companyId: own.id, emailHash, leftAt: null } })) > 0) throw refuse('TEAM_THERE', HttpStatus.CONFLICT);
-      if ((await db.companyMember.count({ where: { companyId: own.id, leftAt: null } })) >= TEAM.most) throw refuse('TEAM_FULL', HttpStatus.CONFLICT);
+      const there = await db.companyMember.count({ where: { companyId: own.id, leftAt: null } });
+      if (most !== null && there >= most) throw refuse('TEAM_PLAN_FULL', HttpStatus.CONFLICT);
+      if (there >= TEAM.most) throw refuse('TEAM_FULL', HttpStatus.CONFLICT);
       if ((await db.companyMember.count({ where: { companyId: own.id, createdAt: { gt: new Date(Date.now() - DAY) } } })) >= TEAM.day) throw refuse('TEAM_DAY_FULL', HttpStatus.TOO_MANY_REQUESTS);
       const { id } = await db.companyMember.create({
         data: { companyId: own.id, name, role, emailHash, emailEncrypted: encryptText(hashSecret, 'team-email', email), ...this.fresh(code) },

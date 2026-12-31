@@ -1,0 +1,343 @@
+/* Plans (Part 11): the card of one plan, the comparison of a role for Super Admin, and the page where one is changed. Only design tokens. */
+.plan {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-18);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-22);
+  background: var(--card);
+}
+.planTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.planTop h3 {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.price {
+  margin: var(--space-6) 0 var(--space-14);
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.price b {
+  margin-right: var(--space-4);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.6px;
+  color: var(--ink);
+}
+.price span {
+  white-space: nowrap;
+}
+.facts {
+  margin: 0;
+}
+.facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: 42px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-13);
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  flex-shrink: 0;
+  font-weight: var(--weight-heavy);
+  text-align: right;
+}
+.plan > :is(a, button),
+.go {
+  margin-top: var(--space-14);
+}
+
+/* ---------- Super Admin: the three plans of a role side by side ---------- */
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.compare :is(th, td) {
+  padding: var(--space-14) var(--space-18);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-14);
+  text-align: left;
+  vertical-align: middle;
+}
+.compare thead :is(th, td) {
+  padding-top: var(--space-22);
+  vertical-align: top;
+}
+.compare tbody th {
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+}
+.compare td {
+  border-left: 1px solid var(--line);
+  font-weight: var(--weight-heavy);
+}
+.compare thead th[scope='col'] {
+  border-left: 1px solid var(--line);
+  font-weight: var(--weight-regular);
+}
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.head b {
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.change {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-10);
+  background: var(--card);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--primary);
+  text-decoration: none;
+}
+.change:hover {
+  border-color: var(--brand);
+}
+.none {
+  color: var(--good);
+}
+.foot {
+  margin: 0;
+  padding: var(--space-14) var(--space-18);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- Phone: which role, which plan, and one card ---------- */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.roles {
+  display: flex;
+  gap: var(--space-8);
+  margin: 0 calc(var(--space-16) * -1);
+  padding: 0 var(--space-16);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.roles::-webkit-scrollbar {
+  display: none;
+}
+.quiet {
+  margin: 0 var(--space-4);
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- One plan is changed ---------- */
+.edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-items: start;
+}
+.cards {
+  display: grid;
+  gap: var(--space-14);
+}
+.cards > section > p,
+.side > section > p {
+  margin-top: 0;
+}
+.fields {
+  display: grid;
+  gap: var(--space-14);
+}
+.numbers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.numbers > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--line);
+}
+.numbers > li:last-child {
+  padding-bottom: 0;
+}
+.numbers label {
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.numbers input {
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--card);
+  font-family: inherit;
+  font-size: var(--text-16);
+  color: var(--ink);
+  text-align: right;
+  outline: none;
+}
+.numbers input:disabled {
+  background: var(--chip);
+}
+.numbers input[aria-invalid='true'] {
+  border-color: var(--badLine);
+}
+.numbers small,
+.numbers .bad {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--text-12-5);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.numbers .bad {
+  color: var(--errorInk);
+}
+.free {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-10);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--ink);
+}
+.side {
+  display: grid;
+  gap: var(--space-14);
+}
+.seen {
+  margin: 0 var(--space-4) calc(var(--space-6) * -1);
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+  color: var(--muted);
+}
+
+/* ---------- My plan ---------- */
+.used {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.used li {
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--line);
+}
+.used li:last-child {
+  padding-bottom: 0;
+}
+.usedLine {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+  font-size: var(--text-14);
+}
+.usedLine b {
+  flex-shrink: 0;
+  font-weight: var(--weight-heavy);
+}
+.track {
+  height: 8px;
+  margin-top: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--track);
+  overflow: hidden;
+}
+.track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--goA), var(--goB));
+}
+.track[data-full] span {
+  background: var(--warnInk);
+}
+.held {
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--warnLine);
+  border-radius: var(--radius-18);
+  background: var(--warnSoft);
+  color: var(--warnInk);
+}
+.held svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.held b {
+  display: block;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.held p {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+}
+@media (min-width: 900px) {
+  .roles {
+    margin: 0;
+    padding: 0;
+  }
+}
+@media (min-width: 1200px) {
+  .edit {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: var(--space-18);
+    max-width: 1180px;
+  }
+  .side {
+    position: sticky;
+    top: var(--space-18);
+  }
+  .names {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cost {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* On a phone the button of the card, as wide as the card. */
+.wideChange {
+  justify-content: center;
+  height: var(--h-48);
+  border-radius: var(--radius-14);
+  font-size: var(--text-15);
+}

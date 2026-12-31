@@ -17,7 +17,7 @@ import { AddText, Nothing } from '../_admin/ControlTable';
 import control from '../_admin/ControlTable.module.css';
 import { useRefresh } from '../_admin/useRefresh';
 import { PHONE, WHATSAPP } from '../_enquiry/ContactLinks';
-import { STATE_TONE, whatOf } from '../_enquiry/enquiry-types';
+import { STATE_TONE, whatOf, whoText } from '../_enquiry/enquiry-types';
 import { FORM_ICON } from '../_property/property-types';
 import { useMember } from '../member-context';
 import type { BoardData } from './board-types';
@@ -156,10 +156,12 @@ function Recent({ lines }: { lines: BoardData['recent'] }) {
                 {l.name ? initials(l.name) : '–'}
               </span>
               <span className={styles.personText}>
-                <b>{l.name ?? e.away}</b>
+                <b>{whoText(l, e)}</b>
                 <span>{l.property ? whatOf(l.property, messages, locale) : e.noProperty}</span>
               </span>
-              {l.fresh ? (
+              {l.waits ? (
+                <Badge tone="off">{e.waits.chip}</Badge>
+              ) : l.fresh ? (
                 <Badge tone="warn">{e.fresh}</Badge>
               ) : l.visit && l.visit.state !== 'OFF' ? (
                 <Badge tone="info">{t.visit}</Badge>

@@ -9,6 +9,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { FileKeeper, type Sent } from './file-keeper.service.js';
 import { GoneFilesService, undoSince } from './gone-files.service.js';
 import { type ListingFile, listingFile, STILL_THERE } from './listing-files.js';
+import { MyPlanService } from '../plans/my-plan.service.js';
 import { mayAdd, refuse } from './listing-refusal.js';
 
 /** Files one member may add in 24 hours (V5-24 abuse limits): ten properties full of photos. */
@@ -22,18 +23,20 @@ export class ListingFilesService {
     private readonly keeper: FileKeeper,
     private readonly database: DatabaseService,
     private readonly gone: GoneFilesService,
+    private readonly plan: MyPlanService,
   ) {}
 
   /** `sent`: Aangan adds a photo to one that is not a draft any more (Phase 9.7); `after` runs with it. */
   async add(member: AuthMember, listingId: string, { kind, name }: { kind: FileKind; name?: string }, body: Sent, sent = false, after?: (db: Db) => Promise<void>): Promise<ListingFile> {
     mayAdd(member);
     this.keeper.fits(kind, body);
-    await this.database.run(actorOf(member), (db) => this.room(db, member, listingId, kind, sent));
+    const most = await this.most(member, kind);
+    await this.database.run(actorOf(member), (db) => this.room(db, member, listingId, kind, sent, most));
     const { id, ...about } = await this.keeper.store(kind, body);
     try {
       return await this.database.run(actorOf(member), async (db) => {
         // Once more: several files come at the same time.
-        const last = await this.room(db, member, listingId, kind, sent);
+        const last = await this.room(db, member, listingId, kind, sent, most);
         const row = await db.listingFile.create({ data: { id, listingId, ownerId: member.userId, kind, position: last + 1, name: kind === 'PDF' ? name || null : null, ...about } });
         await after?.(db);
         return listingFile(this.config.hashSecret, row);
@@ -67,12 +70,13 @@ export class ListingFilesService {
   /** "Undo": back in its old place. */
   async restore(member: AuthMember, listingId: string, id: string): Promise<ListingFile> {
     mayAdd(member);
+    const photos = await this.plan.photos(member);
     return this.database.run(actorOf(member), async (db) => {
       await this.draft(db, member, listingId);
       const file = await db.listingFile.findFirst({ where: { id, listingId, inStorage: true, OR: [STILL_THERE, { deletedAt: { gt: undoSince() } }] } });
       if (!file) throw refuse('FILE_GONE', HttpStatus.NOT_FOUND);
       if (file.deletedAt) {
-        if ((await db.listingFile.count({ where: { ...STILL_THERE, listingId, kind: file.kind } })) >= FILE_RULES[file.kind as FileKind].most) throw refuse('FILES_FULL', HttpStatus.CONFLICT);
+        if ((await db.listingFile.count({ where: { ...STILL_THERE, listingId, kind: file.kind } })) >= (file.kind === 'PHOTO' ? photos : FILE_RULES[file.kind as FileKind].most)) throw refuse('FILES_FULL', HttpStatus.CONFLICT);
         await db.listingFile.update({ where: { id }, data: { deletedAt: null } });
       }
       return listingFile(this.config.hashSecret, file);
@@ -101,13 +105,16 @@ export class ListingFilesService {
     if (listing.status !== 'DRAFT' || (await ownerReads(db, listingId))) throw refuse('LISTING_SENT', HttpStatus.CONFLICT);
   }
 
+  /** Photos: the number of his plan. */
+  private most = async (member: AuthMember, kind: FileKind) => (kind === 'PHOTO' ? this.plan.photos(member) : FILE_RULES[kind].most);
+
   /** There is room for one more of this kind; gives the last place taken. */
-  private async room(db: Db, member: AuthMember, listingId: string, kind: FileKind, sent: boolean): Promise<number> {
+  private async room(db: Db, member: AuthMember, listingId: string, kind: FileKind, sent: boolean, most: number): Promise<number> {
     await this.draft(db, member, listingId, sent);
     const today = await db.listingFile.count({ where: { ownerId: member.userId, createdAt: { gt: new Date(Date.now() - 24 * 60 * 60_000) } } });
     if (today >= MOST_A_DAY) throw refuse('FILES_TOO_MANY', HttpStatus.TOO_MANY_REQUESTS);
     const { _count, _max } = await db.listingFile.aggregate({ where: { ...STILL_THERE, listingId, kind }, _count: true, _max: { position: true } });
-    if (_count >= FILE_RULES[kind].most) throw refuse('FILES_FULL', HttpStatus.CONFLICT);
+    if (_count >= most) throw refuse('FILES_FULL', HttpStatus.CONFLICT);
     return _max.position ?? 0;
   }
 }

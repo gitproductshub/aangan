@@ -203,6 +203,8 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.admin.mergeNot;
     case 'MERGE_OTHER_ACTIVE':
       return m.admin.mergeOther;
+    case 'PLAN_WRONG':
+      return m.plans.errWrong;
     case 'DEMO_TOO_SHORT':
       return m.demo.errShort;
     case 'DEMO_TOO_LONG':

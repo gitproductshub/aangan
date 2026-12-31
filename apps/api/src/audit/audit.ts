@@ -229,6 +229,7 @@ export type AuditAction =
   | 'listing.photos_fine'
   | 'listing.photo_remove'
   | 'listing.free_number.change'
+  | 'plan.change'
   | 'listing.video_minutes.change'
   | 'listing.per_day.change'
   | 'enquiry.per_day.change'

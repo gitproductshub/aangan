@@ -8,8 +8,8 @@ import { FileKeeper, type Sent } from '../listings/file-keeper.service.js';
 import { GoneFilesService, undoSince } from '../listings/gone-files.service.js';
 import { STILL_THERE } from '../listings/listing-files.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
-import { VideoMinutesService } from '../listings/video-minutes.service.js';
 import { heldShop } from './held-shop.js';
+import { MyPlanService } from '../plans/my-plan.service.js';
 import { shopFile, type ShopFileView } from './shop-work.js';
 
 /** Files one shop may add in 24 hours (V5-24 abuse limits). */
@@ -23,25 +23,27 @@ export class ShopFilesService {
     private readonly database: DatabaseService,
     private readonly keeper: FileKeeper,
     private readonly gone: GoneFilesService,
-    private readonly minutes: VideoMinutesService,
+    private readonly plan: MyPlanService,
   ) {}
 
-  async list(member: AuthMember): Promise<{ files: ShopFileView[]; videoMinutes: number }> {
+  async list(member: AuthMember): Promise<{ files: ShopFileView[]; videoMinutes: number; photos: number }> {
     const rows = await this.database.run(actorOf(member), (db) => db.vendorFile.findMany({ where: { ...STILL_THERE, shop: { userId: member.userId } }, orderBy: [{ kind: 'asc' }, { position: 'asc' }, { id: 'asc' }] }));
-    return { files: rows.map((f) => shopFile(this.config.hashSecret, f)), videoMinutes: await this.minutes.current() };
+    const { videoMinutes, photos = SHOP_FILES.PHOTO.most } = await this.plan.limits(member);
+    return { files: rows.map((f) => shopFile(this.config.hashSecret, f)), videoMinutes, photos: photos! };
   }
 
   async add(member: AuthMember, kind: ShopFileKind, body: Sent): Promise<ShopFileView> {
     mayAdd(member);
     const { as } = SHOP_FILES[kind];
     this.keeper.fits(as, body);
-    await this.database.run(actorOf(member), async (db) => this.room(db, await heldShop(db, member), kind));
+    const photos = await this.plan.photos(member, 'shop');
+    await this.database.run(actorOf(member), async (db) => this.room(db, await heldShop(db, member), kind, photos));
     const { id, ...about } = await this.keeper.store(as, body);
     try {
       return await this.database.run(actorOf(member), async (db) => {
         const shopId = await heldShop(db, member);
         // Once more: several files come at the same time.
-        const last = await this.room(db, shopId, kind);
+        const last = await this.room(db, shopId, kind, photos);
         return shopFile(this.config.hashSecret, await db.vendorFile.create({ data: { id, shopId, kind, position: last + 1, ...about } }));
       });
     } catch (error) {
@@ -71,12 +73,13 @@ export class ShopFilesService {
   /** "Undo": back in its old place. */
   async restore(member: AuthMember, id: string): Promise<ShopFileView> {
     mayAdd(member);
+    const photos = await this.plan.photos(member, 'shop');
     return this.database.run(actorOf(member), async (db) => {
       const shopId = await heldShop(db, member);
       const file = await db.vendorFile.findFirst({ where: { id, shopId, inStorage: true, OR: [STILL_THERE, { deletedAt: { gt: undoSince() } }] } });
       if (!file) throw refuse('FILE_GONE', HttpStatus.NOT_FOUND);
       if (file.deletedAt) {
-        await this.full(db, shopId, file.kind as ShopFileKind);
+        await this.full(db, shopId, file.kind as ShopFileKind, photos);
         await db.vendorFile.update({ where: { id }, data: { deletedAt: null } });
       }
       return shopFile(this.config.hashSecret, file);
@@ -84,14 +87,15 @@ export class ShopFilesService {
   }
 
   /** There is room for one more of this kind; gives the last place taken. */
-  private async room(db: Db, shopId: string, kind: ShopFileKind): Promise<number> {
+  private async room(db: Db, shopId: string, kind: ShopFileKind, photos: number): Promise<number> {
     if ((await db.vendorFile.count({ where: { shopId, createdAt: { gt: new Date(Date.now() - 24 * 60 * 60_000) } } })) >= MOST_A_DAY) throw refuse('FILES_TOO_MANY', HttpStatus.TOO_MANY_REQUESTS);
-    return this.full(db, shopId, kind);
+    return this.full(db, shopId, kind, photos);
   }
 
-  private async full(db: Db, shopId: string, kind: ShopFileKind): Promise<number> {
+  /** `photos`: the number of the plan. */
+  private async full(db: Db, shopId: string, kind: ShopFileKind, photos: number): Promise<number> {
     const { _count, _max } = await db.vendorFile.aggregate({ where: { ...STILL_THERE, shopId, kind }, _count: true, _max: { position: true } });
-    if (_count >= SHOP_FILES[kind].most) throw refuse('FILES_FULL', HttpStatus.CONFLICT);
+    if (_count >= (kind === 'PHOTO' ? photos : SHOP_FILES[kind].most)) throw refuse('FILES_FULL', HttpStatus.CONFLICT);
     return _max.position ?? 0;
   }
 }

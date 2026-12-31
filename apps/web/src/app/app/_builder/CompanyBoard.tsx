@@ -19,7 +19,7 @@ import { StatCard } from '../_admin/StatCard';
 import { useRefresh } from '../_admin/useRefresh';
 import board from '../_board/Board.module.css';
 import reports from '../_board/Reports.module.css';
-import { visitText } from '../_enquiry/enquiry-types';
+import { visitText, whoText } from '../_enquiry/enquiry-types';
 import { leadState } from '../_leads/lead-types';
 import { FORM_ICON } from '../_property/property-types';
 import { onlyLooks, useMember } from '../member-context';
@@ -191,7 +191,7 @@ function Latest({ lines }: { lines: CompanyBoardData['latest'] }) {
                   {l.name ? initials(l.name) : '–'}
                 </span>
                 <span className={board.personText}>
-                  <b>{l.name ?? e.away}</b>
+                  <b>{whoText(l, e)}</b>
                   <span>{l.project.name ?? lead.projectShut}</span>
                 </span>
                 <Badge tone={tone}>{text}</Badge>
@@ -222,7 +222,7 @@ export function NextVisits({ visits, all }: { visits: CompanyBoardData['next']; 
                 <Icon path={ADD_ICON.visit} size={19} strokeWidth={1.9} />
               </span>
               <span className={board.personText}>
-                <b>{v.lead.name ?? e.away}</b>
+                <b>{whoText(v.lead, e)}</b>
                 <span>{[visitText(v.at), v.project].filter(Boolean).join(', ')}</span>
               </span>
               {v.state === 'ASKED' ? <Badge tone="warn">{e.visit.chip.ASKED}</Badge> : null}

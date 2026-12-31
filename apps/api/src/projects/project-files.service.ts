@@ -9,6 +9,7 @@ import { GoneFilesService, undoSince } from '../listings/gone-files.service.js';
 import { STILL_THERE } from '../listings/listing-files.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { projectCompany } from './project-company.js';
+import { MyPlanService } from '../plans/my-plan.service.js';
 import { projectFile, type ProjectFileView } from './project-view.js';
 
 /** Files one company may add in 24 hours (V5-24 abuse limits). */
@@ -22,18 +23,20 @@ export class ProjectFilesService {
     private readonly database: DatabaseService,
     private readonly keeper: FileKeeper,
     private readonly gone: GoneFilesService,
+    private readonly plan: MyPlanService,
   ) {}
 
   async add(member: AuthMember, projectId: string, { kind, name }: { kind: ProjectFileKind; name?: string }, body: Sent): Promise<ProjectFileView> {
     mayAdd(member);
     const { as } = PROJECT_FILES[kind];
     this.keeper.fits(as, body);
-    await this.database.run(actorOf(member), (db) => this.room(db, projectId, kind));
+    const photos = await this.plan.photos(member, 'project');
+    await this.database.run(actorOf(member), (db) => this.room(db, projectId, kind, photos));
     const { id, ...about } = await this.keeper.store(as, body);
     try {
       return await this.database.run(actorOf(member), async (db) => {
         // Once more: several files come at the same time.
-        const last = await this.room(db, projectId, kind);
+        const last = await this.room(db, projectId, kind, photos);
         return projectFile(this.config.hashSecret, await db.projectFile.create({ data: { id, projectId, kind, position: last + 1, name: as === 'PDF' ? name || null : null, ...about } }));
       });
     } catch (error) {
@@ -66,12 +69,13 @@ export class ProjectFilesService {
   /** "Undo": back in its old place. */
   async restore(member: AuthMember, projectId: string, id: string): Promise<ProjectFileView> {
     mayAdd(member);
+    const photos = await this.plan.photos(member, 'project');
     return this.database.run(actorOf(member), async (db) => {
       await this.draft(db, projectId);
       const file = await db.projectFile.findFirst({ where: { id, projectId, inStorage: true, OR: [STILL_THERE, { deletedAt: { gt: undoSince() } }] } });
       if (!file) throw refuse('FILE_GONE', HttpStatus.NOT_FOUND);
       if (file.deletedAt) {
-        await this.full(db, projectId, file.kind as ProjectFileKind);
+        await this.full(db, projectId, file.kind as ProjectFileKind, photos);
         await db.projectFile.update({ where: { id }, data: { deletedAt: null } });
       }
       return projectFile(this.config.hashSecret, file);
@@ -89,15 +93,16 @@ export class ProjectFilesService {
   }
 
   /** There is room for one more of this kind; gives the last place taken. */
-  private async room(db: Db, projectId: string, kind: ProjectFileKind): Promise<number> {
+  private async room(db: Db, projectId: string, kind: ProjectFileKind, photos: number): Promise<number> {
     const companyId = await this.draft(db, projectId, kind);
     if ((await db.projectFile.count({ where: { project: { companyId }, createdAt: { gt: new Date(Date.now() - 24 * 60 * 60_000) } } })) >= MOST_A_DAY) throw refuse('FILES_TOO_MANY', HttpStatus.TOO_MANY_REQUESTS);
-    return this.full(db, projectId, kind);
+    return this.full(db, projectId, kind, photos);
   }
 
-  private async full(db: Db, projectId: string, kind: ProjectFileKind): Promise<number> {
+  /** `photos`: the number of the plan. */
+  private async full(db: Db, projectId: string, kind: ProjectFileKind, photos: number): Promise<number> {
     const { _count, _max } = await db.projectFile.aggregate({ where: { ...STILL_THERE, projectId, kind }, _count: true, _max: { position: true } });
-    if (_count >= PROJECT_FILES[kind].most) throw refuse('FILES_FULL', HttpStatus.CONFLICT);
+    if (_count >= (kind === 'PHOTO' ? photos : PROJECT_FILES[kind].most)) throw refuse('FILES_FULL', HttpStatus.CONFLICT);
     return _max.position ?? 0;
   }
 }

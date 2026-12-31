@@ -61,6 +61,8 @@ export interface EnquiryLine {
   status: EnquiryState | null;
   /** The owner did not open it yet. */
   fresh: boolean;
+  /** Over the number of his plan: who asked opens with a higher plan or next month (Phase 11.1). Only for the owner. */
+  waits: boolean;
   /** The other one is the broker of the owner (Phase 3.9). */
   broker: boolean;
 }
@@ -87,7 +89,8 @@ const ROW = { id: true, listingId: true, projectId: true, shopId: true, wordsEnc
 type Row = Prisma.EnquiryGetPayload<{ select: typeof ROW }>;
 interface Person {
   id: string;
-  name: string;
+  name: string | null;
+  waits: boolean;
   phone_encrypted: string | null;
   away: boolean;
   auto_reply: string | null;
@@ -181,7 +184,8 @@ export class EnquiriesService {
       const fresh = shopIds.filter((id) => !old.some((e) => e.shopId === id));
       if (fresh.length > 0 && (await db.enquiry.count({ where: { fromId: member.userId, createdAt: { gte: today(new Date()) } } })) + fresh.length > most) throw refuse('ENQUIRY_DAY_FULL', HttpStatus.CONFLICT);
       const made = new Map(old.map((e) => [e.shopId, e.id]));
-      for (const shopId of fresh) made.set(shopId, await this.toBusiness(db, member.userId, { shopId, wordsEncrypted: words && encryptText(this.config.hashSecret, 'enquiry-words', words) }));
+      // Always in the same order: two members who ask the same shops at once wait for each other, never for ever.
+      for (const shopId of [...fresh].sort()) made.set(shopId, await this.toBusiness(db, member.userId, { shopId, wordsEncrypted: words && encryptText(this.config.hashSecret, 'enquiry-words', words) }));
       const told = await db.enquiry.findMany({ where: { fromId: member.userId, shopId: { in: fresh } }, select: { toId: true } });
       return { ids: shopIds.flatMap((id) => made.get(id) ?? []), told };
     });
@@ -384,10 +388,11 @@ export class EnquiriesService {
         project: projectLine(this.config.hashSecret, projects.find((p) => p.enquiry === r.id)),
         toShop: r.shopId !== null,
         shop: shopLine(this.config.hashSecret, shops.find((s) => s.enquiry === r.id)),
-        words: r.wordsEncrypted ? decryptText(this.config.hashSecret, 'enquiry-words', r.wordsEncrypted) : null,
+        words: r.wordsEncrypted && !person?.waits ? decryptText(this.config.hashSecret, 'enquiry-words', r.wordsEncrypted) : null,
         visit: r.visitAt ? { at: r.visitAt.toISOString(), state: r.visitState as Visit['state'], mine: r.visitBy === (side === 'in' ? 'TO' : 'FROM') } : null,
         status: side === 'in' ? (r.status as EnquiryState) : null,
         fresh: side === 'in' && r.status === 'NEW' && r.openedAt === null,
+        waits: person?.waits === true,
         broker: side === 'out' && person?.broker === true,
       };
       return { line, person };

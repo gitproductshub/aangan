@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, shop: 80, serviceAbout: 300, rate: 9_999_999, ticketWords: 2000, ticketFiles: 3, helpQuestion: 120, helpAnswer: 1500, replyName: 40, noticeWords: 160, reviewWords: 300, bannedWord: 40, ownText: 2000, helpVideo: 200, notices: 3, eventTitle: 60, eventAbout: 600, eventPlace: 80 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, planName: 20, planDays: 730, planPrice: 99_999, planPhotos: 50, planNumber: 9_999, shop: 80, serviceAbout: 300, rate: 9_999_999, ticketWords: 2000, ticketFiles: 3, helpQuestion: 120, helpAnswer: 1500, replyName: 40, noticeWords: 160, reviewWords: 300, bannedWord: 40, ownText: 2000, helpVideo: 200, notices: 3, eventTitle: 60, eventAbout: 600, eventPlace: 80 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -1130,6 +1130,38 @@ export const FEATURES = Object.freeze({
   profile: { roles: ['BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'], pages: ['/app/profile', '/app/company', '/app/shop'] },
   reports: { roles: ['BROKER', 'BUILDER', 'DEVELOPER'], pages: ['/app/reports'] },
 });
+/**
+ * The plans (Part 11): every role has its own three. For a customer the first one is the free one: no price, no end, always there.
+ * `null` as a number = no limit; photos and video minutes always have one.
+ */
+export const PLAN_ROLES = FIVE;
+export const PLAN_TIERS = Object.freeze(['BASIC', 'NORMAL', 'PREMIUM']);
+export const PLAN_NUMBERS = Object.freeze({
+  CUSTOMER: Object.freeze(['properties', 'photos', 'videoMinutes']),
+  BROKER: Object.freeze(['properties', 'leads', 'photos', 'videoMinutes']),
+  BUILDER: Object.freeze(['projects', 'team', 'leads', 'photos', 'videoMinutes']),
+  DEVELOPER: Object.freeze(['projects', 'properties', 'leads', 'photos', 'videoMinutes']),
+  VENDOR: Object.freeze(['leads', 'photos', 'videoMinutes']),
+});
+export const isFreePlan = (role, tier) => role === 'CUSTOMER' && tier === 'BASIC';
+const upTo = (value, most) => Number.isInteger(value) && value >= 1 && value <= most;
+const PLAN_MOST = Object.freeze({ photos: LIMITS.planPhotos, videoMinutes: LIMITS.videoMinutes });
+export function isPlanNumber(role, tier, name, value) {
+  if (PLAN_MOST[name]) return upTo(value, PLAN_MOST[name]);
+  if (isFreePlan(role, tier) && name === 'properties') return upTo(value, LIMITS.freeListings);
+  return value === null || upTo(value, name === 'team' ? TEAM.most : LIMITS.planNumber);
+}
+/** Which fields of a plan are not right: "name", "price", "days" or the name of a number. */
+export function planProblems(role, tier, plan) {
+  const free = isFreePlan(role, tier);
+  return [
+    ...(TEXT_LANGUAGES.every((lang) => isOneLine(plan?.name?.[lang], LIMITS.planName)) ? [] : ['name']),
+    ...((free ? plan?.price === 0 : upTo(plan?.price, LIMITS.planPrice)) ? [] : ['price']),
+    ...((free ? plan?.days === 0 : upTo(plan?.days, LIMITS.planDays)) ? [] : ['days']),
+    ...(PLAN_NUMBERS[role] ?? []).filter((name) => !isPlanNumber(role, tier, name, plan?.limits?.[name])),
+  ];
+}
+const isOneLine = (value, most) => typeof value === 'string' && value.trim() !== '' && value === value.trim() && value.length <= most && !/[\n\r<>]/.test(value);
 /** Pages of the public website, the same for everybody. */
 export const SITE_FEATURES = Object.freeze({
   siteMap: { pages: ['/explore'] },

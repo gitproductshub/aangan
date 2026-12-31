@@ -22,6 +22,8 @@ export function teamFail(code: string | undefined, { myTeam: t, projects, otp, a
       return t.wrong.there;
     case 'TEAM_FULL':
       return t.wrong.full;
+    case 'TEAM_PLAN_FULL':
+      return t.wrong.plan;
     case 'TEAM_DAY_FULL':
       return t.wrong.day;
     case 'TEAM_SOON':

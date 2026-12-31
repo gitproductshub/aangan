@@ -36,6 +36,8 @@ type ListingErrorCode =
   | 'LISTING_DRAFTS_FULL'
   /** All free places of the customer are used. */
   | 'LISTING_PLACES_FULL'
+  | 'PROJECT_PLACES_FULL'
+  | 'ENQUIRY_WAITS'
   /** So many were sent today already (V5-24). */
   | 'LISTING_DAY_FULL'
   /** Decided, sold or over meanwhile: this can not be done with it now. */
@@ -154,6 +156,7 @@ type ListingErrorCode =
   /** This email is in the team or invited already. */
   | 'TEAM_THERE'
   | 'TEAM_FULL'
+  | 'TEAM_PLAN_FULL'
   /** So many invited today already. */
   | 'TEAM_DAY_FULL'
   /** The last email went out less than a minute ago. */

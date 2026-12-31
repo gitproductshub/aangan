@@ -51,8 +51,8 @@ function Steps({ id, base, helps = false }: { id: string; /** Its address in the
   const { listing, failed, load, saved, change, flush, setFiles } = useDraft<ListingFull & Partial<HelpedListing>>(base);
   const { summary: mine } = useMySummary(!helps);
   const owner = listing?.owner;
-  const summary = listing?.owner ? { used: listing.used ?? 0, most: listing.most ?? null, videoMinutes: listing.videoMinutes ?? 0 } : mine;
-  const files = useFiles(base, LISTING_FILES, listing?.files ?? [], setFiles, summary?.videoMinutes ?? null);
+  const summary = listing?.owner ? { used: listing.used ?? 0, most: listing.most ?? null, videoMinutes: listing.videoMinutes ?? 0, photos: listing.photos } : mine;
+  const files = useFiles(base, LISTING_FILES, listing?.files ?? [], setFiles, summary?.videoMinutes ?? null, summary?.photos);
   const [types, setTypes] = useState<Entry[] | null>(null);
   /** Turned to rent while the kind that is chosen is only sold: nothing is changed until another kind is tapped. */
   const [turned, setTurned] = useState<ListingPurpose | null>(null);

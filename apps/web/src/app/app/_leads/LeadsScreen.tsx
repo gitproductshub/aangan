@@ -24,6 +24,7 @@ import enquiry from '../_enquiry/Enquiry.module.css';
 import find from '../_find/Find.module.css';
 import { onlyLooks, useMember } from '../member-context';
 import units from '../_projects/Units.module.css';
+import { whoText } from '../_enquiry/enquiry-types';
 import { type LeadLine, leadState } from './lead-types';
 import styles from './Leads.module.css';
 import { useLeadNumbers } from './useLeadNumbers';
@@ -65,7 +66,7 @@ export function LeadsScreen({ forVisit = false, free = false }: { /** "Site visi
   const asked = new URLSearchParams({ ...(show && (show === 'FREE' ? { free: '1' } : { status: show })), ...(project && { projectId: project }), ...(to && show !== 'FREE' && { to }), ...(q && { q }) });
   const list = useList<LeadLine>(`/builder/leads?${asked}`, view.place, (place) => setView((v) => ({ ...v, place })));
   const href = (l: LeadLine) => `/app/enquiries/${l.id}${forVisit ? '?visit=1' : ''}`;
-  const name = (l: LeadLine) => l.name ?? e.away;
+  const name = (l: LeadLine) => whoText(l, e);
   const of = (l: LeadLine) => l.project.name ?? t.projectShut;
 
   const add = alone ? undefined : (

@@ -82,6 +82,8 @@ export interface MySummary {
   /** Not sent yet. */
   drafts: ListingLine[];
   videoMinutes: number;
+  /** Of one property, by the plan (Phase 11.1). */
+  photos: number;
 }
 /** Every free place is in use: what is sent now stays a draft. */
 export const isFull = (summary: Pick<MySummary, 'used' | 'most'> | null): summary is { used: number; most: number } => summary !== null && summary.most !== null && summary.used >= summary.most;
@@ -107,6 +109,7 @@ export interface HelpedListing extends ListingFull {
   used: number;
   most: number | null;
   videoMinutes: number;
+  photos: number;
 }
 /** What everybody who may open a property sees of it. */
 export type Shown = Pick<ListingFull, 'files' | 'typeId' | 'form' | 'cover' | 'type' | 'bhk' | 'area' | 'city' | 'price' | 'size' | 'unit' | 'purpose' | 'deposit' | 'negotiating' | 'description'> & Partial<ListingFields>;

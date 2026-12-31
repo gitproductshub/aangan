@@ -25,7 +25,7 @@ import { nameIn } from '../_property/property-types';
 import { useMember } from '../member-context';
 import { AskedPicture } from './AskedPicture';
 import { AskedShops } from './AskedShops';
-import { askedText, type EnquiryLine, isAhead, STATE_TONE, VISIT_TONE, visitText, wordsOf } from './enquiry-types';
+import { askedText, type EnquiryLine, isAhead, STATE_TONE, VISIT_TONE, visitText, whoText, wordsOf } from './enquiry-types';
 import styles from './Enquiry.module.css';
 import { ReplyCard } from './ReplyCard';
 import { useEnquiryNumbers } from './useEnquiryNumbers';
@@ -94,18 +94,20 @@ export function EnquiriesScreen({ property, asked: startOut = false, only }: { p
       </div>
     ) : null;
   const state = (e: EnquiryLine) =>
-    isAhead(e.visit) ? (
+    e.waits ? (
+      <Badge tone="off">{t.waits.chip}</Badge>
+    ) : isAhead(e.visit) ? (
       <Badge tone={VISIT_TONE[e.visit.state]}>{t.visit.chip[e.visit.state]}</Badge>
     ) : e.fresh ? (
       <Badge tone="warn">{t.fresh}</Badge>
     ) : e.status ? (
       <Badge tone={STATE_TONE[e.status]}>{t.states[e.status]}</Badge>
     ) : null;
-  const what = (e: EnquiryLine) => (vendor ? (e.words ?? t.ofShop.noWords) : (askedText(e, messages, locale) ?? (e.toShop ? t.ofShop.closed : t.noProperty)));
+  const what = (e: EnquiryLine) => (vendor && e.waits ? t.waits.line : vendor ? (e.words ?? t.ofShop.noWords) : (askedText(e, messages, locale) ?? (e.toShop ? t.ofShop.closed : t.noProperty)));
   // The name of a shop leads already: here is what it does.
-  const who = (e: EnquiryLine) => (side === 'out' && e.shop ? e.shop.categories.map((c) => nameIn(c, locale)).join(', ') : (e.name ?? t.away));
+  const who = (e: EnquiryLine) => (side === 'out' && e.shop ? e.shop.categories.map((c) => nameIn(c, locale)).join(', ') : whoText(e, t));
   /** For the owner the person leads, for who asked the property. */
-  const mark = (e: EnquiryLine) => (side === 'out' ? <span className={styles.fill}><AskedPicture enquiry={e} /></span> : initials(e.name ?? '?'));
+  const mark = (e: EnquiryLine) => (side === 'out' ? <span className={styles.fill}><AskedPicture enquiry={e} /></span> : e.waits ? <Icon path={LOCK} size={18} strokeWidth={2} /> : initials(e.name ?? '?'));
   const [lead, second] = side === 'in' ? [who, what] : [what, who];
   const narrowed = status !== null || view.property !== null;
   const go = (href: string, text: string) => (

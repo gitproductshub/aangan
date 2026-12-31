@@ -1,14 +1,16 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { FILE_RULES } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import { FreeListingsService, placesUsed, takePlace } from './free-listings.service.js';
+import { placesUsed, takePlace } from './free-listings.service.js';
 import { askWhere, liveUntil, type ListingState, markLow, mayRenew, perState, renewWhere, stateOf, stateSql } from './listing-life.js';
 import { mayAdd, refuse } from './listing-refusal.js';
 import { MY_LINE, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
 import { MOST_DRAFTS, ownerLog, ownListing } from './my-listings.service.js';
+import { MyPlanService } from '../plans/my-plan.service.js';
 import { VideoMinutesService } from './video-minutes.service.js';
 
 export interface MySummary {
@@ -25,6 +27,8 @@ export interface MySummary {
   drafts: ListingLine[];
   /** How long a video may be. */
   videoMinutes: number;
+  /** So many photos in one property. */
+  photos: number;
 }
 /** More questions at a time than this nobody reads; the next ones come when these are answered. */
 const MOST_ASKED = 10;
@@ -35,12 +39,12 @@ export class MyLiveService {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
-    private readonly free: FreeListingsService,
+    private readonly plan: MyPlanService,
     private readonly video: VideoMinutesService,
   ) {}
 
   async summary(member: AuthMember): Promise<MySummary> {
-    const [most, videoMinutes] = await Promise.all([this.free.of(member), this.video.current()]);
+    const { properties: most = null, photos = FILE_RULES.PHOTO.most, videoMinutes } = await this.plan.limits(member);
     const now = new Date();
     const mine = { ownerId: member.userId, deletedAt: null };
     return this.database.run(actorOf(member), async (db) => {
@@ -55,6 +59,7 @@ export class MyLiveService {
         renew: (await rows(renewWhere(now), { liveUntil: 'asc' })).map(line),
         drafts: (await rows({ status: 'DRAFT' }, { updatedAt: 'desc' }, MOST_DRAFTS)).map(line),
         videoMinutes,
+        photos: photos!,
       };
     });
   }
@@ -87,7 +92,7 @@ export class MyLiveService {
 
   /** 60 more days from today, in the last week or after the end; one that is over needs a free place again. */
   async renew(member: AuthMember, id: string): Promise<void> {
-    const most = await this.free.of(member);
+    const { properties: most = null } = await this.plan.limits(member);
     await this.change(member, id, ['LIVE', 'HIDDEN', 'EXPIRED'], (now) => ({ liveUntil: liveUntil(now), confirmedAt: now }), (db) => ownerLog(db, member, 'listing.renew', id), { answers: true, places: most });
   }
 

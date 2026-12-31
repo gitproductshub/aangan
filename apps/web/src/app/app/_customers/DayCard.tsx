@@ -10,7 +10,7 @@ import { api } from '../../../lib/api';
 import { ADD_ICON } from '../../../lib/panel-nav';
 import { useRefresh } from '../_admin/useRefresh';
 import { PHONE } from '../_enquiry/ContactLinks';
-import { whatOf } from '../_enquiry/enquiry-types';
+import { whatOf, whoText } from '../_enquiry/enquiry-types';
 import { NoteLines } from '../_diary/NoteLines';
 import { type BrokerDay, callText } from './customer-types';
 import styles from './Customers.module.css';
@@ -80,7 +80,7 @@ export function DayCard({ onAll }: { /** On the page of his customers: shows all
                     <Icon path={ADD_ICON.visit} size={20} strokeWidth={1.9} />
                   </span>
                   <span className={styles.dayText}>
-                    <b>{v.name ?? messages.enquiry.away}</b>
+                    <b>{whoText(v, messages.enquiry)}</b>
                     <span className={styles.dayWhere}>{callText(v.at, t).text}</span>
                     <span className={styles.dayWhere}>{v.property ? whatOf(v.property, messages, locale) : (v.place ?? t.placeGone)}</span>
                   </span>

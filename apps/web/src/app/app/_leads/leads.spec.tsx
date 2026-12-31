@@ -16,7 +16,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: go, replace: go })
 const mocked = vi.mocked(api);
 const project = { id: 'p1', name: 'Shanti Heights' };
 const soon = new Date(Date.now() + 3_600_000).toISOString();
-const lead: LeadFull = { id: 'l1', name: 'Meera Joshi', project, to: null, source: 'ASKED', broker: null, status: 'NEW', fresh: false, at: new Date().toISOString(), visit: null, phone: '+919876543210', note: null, units: [] };
+const lead: LeadFull = { id: 'l1', name: 'Meera Joshi', project, to: null, source: 'ASKED', broker: null, status: 'NEW', fresh: false, waits: false, at: new Date().toISOString(), visit: null, phone: '+919876543210', note: null, units: [] };
 let answers: Record<string, unknown>;
 let sent: [string, unknown][];
 let refuse: string | null;

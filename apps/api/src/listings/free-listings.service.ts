@@ -22,11 +22,6 @@ export class FreeListingsService {
     return (await this.setting.read()) ?? FREE_LISTINGS;
   }
 
-  /** Free places of this member; null = no number for the role (its plan decides, Part 11). */
-  async of(member: AuthMember): Promise<number | null> {
-    return member.role === 'CUSTOMER' ? this.current() : null;
-  }
-
   async change(by: SuperAdminChange, next: number): Promise<void> {
     await this.setting.change(by, next, await this.current());
   }

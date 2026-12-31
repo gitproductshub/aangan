@@ -117,7 +117,7 @@ export class ShopFilesController {
 
   @Get()
   @ForALook()
-  list(@CurrentMember() member: AuthMember): Promise<{ files: ShopFileView[]; videoMinutes: number }> {
+  list(@CurrentMember() member: AuthMember): Promise<{ files: ShopFileView[]; videoMinutes: number; photos: number }> {
     return this.files.list(member);
   }
 

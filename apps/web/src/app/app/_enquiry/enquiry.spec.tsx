@@ -18,7 +18,7 @@ vi.mock('../../../components/Captcha', () => ({ Captcha: ({ onToken }: { onToken
 const mocked = vi.mocked(api);
 const DAY = 86_400_000;
 const flat = { id: 'l1', purpose: 'SELL', sold: false, typeId: 't', type: { id: '', en: 'Flat', hi: null, gu: null }, form: 'FLAT', city: { id: '', en: 'Junagadh', hi: null, gu: null }, area: { id: '', en: 'Zanzarda Road', hi: null, gu: null }, bhk: 3, size: 1250, unit: 'SQFT', price: 4_500_000, deposit: null, furnishing: null, tenants: [], cover: null, confirmedAt: null, negotiating: false, saved: false, mine: false } as unknown as OpenLine;
-const base: EnquiryFull = { id: 'e1', side: 'out', at: new Date(Date.now() - DAY).toISOString(), name: 'Meera Joshi', property: flat, project: null, toShop: false, shop: null, words: null, contact: null, visit: null, status: null, fresh: false, phone: '+919876543210', note: null, autoReply: 'Call after 6.', rating: null, broker: false };
+const base: EnquiryFull = { id: 'e1', side: 'out', at: new Date(Date.now() - DAY).toISOString(), name: 'Meera Joshi', property: flat, project: null, toShop: false, shop: null, words: null, contact: null, visit: null, status: null, fresh: false, waits: false, phone: '+919876543210', note: null, autoReply: 'Call after 6.', rating: null, broker: false };
 let one: EnquiryFull;
 let lines: EnquiryFull[];
 let asked: string[];
@@ -111,7 +111,7 @@ describe('one enquiry (P5, Common p3)', () => {
   const at = new Date(Date.now() + 3 * DAY).toISOString();
 
   it('the owner: opened is told, calling makes it "Contacted", status and note are his own', async () => {
-    one = { ...base, side: 'in', status: 'NEW', fresh: true, autoReply: null };
+    one = { ...base, side: 'in', status: 'NEW', fresh: true, waits: false, autoReply: null };
     await show(<EnquiryPage id="e1" />);
     expect(sent.map((s) => s.path)).toEqual(['/enquiries/e1/opened']);
     expect(screen.getByText(`Asked on ${dateText(base.at)}`)).toBeTruthy();
@@ -161,7 +161,7 @@ describe('one enquiry (P5, Common p3)', () => {
 
 describe('all enquiries', () => {
   it('for my property first, with the number that waits; status filters; "I asked" has no status', async () => {
-    lines = [{ ...base, side: 'in', status: 'NEW', fresh: true }];
+    lines = [{ ...base, side: 'in', status: 'NEW', fresh: true, waits: false }];
     await show(<EnquiriesScreen property="l1" />);
     expect(asked.find((p) => p.includes('?'))).toMatch(/^\/enquiries\?side=in&listingId=l1&/);
     expect(screen.getByRole('link', { name: /Meera Joshi/ }).getAttribute('href')).toBe('/app/enquiries/e1');
@@ -205,7 +205,7 @@ describe('the shop of a vendor (P6, V4-7; Phase 8.3)', () => {
 
   it('the vendor sees who asked and what is needed; no tabs, no visits', async () => {
     lines = [
-      { ...toShop, side: 'in', name: 'Kiran Joshi', status: 'NEW', fresh: true },
+      { ...toShop, side: 'in', name: 'Kiran Joshi', status: 'NEW', fresh: true, waits: false },
       { ...toShop, id: 'e2', side: 'in', name: 'Meena Shah', status: 'CONTACTED', words: null },
     ];
     await show(<EnquiriesScreen property={null} />, 'VENDOR');

@@ -71,7 +71,8 @@ Aakhri update: 31/12/2026 (Phase 10.14 tak; Part 1 poora, Super Admin ka shuru k
 | Staff: Help and notices, Reports | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
 | Staff: Home (To do today, My tickets, Work of the team) | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
 | Super Admin baaki + notifications | ⏳ Baaki (Part 10) |
-| Payment (UPI QR, Razorpay, Cashfree) | ⏳ Baaki (Part 11) |
+| Plan: har role ke 3 plan, daam, din aur ginti khud badalna | ✅ Bana, aapka test baaki (31/12/2026) |
+| Payment (UPI QR, Razorpay, Cashfree) | ⏳ Ban raha hai (Part 11) |
 | Launch (apna server, backup, domain) | ⏳ Baaki (Part 12) |
 | Notification: phone par khabar (app band ho tab bhi), ghanti me saari khabrein, kaunsi khabar chahiye | ✅ Ban gaya, aapne test karke OK kiya (31/12/2026) |
 | Saari khabrein har role ki, aur Super Admin se har khabar ka on / off | ✅ Ban gaya, aapne test karke OK kiya (31/12/2026) |
@@ -2549,7 +2550,36 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** Settings > "Download data" > Members > "This month" > Excel > Download > kaaran > file kholo. Phir PDF se bhi. "Who changed what" me line dekho.
 
-## 102. Aage kya banega
+## 102. Plan, daam aur ginti (Super Admin)
+
+**Kahan:** Settings > Aangan control > "Plans and prices". Sirf Super Admin.
+
+### Aap kya badal sakte ho
+
+- Upar role chuno: Customer, Broker, Builder, Developer, Vendor. Har role ke apne 3 plan hain. Customer ka pehla plan **Free** hai, baaki role me teeno paise wale.
+- Plan par **"Change"** dabao. Badal sakte ho: naam (teeno bhasha me), daam, kitne din, aur ginti: kitni property, kitne project, team me kitne log, mahine me kitne naye customer, ek property ke kitne photo, video kitne minute.
+- Ginti ke neeche **"No limit"** par tick karo to koi seema nahi.
+- **"Members can choose it"** band karo to naya koi yeh plan nahi le sakta. Jiske paas hai uska end tak chalta hai.
+- Save par **kaaran aur code**. "Reset to default" se jaisa Aangan aaya tha waisa. Badlav "Who changed what" me dikhta hai, wahan se "Put it back" bhi.
+- Aap abhi ke daam aur ginti namoone hain: jab chaho badlo.
+
+### Kiske liye kab lagta hai
+
+- Badla hua plan **nayi khareed aur renew** par lagta hai. Jisne paisa de diya hai uske din poore hone tak wahi rahta hai jo usne liya tha.
+- Customer ka Free plan turant sab free customer par lagta hai.
+- Demo wale aur jinhe aapne bina plan ke Active kiya hai, un par koi ginti nahi, jaise pehle tha.
+
+### Member ko kya dikhta hai
+
+- **"Plan and bills"**: kaun sa plan, kab tak, aur har ginti me kitna use hua ("24 of 25").
+- Property ya project ki jagah bhar gayi to nayi nahi jaati, saaf likha aata hai. Puraani property upar hi rehti hai.
+- **Mahine ke naye customer poore ho gaye:** agla customer khota nahi. List me "New customer, Waiting" dikhta hai, naam aur number band. 1 tareekh ko, ya bada plan lene par turant, apne aap khul jaata hai. Jisne poocha use member ka number pehle jaisa hi mil jaata hai.
+- Khud likhe customer aur broker ke laaye customer is ginti me nahi aate.
+- Plan kharidna abhi nahi: woh payment ke saath aayega.
+
+**Kaise check karein:** Settings > "Plans and prices" > Broker > Normal > Change > daam 649 likho > Save plan > kaaran aur code > list me 649 dekho > phir "Reset to default". Member ka page dekhne ke liye "Switch panel" > "Test Broker 6" (uske paas Basic plan hai) > Plan.
+
+## 103. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Builder, Developer, Vendor, Support panel aur Super Admin ka baaki hissa bhi ban gaya, aapne OK kiya (31/12/2026). Aage: payment aur launch.

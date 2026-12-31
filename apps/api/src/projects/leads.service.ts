@@ -37,6 +37,8 @@ export interface LeadLine {
   status: EnquiryState;
   /** New for the one who reads it. */
   fresh: boolean;
+  /** Over the number of the plan: who asked opens with a higher plan or next month (Phase 11.1). */
+  waits: boolean;
   at: string;
   visit: LeadVisit | null;
 }
@@ -66,7 +68,8 @@ export interface LeadPerson {
 /** One visit in the calendar. */
 export interface VisitLine extends LeadVisit {
   id: string;
-  lead: { id: string; name: string | null };
+  /** `waits`: he comes over the number of the plan (Phase 11.1). */
+  lead: { id: string; name: string | null; waits: boolean };
   project: string | null;
   to: string | null;
 }
@@ -119,7 +122,8 @@ export async function leadNames(db: Db, secret: string, ids: string[]): Promise<
 }
 interface Person {
   id: string;
-  name: string;
+  name: string | null;
+  waits: boolean;
   phone_encrypted: string | null;
   away: boolean;
 }
@@ -310,7 +314,7 @@ export class LeadsService {
       return rows.map((r) => ({
         id: r.id,
         ...visitOf(r),
-        lead: { id: r.lead_id, name: nameOf(this.config.hashSecret, { id: r.lead_id, nameEncrypted: r.name_encrypted }, people) },
+        lead: { id: r.lead_id, name: nameOf(this.config.hashSecret, { id: r.lead_id, nameEncrypted: r.name_encrypted }, people), waits: people.some((p) => p.id === r.lead_id && p.waits) },
         project: r.project,
         to: (r.assigned_to && names.get(r.assigned_to)) || null,
       }));
@@ -378,8 +382,8 @@ export class LeadsService {
     if (rows.length === 0) return [];
     const ids = rows.map((r) => r.id);
     // One question for all that stands beside a lead: project, who looks after it, last visit, who brought the customer.
-    const beside = await db.$queryRaw<{ id: string; project: string | null; to: string | null; broker: string | null; at: Date | null; state: string; by: string; person: string | null; person_name: string | null; away: boolean }[]>`
-      SELECT l.id, p.name AS project, n.name AS to, b.name AS broker, v.at, v.state, v.by, h.id AS person, h.name AS person_name, h.away
+    const beside = await db.$queryRaw<{ id: string; project: string | null; to: string | null; broker: string | null; at: Date | null; state: string; by: string; person: string | null; person_name: string | null; away: boolean; waits: boolean }[]>`
+      SELECT l.id, p.name AS project, n.name AS to, b.name AS broker, v.at, v.state, v.by, h.id AS person, h.name AS person_name, h.away, h.waits
       FROM project_leads l
       LEFT JOIN projects p ON p.id = l.project_id
       LEFT JOIN app_company_names() n ON n.id = l.assigned_to
@@ -400,6 +404,7 @@ export class LeadsService {
         broker: x?.broker ?? null,
         status: r.status as EnquiryState,
         fresh: my && r.status === 'NEW' && r.openedAt === null,
+        waits: x?.waits === true,
         at: r.createdAt.toISOString(),
         visit: x?.at ? visitOf({ at: x.at, state: x.state, by: x.by }) : null,
       };

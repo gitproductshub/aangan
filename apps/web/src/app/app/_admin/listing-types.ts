@@ -34,6 +34,8 @@ export interface AdminListingFull extends ListingFull {
   agreements: { id: string; number: string; kind: AgreementKind; state: AgreementState; terms: Terms | null; at: string; validUntil: string | null; from: string; to: string }[];
   owner: ListingOwner & { phone: string | null };
   approvedAt: string | null;
+  /** So many photos the owner may have (his plan, Phase 11.1). */
+  photosMost: number;
   /** Of a test account (Phase 2.9). */
   test: boolean;
   reports: AdminReport[];

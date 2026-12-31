@@ -20,20 +20,21 @@ export function OldWork() {
   const { messages } = usePreferences();
   const t = messages.myServices;
   const [files, setFiles] = useState<ShopFile[] | null>(null);
-  const [minutes, setMinutes] = useState<number | null>(null);
+  const [most, setMost] = useState<{ videoMinutes: number; photos: number } | null>(null);
+  const minutes = most?.videoMinutes ?? null;
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
-    const res = await api<{ files: ShopFile[]; videoMinutes: number }>('/vendor/work');
+    const res = await api<{ files: ShopFile[]; videoMinutes: number; photos: number }>('/vendor/work');
     setFailed(!res.ok);
     if (!res.ok) return;
     setFiles(res.data.files);
-    setMinutes(res.data.videoMinutes);
+    setMost(res.data);
   }, []);
   useRefresh(load);
   const show = useCallback((change: (all: ShopFile[]) => ShopFile[]) => setFiles((all) => change(all ?? [])), []);
-  const kept = useFiles('/vendor/work', SHOP_FILES, files ?? [], show, minutes);
+  const kept = useFiles('/vendor/work', SHOP_FILES, files ?? [], show, minutes, most?.photos);
   const f = messages.property.files;
-  const n = (kind: ShopFileKind) => ({ n: SHOP_FILES[kind].most, mb: FILE_RULES[kind].bytes / 1024 / 1024 });
+  const n = (kind: ShopFileKind) => ({ n: kept.kinds[kind].most, mb: FILE_RULES[kind].bytes / 1024 / 1024 });
   if (!files) return <div className={property.page}>{failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />}</div>;
   return (
     <div className={property.page}>

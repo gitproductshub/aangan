@@ -1254,7 +1254,7 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
 **Part 10 (10.1 to 10.14): owner OK, 31/12/2026** ("everything went through QA testing and passed"); all advice accepted. The panel is locked. In the same message he asked for the
 master prompt of Part 11: one phase starts, everything is green everywhere, only then the next. 10 phases, 11.1 to 11.10: "Part 11 ke phase" in PROGRESS.md.
 Rules 1 to 6, 13 and 14 of "Raat ka kaam: Part 5 Broker panel" count here word for word, with 11.x for 5.x and "Baad me poochna hai (Payment)" for the questions; "Live" = the Hostinger server and the
-GitHub check "Website" green, and `tools/main-is-green.sh` green before the next phase starts. One hourly reminder into the chat that builds it, deleted at the end. In place of its rules 7 to 12:
+GitHub check "Website" green, and `tools/main-is-green.sh` green before the next phase starts. One hourly reminder into the chat that builds it, deleted at the end (its id: `trig_01FuRKwzM1BK2Btd5FSUpSBN`, made 31/12/2026). In place of its rules 7 to 12:
 
 7. **Plans, his question of 31/12/2026: "can I choose myself which role gets how much in the 499, 599 and 699 plan?" Answer: yes, this is what is built (11.1, 11.2).** Every role has its own three plans;
    Super Admin fills in for each: name (3 languages), price, days, ON / OFF, the numbers (properties, projects, team members, leads, photos, video minutes) and ticks which features of that role's panel are in it
@@ -1278,7 +1278,10 @@ GitHub check "Website" green, and `tools/main-is-green.sh` green before the next
 
 ### Baad me poochna hai (Payment)
 
-(Filled while building, with the advice first.)
+1. (11.1) **Kis plan me kitni ginti?** Shuru ki ginti maine rakhi hai: Broker Basic 25 property / 100 naye customer mahine me, Normal 100 / 300, Premium koi seema nahi. Builder 3 / 10 / be-had project, Developer 3 / 10 / be-had, team 5 / 15 (Developer 10 / 30) / be-had. Vendor 50 / 200 / be-had customer. Customer Free 3 property, Normal 10, Premium be-had. Photo 15 / 25 / 40 (Vendor 30 / 40 / 50), video 4 / 6 / 10 minute. Salah: inhi se shuru karo, Settings > "Plans and prices" me kabhi bhi badal sakte ho.
+2. (11.1) **Mahine ki customer ginti poori ho jaaye to?** Abhi: naya customer khota nahi, "Waiting" me rukta hai (naam aur number band), 1 tareekh ko ya bada plan lene par apne aap khulta hai. Jisne poocha use member ka number milta hi hai. Salah: aise hi, isse bada plan lene ka kaaran banta hai aur customer ka nuksaan nahi.
+3. (11.1) **Customer ki ginti me kya nahi ginte?** Jo member ne khud likhe, aur jo broker laaya. Salah: aise hi, sirf Aangan se aaye customer gino.
+4. (11.1) **Jise aapne bina plan ke Active kiya hai, uski seema?** Abhi koi seema nahi, jaise pehle tha. Salah: aise hi rakho jab tak plan bikna shuru na ho; phir unhe plan lene ko kaho.
 
 ## Part 10 Super Admin (rest): plan and rules (30/12/2026; nothing is built before his "haan")
 
@@ -2942,6 +2945,16 @@ Technical choices:
 - "Old versions off" is the Super Admin screen for the minimum version of V5-19: it stores the moment of the switch, and `/app/version-policy` gives the later one of that moment and `APP_MIN_BUILD`. The version that is live is never forced to refresh, so there is no refresh without end, whatever is switched. Before: a wrong `APP_BLOCKED_VERSIONS` could have done that; closed.
 - Super Admin's own steps on a property use the routes that staff had since 9.7. Reason yes, code no: daily work, the same as Approve / Reject (list in `fresh-code.e2e.spec.ts`). Aangan's own property keeps its own page.
 - Last look, Part 10 against the PDF (P1, V3-2, V3-10, V4-6, V4-9, V4-11, V5-19 to V5-27, common pages): everything is there except what needs money or a company: plans, payments, income, invoices, paid Featured / banner / events (Part 11); SMS / WhatsApp company, DLT and "Test OTP" (Phase 2); a separate address for the Super Admin panel, off-site backups and the restore test (Part 12).
+
+### Phase 11.1 Plan, daam aur ginti: technical choices (31/12/2026)
+
+- The 15 plans are 15 settings (`plans.<ROLE>.<TIER>`), like every other setting of Aangan control: 15 s cache, fresh code, reason, change log, "Put it back", "Reset to default", settings file. No new table for them.
+- What a member bought is a row in `subscriptions` with the name, price, days and numbers of that day (`terms`): a later change of the plan never touches it. The database refuses to change or delete it; only the state and the days go on. When two accounts of one person become one, the plan goes along.
+- The Free plan of a customer (first tier) is always there, costs nothing and has no end. Its two numbers are the same ones as in Settings > Listings (one place, seen from two pages).
+- The plan that counts is the highest one that runs. A demo and an Active member without a plan have no limits, as before; photos 15 (shop 30) and the video minutes stay for them.
+- Limits are checked on the server, where the thing is made: property and project when it is sent or goes Live again, team when somebody is invited, photos and video when the file starts. The screen only shows them.
+- New customers of a month: enquiries through Aangan in one calendar month of India. The database itself puts one too many on "waits" and gives no name, phone or words of it to anybody of the company; the clock of the server opens them, oldest first, on the 1st or as soon as the plan allows more, and then they are "New" again.
+- "Plans and prices" stands in Settings > Aangan control, not in the side menu: his menu keeps its order of 28/12/2026.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

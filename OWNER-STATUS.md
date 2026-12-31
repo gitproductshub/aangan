@@ -22,13 +22,13 @@ Aakhri update: 31/12/2026
 | 8 | Vendor panel | 89% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur Featured: payment ke saath) |
 | 9 | Support / Staff panel | 100% | ✅ ho gaya, aapke OK, lock |
 | 10 | Super Admin (baaki) + notifications | 94% | ✅ ho gaya, aapke OK, lock (bachi 2 lines SMS company aur income ke card) |
-| 11 | Payment | 0% | ⏳ agla; plan taiyar (10 phase), nayi chat me aapke master prompt se shuru |
+| 11 | Payment | 0% | 🔄 chal raha (10 phase; 11.1 bana, aapka test baaki) |
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Agla: Part 11 Payment.** Plan taiyar hai: 10 phase, ek poora hara ho tabhi doosra. Shuru aapke master prompt se, nayi chat me.
+**Chal raha hai: Part 11 Payment** (10 phase, ek poora hara ho tabhi doosra). 11.1 plan, daam aur ginti ban gaya, aapka test baaki. Agla: 11.2 kis plan me kaunsi suvidha.
 
 **Part 10 Super Admin ka baaki hissa poora (10.1 se 10.14):** aapne 31/12/2026 ko test karke OK kiya, 30 sawaalon par bhi aapki haan. Ab lock hai.
 
@@ -199,6 +199,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 31/12/2026) Phase 10.12: Settings > "Branding": naam, logo, rang, app ka icon, footer, support email, Google ke shabd, social link khud badlo. Pehle preview, phir Publish; purana ek tap me wapas. Test: https://aangans.duckdns.org:8443/app/settings/branding
 - ✅ (aapne OK kiya, 31/12/2026) Phase 10.13: "Events" se offer, expo, seminar website par; "Featured" se koi bhi property ya project Home par sabse upar (kitne din, aap tay karo). Test: https://aangans.duckdns.org:8443/app/events
 - ✅ (aapne OK kiya, 31/12/2026) Phase 10.14: "Download data" se koi bhi list Excel ya PDF me; Home par "Enquiries" aur "On the website now"; property ko khud theek karna / chhupana; "Old versions off". Poore Part 10 ki ek test list bhi. Test: https://aangans.duckdns.org:8443/app/settings/download
+- 🆕 (aapka test baaki, 31/12/2026) Phase 11.1: "Plans and prices": har role ke 3 plan ka naam, daam, din aur ginti khud badlo; member apna plan aur kitna use hua dekhta hai. Test: https://aangans.duckdns.org:8443/app/settings/plans
 
 ## Aage kya banega
 1. Part 11 Payment, 10 phase: plan aur daam, kis plan me kya milega, UPI QR, "Payment mila / Nahi mila", Razorpay / Cashfree, bill, demo aur plan khatam, paid Featured / banner / event, points ka inaam aur income ke card
@@ -207,7 +208,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 4. **Launch par yaad se (aapka faisla, 28/12/2026): API ki list wala page LOCK karna hai** (https://aangans.duckdns.org:8443/api/v1/docs ). Test server par abhi khula hai, launch ke baad kisi ko nahi khulna chahiye. Claude Code khud karega aur kholkar jaanchega
 
 ## Aapko kya karna hai
-**Sabse pehle:** nayi chat kholo (Opus + High) aur Part 11 ka master prompt bhejo (chat me diya hai). UPI ID aur plan ke daam abhi namoone ke rahenge, baad me aap khud badloge. Jab chaho: Aangan ki apni property par dikhane ke liye ek phone number.
+Kuch nahi. Part 11 ek ke baad ek ban raha hai; sab poora hone par ek hi message aayega. UPI ID aur plan ke daam abhi namoone ke hain, jab chaho Settings > "Plans and prices" me badlo.
 
 **Abhi:** Aangan ab poora aapke Hostinger server par chalta hai (28/12/2026): https://aangans.duckdns.org:8443 . Vercel (sirf Aangan), Render aur Supabase aapne band kar diye (28/12/2026); kuch hafte sab theek chale to Render aur Supabase delete kar sakte ho. Baaki chhote kaam, jab time ho: Google aur Cloudflare me purana Vercel wala pata hatana; DuckDNS ka token badalna (badalne ke turant baad server ke Terminal me `aangan keys`). Friend ke product ko haath nahi lagta. Yeh plan 27/01/2027 tak hai; uske baad aapke apne server par wahi script chalegi, naye khaali database aur roz ke backup ke saath.
 
@@ -228,6 +229,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 
 ## Testing PDF
 - Phase 10.14 Excel / PDF nikalna, dashboard ke card, poore Part 10 ki jaanch (31/12/2026): testing/Testing-Guide-2026-12-31-phase-10.14-download-dashboard-qa.pdf
+- Phase 11.1 Plan, daam aur ginti (31/12/2026): testing/Testing-Guide-2026-12-31-phase-11.1-plan-daam-ginti.pdf
 - Phase 10.13 Offer, expo, seminar aur Featured (31/12/2026): testing/Testing-Guide-2026-12-31-phase-10.13-events-featured.pdf
 - Phase 10.12 Naam, logo, rang aur app ka icon khud badalna (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.12-branding.pdf
 - Phase 10.11 Website, app ke shabd aur message khud badalna (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.11-website-shabd-message.pdf

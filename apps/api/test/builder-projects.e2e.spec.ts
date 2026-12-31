@@ -77,7 +77,7 @@ describe('Projects of a builder (e2e)', () => {
 
   it('starts with the first answers, saves every step, and says what is still missing', async () => {
     expect((await get('builder/projects').expect(200)).body).toEqual({ items: [], nextCursor: null, total: 0 });
-    expect((await get('builder/projects/summary').expect(200)).body).toEqual({ counts: { DRAFT: 0, WAITING: 0, LIVE: 0, REJECTED: 0 }, company: false, videoMinutes: expect.any(Number) });
+    expect((await get('builder/projects/summary').expect(200)).body).toEqual({ counts: { DRAFT: 0, WAITING: 0, LIVE: 0, REJECTED: 0 }, company: false, videoMinutes: expect.any(Number), photos: 15 });
     const id = await start();
     expect(await one(id)).toMatchObject({ ...BASE, status: 'DRAFT', complete: false, cityId: JUNAGADH, areaId: null, amenities: [], files: [], cover: null });
     await post(`builder/projects/${id}/save`, { areaText: 'Zanzarda Road', address: ' Near the  ring road ', amenities: ['WATER', 'GYM'], about: 'Two towers.\nOne garden.', step: 'media' }).expect(204);
@@ -115,7 +115,7 @@ describe('Projects of a builder (e2e)', () => {
     // Changed: nobody sees it until it was checked once more.
     await post(`builder/projects/${id}/reopen`).expect(204);
     expect(await one(id)).toMatchObject({ status: 'DRAFT', approvedAt: null });
-    expect((await get('builder/projects/summary').expect(200)).body).toEqual({ counts: { DRAFT: 1, WAITING: 0, LIVE: 0, REJECTED: 0 }, company: true, videoMinutes: expect.any(Number) });
+    expect((await get('builder/projects/summary').expect(200)).body).toEqual({ counts: { DRAFT: 1, WAITING: 0, LIVE: 0, REJECTED: 0 }, company: true, videoMinutes: expect.any(Number), photos: 15 });
     const { rows } = await db.query(`SELECT action FROM audit_logs WHERE entity_id IN ($1, $2) AND action LIKE 'project.%' ORDER BY id`, [id, builder.id]);
     expect(rows.map((r) => r.action)).toEqual(['project.send', 'project.reject', 'project.reopen', 'project.send', 'project.approve', 'project.reopen']);
   });

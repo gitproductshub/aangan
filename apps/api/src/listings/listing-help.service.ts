@@ -1,6 +1,6 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { isDeepStrictEqual } from 'node:util';
-import { type FileKind, floorsFit, LISTING_FIELDS, type ListingKind, type ListingPurpose, type PropertyForm } from '@aangan/validation';
+import { FILE_RULES, type FileKind, floorsFit, LISTING_FIELDS, type ListingKind, type ListingPurpose, type PropertyForm } from '@aangan/validation';
 import { actorOf, type MemberRole, withTests } from '../admin/members.service.js';
 import { accountView } from '../auth/account-state.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -10,7 +10,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { THERE } from './admin-listings.service.js';
 import type { Sent as SentFile } from './file-keeper.service.js';
-import { FreeListingsService, placesUsed } from './free-listings.service.js';
+import { placesUsed } from './free-listings.service.js';
 import type { ListingBody } from './listing-body.js';
 import { type ListingFile, STILL_THERE } from './listing-files.js';
 import { ListingFilesService } from './listing-files.service.js';
@@ -20,6 +20,7 @@ import { refuse } from './listing-refusal.js';
 import { FULL, isComplete, type ListingFull, listingFull, type ListingRow, missingOf } from './listing-view.js';
 import { MyListingsService, notAsked } from './my-listings.service.js';
 import { MyLiveService } from './my-live.service.js';
+import { MyPlanService } from '../plans/my-plan.service.js';
 import { VideoMinutesService } from './video-minutes.service.js';
 
 /** What Aangan may put right: every answer but sell or rent (that is another property), and whose it is (only its broker knows). */
@@ -31,6 +32,7 @@ export interface HelpedListing extends ListingFull {
   used: number;
   most: number | null;
   videoMinutes: number;
+  photos: number;
 }
 const WHO = { id: true, fullName: true, role: true, status: true, demoEndsAt: true, demoStartedAt: true, createdAt: true } as const satisfies Prisma.UserSelect;
 
@@ -46,7 +48,7 @@ export class ListingHelpService {
     private readonly live: LiveEvents,
     private readonly mine: MyListingsService,
     private readonly up: MyLiveService,
-    private readonly free: FreeListingsService,
+    private readonly plan: MyPlanService,
     private readonly video: VideoMinutesService,
     private readonly files: ListingFilesService,
   ) {}
@@ -59,9 +61,9 @@ export class ListingHelpService {
 
   async one(by: AuthMember, id: string): Promise<HelpedListing> {
     const member = await this.draftOf(by, id);
-    const [full, most, videoMinutes] = await Promise.all([this.mine.one(member, id), this.free.of(member), this.video.current()]);
+    const [full, { properties: most = null, photos = FILE_RULES.PHOTO.most, videoMinutes }] = await Promise.all([this.mine.one(member, id), this.plan.limits(member)]);
     const used = most === null ? 0 : await this.database.run(actorOf(member), (db) => placesUsed(db, member.userId));
-    return { ...full, owner: { id: member.userId, fullName: member.fullName, role: member.role as MemberRole }, used, most, videoMinutes };
+    return { ...full, owner: { id: member.userId, fullName: member.fullName, role: member.role as MemberRole }, used, most, videoMinutes, photos: photos! };
   }
 
   async save(by: AuthMember, id: string, body: ListingBody): Promise<void> {

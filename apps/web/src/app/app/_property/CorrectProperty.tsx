@@ -93,12 +93,12 @@ export function CorrectProperty({ id }: { id: string }) {
   const show = (files: ListingFile[]) => setNow({ ...now, files: [...files, ...now.files.filter((f) => f.kind !== 'PHOTO')] });
   const mine = now.files.filter((f) => f.kind === 'PHOTO');
   const files: Files<'PHOTO'> = {
-    kinds: { PHOTO: { as: 'PHOTO', most: FILE_RULES.PHOTO.most } },
+    kinds: { PHOTO: { as: 'PHOTO', most: was.photosMost } },
     jobs: [],
     busy: false,
     minutes: null,
     add: (_, chosen) => {
-      const room = chosen.slice(0, Math.max(0, FILE_RULES.PHOTO.most - mine.length));
+      const room = chosen.slice(0, Math.max(0, was.photosMost - mine.length));
       if (room.length > 0) setAdding(room);
       return { left: chosen.length - room.length };
     },
@@ -136,7 +136,7 @@ export function CorrectProperty({ id }: { id: string }) {
     place: <PlaceStep listing={now} set={set} />,
     price: <PriceStep listing={now} set={set} />,
     details: <DetailsStep listing={now} set={set} />,
-    media: <MediaBlocks list={mine as (ListingFile & { kind: 'PHOTO' })[]} files={files} blocks={[{ kind: 'PHOTO', title: t.files.photos, hints: [fill(t.files.photosHelp, { n: FILE_RULES.PHOTO.most, mb: FILE_RULES.PHOTO.bytes / 1024 / 1024 })] }]} />,
+    media: <MediaBlocks list={mine as (ListingFile & { kind: 'PHOTO' })[]} files={files} blocks={[{ kind: 'PHOTO', title: t.files.photos, hints: [fill(t.files.photosHelp, { n: was.photosMost, mb: FILE_RULES.PHOTO.bytes / 1024 / 1024 })] }]} />,
   };
   return (
     <div className={styles.wizard}>

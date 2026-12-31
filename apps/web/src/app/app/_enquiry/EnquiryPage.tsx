@@ -23,6 +23,7 @@ import { KeepCustomer } from '../_customers/KeepCustomer';
 import find from '../_find/Find.module.css';
 import { RateCard } from '../_help/RateCard';
 import { useMember } from '../member-context';
+import { WaitsCard } from '../_plan/WaitsCard';
 import { Picture } from '../_property/Preview';
 import property from '../_property/Property.module.css';
 import { priceOf } from '../_property/property-types';
@@ -63,7 +64,7 @@ export function EnquiryPage({ id }: { id: string }) {
       />
     );
   if (!enquiry) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
-  const { side, property: l, project, shop, toShop } = enquiry;
+  const { side, property: l, project, shop, toShop, waits } = enquiry;
   const t = wordsOf(messages, toWhom(enquiry));
   const mine = side === 'in';
   // Called or written: that is what "Contacted" means, so nobody has to tap it.
@@ -71,7 +72,8 @@ export function EnquiryPage({ id }: { id: string }) {
   return (
     <div className={styles.one}>
       <div className={styles.column}>
-        <section className={`${property.card} ${property.part}`} aria-label={mine ? t.person : t.owner}>
+        {waits ? <WaitsCard at={enquiry.at} /> : null}
+        {waits ? null : <section className={`${property.card} ${property.part}`} aria-label={mine ? t.person : t.owner}>
           <div className={styles.person}>
             <span className={styles.face} aria-hidden="true">
               {initials(enquiry.name ?? '?')}
@@ -84,11 +86,11 @@ export function EnquiryPage({ id }: { id: string }) {
           <ContactLinks enquiry={enquiry} onUse={contacted} />
           <AutoReply enquiry={enquiry} />
           {broker && mine && enquiry.name ? <KeepCustomer enquiryId={id} /> : null}
-        </section>
-        {toShop ? null : <VisitCard enquiry={enquiry} open={stillUp(enquiry)} words={t.visit} onChanged={load} />}
+        </section>}
+        {toShop || waits ? null : <VisitCard enquiry={enquiry} open={stillUp(enquiry)} words={t.visit} onChanged={load} />}
       </div>
       <div className={styles.column}>
-        {toShop && (mine || enquiry.words) ? (
+        {toShop && !waits && (mine || enquiry.words) ? (
           <section className={`${property.card} ${property.part}`}>
             <h3 className={property.partTitle}>{mine ? t.ofShop.wants : t.ofShop.wrote}</h3>
             <p className={enquiry.words ? styles.said : styles.quiet}>{enquiry.words ?? t.ofShop.noWords}</p>
@@ -118,7 +120,7 @@ export function EnquiryPage({ id }: { id: string }) {
         ) : (
           <p className={`${property.card} ${property.part} ${styles.quiet}`}>{t.noProperty}</p>
         )}
-        {mine ? <HowFar path={`/enquiries/${id}`} example={t.notePh} status={enquiry.status} note={enquiry.note} onChanged={load} /> : enquiry.name === null || enquiry.contact !== null ? null : <RateCard enquiryId={id} shop={toShop} rating={enquiry.rating} onChanged={load} />}
+        {waits ? null : mine ? <HowFar path={`/enquiries/${id}`} example={t.notePh} status={enquiry.status} note={enquiry.note} onChanged={load} /> : enquiry.name === null || enquiry.contact !== null ? null : <RateCard enquiryId={id} shop={toShop} rating={enquiry.rating} onChanged={load} />}
         <p className={styles.quiet}>{toShop && mine ? t.ofShop.outsideIn : t.outside}</p>
       </div>
     </div>

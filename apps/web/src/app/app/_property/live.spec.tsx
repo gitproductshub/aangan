@@ -39,7 +39,7 @@ describe('a property of the member while it is Live (Phase 3.4)', () => {
     listing = { ...base };
     sent = [];
     const none = Object.fromEntries((['DRAFT', 'WAITING', 'LIVE', 'HIDDEN', 'EXPIRED', 'HELD', 'REJECTED', 'SOLD'] as ListingStatus[]).map((s) => [s, 0])) as MySummary['counts'];
-    summary = { counts: { ...none, LIVE: 2, SOLD: 1 }, used: 2, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4 };
+    summary = { counts: { ...none, LIVE: 2, SOLD: 1 }, used: 2, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4, photos: 15 };
     mocked.mockImplementation(async (path, init) => {
       if (init?.method === 'POST') {
         sent.push({ path, body: init.body });
@@ -101,7 +101,7 @@ describe('a property of the member while it is Live (Phase 3.4)', () => {
     summary = { ...summary, ask: [{ ...base, ask: true }], renew: [{ ...base, renew: true }] };
     await show(<MyProperty />);
     expect(within(screen.getByRole('group', { name: 'Which property' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['All3', 'Live2', 'Sold / rented1']);
-    expect(screen.getByText('2 of 3 free places in use')).toBeTruthy();
+    expect(screen.getByText('2 of 3 places in use')).toBeTruthy();
     // Asked and ending soon: once, the answer first.
     expect(screen.getAllByText('Still available?')).toHaveLength(1);
     expect(screen.queryByText('Time is almost over')).toBeNull();
@@ -138,7 +138,7 @@ describe('a property of the member while it is Live (Phase 3.4)', () => {
     summary = { ...summary, used: 3 };
     await show(<PropertyScreen id="l1" />);
     expect(screen.getByRole('heading', { name: 'Complete, but not sent' })).toBeTruthy();
-    expect(screen.getByText(/the free limit is used up\. Plans are coming soon/)).toBeTruthy();
+    expect(screen.getByText(/all places of your plan are in use/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Send to Aangan' })).toBeNull();
     cleanup();
     summary = { ...summary, used: 2 };

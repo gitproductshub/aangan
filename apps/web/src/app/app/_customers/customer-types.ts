@@ -44,7 +44,7 @@ export interface BrokerDay {
   callsTotal: number;
   /** Reminders of the private diary for today, and late ones. */
   notes: DiaryNote[];
-  visits: { of: 'customer' | 'enquiry'; id: string; name: string | null; at: string; property: OpenLine | null; place: string | null }[];
+  visits: { of: 'customer' | 'enquiry'; id: string; name: string | null; waits?: true; at: string; property: OpenLine | null; place: string | null }[];
 }
 
 export const BOOK_VISIT_TONE: Record<CustomerVisitState, BadgeTone> = { PLANNED: 'warn', DONE: 'ok', OFF: 'off' };
