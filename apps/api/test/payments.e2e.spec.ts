@@ -45,7 +45,8 @@ describe('Payment settings (e2e)', () => {
   const get = (path: string, who = admin) => http().get(`/api/v1/${path}`).set('Cookie', who.cookies[0] ?? '');
   const post = (path: string, body: object = {}, who = admin) => http().post(`/api/v1/${path}`).set('Cookie', who.cookies[0] ?? '').set('Idempotency-Key', randomUUID()).send(body);
   const settings = async () => (await get('admin/payment').expect(200)).body;
-  const record = async () => (await get('admin/audit?group=payments&limit=10').expect(200)).body.items;
+  /** Only what this Super Admin did: another test on the same database may have changed the settings too, with a clock of its own. */
+  const record = async () => (await get('admin/audit?group=payments&limit=50').expect(200)).body.items.filter((x: { by: { id: string } | null }) => x.by?.id === admin.id);
   const clean = () => db.query(`DELETE FROM platform_settings WHERE key LIKE 'payment.%'`).then(() => db.query('DELETE FROM payment_keys'));
 
   beforeAll(async () => {

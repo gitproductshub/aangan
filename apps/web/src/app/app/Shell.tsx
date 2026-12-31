@@ -106,7 +106,9 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const def = panelOf(member);
   const current: SectionId = (def.nav.find((id) => id !== 'home' && pathname.startsWith(sectionPath(id))) ?? 'home') as SectionId;
-  const onPlan = pathname === '/app/plan';
+  const onPlan = /^\/app\/plan(\/|$)/.test(pathname);
+  /** A member pays for a plan (Phase 11.4). */
+  const payPage = onPlan && pathname !== '/app/plan' ? messages.pay : undefined;
   const onAccount = pathname === '/app/account';
   const onSearch = pathname === '/app/search';
   const onTodo = pathname === '/app/todo';
@@ -170,7 +172,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const h = messages.listingHelp;
   const helpedPage = pathname === '/app/listings/check' && (staff || superAdmin) ? messages.checks : !staff ? undefined : pathname === '/app/locker' ? messages.paperRoom : /^\/app\/members\/[^/]+\/add$/.test(pathname) ? { title: h.addFor, sub: h.forSub } : !LISTINGS.test(pathname) ? undefined : pathname.endsWith('/edit') ? { title: h.addFor, sub: h.forSub } : pathname.endsWith('/correct') ? { title: h.correct, sub: h.whatSub } : { title: messages.listings.title, sub: messages.listings.sub };
   const newsPage = pathname === '/app/notifications' ? messages.news : pathname === '/app/notifications/choose' ? { title: messages.news.choose, sub: messages.news.chooseSub } : undefined;
-  const ownPage = (onOwn && superAdmin ? messages.own : undefined) ?? housePage ?? newsPage ?? helpedPage ?? teamPage ?? supportPage ?? lockerPage ?? partnerPage ?? askedPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
+  const ownPage = (onOwn && superAdmin ? messages.own : undefined) ?? housePage ?? newsPage ?? helpedPage ?? teamPage ?? supportPage ?? lockerPage ?? partnerPage ?? askedPage ?? payPage ?? (broker ? brokerPages : builder ? builderPages : developer ? developerPages : vendor ? vendorPages : customer ? { 'home-setup': { title: messages.homeSetup.title, sub: messages.homeSetup.sub } } : {})[pathname.split('/')[2] ?? ''];
   /** The records of all members. */
   const onRecords = superAdmin && /^\/app\/agreements(\/|$)/.test(pathname);
   const onNeed = helpPage === 'requirements' && pathname !== '/app/requirements';

@@ -14,7 +14,7 @@ Overall: 84.5% done (31/12/2026)
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
 | 9 | Support / Staff panel | 6% | 100% | `[##########]` | 9.1 se 9.11 sab bane, owner OK 30/12/2026 |
 | 10 | Super Admin (rest) + notifications | 8% | 94% | `[#########-]` | 10.1 se 10.14 sab bane, owner OK 31/12/2026. Baaki 2 lines: SMS ki company (Phase 2), income / plan ke card (Part 11) |
-| 11 | Payment system | 4% | 0% | `[----------]` | 11.1 se 11.3 bane, owner ka test baaki (31/12/2026). Phir 11.4 se 11.10 |
+| 11 | Payment system | 4% | 0% | `[----------]` | 11.1 se 11.4 bane, owner ka test baaki (31/12/2026). Phir 11.5 se 11.10 |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
 
 Rule: a feature counts as done only when tests pass AND the owner tested it and said OK.
@@ -623,7 +623,7 @@ Part 11 ke phase (line number neeche ki list ke; plan 31/12/2026, 10 phase; ek p
 - 11.1 Plan ki table: har role ke apne 3 plan (naam, daam, din, ON / OFF) aur unki ginti (property, project, team, lead, photo, video), Super Admin khud badle; server par limit lagu: line 1 (bana, owner ka test baaki, 31/12/2026)
 - 11.2 Kis plan me kaunsi suvidha: har role ki suvidhayein tick karna, "Features on and off" se jodna, member ko taala + "kis plan me milega": line 1 (bana, owner ka test baaki, 31/12/2026)
 - 11.3 Ek Payment Service + 3 adapter, Settings > Payment (locked screen), keys encrypted, 2FA, record: line 2, 3, 4 (bana, owner ka test baaki, 31/12/2026; "Rs 1 test" 11.6 me)
-- 11.4 Member: plan chuno, bill, UPI QR, "UPI app se pay karo", UTR + screenshot, 24 ghante chalu; har payment ek format me: line 5, 6, 7
+- 11.4 Member: plan chuno, bill, UPI QR, "UPI app se pay karo", UTR + screenshot, 24 ghante chalu; har payment ek format me: line 5, 6, 7 (bana, owner ka test baaki, 31/12/2026)
 - 11.5 "UPI verification": Payment mila / Nahi mila, ek UTR ek baar, 24 ghante, 2 reject ka niyam, roz yaad: line 8, 9
 - 11.6 Razorpay aur Cashfree: signature, ek hi baar, purana message rok, Test / Live alag; key aane tak band: line 10
 - 11.7 Bill (invoice) aur payment ki list, Finance Manager ka menu, member ke apne bill: line 11
@@ -635,9 +635,9 @@ Part 11 ke phase (line number neeche ki list ke; plan 31/12/2026, 10 phase; ek p
 - [ ] 2. Ek Payment Service + adapters UPI (QR), Razorpay, Cashfree (teeno pehle din se) (V5-17) (11.3: settings aur keys ki jaanch bana; payment khud 11.4 aur 11.6)
 - [ ] 3. Super Admin > Settings > Payment (locked screen): tareeka, provider, keys, Test / Live, "Rs 1 test", Save (V5-17, design-reference) (11.3: bana, tests pass, owner ka test baaki; Rs 1 test 11.6 me)
 - [ ] 4. Keys encrypted, **** dikhen; sirf Super Admin + 2FA; har badlav record (V5-17) (11.3: bana, tests pass, owner ka test baaki)
-- [ ] 5. Har payment ek format me: member, plan, amount, invoice no, provider, transaction ID, status (V5-17)
-- [ ] 6. UPI QR: amount + invoice pehle se bhara; "UPI app se pay karo" (GPay / PhonePe / Paytm) (V5-18)
-- [ ] 7. UTR (12 ank) + optional screenshot -> "Verification pending" -> 24 ghante provisional plan (V5-18)
+- [ ] 5. Har payment ek format me: member, plan, amount, invoice no, provider, transaction ID, status (V5-17) (11.4: bana, tests pass, owner ka test baaki)
+- [ ] 6. UPI QR: amount + invoice pehle se bhara; "UPI app se pay karo" (GPay / PhonePe / Paytm) (V5-18) (11.4: bana, tests pass, owner ka test baaki)
+- [ ] 7. UTR (12 ank) + optional screenshot -> "Verification pending" -> 24 ghante provisional plan (V5-18) (11.4: bana, tests pass, owner ka test baaki)
 - [ ] 8. Super Admin / Finance: "Payment mila" (plan pakka + invoice) / "Nahi mila" (kaaran + notification); 24 ghante me verify nahi to band (V5-18)
 - [ ] 9. Ek UTR ek baar; 2 se zyada provisional reject par provisional band; pending ka roz reminder (V5-18)
 - [ ] 10. Gateway: signature check, idempotency, replay rok (V5-24 "Payment")

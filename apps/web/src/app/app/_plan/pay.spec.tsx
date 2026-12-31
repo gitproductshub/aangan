@@ -1,0 +1,109 @@
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { api } from '../../../lib/api';
+import { location, renderWithPrefs } from '../../../test-utils';
+import { MyPlan } from '../_help/MyPlan';
+import { type Member, MemberProvider } from '../member-context';
+import { momentText, type MyBillFull, type PayNow } from './pay-types';
+import { PayPage } from './PayPage';
+
+vi.mock('../../../lib/api', async (actual) => ({ ...(await actual<object>()), api: vi.fn() }));
+const mocked = vi.mocked(api);
+const name = (text: string) => ({ en: text, hi: text, gu: text });
+const basic = { role: 'BROKER', tier: 'BASIC', name: name('Basic'), price: 499, days: 30, on: true, features: ['customers'], limits: { properties: 25, leads: 100, photos: 15, videoMinutes: 4 } };
+const NEW: MyBillFull = { id: 'one', number: 'INV-1001', state: 'NEW', tier: 'BASIC', name: name('Basic'), days: 30, paise: 49_900, at: '2027-01-01T00:00:00Z', transactionId: null, sentAt: null, until: null, photo: false, reason: null, starts: null, runs: false, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis&am=499.00', qr: '<svg/>' } };
+let bill: MyBillFull;
+let now: PayNow;
+let refuse: string | null;
+let sent: { path: string; body: unknown }[];
+
+beforeEach(() => {
+  location.pathname = '/app/plan/one';
+  sent = [];
+  refuse = null;
+  bill = NEW;
+  now = { open: true, waiting: null };
+  mocked.mockImplementation(async (path, init) => {
+    if (init?.method === 'POST') {
+      sent.push({ path, body: init.body });
+      if (refuse) return { ok: false, status: 409, error: { code: refuse } } as never;
+      if (path.endsWith('/sent')) bill = { ...NEW, state: 'WAITING', runs: true, transactionId: '412345678901', until: '2027-01-02T04:30:00Z', pay: null };
+      return { ok: true, data: { id: 'one' } } as never;
+    }
+    if (path === '/my-bills/now') return { ok: true, data: now } as never;
+    if (path.startsWith('/my-bills/')) return { ok: true, data: bill } as never;
+    if (path === '/my-plan/choices') return { ok: true, data: [basic, { ...basic, tier: 'PREMIUM', name: name('Premium'), price: 699 }] } as never;
+    if (path === '/my-plan') return { ok: true, data: { plan: null, free: null, numbers: [], features: null, waiting: 0 } } as never;
+    return { ok: true, data: { phone: null, whatsapp: null } } as never;
+  });
+});
+afterEach(cleanup);
+const show = async (view: ReactElement) => {
+  renderWithPrefs(<MemberProvider value={{ role: 'BROKER', status: 'ACTIVE' } as Member}>{view}</MemberProvider>);
+  await act(async () => {});
+};
+const button = (text: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name: text });
+
+describe('paying for a plan (Phase 11.4)', () => {
+  it('the bill: amount, number, QR code; only 12 digits can be sent, then the plan is on for 24 hours', async () => {
+    await show(<PayPage id="one" />);
+    expect(screen.getByText('₹499')).toBeTruthy();
+    expect(screen.getByText('INV-1001')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'QR code for the payment' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Pay with a UPI app' }).getAttribute('href')).toBe('upi://pay?pa=aangan@okaxis&am=499.00');
+    const field = screen.getByLabelText<HTMLInputElement>(/^UTR/);
+    fireEvent.change(field, { target: { value: '4123x' } });
+    expect(field.value).toBe('4123');
+    fireEvent.blur(field);
+    expect(screen.getByText('It has 12 digits. Look once more.')).toBeTruthy();
+    expect(button('I have paid').disabled).toBe(true);
+    fireEvent.change(field, { target: { value: '111111111111' } });
+    expect(button('I have paid').disabled).toBe(true);
+    fireEvent.change(field, { target: { value: '4123 4567 8901 99' } });
+    expect(field.value).toBe('412345678901');
+    vi.stubGlobal('scrollTo', vi.fn());
+    await act(async () => void fireEvent.click(button('I have paid')));
+    expect(sent).toEqual([{ path: '/my-bills/one/sent', body: { utr: '412345678901' } }]);
+    expect(screen.getByRole('heading', { name: 'Basic is on' })).toBeTruthy();
+    expect(screen.getByText(momentText('2027-01-02T04:30:00Z').replace(/\s/g, ' '))).toBeTruthy();
+  });
+
+  it('a number that was used already is said on one line, and nothing typed is lost', async () => {
+    refuse = 'UTR_USED';
+    await show(<PayPage id="one" />);
+    fireEvent.change(screen.getByLabelText(/^UTR/), { target: { value: '412345678901' } });
+    await act(async () => void fireEvent.click(button('I have paid')));
+    expect(screen.getByRole('alert').textContent).toBe('This number was used already. Look once more.');
+    expect(screen.getByLabelText<HTMLInputElement>(/^UTR/).value).toBe('412345678901');
+  });
+
+  it('how a bill stands when it is over, each with its own words', async () => {
+    for (const [state, title] of [['PAID', 'Payment received'], ['EXPIRED', 'Still being checked'], ['REFUSED', 'We did not find this payment'], ['CANCELLED', 'This bill is closed']] as const) {
+      bill = { ...NEW, state, pay: null, transactionId: '412345678901', reason: state === 'REFUSED' ? 'Nothing came' : null };
+      await show(<PayPage id="one" />);
+      expect(screen.getByRole('heading', { name: title })).toBeTruthy();
+      expect(screen.queryByText('Nothing came') !== null).toBe(state === 'REFUSED');
+      expect(screen.queryByRole('button', { name: 'Correct the number' })).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('the plans: a button when he can pay; "Payment starts soon" when not; none while a payment is looked at', async () => {
+    location.pathname = '/app/plan';
+    await show(<MyPlan />);
+    await act(async () => void fireEvent.click(button('Choose plan: Basic')));
+    expect(sent).toEqual([{ path: '/my-bills', body: { tier: 'BASIC' } }]);
+    cleanup();
+    now = { open: false, waiting: null };
+    await show(<MyPlan />);
+    expect(screen.getByText('Payment starts soon')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Choose plan/ })).toBeNull();
+    cleanup();
+    now = { open: true, waiting: { ...NEW, state: 'WAITING', until: '2027-01-02T04:30:00Z' } };
+    await show(<MyPlan />);
+    expect(screen.getByRole('region', { name: 'We are checking your payment' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open' }).getAttribute('href')).toBe('/app/plan/one');
+    expect(screen.queryByRole('button', { name: /^Choose plan/ })).toBeNull();
+  });
+});

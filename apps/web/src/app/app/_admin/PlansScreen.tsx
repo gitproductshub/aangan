@@ -17,6 +17,8 @@ import styles from '../_plan/Plan.module.css';
 import { daysOfPlan, mostText, numberLabel, type Plan, priceOfPlan, type RolePlans } from '../_plan/plan-types';
 import { LOCK } from '../_diary/DiaryFrame';
 import { ControlCard, ControlTabs, TICK, useControlTable } from './ControlTable';
+import payment from './Payment.module.css';
+import type { PaymentSettings } from './payment-types';
 import { useRefresh } from './useRefresh';
 
 /** GET /admin/plans: how the plans are, and how Aangan came. */
@@ -37,6 +39,29 @@ export function usePlans(): { all: AllPlans | null; failed: boolean; load: () =>
 }
 const planPath = ({ role, tier }: Pick<Plan, 'role' | 'tier'>): string => `/app/settings/plans/${role.toLowerCase()}/${tier.toLowerCase()}`;
 
+/** Members can look at the plans, but not pay: the sample UPI ID still stands there (DECISIONS.md "Part 11 Payment", rule 10). */
+function SampleStrip() {
+  const t = usePreferences().messages.paySet;
+  const [sample, setSample] = useState(false);
+  const load = useCallback(async () => {
+    const res = await api<PaymentSettings>('/admin/payment');
+    if (res.ok) setSample(res.data.sample);
+  }, []);
+  useRefresh(load);
+  if (!sample) return null;
+  return (
+    <div className={`${payment.sample} ${styles.sample}`} role="note">
+      <div>
+        <b>{t.sampleTitle}</b>
+        {t.sampleLine}
+      </div>
+      <Link href="/app/settings/payment" className={styles.change}>
+        {t.title}
+      </Link>
+    </div>
+  );
+}
+
 const ROLE_WORDS: Partial<Record<FeatureRole, string>> = { BROKER: 'broker', BUILDER: 'builder', DEVELOPER: 'developer', VENDOR: 'vendor' };
 const TIER_WORDS: Partial<Record<PlanTier, string>> = { NORMAL: 'normal', PREMIUM: 'premium' };
 
@@ -54,64 +79,68 @@ export function PlansScreen() {
 
   if (wide) {
     return (
-      <ControlCard head={<ControlTabs label={t.whose} value={role} onChange={setRole} options={PLAN_ROLES.map((value) => ({ value, label: messages.panel.role[value] }))} />}>
-        <table className={styles.compare}>
-          <thead>
-            <tr>
-              <td style={{ borderLeft: 0 }} />
-              {plans.map((plan) => (
-                <th key={plan.tier} scope="col">
-                  <div className={styles.head}>
-                    <b>{plan.name[locale]}</b>
-                    <Link href={planPath(plan)} className={styles.change} aria-label={`${t.changeOne}: ${plan.name[locale]}`}>
-                      {t.change}
-                    </Link>
-                  </div>
-                  <p className={styles.price}>
-                    <b>{priceOfPlan(t, plan)}</b> <span>{daysOfPlan(t, plan)}</span>
-                  </p>
-                  {state(plan)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {PLAN_NUMBERS[role].map((what) => (
-              <tr key={what}>
-                <th scope="row">{numberLabel(t, role, what)}</th>
+      <div className={styles.page}>
+        <SampleStrip />
+        <ControlCard head={<ControlTabs label={t.whose} value={role} onChange={setRole} options={PLAN_ROLES.map((value) => ({ value, label: messages.panel.role[value] }))} />}>
+          <table className={styles.compare}>
+            <thead>
+              <tr>
+                <td style={{ borderLeft: 0 }} />
                 {plans.map((plan) => (
-                  <td key={plan.tier} className={plan.limits[what] === null ? styles.none : undefined}>
-                    {mostText(t, plan.limits[what])}
-                  </td>
+                  <th key={plan.tier} scope="col">
+                    <div className={styles.head}>
+                      <b>{plan.name[locale]}</b>
+                      <Link href={planPath(plan)} className={styles.change} aria-label={`${t.changeOne}: ${plan.name[locale]}`}>
+                        {t.change}
+                      </Link>
+                    </div>
+                    <p className={styles.price}>
+                      <b>{priceOfPlan(t, plan)}</b> <span>{daysOfPlan(t, plan)}</span>
+                    </p>
+                    {state(plan)}
+                  </th>
                 ))}
               </tr>
-            ))}
-            {PLAN_FEATURES[role].map((key) => (
-              <tr key={key}>
-                <th scope="row">{messages.switches.names[key]}</th>
-                {plans.map((plan) => {
-                  const has = plan.features.includes(key);
-                  return (
-                    <td key={plan.tier} className={has ? styles.none : styles.not}>
-                      <span role="img" aria-label={has ? t.in : t.notIn}>
-                        <Icon path={has ? TICK : LOCK} size={has ? 18 : 16} strokeWidth={has ? 2.8 : 2} />
-                      </span>
+            </thead>
+            <tbody>
+              {PLAN_NUMBERS[role].map((what) => (
+                <tr key={what}>
+                  <th scope="row">{numberLabel(t, role, what)}</th>
+                  {plans.map((plan) => (
+                    <td key={plan.tier} className={plan.limits[what] === null ? styles.none : undefined}>
+                      {mostText(t, plan.limits[what])}
                     </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className={styles.foot}>
-          {fill(t.always, { l: t.alwaysIn[role] })} {t.foot}
-        </p>
-      </ControlCard>
+                  ))}
+                </tr>
+              ))}
+              {PLAN_FEATURES[role].map((key) => (
+                <tr key={key}>
+                  <th scope="row">{messages.switches.names[key]}</th>
+                  {plans.map((plan) => {
+                    const has = plan.features.includes(key);
+                    return (
+                      <td key={plan.tier} className={has ? styles.none : styles.not}>
+                        <span role="img" aria-label={has ? t.in : t.notIn}>
+                          <Icon path={has ? TICK : LOCK} size={has ? 18 : 16} strokeWidth={has ? 2.8 : 2} />
+                        </span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className={styles.foot}>
+            {fill(t.always, { l: t.alwaysIn[role] })} {t.foot}
+          </p>
+        </ControlCard>
+      </div>
     );
   }
   const plan = all.plans[role][tier];
   return (
     <div className={styles.page}>
+      <SampleStrip />
       <div role="group" aria-label={t.whose} className={styles.roles}>
         {PLAN_ROLES.map((value) => (
           <Chip key={value} selected={role === value} onClick={() => setRole(value)}>

@@ -4,6 +4,7 @@ import { createApp } from './bootstrap.js';
 import { type AppConfig, loadConfig } from './config.js';
 import { TicketCloserService } from './tickets/ticket-closer.service.js';
 import { HoldsService } from './auth/holds.service.js';
+import { BillClock } from './payments/bill-clock.service.js';
 import { PlanClock } from './plans/plan-clock.service.js';
 import { ProviderHealthService } from './health/provider-health.service.js';
 import { GoneFilesService } from './listings/gone-files.service.js';
@@ -42,6 +43,7 @@ async function main(): Promise<void> {
   app.get(ProviderHealthService).start();
   app.get(HoldsService).start();
   app.get(PlanClock).start();
+  app.get(BillClock).start();
   app.get(GoneFilesService).start();
   app.get(TicketCloserService).start();
   app.get(ListingDoublesService).start();

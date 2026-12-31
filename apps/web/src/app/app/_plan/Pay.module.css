@@ -1,0 +1,369 @@
+/* Choosing and paying a plan (Part 11): the phone picture of the locked payment screen, as a real page. Only design tokens; the QR code always lies on white. */
+.waits {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--warnLine);
+  border-radius: var(--radius-18);
+  background: var(--warnSoft);
+  color: var(--warnInk);
+}
+.waits svg {
+  flex-shrink: 0;
+}
+.waits > div {
+  flex: 1;
+  min-width: 0;
+}
+.waits b {
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.waits p {
+  margin: 2px 0 0;
+  font-size: var(--text-13);
+  line-height: 1.5;
+}
+.waits a {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--warnLine);
+  border-radius: var(--radius-12);
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+.shop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+}
+.three {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: var(--space-18);
+}
+.wrong {
+  margin: 0;
+  color: var(--errorInk);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+
+/* ---------- The bill ---------- */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-items: start;
+}
+.amount {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-12);
+  color: var(--muted);
+  font-size: var(--text-13);
+}
+.amount p {
+  min-width: 0;
+  margin: 0;
+}
+.amount > span {
+  flex-shrink: 0;
+}
+.amount b {
+  display: block;
+  color: var(--ink);
+  font-size: 2rem;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.6px;
+  line-height: 1.35;
+}
+.starts,
+.runs {
+  margin: 0;
+  color: var(--good);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.runs {
+  text-align: center;
+}
+.qr {
+  width: 220px;
+  height: 220px;
+  margin: var(--space-16) auto 0;
+  padding: var(--space-8);
+  border: 1px solid var(--phoneLine);
+  border-radius: var(--radius-16);
+  background: var(--phoneBg);
+}
+.qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.payTo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: var(--space-4) 0;
+  color: var(--muted);
+  font-size: var(--text-14);
+  overflow-wrap: anywhere;
+}
+.payTo button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--primary);
+}
+.payButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--h-52);
+  border-radius: var(--radius-14);
+  background: var(--brand);
+  color: var(--onBrand);
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+  text-decoration: none;
+}
+.how {
+  margin: var(--space-10) 0 0;
+  color: var(--muted);
+  font-size: var(--text-13);
+  line-height: 1.5;
+  text-align: center;
+}
+.how[data-on='computer'] {
+  display: none;
+}
+.form {
+  display: grid;
+  gap: var(--space-14);
+}
+.where {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  margin: calc(var(--space-10) * -1) 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.where span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--soft);
+  font-size: var(--text-13);
+  font-weight: var(--weight-heavy);
+}
+.whereText {
+  margin: 0;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--chip);
+  font-size: var(--text-13);
+  line-height: 1.55;
+}
+.shot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+  padding: var(--space-12) var(--space-14);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-16);
+}
+.shot > :is(img, span) {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-12);
+  object-fit: cover;
+  background: var(--chip);
+  color: var(--muted);
+}
+.shot > div {
+  min-width: 0;
+}
+.shot button {
+  position: relative;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  text-align: left;
+}
+.shot p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-12-5);
+  line-height: 1.45;
+}
+.shot button::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.safe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-12-5);
+}
+.safe svg {
+  flex-shrink: 0;
+  color: var(--good);
+}
+
+/* ---------- After the number was sent ---------- */
+.over {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-10);
+  max-width: 520px;
+  text-align: center;
+}
+.over > h2 {
+  margin: 0;
+  font-size: var(--text-20);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.3px;
+}
+.over > p {
+  max-width: 400px;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-14);
+  line-height: 1.55;
+}
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--muted);
+}
+.mark[data-tone='ok'] {
+  background: var(--okSoft);
+  color: var(--good);
+}
+.mark[data-tone='warn'] {
+  background: var(--warnSoft);
+  color: var(--warnInk);
+}
+.mark[data-tone='bad'] {
+  background: var(--badSoft);
+  color: var(--errorInk);
+}
+.over > :is(button, dl, div, a) {
+  width: 100%;
+  box-sizing: border-box;
+}
+.over > p.reason {
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--chip);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.facts {
+  margin: var(--space-6) 0;
+}
+.facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: 46px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-14);
+}
+.facts > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.facts dt {
+  color: var(--muted);
+  text-align: left;
+}
+.facts dd {
+  margin: 0;
+  font-weight: var(--weight-heavy);
+  text-align: right;
+}
+.over .shot {
+  text-align: left;
+}
+.toPlan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--primary);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  text-decoration: none;
+}
+@media (max-width: 599px) {
+  .waits {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .waits a {
+    flex: 1 0 100%;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}
+@media (min-width: 900px) {
+  .page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-18);
+    max-width: 960px;
+  }
+  .page .payButton,
+  .how[data-on='phone'] {
+    display: none;
+  }
+  .how[data-on='computer'] {
+    display: block;
+  }
+}

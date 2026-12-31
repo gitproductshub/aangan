@@ -72,7 +72,7 @@ export function PlanNow({ role, view, note }: { role: FeatureRole; view: MyPlanV
     <section className={`${property.card} ${property.part}`} aria-label={t.mine.now}>
       <div className={styles.planTop}>
         <h2 className={property.partTitle}>{t.mine.now}</h2>
-        {plan ? <Badge tone={plan.provisional ? 'warn' : 'ok'}>{plan.provisional ? messages.enquiry.waits.chip : brokerPlan.active}</Badge> : null}
+        {plan ? <Badge tone={plan.provisional ? 'warn' : 'ok'}>{plan.provisional ? messages.pay.chip : brokerPlan.active}</Badge> : null}
       </div>
       <p className={styles.price}>
         <b>{name?.[locale]}</b> <span>{plan ? fill(t.mine.until, { d: dateText(plan.until) }) : t.noEnd}</span>

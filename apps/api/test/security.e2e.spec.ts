@@ -147,7 +147,9 @@ describe('Deny by default (security audit)', () => {
     expect(wrong).toEqual([]);
     // Support, the news of his account and agreements that run: these stay also when a whole panel is off.
     const AGREED = ['GET agreements', 'GET agreements/:id', 'GET agreements/:id/customers', 'GET agreements/:id/deals', 'GET agreements/line', 'GET agreements/numbers', ...['accept', 'counter', 'deals/:deal/got', 'end', 'mark', 'reject', 'withdraw'].map((x) => `POST agreements/:id/${x}`)];
-    expect(always.sort()).toEqual([...SUPPORT, ...NEWS, ...AGREED, 'GET builder/team/offers', 'POST builder/team/offers/:id/join', 'GET my-plan', 'GET my-plan/choices'].sort());
+    // What he pays Aangan (Phase 11.4).
+    const BILLS = ['GET my-bills/:id', 'GET my-bills/:id/photo/:size', 'GET my-bills/now', 'POST my-bills', 'POST my-bills/:id/photo', 'POST my-bills/:id/sent'];
+    expect(always.sort()).toEqual([...SUPPORT, ...NEWS, ...AGREED, ...BILLS, 'GET builder/team/offers', 'POST builder/team/offers/:id/join', 'GET my-plan', 'GET my-plan/choices'].sort());
     // Home of each panel, and asking for a new agreement (which kinds: Phase 10.8).
     const HOME = ['broker', 'builder', 'developer', 'vendor'].map((role) => `GET ${role}/dashboard`);
     const ASK = ['GET agreements/:id/units', 'GET agreements/projects', 'GET agreements/properties', 'GET brokers', 'GET my-listings/:id/broker', 'GET my-listings/:id/brokers', 'POST agreements', 'POST agreements/:id/customers', 'POST agreements/:id/customers/:claim/give'];
