@@ -12,8 +12,8 @@ export type Limits = Record<LimitName, number>;
 export const LEAST: Limits = { login: 30, otpSend: 10, otpVerify: 30, search: 60, perAccount: 120, perIp: 600, tries: 10, megabytes: 5 };
 export const MOST = 100_000;
 
-/** The emergency switches of Super Admin (P1 Master Control; Phase 10.6). Each is over the moment he switches it back. */
-export const EMERGENCIES = ['maintenance', 'readOnly', 'signup', 'listing', 'google'] as const;
+/** The emergency switches of Super Admin (P1 Master Control; Phase 10.6). Each is over the moment he switches it back. `oldApps`: a bad version of the app is switched off (V5-19; Phase 10.14). */
+export const EMERGENCIES = ['maintenance', 'readOnly', 'signup', 'listing', 'google', 'oldApps'] as const;
 export type EmergencyName = (typeof EMERGENCIES)[number];
 /** Only what is stopped now, with the time since when. */
 export type Stopped = Partial<Record<EmergencyName, string>>;

@@ -64,8 +64,7 @@ export function ListingsScreen({ start }: { start: ListingsStart }) {
   const wide = useControlTable();
   const { id: me, role, rights } = useMember();
   const decides = role === 'SUPER_ADMIN' || rights?.includes('listings.approve') === true;
-  // Super Admin gets it with "Master control" (Part 10).
-  const hides = role === 'STAFF' && rights?.includes('listings.status') === true;
+  const hides = role === 'SUPER_ADMIN' || rights?.includes('listings.status') === true;
   const key = `${me} ${JSON.stringify(start)}`;
   const [view, setView] = useState<View>(() => (kept?.key === key ? kept.view : { ...start, text: '', q: '', place: FIRST }));
   useEffect(() => {

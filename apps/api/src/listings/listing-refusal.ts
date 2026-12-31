@@ -21,6 +21,8 @@ type ListingErrorCode =
   | TranslationProblem
   /** The ads on the public Home (Phase 7.11): all places taken, on without a photo, the list is another one by now. */
   | 'BANNERS_FULL'
+  | 'DOWNLOAD_EMPTY'
+  | 'DOWNLOAD_TOO_MANY'
   | 'BANNER_NO_PHOTO'
   | 'BANNERS_CHANGED'
   /** Events and Featured (Phase 10.13): the page is over or away; it stands there already; it is not up now. */

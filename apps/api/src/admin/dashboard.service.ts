@@ -56,9 +56,21 @@ export interface Dashboard {
   otherCities: number;
   /** New members of the last 30 days (India time), oldest day first. */
   joined: { day: string; members: number }[];
+  /** Who asked about a property, a project or a shop in the last 30 days: how many a day (Phase 10.14). */
+  leads: { day: string; leads: number }[];
+  site: SiteNow;
   todo: TodoSummary;
   newest: MemberListView[];
   changes: AuditRow[];
+}
+
+/** What stands on the website now or soon, beside the properties (Phase 10.14). */
+export interface SiteNow {
+  banners: number;
+  events: number;
+  featured: number;
+  /** The banners in their order, then the events by their day. */
+  first: { id: string; kind: 'banner' | 'event'; title: { en: string; hi: string | null; gu: string | null }; startsAt: string | null; endsAt: string | null }[];
 }
 
 /** New members of a range: every day, or every month ("2026-12-01") when the range is long. */
@@ -71,6 +83,8 @@ export interface JoinedView {
 const FIRST_LINES = 6;
 const LATEST = 5;
 const CITIES = 50;
+/** Of "On the website now": so many lines. */
+const SITE_LINES = 5;
 const CHART_DAYS = 30;
 /** A longer range is shown per month: more points than this cannot be told apart. */
 const MAX_DAYS = 92;
@@ -176,6 +190,8 @@ export class DashboardService {
         ...numbers,
         ...(await this.cities(db, numbers.total)),
         joined: await this.joined(db, indiaDay(new Date(now.getTime() - (CHART_DAYS - 1) * DAY_MS)), indiaDay(now)),
+        leads: await this.leads(db, now),
+        site: await this.site(db, now),
         todo: await this.todoFirst(db, now),
         newest: (await db.user.findMany({ where: A_MEMBER, orderBy: { id: 'desc' }, take: LATEST, select: ROW })).map((row) => ({
           ...view(row, now),
@@ -294,6 +310,36 @@ export class DashboardService {
       )
       SELECT to_char(days.day, 'YYYY-MM-DD') AS day, coalesce(new.n, 0) AS members FROM days LEFT JOIN new USING (day) ORDER BY 1`;
     return rows.map((r) => ({ day: r.day, members: Number(r.members) }));
+  }
+
+  private async leads(db: Db, now: Date): Promise<Dashboard['leads']> {
+    const from = indiaDay(new Date(now.getTime() - (CHART_DAYS - 1) * DAY_MS));
+    const rows = await db.$queryRaw<{ day: string; leads: Count }[]>`${KEEP_PLAN}
+      WITH days AS (SELECT generate_series(${from}::date::timestamp, ${indiaDay(now)}::date::timestamp, '1 day')::date AS day),
+      asked AS (SELECT (created_at AT TIME ZONE ${ZONE})::date AS day, count(*) AS n FROM enquiries WHERE created_at >= ${dayStart(from)} GROUP BY 1)
+      SELECT to_char(days.day, 'YYYY-MM-DD') AS day, coalesce(asked.n, 0) AS leads FROM days LEFT JOIN asked USING (day) ORDER BY 1`;
+    return rows.map((r) => ({ day: r.day, leads: Number(r.leads) }));
+  }
+
+  /** What a visitor sees or will see: switched on, and not over. */
+  private async site(db: Db, now: Date): Promise<SiteNow> {
+    const rows = await db.$queryRaw<{ id: string | null; kind: 'banner' | 'event' | 'featured'; title: string; hi: string | null; gu: string | null; startsAt: Date | null; endsAt: Date | null; n: Count }[]>`${KEEP_PLAN}
+      SELECT w.id::text, w.kind, w.title, w.hi, w.gu, w."startsAt", w."endsAt", w.n FROM (
+        SELECT 1 AS part, position::bigint AS place, id, 'banner' AS kind, title, NULL::text AS hi, NULL::text AS gu, NULL::timestamptz AS "startsAt", NULL::timestamptz AS "endsAt", count(*) OVER () AS n
+          FROM site_banners WHERE shown AND photo_id IS NOT NULL AND deleted_at IS NULL
+        UNION ALL
+        SELECT 2, extract(epoch FROM starts_at)::bigint, id, 'event', title_en, title_hi, title_gu, starts_at, ends_at, count(*) OVER ()
+          FROM site_events WHERE shown AND deleted_at IS NULL AND ends_at > ${now}
+        UNION ALL
+        SELECT 3, 0, NULL, 'featured', '', NULL, NULL, NULL, NULL, count(*) FROM featured_spots WHERE ended_at IS NULL AND until > ${now}
+      ) w ORDER BY w.part, w.place, w.id`;
+    const count = (kind: string) => Number(rows.find((r) => r.kind === kind)?.n ?? 0);
+    return {
+      banners: count('banner'),
+      events: count('event'),
+      featured: count('featured'),
+      first: rows.flatMap(({ id, kind, title, hi, gu, startsAt, endsAt }) => (id && kind !== 'featured' ? [{ id, kind, title: { en: title, hi, gu }, startsAt: startsAt?.toISOString() ?? null, endsAt: endsAt?.toISOString() ?? null }] : [])).slice(0, SITE_LINES),
+    };
   }
 
   /** Somebody without an account: the name he gave stands sealed in his ticket. */

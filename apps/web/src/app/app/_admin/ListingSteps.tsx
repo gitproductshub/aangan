@@ -8,6 +8,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { OptionGroup } from '../../../components/OptionGroup';
 import { useToast } from '../../../components/Toast';
 import { api } from '../../../lib/api';
+import { isHouse } from '../../../lib/house';
 import { STAR } from '../../../lib/page-icons';
 import care from '../_care/Care.module.css';
 import { PEN } from '../_property/DeleteDraft';
@@ -28,7 +29,10 @@ const HOW = ['CALL', 'WHATSAPP', 'EMAIL'] as const;
 type Step = 'featured' | 'sold' | 'rented' | 'renew' | 'end' | 'hide' | 'show';
 const MARK: Record<Step, string> = { featured: STAR, sold: TICK, rented: TICK, renew: REDO, end: CLOCK, hide: EYE_OFF, show: EYE };
 
-/** What staff do with the property of a member who called (P7 "Listing"; Phase 9.7): only what their rights and its state allow, each with a reason. */
+/**
+ * What Aangan does with the property of a member (P7 "Listing"; Phase 9.7): staff only what their rights and its state allow, Super Admin all of it
+ * (P1 Master Control "kisi bhi listing ko edit, hide"; Phase 10.14), each with a reason. Aangan's own property has its own page.
+ */
 export function ListingSteps({ listing, onDone }: { listing: AdminListingFull; onDone: () => void }) {
   const { messages, locale } = usePreferences();
   const t = messages.listingHelp;
@@ -36,7 +40,7 @@ export function ListingSteps({ listing, onDone }: { listing: AdminListingFull; o
   const { role, rights } = useMember();
   const [step, setStep] = useState<Step | null>(null);
   const [how, setHow] = useState<(typeof HOW)[number]>('CALL');
-  const may = (right: StaffRight) => role === 'STAFF' && rights?.includes(right) === true;
+  const may = (right: StaffRight) => (role === 'STAFF' ? rights?.includes(right) === true : role === 'SUPER_ADMIN' && right !== 'tickets.work' && !isHouse(listing.owner.id));
   const { status, id } = listing;
   const up = status === 'LIVE' || status === 'HIDDEN';
   const over = status === 'EXPIRED';
@@ -45,11 +49,10 @@ export function ListingSteps({ listing, onDone }: { listing: AdminListingFull; o
   const steps: Step[] = [
     ...(may('listings.status') && (up || over || held) ? [listing.purpose === 'RENT' ? ('rented' as const) : ('sold' as const)] : []),
     ...(may('listings.status') && listing.renew ? ['renew' as const] : []),
-    // Support only hands it on; Super Admin decides (Phase 9.8).
+    // Support only hands it on; Super Admin decides on his page "Featured" (Phase 9.8, 10.13).
     ...(may('tickets.work') && status === 'LIVE' ? ['featured' as const] : []),
     ...(may('listings.status') && up ? ['end' as const] : []),
     ...(may('listings.status') && (up || over) ? ['hide' as const] : []),
-    // Super Admin gets the other steps with "Master control" (Part 10); what staff hid he can show again.
     ...(held && (role === 'SUPER_ADMIN' || may('listings.status')) ? ['show' as const] : []),
   ];
   if (!correct && steps.length === 0) return null;

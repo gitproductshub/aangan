@@ -218,6 +218,12 @@ describe('Staff and the properties of members (P7 Listing; Phase 9.7, e2e)', () 
     expect(await found(id, visitor)).toBe(200);
     expect((await get(`my-listings/${id}`, seller).expect(200)).body).toMatchObject({ status: 'LIVE', heldReason: null });
     expect((await log(seller.id, 'listing.hide'))[0]!.details.reason).toBe('Somebody else says it is his');
+    // Super Admin does each of these steps himself (P1 Master Control "kisi bhi listing ko edit, hide"; Phase 10.14).
+    await post(`admin/listings/${id}/hide`, admin).expect(204);
+    expect(await found(id, visitor)).toBe(404);
+    expect((await log(seller.id, 'listing.hide'))[0]).toMatchObject({ actor_role: 'SUPER_ADMIN', details: { reason: WHY } });
+    for (const step of ['show', 'end', 'renew', 'sold']) await post(`admin/listings/${id}/${step}`, admin).expect(204);
+    expect((await row(id)).status).toBe('SOLD');
   });
 
   it('hidden and then "on rent again": it is checked again, never up by itself', async () => {

@@ -52,7 +52,7 @@ export interface AppConfig {
   /**
    * Minimum version check (V5-19): the oldest website build allowed to keep running, and website versions switched
    * off at once (a bad release). Open copies read this and refresh themselves. Env APP_MIN_BUILD (a YYYYMMDDHHmm
-   * number) and APP_BLOCKED_VERSIONS (comma-separated version ids). Super Admin's screen for it comes in Part 10.
+   * number) and APP_BLOCKED_VERSIONS (comma-separated version ids). Super Admin has the switch "Old versions off" (GateService, Phase 10.14).
    */
   versionPolicy: { minBuild: number; blocked: string[] };
   /**

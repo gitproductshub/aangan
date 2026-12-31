@@ -19,6 +19,8 @@ const data: DashboardData = {
   cities: ['Junagadh', 'Rajkot', 'Veraval', 'Keshod', 'Una', 'Mangrol'].map((city, i) => ({ city, members: 20 - i })),
   otherCities: 0,
   joined: Array.from({ length: 30 }, (_, i) => ({ day: day(i), members: i % 3 })),
+  leads: Array.from({ length: 30 }, (_, i) => ({ day: day(i), leads: 2 })),
+  site: { banners: 0, events: 0, featured: 0, first: [] },
   todo: { counts: { account: 8, listing: 0, project: 0, ticket: 0, complaint: 0, rera: 0, shop: 0, review: 0, locker: 0, phone: 1, demo: 0 }, late: { account: 6, listing: 0, project: 0, ticket: 0, complaint: 0, rera: 0, shop: 0, review: 0, locker: 0, phone: 1, demo: 0 }, oldest: { account: ago(2), listing: null, project: null, ticket: null, complaint: null, rera: null, shop: null, review: null, locker: null, phone: ago(2), demo: null }, first: [...Array.from({ length: 6 }, (_, i) => line('account', i)), line('phone', 0)] },
   newest: [],
   changes: [],
@@ -185,5 +187,21 @@ describe('Super Admin dashboard (Phase 2.7)', () => {
     fireEvent.click(card.getByRole('button', { name: 'Undo' }));
     expect(await screen.findByRole('button', { name: 'My notes: 2' })).toBeTruthy();
     expect(asked.map((a) => a.path)).toEqual(expect.arrayContaining(['notes/n1/done', 'notes/n1/back']));
+  });
+
+  it('enquiries of 7 or 30 days, and what stands on the website (Phase 10.14)', async () => {
+    const in3 = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    const site = { banners: 1, events: 2, featured: 4, first: [{ id: 'b', kind: 'banner' as const, title: { en: 'Shanti Homes', hi: null, gu: null }, startsAt: null, endsAt: null }, { id: 'e', kind: 'event' as const, title: { en: 'Property expo', hi: null, gu: null }, startsAt: ago(1), endsAt: in3 }] };
+    show({ ...data, site }, true);
+    expect(await screen.findByText('14 enquiries')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '30 days' }));
+    expect(screen.getByText('60 enquiries')).toBeTruthy();
+    expect(screen.getByText('Banners: 1, events: 2')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Shanti Homes/ }).getAttribute('href')).toBe('/app/banner');
+    expect(screen.getByRole('link', { name: /Property expo/ }).textContent).toContain(`Now, until ${dayDate(addDays(todayDay(), 3))}`);
+    expect(screen.getByRole('link', { name: /4 featured now/ }).getAttribute('href')).toBe('/app/featured');
+    cleanup();
+    show(data);
+    expect(await screen.findByText('No banner and no event yet')).toBeTruthy();
   });
 });

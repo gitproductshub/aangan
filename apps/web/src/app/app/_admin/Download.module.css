@@ -1,0 +1,111 @@
+/* Aangan control > Download data (Phase 10.14). Only design tokens; only the printed paper is always black on white. */
+.tiles,
+.spans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.tile,
+.span {
+  min-width: 0;
+  min-height: var(--h-48);
+  padding: var(--space-8) var(--space-10);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+}
+.tile {
+  gap: var(--space-10);
+  text-align: left;
+}
+.span {
+  gap: var(--space-6);
+  justify-content: center;
+  text-align: center;
+}
+.tile[aria-pressed='true'],
+.span[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--soft);
+  color: var(--primary);
+}
+.icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-10);
+  background: var(--chip);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tile[aria-pressed='true'] .icon {
+  background: var(--card);
+}
+.never {
+  margin: var(--space-14) 0 0;
+}
+.role {
+  width: 100%;
+}
+.found {
+  margin: var(--space-18) 0 var(--space-12);
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--page);
+  display: grid;
+  gap: 2px;
+}
+.found b {
+  font-size: var(--text-17);
+}
+.found span {
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.care {
+  margin: var(--space-12) 0 var(--space-14);
+}
+@media (min-width: 1200px) {
+  .tile {
+    min-height: 60px;
+    font-size: var(--text-14);
+  }
+}
+@page list {
+  size: A4 landscape;
+  margin: 10mm;
+}
+.paper {
+  page: list;
+  color: #000;
+  background: #fff;
+}
+.paper h1 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.paper table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9px;
+  line-height: 1.35;
+}
+.paper th,
+.paper td {
+  padding: 3px 5px;
+  border: 1px solid #bbb;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.paper tr {
+  break-inside: avoid;
+}

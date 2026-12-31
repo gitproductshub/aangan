@@ -89,7 +89,7 @@ const PARTS: Record<Exclude<TextGroupId, 'members'>, readonly string[]> = {
   website: ['site', 'homeSetup'],
   login: ['login', 'register', 'otp', 'twoFactor', 'lock', 'lockScreen', 'stopped', 'consent', 'invite', 'session'],
   property: ['property', 'project', 'find'],
-  aangan: ['dash', 'admin', 'policyEdit', 'tables', 'control', 'demo', 'security', 'team', 'activity', 'staff', 'phones', 'rera', 'shopBadge', 'lists', 'listings', 'loginSet', 'emergency', 'settingsFile', 'switches', 'watch', 'maps', 'banners', 'switchPanel', 'reset', 'design', 'own', 'records', 'staffPanel', 'tickets', 'care', 'privateData', 'supportRules', 'bannedWords', 'reviews', 'agreementRules', 'memberControl', 'deletions', 'listingHelp', 'checks', 'paperRoom', 'complaints', 'followUp', 'helpContent', 'supportReport', 'staffToday', 'ticketAgreement', 'newsSwitch', 'ownTexts', 'branding'],
+  aangan: ['dash', 'admin', 'policyEdit', 'tables', 'control', 'demo', 'security', 'team', 'activity', 'staff', 'phones', 'rera', 'shopBadge', 'lists', 'listings', 'loginSet', 'emergency', 'settingsFile', 'download', 'switches', 'watch', 'maps', 'banners', 'switchPanel', 'reset', 'design', 'own', 'records', 'staffPanel', 'tickets', 'care', 'privateData', 'supportRules', 'bannedWords', 'reviews', 'agreementRules', 'memberControl', 'deletions', 'listingHelp', 'checks', 'paperRoom', 'complaints', 'followUp', 'helpContent', 'supportReport', 'staffToday', 'ticketAgreement', 'newsSwitch', 'ownTexts', 'branding'],
 };
 export const groupOf = (key: string): TextGroupId => (Object.keys(PARTS) as (keyof typeof PARTS)[]).find((g) => PARTS[g].includes(key.split('.')[0] ?? '')) ?? 'members';
 

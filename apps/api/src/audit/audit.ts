@@ -87,6 +87,8 @@ export type AuditAction =
   | 'member.forget'
   | 'member.data_ready'
   | 'account.data_download'
+  /** Super Admin took a list out as a file (Phase 10.14). */
+  | 'data.download'
   | 'listing.take_away'
   | 'listing.bring_back'
   | 'listing.forget'

@@ -447,6 +447,7 @@ model Listing {
   featured     FeaturedSpot[]
 
   @@index([joinedIntoId])
+  @@index([createdAt])
   @@index([ownerId, deletedAt, id])
   @@index([status, id])
   @@index([status, liveUntil])
@@ -526,6 +527,7 @@ model Enquiry {
   @@unique([shopId, fromId])
   @@index([fromId, id])
   @@index([toId, status, id])
+  @@index([createdAt])
   @@index([fromId, createdAt])
   @@map("enquiries")
 }
@@ -655,6 +657,7 @@ model Complaint {
   @@index([ticketId])
   @@index([withId])
   @@index([doneBy])
+  @@index([createdAt])
   @@index([doneAt])
   @@map("complaints")
 }
@@ -752,6 +755,7 @@ model Agreement {
   need          CustomerNeed?
   units         AgreementUnit[]
 
+  @@index([createdAt])
   @@index([listingId])
   @@index([projectId])
   @@index([offerId])

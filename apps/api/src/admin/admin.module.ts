@@ -20,6 +20,8 @@ import { NotesController } from './notes.controller.js';
 import { NotesService } from './notes.service.js';
 import { PolicyModule } from '../policy/policy.module.js';
 import { TranslationModule } from '../translation/translation.module.js';
+import { DownloadController } from './download.controller.js';
+import { DownloadService } from './download.service.js';
 import { DeletionsService } from './deletions.service.js';
 import { MemberControlController } from './member-control.controller.js';
 import { MemberControlService } from './member-control.service.js';
@@ -49,7 +51,7 @@ import { TestPanelController } from './test-panel.controller.js';
 /** Super Admin panel (Part 2). Every controller here: SessionGuard + RolesGuard + @Roles. */
 @Module({
   imports: [AuthModule, AccountModule, PolicyModule, TranslationModule, ListingsModule, MessagingModule, CaptchaModule, MapModule],
-  controllers: [DashboardController, NotesController, MembersController, MemberControlController, MemberToolsController, PolicyEditorController, DemoController, ControlController, SettingsBackController, LoginSettingsController, StaffController, PhoneChangeController, ReraController, ShopsController, ListsController, SearchController, TestPanelController, BannersController, PrivateDataController],
-  providers: [DashboardService, NotesService, MembersService, MemberControlService, DeletionsService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, LoginSettingsService, SettingsBackService, AuditLogService, TeamService, StaffRolesService, ListsService, BannersService, PrivateDataService, { provide: SearchService, useClass: PostgresSearch }],
+  controllers: [DashboardController, NotesController, MembersController, MemberControlController, MemberToolsController, PolicyEditorController, DemoController, ControlController, SettingsBackController, LoginSettingsController, StaffController, PhoneChangeController, ReraController, ShopsController, ListsController, SearchController, TestPanelController, BannersController, PrivateDataController, DownloadController],
+  providers: [DashboardService, NotesService, MembersService, MemberControlService, DeletionsService, MemberToolsService, PolicyEditorService, DemoService, SecurityService, LoginSettingsService, SettingsBackService, AuditLogService, TeamService, StaffRolesService, ListsService, BannersService, PrivateDataService, DownloadService, { provide: SearchService, useClass: PostgresSearch }],
 })
 export class AdminModule {}

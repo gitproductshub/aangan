@@ -441,7 +441,7 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 7. Home page aur website badalna. **Bana, aapka test baaki** (10.11)
 8. App ke shabd 3 bhasha me badalna. **Bana, aapka test baaki** (10.11)
 9. Notification, email, WhatsApp ke message badalna. **Bana, aapka test baaki** (10.11)
-10. Data Excel / PDF me nikaalna
+10. Data Excel / PDF me nikaalna. **Bana, aapka test baaki** (10.14)
 11. Naam, logo, rang, contact badalna. **Bana, aapka test baaki** (10.12)
 
 ### Master Control
@@ -476,7 +476,7 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 33. Purani notification ki list, aur member ki pasand. **Bana, aapka test baaki** (10.1)
 34. Har notification ON / OFF. **Bana, aapka test baaki** (10.2)
 35. Shak wali baat par aapko turant alert. **Bana, aapka test baaki** (10.4)
-36. Dashboard ke baaki card: lead, income, plan, complaint, ticket (aakhri)
+36. Dashboard ke baaki card: lead, income, plan, complaint, ticket (aakhri). **Bana, aapka test baaki** (10.14; complaint aur ticket 9.11 se). Income aur plan ke card Part 11 me
 
 ## 11. Payment
 

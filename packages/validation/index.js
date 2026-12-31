@@ -557,6 +557,8 @@ export function isExperience(value) {
 export const BANNER_KINDS = Object.freeze(['BUILDER', 'BROKER', 'OWNER', 'AANGAN']);
 /** What stands on the page "Events" (Phase 10.13): an offer for a festival, an expo, a seminar. */
 export const EVENT_KINDS = Object.freeze(['OFFER', 'EXPO', 'SEMINAR']);
+
+export const DOWNLOAD_KINDS = Object.freeze(['members', 'listings', 'projects', 'leads', 'agreements', 'tickets', 'complaints', 'changes']);
 /** The days a property or project stands under "Featured": one tap, or any other number. */
 export const FEATURED_DAYS = Object.freeze([7, 15, 30]);
 const EVENT_YEARS_MS = 2 * 366 * 24 * 3_600_000;

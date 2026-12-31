@@ -25,6 +25,7 @@ const NOT_IDEMPOTENT: Record<string, string> = {
   'POST admin/members/:id/look': 'as for staff: a second one only takes the place of the first',
   'POST care/members/:id/look': 'opens a look at his screens: a second one only takes the place of the first',
   'POST admin/papers/files/:id/look': 'the answer is a link that ends after minutes; each look is written down',
+  'POST admin/download': 'only reads: the answer holds names and numbers (never stored); each file is written down',
   'POST auth/look/end': 'ends the look; twice changes nothing',
   'POST tickets/:id/agreements/:ask/open': 'reads an agreement in a dispute, each look is written down',
   'POST tickets/:id/number': 'the same for the member of a ticket',

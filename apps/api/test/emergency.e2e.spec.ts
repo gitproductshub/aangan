@@ -115,6 +115,21 @@ describe('Master Control 2 (e2e)', () => {
     ]);
   });
 
+  it('a bad version is switched off: every copy made before that moment refreshes itself; over again with one tap (V5-19; Phase 10.14)', async () => {
+    const policy = async () => (await get('app/version-policy').expect(200)).body;
+    expect(await policy()).toEqual({ minBuild: 0, blocked: [] });
+    const before = Number(new Date().toISOString().replace(/\D/g, '').slice(0, 12));
+    await pull('oldApps');
+    expect((await policy()).minBuild).toBeGreaterThanOrEqual(before);
+    expect(String((await policy()).minBuild)).toHaveLength(12);
+    const broker = await person('BROKER');
+    // Nobody is shut out by it, and members read nothing about it.
+    expect((await get('auth/session', broker).expect(200)).body.notices ?? []).toEqual([]);
+    expect((await get('auth/session', admin).expect(200)).body.notices[0].words.en).toBe('Emergency switch: old versions of the app are switched off');
+    await pull('oldApps', false);
+    expect(await policy()).toEqual({ minBuild: 0, blocked: [] });
+  });
+
   it('only looking: everything can be read, nothing changes, the ways in and out stay; the members are told', async () => {
     const staff = await staffWith(db, testConfig().hashSecret, ['tickets.work']);
     made.push(staff.id);

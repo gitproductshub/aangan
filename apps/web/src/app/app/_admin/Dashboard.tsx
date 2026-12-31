@@ -12,6 +12,7 @@ import { DashChanges, DashLatest, DashNewest } from './DashLatest';
 import { DashListings } from './DashListings';
 import { DashJoined, DashMembers } from './DashMembers';
 import { DashNumbers } from './DashNumbers';
+import { DashLeads, DashSite } from './DashSite';
 import { DashTodo } from './DashTodo';
 import { DashTop } from './DashTop';
 import { newMembersVisit } from './members-kept';
@@ -84,6 +85,10 @@ export function Dashboard() {
             <DashMembers data={data} wide />
             <DashChanges data={data} />
           </div>
+          <div className={styles.twoOne}>
+            <DashLeads data={data} wide />
+            <DashSite data={data} />
+          </div>
           <DashListings wide />
           <DashNewest data={data} />
         </>
@@ -92,8 +97,10 @@ export function Dashboard() {
           {todo}
           {numbers}
           <DashJoined data={data} wide={false} />
+          <DashLeads data={data} wide={false} />
           <DashMembers data={data} wide={false} />
           <DashListings wide={false} />
+          <DashSite data={data} />
           <DashLatest data={data} />
         </>
       )}

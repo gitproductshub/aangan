@@ -911,6 +911,11 @@ button.viewAll {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-16);
   }
+  .twoOne {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-16);
+  }
   .third {
     display: flex;
     flex-direction: column;

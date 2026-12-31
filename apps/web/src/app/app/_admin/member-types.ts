@@ -229,6 +229,10 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
     case 'EVENT_GONE':
     case 'TICKET_CHANGED':
       return m.admin.changed;
+    case 'DOWNLOAD_EMPTY':
+      return m.download.errEmpty;
+    case 'DOWNLOAD_TOO_MANY':
+      return m.download.errMany;
     case 'FEATURED_THERE':
       return m.featured.errThere;
     case 'FEATURED_CLOSED':

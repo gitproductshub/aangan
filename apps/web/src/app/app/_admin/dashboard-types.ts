@@ -1,4 +1,5 @@
 import type { AuditRow } from './control-types';
+import type { Names } from '../_property/property-types';
 import type { MemberListRow, MemberRole } from './member-types';
 
 /** Answers of apps/api/src/admin/dashboard.controller.ts. */
@@ -36,6 +37,10 @@ export interface DashboardData {
   otherCities: number;
   /** The last 30 days, today last; `day` = "2026-12-24" in India time. */
   joined: { day: string; members: number }[];
+  /** Who asked about a property, a project or a shop, per day of the last 30 (Phase 10.14). */
+  leads: { day: string; leads: number }[];
+  /** What stands on the website now or soon; `first`: banners in their order, then events by their day. */
+  site: { banners: number; events: number; featured: number; first: { id: string; kind: 'banner' | 'event'; title: Names; startsAt: string | null; endsAt: string | null }[] };
   /** `late`: waiting a day or longer; `oldest`: the longest waiting one of a kind, of the demos the first to end. */
   todo: TodoSummary;
   newest: MemberListRow[];
