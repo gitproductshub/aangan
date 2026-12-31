@@ -254,7 +254,9 @@ describe('Master Control 2 (e2e)', () => {
     const file = (await get('admin/settings-file', admin).expect(200)).body;
     expect(file).toMatchObject({ aangan: 'settings', version: 1, settings: { limits: { search: 500 }, 'news.off': [], 'listings.per_day': 5 }, features: [{ feature: 'diary', scope: 'ROLE', role: 'BROKER', to: 'SOON' }] });
     // Nothing about one member, no company and no key leaves with it.
-    expect(JSON.stringify(file)).not.toMatch(new RegExp('provider|deals|secret|@', 'i'));
+    expect(JSON.stringify(file)).not.toMatch(new RegExp('provider|secret|@', 'i'));
+    // "deals" is a tick of the plans, but his own switch is not in it.
+    expect(JSON.stringify(file.features)).not.toContain('deals');
     const check = async (text: string) => (await post('admin/settings-file/check', { file: text }).expect(200)).body;
     expect(await check(JSON.stringify(file))).toEqual([]);
 

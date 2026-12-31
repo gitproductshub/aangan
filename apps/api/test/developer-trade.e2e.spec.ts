@@ -145,7 +145,8 @@ describe('A developer buys and sells land (e2e)', () => {
     }
     const query = vi.spyOn(pg.Client.prototype, 'query');
     const doors = (await get('developer/locker/doors', mine).expect(200)).body;
-    expect(query.mock.calls.length).toBeLessThanOrEqual(14);
+    // The same number however many projects there are (one of them: the plan of the member, asked with every login).
+    expect(query.mock.calls.length).toBeLessThanOrEqual(15);
     query.mockRestore();
     expect(doors).toMatchObject({ total: 2 });
     expect(doors.items.map((d: { project: { id: string } }) => d.project.id).sort()).toEqual([first, second].sort());
