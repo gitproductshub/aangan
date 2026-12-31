@@ -28,7 +28,7 @@ Aakhri update: 31/12/2026
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 10 Super Admin ka baaki hissa chal raha hai.** 10.1 se 10.14 tak saare phase ban gaye, aapka test baaki (ek hi list: Testing PDF 10.14). Agla: aapka test, phir Part 11 Payment, sirf aapki haan ke baad.
+**Part 10 Super Admin ka baaki hissa chal raha hai.** 10.1 se 10.14 tak saare phase ban gaye, aapka test baaki (ek hi list: Testing PDF 10.14). 30 sawaalon par aapki haan mil gayi (31/12/2026). Agla: aapka test, phir Part 11 Payment, sirf aapki haan ke baad.
 
 **Part 9 Support / Staff panel poora (9.1 se 9.11):** aapne 30/12/2026 ko test karke OK kiya, 35 sawaalon par bhi aapki haan. Ab lock hai.
 
@@ -206,7 +206,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 5. **Launch par yaad se (aapka faisla, 28/12/2026): API ki list wala page LOCK karna hai** (https://aangans.duckdns.org:8443/api/v1/docs ). Test server par abhi khula hai, launch ke baad kisi ko nahi khulna chahiye. Claude Code khud karega aur kholkar jaanchega
 
 ## Aapko kya karna hai
-**Sabse pehle:** Part 10 shuru karne ke liye nayi chat me message bhejo (Part 9 poora ho gaya). Super Admin khud naya member jode: aapki haan mil gayi (30/12/2026).
+**Sabse pehle:** Part 10 test karo (Testing PDF 10.14 me ek hi list) aur "OK" likho. Phir Part 11 Payment nayi chat me. Uske liye chahiye: aapki UPI ID aur har plan ke daam. Jab chaho: Aangan ki apni property par dikhane ke liye ek phone number.
 
 **Abhi:** Aangan ab poora aapke Hostinger server par chalta hai (28/12/2026): https://aangans.duckdns.org:8443 . Vercel (sirf Aangan), Render aur Supabase aapne band kar diye (28/12/2026); kuch hafte sab theek chale to Render aur Supabase delete kar sakte ho. Baaki chhote kaam, jab time ho: Google aur Cloudflare me purana Vercel wala pata hatana; DuckDNS ka token badalna (badalne ke turant baad server ke Terminal me `aangan keys`). Friend ke product ko haath nahi lagta. Yeh plan 27/01/2027 tak hai; uske baad aapke apne server par wahi script chalegi, naye khaali database aur roz ke backup ke saath.
 
