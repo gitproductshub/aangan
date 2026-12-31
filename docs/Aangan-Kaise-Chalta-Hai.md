@@ -2579,7 +2579,36 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** Settings > "Plans and prices" > Broker > Normal > Change > daam 649 likho > Save plan > kaaran aur code > list me 649 dekho > phir "Reset to default". Member ka page dekhne ke liye "Switch panel" > "Test Broker 6" (uske paas Basic plan hai) > Plan.
 
-## 103. Aage kya banega
+## 103. Kis plan me kaunsi suvidha (Super Admin)
+
+**Kahan:** Settings > "Plans and prices" > role > plan > Change > "What can they use with it?".
+
+- Har suvidha par **tick** = is plan me hai. Tick nahi = is plan walon ko us page par **taala** dikhta hai.
+- Save par kaaran aur code. "Reset to default" se shuru ke tick wapas.
+- Tick ki badli **nayi khareed aur renew** par lagti hai; jisne paisa de diya uska plan end tak waisa hi. Customer ka Free plan turant lagta hai.
+- Computer par teeno plan saath me dikhte hain: hara tick = hai, taala = nahi.
+
+### Jo kabhi plan se band nahi hota
+
+- Property / project / dukaan, poochhtaachh, profile, agreement aur unka saboot, madad, apna data. Inke paise kabhi nahi.
+- Demo wale aur bina plan ke Active member ko sab khula hai, jaise pehle.
+
+### Member ko kya dikhta hai
+
+- Menu me us naam ke saath chhota taala. Page kholne par: "Not in your plan. This is in the plan: Normal, Premium." aur "See plans" button.
+- "Plan and bills" me list: kya uske plan me hai (tick), kya nahi (taala aur kis plan me hai).
+- Builder ki team ko wahi milta hai jo company ke plan me hai. Unhe likha aata hai ki owner plan badal sakta hai.
+- Taala lagne se kuch mitta nahi. Bada plan aate hi sab waisa hi khulta hai.
+
+### "Features on and off" ke saath
+
+- Wahan har suvidha ke saath likha hai kaunse plan me nahi hai.
+- Wahan sab ke liye band kiya to plan me tick hone par bhi band rahega.
+- **Ek member ko** wahan "On" kar do to use us plan ke bina bhi khul jaata hai.
+
+**Kaise check karein:** "Switch panel" > "Test Broker 6" (Basic plan) > menu me Deals par taala > kholo: kis plan me hai likha hoga. Phir Plan page par poori list.
+
+## 104. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Builder, Developer, Vendor, Support panel aur Super Admin ka baaki hissa bhi ban gaya, aapne OK kiya (31/12/2026). Aage: payment aur launch.

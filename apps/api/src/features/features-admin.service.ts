@@ -1,7 +1,8 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { FEATURES, type FeatureKey, type FeatureLook, type FeaturePlan, type FeatureRole, isFeature, SITE_FEATURES, type SiteFeatureKey } from '@aangan/validation';
+import { FEATURES, type FeatureKey, type FeatureLook, type FeaturePlan, type FeatureRole, isFeature, PLAN_FEATURES, SITE_FEATURES, type SiteFeatureKey } from '@aangan/validation';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
+import { planOf } from '../auth/company-team.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { timeId } from '../common/crypto.js';
 import { indiaDay } from '../common/india-day.js';
@@ -95,6 +96,15 @@ export class FeaturesAdminService {
     }));
   }
 
+  /** What his plan does not have: locked for him, until a bigger plan or a switch for him alone. */
+  async lockedByPlan(admin: AuthMember, id: string): Promise<FeatureKey[]> {
+    const found = await this.database.run(as(admin), async (db) => {
+      const user = await db.user.findUnique({ where: { id }, select: { role: true } });
+      return user && { role: user.role, plan: await planOf(db, id) };
+    });
+    return found ? (PLAN_FEATURES[found.role as FeatureRole] ?? []).filter((key) => !this.features.planHas(key, found)) : [];
+  }
+
   async change(admin: AuthMember, change: FeatureChange, reason: string): Promise<void> {
     await this.twoFactor.requireFresh(admin);
     const { feature, scope, to } = change;
@@ -131,7 +141,7 @@ export class FeaturesAdminService {
       // For one with a time also the lasting one of the same people is "below".
       const under = closest([...wider, ...(timed ? own : [])].filter((r) => !isTimed(r)));
       // One with a time always says something of its own; "On" also where somebody wider is off for a time.
-      const needed = to === 'SAME' ? false : timed || to !== 'ON' || (under !== null && !under.isOn) || wider.some((r) => isTimed(r) && !r.isOn);
+      const needed = to === 'SAME' ? false : timed || to !== 'ON' || (under !== null && !under.isOn) || wider.some((r) => isTimed(r) && !r.isOn) || (who.userId !== null && !this.features.planHas(feature as FeatureKey, { role: member!.role, plan: await planOf(db, who.userId) }));
       if (!old && !needed) return;
       if (last) await this.end(db, admin, [last.id]);
       if (needed) {

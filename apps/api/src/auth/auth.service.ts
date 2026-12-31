@@ -19,7 +19,7 @@ import { TwoFactorService } from './two-factor.service.js';
 import { LoginMethodService } from './login-method.service.js';
 import { LoginSessionSettingService } from './login-session.service.js';
 import type { DemoInfo } from './account-state.js';
-import { accountOf, type TeamPlace } from './company-team.js';
+import { accountOf, type TeamPlace, type PlanPlace } from './company-team.js';
 import { HoldsService } from './holds.service.js';
 import { isLocked, SESSION_RULES, sessionEnd, sessionKind, shouldTouch, type SessionKind } from './session.rules.js';
 
@@ -45,6 +45,8 @@ export interface AuthMember {
   team: TeamPlace | null;
   /** Whose company that is: what is switched off for him is off for his team too. Never leaves the server. */
   companyOwnerId?: string;
+  /** The plan that runs now (Phase 11.1), in a team that of the company; null = none: a demo, active without one, the free plan of a customer. Never leaves the server. */
+  plan?: PlanPlace | null;
   /** "Switch panel": this is a test account, and the Super Admin login it hangs on. Null = a real member. */
   test: { adminId: string; adminSessionId: string } | null;
   /** The account "Aangan" (Phase 10.9): its own real properties, opened by this Super Admin login. */

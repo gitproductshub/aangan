@@ -1,6 +1,6 @@
 'use client';
 
-import { isFreePlan, LIMITS, PLAN_NUMBERS, type PlanField, type PlanNumber, planProblems, TEAM, TEXT_LANGUAGES } from '@aangan/validation';
+import { type FeatureKey, isFreePlan, LIMITS, PLAN_FEATURES, PLAN_NUMBERS, type PlanField, type PlanNumber, planProblems, TEAM, TEXT_LANGUAGES } from '@aangan/validation';
 import { type ReactNode, useId, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { LoadFailed } from '../../../components/LoadFailed';
@@ -50,18 +50,20 @@ function Form({ now, standard, onSaved }: { now: Plan; standard: Plan; onSaved: 
   const leave = (field: PlanField) => () => setLeft((all) => [...all, field]);
 
   const yes = (on: boolean) => (on ? messages.security.on : messages.security.off);
+  const has = ({ features }: Plan, key: FeatureKey) => (features.includes(key) ? t.in : t.notIn);
   const lines = (to: Plan): ResetLine[] =>
     [
       ...TEXT_LANGUAGES.map((lang) => ({ label: `${t.name} (${t.langs[lang]})`, now: now.name[lang], standard: to.name[lang] })),
       { label: t.price, now: rupees(now.price), standard: rupees(to.price) },
       { label: t.days, now: String(now.days), standard: String(to.days) },
       ...PLAN_NUMBERS[role].map((what) => ({ label: numberLabel(t, role, what), now: mostText(t, now.limits[what]), standard: mostText(t, to.limits[what]) })),
+      ...PLAN_FEATURES[role].map((key) => ({ label: messages.switches.names[key], now: has(now, key), standard: has(to, key) })),
       { label: t.on, now: yes(now.on), standard: yes(to.on) },
     ].filter((l) => l.now !== l.standard);
   const changes = wrong.length === 0 ? lines(plan) : [];
   const touched = Object.keys(changed).length > 0 && (wrong.length > 0 || changes.length > 0);
   useUnfinished(touched, 'page');
-  const send = ({ name, price, days, on, limits }: Plan) => (reason: string) => api('/admin/plans', { method: 'POST', body: { role, tier, name, price, days, on, limits, reason } });
+  const send = ({ name, price, days, on, limits, features }: Plan) => (reason: string) => api('/admin/plans', { method: 'POST', body: { role, tier, name, price, days, on, limits, features, reason } });
   const saved = () => {
     setAsking(false);
     setChanged({});
@@ -121,6 +123,22 @@ function Form({ now, standard, onSaved }: { now: Plan; standard: Plan; onSaved: 
               />
             ))}
           </ul>
+        </Card>
+        <Card title={t.q.has} sub={t.hasSub}>
+          <ul className={styles.ticks}>
+            {PLAN_FEATURES[role].map((key) => (
+              <li key={key}>
+                <button type="button" role="checkbox" aria-checked={plan.features.includes(key)} onClick={() => change({ features: PLAN_FEATURES[role].filter((one) => (one === key) !== plan.features.includes(one)) })}>
+                  <TickBox />
+                  <span>
+                    <b>{messages.switches.names[key]}</b>
+                    <small>{messages.switches.about[key]}</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.always}>{fill(t.always, { l: t.alwaysIn[role] })}</p>
         </Card>
         {free ? null : (
           <Card title={t.q.choose} sub={t.chooseSub}>

@@ -9,7 +9,7 @@ import { fill } from '../../../i18n/config';
 import { BILL } from '../../../lib/page-icons';
 import { Nothing, TICK } from '../_admin/ControlTable';
 import property from '../_property/Property.module.css';
-import { PlanNow, useMyPlan, Waiting } from '../_plan/PlanNow';
+import { PlanHas, PlanNow, useMyPlan, Waiting } from '../_plan/PlanNow';
 import { useMember } from '../member-context';
 import { LOCK, PlanContent } from '../StateScreen';
 import { AskAangan } from './AskAangan';
@@ -61,7 +61,7 @@ function BusinessPlan() {
           ) : null}
           <p className={property.nowText}>{trial ? t.after : t.activeSub}</p>
         </section>}
-        <section className={`${property.card} ${property.part}`}>
+        {view?.features ? <PlanHas role={role as FeatureRole} features={view.features} /> : <section className={`${property.card} ${property.part}`}>
           <h3 className={property.partTitle}>{t.open}</h3>
           <ul className={styles.opens}>
             {t.opens.map((name) => (
@@ -75,7 +75,7 @@ function BusinessPlan() {
               {trial ? t.glimpse : t.full}
             </li>
           </ul>
-        </section>
+        </section>}
       </div>
       <div className={styles.column}>
         <AskAangan title={t.soon} sub={t.soonSub} />
@@ -96,7 +96,10 @@ function CustomerPlan() {
   if (!view) return <SkeletonList rows={4} label={common.loading} />;
   return (
     <div className={styles.two}>
-      <PlanNow role="CUSTOMER" view={view} note={view.free ? (full ? `${t.full} ${t.usedSub}` : t.usedSub) : undefined} />
+      <div className={styles.column}>
+        <PlanNow role="CUSTOMER" view={view} note={view.free ? (full ? `${t.full} ${t.usedSub}` : t.usedSub) : undefined} />
+        {view.features ? <PlanHas role="CUSTOMER" features={view.features} /> : null}
+      </div>
       <AskAangan title={t.soon} sub={t.soonSub} />
     </div>
   );

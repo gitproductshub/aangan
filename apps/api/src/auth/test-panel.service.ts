@@ -137,10 +137,11 @@ export class TestPanelService {
         where: { tokenHash: this.hash(token), parentSessionId: admin.sessionId, revokedAt: null, expiresAt: { gt: new Date() }, user: { OR: [{ isHouse: true }, ...(on ? [{ isTest: true }] : [])] } },
         select: { id: true, user: { select: { id: true, role: true, status: true, fullName: true, email: true, isHouse: true, rowsPerPage: true, demoEndsAt: true, demoStartedAt: true, createdAt: true, staffRole: { select: { rights: true } } } } },
       });
-      return session && { session, team: (await accountOf(db, session.user)).team };
+      return session && { session, account: await accountOf(db, session.user) };
     });
     if (!found) return null;
-    const { session, team } = found;
+    const { session, account } = found;
+    const { team, plan, companyOwnerId } = account;
     const { user } = session;
     const by = { adminId: admin.userId, adminSessionId: admin.sessionId };
     return {
@@ -157,6 +158,8 @@ export class TestPanelService {
       rowsPerPage: pageSizeFor(user.role, user.rowsPerPage),
       rights: user.staffRole?.rights ?? [],
       team,
+      plan,
+      ...(companyOwnerId && { companyOwnerId }),
       ...(user.isHouse ? { test: null, house: by } : { test: by }),
     };
   }

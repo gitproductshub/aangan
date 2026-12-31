@@ -1,4 +1,4 @@
-import type { FeatureRole, PlanNumber, PlanTerms, PlanTier } from '@aangan/validation';
+import type { FeatureKey, FeatureRole, PlanNumber, PlanTerms, PlanTier } from '@aangan/validation';
 import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/en';
 import { dayDate, todayDay } from '../../../lib/date';
@@ -27,12 +27,16 @@ export function nextFirst(today = todayDay()): string {
   return dayDate(month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, '0')}-01`);
 }
 
+/** Answer of GET /my-plan/choices: the plans of his role that can be chosen. */
+export type PlanChoice = PlanTerms & { tier: PlanTier };
 /** Answer of GET /my-plan (apps/api/src/plans/my-plan.service.ts). */
 export interface MyPlanView {
   plan: { tier: PlanTier; name: PlanTerms['name']; provisional: boolean; from: string; until: string } | null;
   /** The name of the free plan, only for a customer without another one. */
   free: PlanTerms['name'] | null;
   numbers: { what: PlanNumber; most: number | null; /** null = a number of each property, not of all together. */ used: number | null }[];
+  /** What it has of PLAN_FEATURES; null = all of it: a demo, active without a plan. */
+  features: FeatureKey[] | null;
   /** Customers over the number of the plan. */
   waiting: number;
 }

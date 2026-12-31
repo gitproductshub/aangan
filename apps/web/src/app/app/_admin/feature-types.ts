@@ -42,7 +42,7 @@ export function featuresOf(place: Place): AnyFeature[] {
 }
 
 /** For whom: everybody of this place, those on a demo or active, or one member. */
-export type Who = { plan?: FeaturePlan; member?: RuleMember };
+export type Who = { plan?: FeaturePlan; member?: RuleMember; /** His plan does not have it (GET /admin/features/plan/:id). */ locked?: FeatureKey[] };
 export const hasDays = (rule: FeatureRule) => rule.from !== null || rule.until !== null;
 /** The rule that says exactly this, the lasting one or the one with days; null = none of its own. */
 export function ruleOf(rules: FeatureRule[], feature: AnyFeature, place: Place, { plan, member }: Who = {}, days = false): FeatureRule | null {
@@ -59,15 +59,17 @@ export function stateFor(rules: FeatureRule[], feature: AnyFeature, place: Place
   for (const [where, whom] of circles) {
     const timed = lasting ? null : ruleOf(rules, feature, where, whom, true);
     const rule = timed?.running ? timed : ruleOf(rules, feature, where, whom);
-    if (rule) return rule.state;
+    if (rule && (rule.state !== 'ON' || rule.scope === 'MEMBER')) return rule.state;
+    if (rule) break;
   }
-  return 'ON';
+  // On for the others, but only with a plan that has it.
+  return (who.locked as AnyFeature[] | undefined)?.includes(feature) ? 'LOCK' : 'ON';
 }
 /** For whom it is another way than for the others of this place. */
 export const exceptionsOf = (rules: FeatureRule[], feature: AnyFeature, place: Place) =>
   rules.filter((r) => r.feature === feature && (r.scope === 'MEMBER' ? place === 'ALL' || r.member?.role === place : place === 'ALL' ? r.scope !== 'ALL' : r.scope === 'PLAN' && r.role === place));
-/** What can be chosen: a visitor and a customer have no plan to buy, a whole panel is never "hidden". */
+/** What can be chosen: a visitor has no plan to buy, a whole panel is never "hidden". */
 export function waysOf(feature: AnyFeature, place: Place): FeatureState[] {
   if (place === 'SITE') return ['ON', 'SOON', 'HIDDEN'];
-  return feature === 'panel' ? ['ON', 'SOON', 'LOCK'] : place === 'CUSTOMER' ? ['ON', 'SOON', 'HIDDEN'] : ['ON', 'SOON', 'LOCK', 'HIDDEN'];
+  return feature === 'panel' ? ['ON', 'SOON', 'LOCK'] : ['ON', 'SOON', 'LOCK', 'HIDDEN'];
 }

@@ -1,19 +1,22 @@
 'use client';
 
-import { type FeatureRole, PLAN_NUMBERS, PLAN_ROLES, PLAN_TIERS, type PlanTier } from '@aangan/validation';
+import { type FeatureRole, PLAN_FEATURES, PLAN_NUMBERS, PLAN_ROLES, PLAN_TIERS, type PlanTier } from '@aangan/validation';
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { Badge, Chip } from '../../../components/Chip';
+import { Icon } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
 import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SkeletonList } from '../../../components/Skeleton';
+import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { useTabInAddress } from '../../../lib/useTabInAddress';
 import { PlanCard } from '../_plan/PlanCard';
 import styles from '../_plan/Plan.module.css';
 import { daysOfPlan, mostText, numberLabel, type Plan, priceOfPlan, type RolePlans } from '../_plan/plan-types';
-import { ControlCard, ControlTabs, useControlTable } from './ControlTable';
+import { LOCK } from '../_diary/DiaryFrame';
+import { ControlCard, ControlTabs, TICK, useControlTable } from './ControlTable';
 import { useRefresh } from './useRefresh';
 
 /** GET /admin/plans: how the plans are, and how Aangan came. */
@@ -83,9 +86,26 @@ export function PlansScreen() {
                 ))}
               </tr>
             ))}
+            {PLAN_FEATURES[role].map((key) => (
+              <tr key={key}>
+                <th scope="row">{messages.switches.names[key]}</th>
+                {plans.map((plan) => {
+                  const has = plan.features.includes(key);
+                  return (
+                    <td key={plan.tier} className={has ? styles.none : styles.not}>
+                      <span role="img" aria-label={has ? t.in : t.notIn}>
+                        <Icon path={has ? TICK : LOCK} size={has ? 18 : 16} strokeWidth={has ? 2.8 : 2} />
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
           </tbody>
         </table>
-        <p className={styles.foot}>{t.foot}</p>
+        <p className={styles.foot}>
+          {fill(t.always, { l: t.alwaysIn[role] })} {t.foot}
+        </p>
       </ControlCard>
     );
   }
@@ -105,6 +125,7 @@ export function PlansScreen() {
           {t.changeOne}
         </Link>
       </PlanCard>
+      <p className={styles.quiet}>{fill(t.always, { l: t.alwaysIn[role] })}</p>
       <p className={styles.quiet}>{t.foot}</p>
     </div>
   );

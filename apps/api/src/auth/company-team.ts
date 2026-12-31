@@ -1,4 +1,4 @@
-import { TEAM_ROLES, type TeamRole } from '@aangan/validation';
+import { type FeatureKey, PLAN_FEATURES, TEAM_ROLES, type TeamRole } from '@aangan/validation';
 import { keyedHash } from '../common/crypto.js';
 import type { Db } from '../database/database.service.js';
 import type { AccountStatus } from '../generated/prisma/client.js';
@@ -8,6 +8,11 @@ import { accountView, type AccountView } from './account-state.js';
 export interface TeamPlace {
   role: TeamRole | 'OUT';
   company: string | null;
+}
+/** The plan that counts for him now: in a team that of the company. `features` = what it has of PLAN_FEATURES; null = all, bought before they were ticked. */
+export interface PlanPlace {
+  tier: string;
+  features: FeatureKey[] | null;
 }
 interface Dates {
   demoEndsAt: Date | null;
@@ -24,7 +29,19 @@ interface Account extends Dates {
  * The state of an account and its place in a team. A team works as long as its owner's account does: his demo is their demo, and when it is
  * over, or he is suspended, nobody of the team gets anything. The database asks the same again (app_company_id()).
  */
-export async function accountOf(db: Db, user: Account): Promise<AccountView & { team: TeamPlace | null; companyOwnerId?: string }> {
+export async function accountOf(db: Db, user: Account): Promise<AccountView & { team: TeamPlace | null; companyOwnerId?: string; plan: PlanPlace | null }> {
+  const place = await placeOf(db, user);
+  return { ...place, plan: Object.hasOwn(PLAN_FEATURES, user.role) ? await planOf(db, place.companyOwnerId ?? user.id) : null };
+}
+/** What was bought, as it stands in the plan (`subscriptions.terms`). */
+export const featuresOf = (terms: unknown): FeatureKey[] | null => (terms as { features?: FeatureKey[] }).features ?? null;
+export async function planOf(db: Db, userId: string): Promise<PlanPlace | null> {
+  const [row] = await db.$queryRaw<{ tier: string; terms: unknown }[]>`
+    SELECT tier, terms FROM subscriptions WHERE user_id = ${userId}::uuid AND state <> 'OFF' AND starts_at <= now() AND ends_at > now()
+    ORDER BY array_position(ARRAY['BASIC', 'NORMAL', 'PREMIUM'], tier) DESC LIMIT 1`;
+  return row ? { tier: row.tier, features: featuresOf(row.terms) } : null;
+}
+async function placeOf(db: Db, user: Account): Promise<AccountView & { team: TeamPlace | null; companyOwnerId?: string }> {
   const own = accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt);
   if (user.role !== 'BUILDER') return { ...own, team: null };
   const place = await db.companyMember.findFirst({

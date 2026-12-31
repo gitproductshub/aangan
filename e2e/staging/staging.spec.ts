@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
 /** GET /my-plan of a business member without a plan (Phase 11.1). */
-const NO_PLAN = { plan: null, free: null, numbers: [], waiting: 0 };
+const NO_PLAN = { plan: null, free: null, numbers: [], features: null, waiting: 0 };
 const PAGES = ['/', '/app/settings/plans', '/app/settings/plans/broker/basic', '/app/notifications', '/app/notifications/choose', '/app/settings/login', '/app/settings/watch', '/app/settings/features', '/stopped', '/app/listings/check', '/app/banner', '/app/events', '/app/featured', '/events', '/events?kind=EXPO', '/app/tickets', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/app/my-tickets', '/app/my-tickets/00000000-0000-7000-8000-000000000001', '/directory?show=vendors', '/home-setup', '/app/home-setup', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/members/00000000-0000-7000-8000-000000000001', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/settings/news', '/app/settings/branding', '/app/settings/website', '/app/settings/texts', '/app/settings/messages', '/app/settings/deletions', '/app/settings/download', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/enquiries/asked', '/app/enquiries/asked/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
@@ -56,6 +56,7 @@ test.beforeEach(async ({ page }) => {
   // Home of staff (Phase 9.11): only its pages.
   await page.route('**/api/v1/staff/today', (r) => r.fulfill({ json: { todo: null, mine: null, team: null } }));
   // Help on every screen of a member (Phase 9.2): no new answer.
+  await page.route('**/api/v1/my-plan/choices', (r) => r.fulfill({ json: [] }));
   await page.route('**/api/v1/my-tickets/numbers', (r) => r.fulfill({ json: { unread: 0 } }));
   await page.route('**/api/v1/help-articles?*', (r) => r.fulfill({ json: ['FIND', 'PROPERTY', 'MONEY'].map((topic, i) => ({ id: `00000000-0000-4000-8000-00000000000${i}`, topic, question: 'How do I ask about a property?', answer: 'Open it and tap "Ask".', video: null })) }));
   await page.route('**/api/v1/agreements/numbers', (r) => r.fulfill({ json: { waiting: 0 } }));
@@ -1106,7 +1107,7 @@ test('Listings: routes 401; the owner answers "still available?", Super Admin ap
 test('Aangan control: routes 401; map, notifications, login, watch, features; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
   test.slow();
   const w = watch(page, baseURL ?? '');
-  for (const path of ['admin/map', 'admin/login', 'admin/watch', 'admin/watch/alerts', 'admin/watch/blocked', 'admin/watch/use', 'admin/watch/use/one', 'admin/features', 'admin/plans', 'my-plan']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['admin/map', 'admin/login', 'admin/watch', 'admin/watch/alerts', 'admin/watch/blocked', 'admin/watch/use', 'admin/watch/use/one', 'admin/features', `admin/features/plan/${ID}`, 'admin/plans', 'my-plan', 'my-plan/choices']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
   for (const path of ['admin/map', 'admin/login', 'admin/login/reset', 'admin/login/test-email', 'admin/login/test-captcha', 'admin/watch/alerts/seen', 'admin/watch/limits', 'admin/watch/limits/reset', 'admin/watch/blocked', `admin/watch/blocked/${ID}/open`, 'admin/features', 'admin/features/reset', 'admin/plans']) {
     expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   }
@@ -1124,7 +1125,7 @@ test('Aangan control: routes 401; map, notifications, login, watch, features; 3 
   await give('/admin/watch/blocked?*', { items: [{ id: ID, net: '49.36.10.8', reason: 'Copies every page', until: null, at: day(1), by: 'Kiran Vyas', state: 'ON' }], total: 1 });
   await give('/admin/watch/use?*', [{ member: { id: ID, fullName: 'Kiran Vyas', role: 'BROKER' }, ...used }, { member: null, ...used }]);
   await give('/admin/watch/use/one?*', { days: [{ day: '2026-12-29', count: 200 }], rows: [{ route: 'GET /my-listings', ...used }] });
-  const plan = (role: string, tier: string, price: number) => ({ role, tier, name: NAMED(tier, tier, tier), price, days: 30, on: true, limits: { projects: 10, team: 15, leads: price === 699 ? null : 300, photos: 25, videoMinutes: 6 } });
+  const plan = (role: string, tier: string, price: number) => ({ role, tier, name: NAMED(tier, tier, tier), price, days: 30, on: true, features: price === 699 ? ['reports', 'team'] : ['team'], limits: { projects: 10, team: 15, leads: price === 699 ? null : 300, photos: 25, videoMinutes: 6 } });
   const plans = Object.fromEntries(['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'].map((role) => [role, { BASIC: plan(role, 'BASIC', 499), NORMAL: plan(role, 'NORMAL', 599), PREMIUM: plan(role, 'PREMIUM', 699) }]));
   await give('/admin/plans', { plans, defaults: plans });
   const rule = { id: ID, feature: 'diary', scope: 'ROLE', role: 'BROKER', plan: null, member: null, state: 'SOON', reason: 'Not ready yet', at: day(1), by: 'Kiran Vyas' };
@@ -1982,6 +1983,30 @@ test('Enquiries: routes 401; the list, one enquiry, contact and a visit in 3 lan
 });
 
 // Phase 3.8: requirements, loan, rent papers, invite friends, help, plan, report, stars; reports for Super Admin.
+test('A plan without a feature (Phase 11.2): the page is locked and says in which plan it is; 3 languages, Light and Dark; no console error', async ({ page, baseURL }, info) => {
+  const w = watch(page, baseURL ?? '');
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const basic = { tier: 'BASIC', name: NAMED('Basic', 'बेसिक', 'બેઝિક'), price: 499, days: 30, limits: { properties: 25, leads: 100, photos: 15, videoMinutes: 4 }, features: ['customers', 'diary'] };
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'BROKER', status: 'ACTIVE', sessionKind: 'remembered', demo: null, rowsPerPage: 20, rights: [], off: { deals: 'LOCK', network: 'LOCK', reports: 'LOCK' } } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/support/contact', { phone: '+919800000000', whatsapp: '+919800000000' });
+  await give('/my-plan', { plan: { tier: 'BASIC', name: basic.name, provisional: false, from: day(1), until: day(0) }, free: null, numbers: [{ what: 'properties', most: 25, used: 3 }], features: basic.features, waiting: 0 });
+  await give('/my-plan/choices', [basic, { ...basic, tier: 'PREMIUM', name: NAMED('Premium', 'प्रीमियम', 'પ્રીમિયમ'), price: 699, features: ['customers', 'diary', 'deals', 'network', 'reports'] }]);
+  for (const [lang, name] of [['en', 'Premium'], ['hi', 'प्रीमियम'], ['gu', 'પ્રીમિયમ']] as const) {
+    for (const theme of ['light', 'dark']) {
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      for (const path of ['/app/deals', '/app/plan']) {
+        await page.goto(path);
+        await expect(page.getByRole('main').getByText(name).first()).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${lang} ${path}`).toBe(true);
+        await page.screenshot({ path: info.outputPath(`plan-${info.project.name}-${lang}-${theme}-${path.slice(5)}.png`) });
+      }
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
 test('Help: routes 401; every page of Phase 3.8 in 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
   test.setTimeout(180_000);
   const w = watch(page, baseURL ?? '');
@@ -1990,7 +2015,7 @@ test('Help: routes 401; every page of Phase 3.8 in 3 languages, Light and Dark; 
     expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   }
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
-  await give('/my-plan', { plan: null, free: NAMED('Free', 'Free', 'Free'), numbers: [{ what: 'properties', most: 3, used: 2 }, { what: 'photos', most: 15, used: null }], waiting: 0 });
+  await give('/my-plan', { plan: null, free: NAMED('Free', 'Free', 'Free'), numbers: [{ what: 'properties', most: 3, used: 2 }, { what: 'photos', most: 15, used: null }], features: ['requirements', 'homeSetup', 'papers'], waiting: 0 });
   const as = (role: string) => give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role, status: 'ACTIVE', sessionKind: role === 'CUSTOMER' ? 'remembered' : 'admin', demo: null, rowsPerPage: 20, rights: [] } });
   await give('/account/consent', { current: true, policyVersion: '1' });
   await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));

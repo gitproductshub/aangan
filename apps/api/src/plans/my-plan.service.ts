@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { FILE_RULES, type FeatureRole, PLAN_NUMBERS, PLAN_ROLES, type PlanLimits, type PlanNumber, type PlanTerms, type PlanTier, PROJECT_FILES, SHOP_FILES } from '@aangan/validation';
+import { FILE_RULES, type FeatureKey, type FeatureRole, PLAN_NUMBERS, PLAN_ROLES, PLAN_TIERS, type PlanLimits, type PlanNumber, type PlanTerms, type PlanTier, PROJECT_FILES, SHOP_FILES } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
+import { featuresOf } from '../auth/company-team.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { placesUsed } from '../listings/free-listings.service.js';
 import { VideoMinutesService } from '../listings/video-minutes.service.js';
@@ -19,9 +20,13 @@ export interface MyPlan {
     /** null = it is a number of each property, not of all together. */
     used: number | null;
   }[];
+  /** What it has of the things a plan can have or not; null = all of it (a demo, active without a plan). */
+  features: FeatureKey[] | null;
   /** Enquiries that wait for a higher plan or the next month. */
   waiting: number;
 }
+/** A plan that he can choose. */
+export type PlanChoice = PlanTerms & { tier: PlanTier };
 type Who = Pick<AuthMember, 'userId' | 'role' | 'companyOwnerId'>;
 /** Whose plan counts: in a team that of the owner of the company. */
 const payerOf = (member: Who): string => member.companyOwnerId ?? member.userId;
@@ -50,6 +55,13 @@ export class MyPlanService {
     return { ...limits, videoMinutes: limits.videoMinutes ?? (await this.video.current()) };
   }
 
+  async choices(member: Who): Promise<PlanChoice[]> {
+    const role = PLAN_ROLES.find((r) => r === member.role);
+    if (!role) return [];
+    const plans = await this.plans.of(role);
+    return PLAN_TIERS.map((tier) => plans[tier]).flatMap(({ on, tier, name, price, days, limits, features }) => (on ? [{ tier, name, price, days, limits, features }] : []));
+  }
+
   /** Photos of one property, one project, or the shop. */
   async photos(member: Who, of: keyof typeof WITHOUT = 'property'): Promise<number> {
     return (await this.limits(member)).photos ?? WITHOUT[of];
@@ -58,13 +70,14 @@ export class MyPlanService {
   async mine(member: Who): Promise<MyPlan> {
     const userId = payerOf(member);
     const role = PLAN_ROLES.find((r) => r === member.role);
-    if (!role) return { plan: null, free: null, numbers: [], waiting: 0 };
+    if (!role) return { plan: null, free: null, numbers: [], features: null, waiting: 0 };
     const row = await this.running(userId);
     const limits: PlanLimits = await this.limits(member);
     return this.database.run({ kind: 'system', reason: 'how much of the plan is used' }, async (db) => ({
       plan: row && { tier: row.tier as PlanTier, name: (row.terms as unknown as PlanTerms).name, provisional: row.state === 'PROVISIONAL', from: row.startsAt.toISOString(), until: row.endsAt.toISOString() },
       free: !row && role === 'CUSTOMER' ? (await this.plans.one(role, 'BASIC')).name : null,
       numbers: row || role === 'CUSTOMER' ? await numbersOf(db, userId, role, limits) : [],
+      features: row ? featuresOf(row.terms) : role === 'CUSTOMER' ? (await this.plans.one(role, 'BASIC')).features : null,
       waiting: await db.enquiry.count({ where: { toId: userId, waits: true } }),
     }));
   }

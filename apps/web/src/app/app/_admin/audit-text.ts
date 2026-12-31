@@ -111,6 +111,9 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
       const [role = '', tier = ''] = value.split('.');
       return [(m.panel.role as Record<string, string>)[role] ?? role, TIER_NAMES[tier] ?? tier].join(' · ');
     }
+    case 'planHas':
+    case 'planLacks':
+      return (m.switches.names as Record<string, string>)[value] ?? value;
     case 'planPrice':
       return rupees(Number(value));
     default:
@@ -131,7 +134,7 @@ export function factText(m: Messages, fact: AuditFact, locale: string): string {
 }
 
 /** Kinds of news and of agreements: taken back, "on" becomes "off". */
-const TURNED: Partial<Record<string, AuditFact['what']>> = { newsOn: 'newsOff', newsOff: 'newsOn', kindOn: 'kindOff', kindOff: 'kindOn', wordOn: 'wordOff', wordOff: 'wordOn', kindUrgent: 'kindNormal', kindNormal: 'kindUrgent', kindClosed: 'kindOpen', kindOpen: 'kindClosed' };
+const TURNED: Partial<Record<string, AuditFact['what']>> = { planHas: 'planLacks', planLacks: 'planHas', newsOn: 'newsOff', newsOff: 'newsOn', kindOn: 'kindOff', kindOff: 'kindOn', wordOn: 'wordOff', wordOff: 'wordOn', kindUrgent: 'kindNormal', kindNormal: 'kindUrgent', kindClosed: 'kindOpen', kindOpen: 'kindClosed' };
 
 /** What would happen when this entry is taken back, for the question before it. */
 export const backLines = (m: Messages, facts: AuditFact[], locale: string): string[] =>

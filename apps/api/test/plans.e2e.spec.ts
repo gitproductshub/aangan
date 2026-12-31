@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { type INestApplication, Logger } from '@nestjs/common';
+import { FEATURES, PLAN_FEATURES, PLAN_ROLES } from '@aangan/validation';
 import pg from 'pg';
 import sharp from 'sharp';
 import request from 'supertest';
@@ -42,8 +43,8 @@ describe('Plans and their numbers (e2e)', () => {
   const plan = async (who: Person, role: string, limits: object, { tier = 'BASIC', from = '-1 day', to = '20 days', state = 'FIXED' } = {}) =>
     (await db.query(`INSERT INTO subscriptions (user_id, role, tier, terms, state, starts_at, ends_at) VALUES ($1, $2, $3, $4, $5, now() + $6::interval, now() + $7::interval) RETURNING id`, [who.id, role, tier, { name: { en: 'Small', hi: 'Small', gu: 'Small' }, price: 499, days: 30, limits }, state, from, to])).rows[0].id as string;
   const change = (role: string, tier: string, body: object = {}, who = admin) => {
-    const { name, price, days, on, limits } = PLAN_DEFAULTS[role as 'BROKER'][tier as 'BASIC'];
-    return post('admin/plans', who, { role, tier, name, price, days, on, limits, reason: WHY, ...body });
+    const { name, price, days, on, limits, features } = PLAN_DEFAULTS[role as 'BROKER'][tier as 'BASIC'];
+    return post('admin/plans', who, { role, tier, name, price, days, on, limits, features, reason: WHY, ...body });
   };
   const plans = async () => (await get('admin/plans', admin).expect(200)).body;
   const mine = async (who: Person) => (await get('my-plan', who).expect(200)).body;
@@ -99,7 +100,7 @@ describe('Plans and their numbers (e2e)', () => {
   it('name, price, days, ON / OFF and every number can be changed; the change log says what; "Put it back" and "Reset to default" work', async () => {
     const limits = { properties: 40, leads: null, photos: 20, videoMinutes: 5 };
     await change('BROKER', 'BASIC', { name: { en: 'Starter', hi: 'स्टार्टर', gu: 'સ્ટાર્ટર' }, price: 550, days: 45, on: false, limits }).expect(204);
-    expect((await plans()).plans.BROKER.BASIC).toEqual({ role: 'BROKER', tier: 'BASIC', name: { en: 'Starter', hi: 'स्टार्टर', gu: 'સ્ટાર્ટર' }, price: 550, days: 45, on: false, limits });
+    expect((await plans()).plans.BROKER.BASIC).toEqual({ role: 'BROKER', tier: 'BASIC', name: { en: 'Starter', hi: 'स्टार्टर', gu: 'સ્ટાર્ટર' }, price: 550, days: 45, on: false, limits, features: PLAN_DEFAULTS.BROKER.BASIC.features });
     const [line] = (await get('admin/audit?group=settings&limit=10', admin).expect(200)).body.items;
     expect(line).toMatchObject({ action: 'plan.change', reason: WHY });
     expect(line.facts).toEqual(
@@ -149,7 +150,7 @@ describe('Plans and their numbers (e2e)', () => {
 
   it('who has no plan (demo, active) keeps everything as before; a customer with a plan has its numbers, and what he bought stays when the plan is changed', async () => {
     const broker = await make('BROKER');
-    expect(await mine(broker)).toEqual({ plan: null, free: null, numbers: [], waiting: 0 });
+    expect(await mine(broker)).toEqual({ plan: null, free: null, numbers: [], features: null, waiting: 0 });
     expect((await get('my-listings/summary', broker).expect(200)).body).toMatchObject({ most: null, photos: 15, videoMinutes: 4 });
     const who = await make();
     await plan(who, 'CUSTOMER', { properties: 7, photos: 20, videoMinutes: 8 }, { tier: 'NORMAL' });
@@ -297,5 +298,121 @@ describe('Plans and their numbers (e2e)', () => {
   it('the settings file has the plans too', async () => {
     const { body } = await get('admin/settings-file', admin);
     expect(body.settings?.['plans.VENDOR.PREMIUM'] ?? JSON.parse(JSON.stringify(body)).settings).toMatchObject({ price: 699 });
+  });
+
+  // Phase 11.2: which plan has which feature.
+  describe('features of a plan', () => {
+    const off = async (who: Person) => (await get('auth/session', who).expect(200)).body.member.off ?? {};
+    const buy = async (who: Person, role: string, features: string[] | undefined, tier = 'BASIC') =>
+      db.query(`INSERT INTO subscriptions (user_id, role, tier, terms, starts_at, ends_at) VALUES ($1, $2, $3, $4, now(), now() + interval '20 days')`, [who.id, role, tier, JSON.stringify({ name: { en: 'x', hi: 'x', gu: 'x' }, price: 1, days: 20, limits: {}, features })]);
+    const turn = (body: object) => post('admin/features', admin, { reason: WHY, ...body }).expect(204);
+    const over = () => post('admin/features/reset', admin, { reason: WHY }).expect(204);
+
+    it('Premium has everything, a smaller plan never more than a bigger one; what is never for money is in no list', () => {
+      for (const role of PLAN_ROLES) {
+        const { BASIC, NORMAL, PREMIUM } = PLAN_DEFAULTS[role];
+        expect(PREMIUM.features).toEqual(PLAN_FEATURES[role]);
+        expect(NORMAL.features).toEqual(expect.arrayContaining(BASIC.features));
+        for (const key of PLAN_FEATURES[role]) expect(FEATURES[key].roles, `${role} ${key}`).toContain(role);
+        for (const never of ['panel', 'listings', 'projects', 'enquiries', 'services', 'ratings', 'profile', 'friends']) expect(PLAN_FEATURES[role]).not.toContain(never);
+      }
+      // A customer loses nothing that he had before the plans.
+      expect(PLAN_DEFAULTS.CUSTOMER.BASIC.features).toEqual(PLAN_FEATURES.CUSTOMER);
+    });
+
+    it('Super Admin ticks what a plan has; one of another role is refused; the change log says what came and what went', async () => {
+      for (const features of [['money'], ['listings'], ['panel'], ['customers', 'customers'], 'customers', undefined]) await change('BROKER', 'BASIC', { features }).expect(400);
+      await change('BROKER', 'BASIC', { features: ['network', 'customers'] }).expect(204);
+      expect((await plans()).plans.BROKER.BASIC.features).toEqual(['customers', 'network']);
+      const [line] = (await get('admin/audit?group=settings&limit=10', admin).expect(200)).body.items;
+      expect(line.facts).toEqual([{ what: 'plan', role: null, from: null, to: 'BROKER.BASIC' }, { what: 'planHas', role: null, from: null, to: 'network' }, { what: 'planLacks', role: null, from: null, to: 'diary' }]);
+      await post(`admin/audit/${line.id}/back`, admin, { reason: 'Too early for this' }).expect(204);
+      expect((await plans()).plans.BROKER.BASIC).toEqual(PLAN_DEFAULTS.BROKER.BASIC);
+      // Saved in 11.1, when a plan did not say it yet: it has what it starts with.
+      await db.query(`INSERT INTO platform_settings (key, value, updated_by, updated_at) VALUES ('plans.BROKER.NORMAL', $1, $2, now()) ON CONFLICT (key) DO UPDATE SET value = $1`, [JSON.stringify({ ...PLAN_DEFAULTS.BROKER.NORMAL, features: undefined, price: 650 }), admin.id]);
+      vi.setSystemTime(Date.now() + 20_000);
+      expect((await plans()).plans.BROKER.NORMAL).toEqual({ ...PLAN_DEFAULTS.BROKER.NORMAL, price: 650 });
+      vi.useRealTimers();
+    });
+
+    it('what the plan does not have is locked, on the screen and on the server; a demo, active without a plan and an older purchase have all', async () => {
+      const [basic, old, none, demo] = [await make('BROKER'), await make('BROKER'), await make('BROKER'), await make('BROKER')];
+      await db.query(`UPDATE users SET status = 'DEMO', demo_started_at = now(), demo_ends_at = now() + interval '9 days' WHERE id = $1`, [demo.id]);
+      await buy(basic, 'BROKER', ['customers']);
+      await buy(old, 'BROKER', undefined);
+      expect(await off(basic)).toEqual({ diary: 'LOCK', deals: 'LOCK', network: 'LOCK', reports: 'LOCK' });
+      expect((await get('broker/deals', basic).expect(403)).body.code).toBe('FEATURE_OFF');
+      expect((await post('broker/diary/contacts', basic, { name: 'A', phone: '9876543210' }).expect(403)).body.code).toBe('FEATURE_OFF');
+      await get('broker/customers', basic).expect(200);
+      // Never for money: selling, who asked, agreements, help, his own data.
+      for (const path of ['my-listings', 'enquiries?side=in', 'agreements/numbers', 'my-tickets/numbers', 'account/consent', 'broker/profile']) await get(path, basic).expect(200);
+      for (const who of [old, none, demo]) {
+        expect(await off(who)).toEqual({});
+        await get('broker/deals', who).expect(200);
+      }
+      // A bigger one that runs too opens it at once.
+      await buy(basic, 'BROKER', [...PLAN_FEATURES.BROKER], 'PREMIUM');
+      expect(await off(basic)).toEqual({});
+      expect((await mine(basic)).features).toEqual(PLAN_FEATURES.BROKER);
+    });
+
+    it('together with "Features on and off": off for all keeps its look; on for a role opens no plan; on for one member does', async () => {
+      const who = await make('BROKER');
+      const other = await make('BROKER');
+      await buy(who, 'BROKER', ['customers', 'diary', 'network']);
+      expect((await get(`admin/features/plan/${who.id}`, admin).expect(200)).body).toEqual(['deals', 'reports']);
+      expect((await get(`admin/features/plan/${other.id}`, admin).expect(200)).body).toEqual([]);
+      await get(`admin/features/plan/${who.id}`, other).expect(403);
+      await turn({ feature: 'deals', scope: 'ROLE', role: 'BROKER', to: 'SOON' });
+      await turn({ feature: 'diary', scope: 'ROLE', role: 'BROKER', to: 'HIDDEN' });
+      expect(await off(who)).toEqual({ deals: 'SOON', diary: 'HIDDEN', reports: 'LOCK' });
+      await turn({ feature: 'deals', scope: 'PLAN', role: 'BROKER', plan: 'ACTIVE', to: 'ON' });
+      expect(await off(who)).toEqual({ deals: 'LOCK', diary: 'HIDDEN', reports: 'LOCK' });
+      expect(await off(other)).toEqual({ diary: 'HIDDEN' });
+      await turn({ feature: 'reports', scope: 'MEMBER', memberId: who.id, to: 'ON' });
+      expect(await off(who)).toEqual({ deals: 'LOCK', diary: 'HIDDEN' });
+      await get('broker/reports', who).expect(200);
+      await turn({ feature: 'reports', scope: 'MEMBER', memberId: who.id, to: 'SAME' });
+      expect((await off(who)).reports).toBe('LOCK');
+      // For one whose plan has it "on" says nothing new: no rule is written.
+      const before = (await get('admin/features', admin).expect(200)).body.length;
+      await turn({ feature: 'reports', scope: 'MEMBER', memberId: other.id, to: 'ON' });
+      expect((await get('admin/features', admin).expect(200)).body).toHaveLength(before);
+      await over();
+    });
+
+    it('the free plan of a customer counts at once for everybody without a paid one', async () => {
+      const [free, paid] = [await make(), await make()];
+      await buy(paid, 'CUSTOMER', [...PLAN_FEATURES.CUSTOMER], 'NORMAL');
+      expect(await off(free)).toEqual({});
+      await change('CUSTOMER', 'BASIC', { features: ['requirements', 'homeSetup', 'papers'] }).expect(204);
+      expect(await off(free)).toEqual({ loan: 'LOCK' });
+      expect((await mine(free)).features).toEqual(['requirements', 'homeSetup', 'papers']);
+      expect(await off(paid)).toEqual({});
+      await change('CUSTOMER', 'BASIC').expect(204);
+      expect(await off(free)).toEqual({});
+    });
+
+    it("a builder's team has the features of the company's plan", async () => {
+      const [owner, seller] = [await make('BUILDER'), await make('BUILDER')];
+      await company(owner);
+      await db.query(`INSERT INTO company_members (id, company_id, user_id, role, name, email_encrypted, email_hash, joined_at, updated_at) SELECT $1, c.id, $2, 'MANAGER', 'Manager', 'x', $3, now(), now() FROM companies c WHERE c.owner_id = $4`, [randomUUID(), seller.id, randomUUID(), owner.id]);
+      await get('builder/reports', seller).expect(200);
+      await buy(owner, 'BUILDER', ['team']);
+      expect(await off(seller)).toMatchObject({ reports: 'LOCK', locker: 'LOCK' });
+      await get('builder/reports', seller).expect(403);
+    });
+
+    it('a member reads the plans of his own role that can be chosen, with what is in them', async () => {
+      const [broker, vendor] = [await make('BROKER'), await make('VENDOR')];
+      await change('BROKER', 'NORMAL', { on: false }).expect(204);
+      const choices = (await get('my-plan/choices', broker).expect(200)).body;
+      expect(choices.map((c: { tier: string }) => c.tier)).toEqual(['BASIC', 'PREMIUM']);
+      const { tier, name, price, days, limits, features } = PLAN_DEFAULTS.BROKER.BASIC;
+      expect(choices[0]).toEqual({ tier, name, price, days, limits, features });
+      expect((await get('my-plan/choices', vendor).expect(200)).body).toHaveLength(3);
+      await get('my-plan/choices', admin).expect(403);
+      await change('BROKER', 'NORMAL').expect(204);
+    });
   });
 });

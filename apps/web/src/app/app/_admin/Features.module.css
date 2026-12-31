@@ -41,3 +41,15 @@
   gap: var(--space-10);
   align-items: start;
 }
+/* Where a feature belongs to plans: the way to its ticks. */
+.ticks {
+  margin: 0 0 var(--space-14);
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.ticks a {
+  font-weight: var(--weight-bold);
+  color: var(--primary);
+  white-space: nowrap;
+}

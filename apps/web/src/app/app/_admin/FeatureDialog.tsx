@@ -1,6 +1,7 @@
 'use client';
 
-import { FEATURE_PLANS } from '@aangan/validation';
+import { FEATURE_PLANS, PLAN_FEATURES } from '@aangan/validation';
+import Link from 'next/link';
 import { useState } from 'react';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { SelectBox } from '../../../components/SelectBox';
@@ -35,6 +36,7 @@ export function FeatureDialog({ feature, place, who, rules, onWho, onClose, onDo
   const site = place === 'SITE';
   /** Its own setting can go: then it is as for the wider circle. "Everybody" of a website or of all panels has none. */
   const narrow = who.plan !== undefined || who.member !== undefined || (!site && place !== 'ALL');
+  const ticked = !site && place !== 'ALL' && (PLAN_FEATURES[place] as readonly AnyFeature[]).includes(feature);
   const about = (way: FeatureState | 'SAME') => (site && way === 'SOON' ? t.sitesoon : site && way === 'HIDDEN' ? t.sitehidden : feature === 'panel' && way === 'SOON' ? t.panelsoon : feature === 'panel' && way === 'LOCK' ? t.panellock : (t.ways[way][1] ?? ''));
 
   const people = exceptionsOf(rules, feature, place).flatMap((r) => (r.member ? [r.member] : []));
@@ -101,6 +103,11 @@ export function FeatureDialog({ feature, place, who, rules, onWho, onClose, onDo
           }}
         />
       </div>
+      {ticked ? (
+        <p className={styles.ticks}>
+          {t.ticks} <Link href={`/app/settings/plans${place === 'CUSTOMER' ? '' : `?of=${place.toLowerCase()}`}`}>{t.toPlans}</Link>
+        </p>
+      ) : null}
       {days && to !== 'SAME' ? (
         <div className={styles.days}>
           <TextField label={t.fromDay} value={from} inputMode="numeric" autoComplete="off" placeholder="DD/MM/YYYY" error={from.length === 10 && wrong.from ? t.dayWrong : undefined} onChange={(e) => setFrom(typeDay(e.target.value))} />

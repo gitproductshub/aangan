@@ -24,9 +24,13 @@ test('plans: Super Admin changes one and puts it back; a broker sees his plan; o
   await expect(page).toHaveURL(new RegExp(`/plans/${role.toLowerCase()}/${tier.toLowerCase()}$`));
   await expect(main.getByText('These are the default settings.')).toBeVisible();
   await main.getByLabel(/^Price/).fill(String(price + 50));
+  // Phase 11.2: what the plan has.
+  const [what, about] = role === 'Vendor' ? ['Old work', /^Old work/] : ['Reports', /^Reports/];
+  await main.getByRole('checkbox', { name: about }).click();
   await main.getByRole('button', { name: 'Save plan' }).click();
   const card = page.getByRole('dialog');
   await expect(card.getByText(new RegExp(`₹${price} → ₹${price + 50}`))).toBeVisible();
+  await expect(card.getByText(new RegExp(`${what}: In it → Not in it`))).toBeVisible();
   await card.getByRole('textbox', { name: 'Reason' }).fill('A better price');
   await card.getByRole('button', { name: 'Save plan' }).click();
   await expect(card).toHaveCount(0);
@@ -42,7 +46,7 @@ test('plans: Super Admin changes one and puts it back; a broker sees his plan; o
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();
   const { id } = (await db.query('SELECT id FROM users WHERE email = $1', [email])).rows[0] as { id: string };
-  await db.query(`INSERT INTO subscriptions (user_id, role, tier, terms, starts_at, ends_at) VALUES ($1, 'BROKER', 'BASIC', $2, now(), now() + interval '30 days')`, [id, { name: { en: 'Basic', hi: 'Basic', gu: 'Basic' }, price: 499, days: 30, limits: LIMITS }]);
+  await db.query(`INSERT INTO subscriptions (user_id, role, tier, terms, starts_at, ends_at) VALUES ($1, 'BROKER', 'BASIC', $2, now(), now() + interval '30 days')`, [id, { name: { en: 'Basic', hi: 'Basic', gu: 'Basic' }, price: 499, days: 30, limits: LIMITS, features: ['customers', 'diary'] }]);
   const listing = await seedListing(email, { status: 'LIVE' });
   for (const name of ['Asha Vyas', 'Bharat Joshi']) {
     const from = (await db.query('SELECT id FROM users WHERE email = $1', [await seedMember('CUSTOMER', 'ACTIVE', undefined, undefined, { name })])).rows[0] as { id: string };
@@ -54,6 +58,12 @@ test('plans: Super Admin changes one and puts it back; a broker sees his plan; o
   await his.goto('/app/plan');
   await expect(his.getByRole('main').getByText('1 of 1')).toBeVisible();
   await expect(his.getByText('Customers who wait: 1')).toBeVisible();
+  expect(await fits(his)).toBe(true);
+  // What his plan does not have is locked, and the page says where it is.
+  await expect(his.getByText('In Normal, Premium').first()).toBeVisible();
+  await his.goto('/app/deals');
+  await expect(his.getByText('This is in the plan: Normal, Premium.')).toBeVisible();
+  await expect(his.getByRole('main').getByRole('link', { name: 'See plans' })).toHaveAttribute('href', '/app/plan');
   expect(await fits(his)).toBe(true);
   await his.goto('/app/enquiries');
   await expect(his.getByRole('main').getByText('Asha Vyas')).toBeVisible();
