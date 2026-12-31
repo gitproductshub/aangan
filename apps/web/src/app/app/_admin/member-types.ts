@@ -203,6 +203,16 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.admin.mergeNot;
     case 'MERGE_OTHER_ACTIVE':
       return m.admin.mergeOther;
+    case 'UPI_WRONG':
+      return m.paySet.upiWrong;
+    case 'PAYMENT_NOT_TESTED':
+      return m.paySet.errTest;
+    case 'PAYMENT_KEYS_REFUSED':
+      return m.paySet.errRefused;
+    case 'PAYMENT_COMPANY_DOWN':
+      return m.paySet.errDown;
+    case 'PAYMENT_KEYS_WRONG':
+      return m.paySet.errKeys;
     case 'PLAN_WRONG':
       return m.plans.errWrong;
     case 'DEMO_TOO_SHORT':

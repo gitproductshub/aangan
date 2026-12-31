@@ -48,6 +48,7 @@ import { MapModule } from './map/map.module.js';
 import { WatchModule } from './watch/watch.module.js';
 import { FeaturesModule } from './features/features.module.js';
 import { SiteFeatureGuard } from './features/site-feature.guard.js';
+import { PaymentsModule } from './payments/payments.module.js';
 import { TranslationModule } from './translation/translation.module.js';
 
 @Module({})
@@ -87,6 +88,7 @@ export class AppModule {
         SiteModule,
         EventsModule,
         FeaturedModule,
+        PaymentsModule,
         MapModule,
         CaptchaModule,
         MessagingModule,

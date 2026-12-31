@@ -2740,6 +2740,22 @@ model FeaturedSpot {
   @@map("featured_spots")
 }
 
+/// The keys of a payment company (Phase 11.3), encrypted with the key of the server; only the server reads them.
+model PaymentKey {
+  provider      String
+  mode          String
+  keySealed     String    @map("key_sealed")
+  secretSealed  String    @map("secret_sealed")
+  webhookSealed String?   @map("webhook_sealed")
+  hint          String
+  testedAt      DateTime? @map("tested_at") @db.Timestamptz(3)
+  savedBy       String?   @map("saved_by") @db.Uuid
+  savedAt       DateTime  @default(now()) @map("saved_at") @db.Timestamptz(3)
+
+  @@id([provider, mode])
+  @@map("payment_keys")
+}
+
 /// One plan of one member for some days (Phase 11.1), with what he bought written in it. Only the server writes; nobody deletes.
 model Subscription {
   id        String      @id @default(uuid(7)) @db.Uuid
