@@ -68,6 +68,7 @@ export function SettingsScreen() {
   // Staff see only what their staff role opens.
   const control = isAdmin
     ? ([
+        ["/app/settings/plans", messages.control.plans],
         ["/app/settings/demo", messages.control.demo],
         ...requests,
         ["/app/settings/locker", messages.control.locker],

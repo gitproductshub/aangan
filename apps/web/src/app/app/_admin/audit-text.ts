@@ -18,6 +18,9 @@ export function actionText(m: Messages, action: string): string {
   return known[action] ?? action;
 }
 
+/** The names a plan came with; Super Admin may have given it another one since. */
+const TIER_NAMES: Record<string, string> = { BASIC: 'Basic', NORMAL: 'Normal', PREMIUM: 'Premium' };
+
 function valueText(m: Messages, fact: AuditFact, value: string, locale: string): string {
   switch (fact.what) {
     case 'state':
@@ -33,6 +36,7 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
       return daysText(Number(value), locale);
     case 'twoFactor':
     case 'demoOn':
+    case 'planOn':
     case 'switchPanel':
       return value === 'true' ? m.security.on : m.security.off;
     case 'privateData':
@@ -103,17 +107,26 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
     case 'rightOn':
     case 'rightOff':
       return (m.staff.rights as Record<string, string>)[value] ?? value;
+    case 'plan': {
+      const [role = '', tier = ''] = value.split('.');
+      return [(m.panel.role as Record<string, string>)[role] ?? role, TIER_NAMES[tier] ?? tier].join(' · ');
+    }
+    case 'planPrice':
+      return rupees(Number(value));
     default:
+      if (fact.what.startsWith('plan_')) return value === 'none' ? m.plans.none : value;
       if (fact.what.startsWith('stop_')) return value === 'true' ? m.emergency.running : m.emergency.off;
       return fact.what.startsWith('feature_') ? (value === 'ON' ? m.switches.on : ((m.switches.looks as Record<string, string>)[value] ?? value)) : value;
   }
 }
 
+const numberName = (m: Messages, what: string): string | undefined => (what === 'photos' ? m.property.files.photos : (m.plans.numbers as Record<string, string | object>)[what]?.toString());
+
 /** "Broker · Demo days: 7 days → 10 days". */
 export function factText(m: Messages, fact: AuditFact, locale: string): string {
   const role = fact.role ? (m.panel.role as Record<string, string>)[fact.role] : undefined;
   const values = [fact.from, fact.to].filter((v) => v !== null).map((v) => valueText(m, fact, v, locale));
-  const name = fact.what.startsWith('feature_') ? (m.switches.names as Record<string, string>)[fact.what.slice(8)] : fact.what.startsWith('stop_') ? (m.emergency.names as Record<string, string>)[fact.what.slice(5)] : fact.what.startsWith('limit_') ? (m.watch.names as Record<string, string>)[fact.what.slice(6)] : m.activity.fact[fact.what as keyof typeof m.activity.fact];
+  const name = fact.what.startsWith('plan_') ? numberName(m, fact.what.slice(5)) : fact.what.startsWith('feature_') ? (m.switches.names as Record<string, string>)[fact.what.slice(8)] : fact.what.startsWith('stop_') ? (m.emergency.names as Record<string, string>)[fact.what.slice(5)] : fact.what.startsWith('limit_') ? (m.watch.names as Record<string, string>)[fact.what.slice(6)] : m.activity.fact[fact.what as keyof typeof m.activity.fact];
   return `${[role, name].filter(Boolean).join(' · ')}: ${values.join(' → ')}`;
 }
 

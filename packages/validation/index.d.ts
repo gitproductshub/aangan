@@ -48,6 +48,12 @@ export declare const LIMITS: Readonly<{
   bannerLink: number;
   /** So many banners at the most. */
   banners: number;
+  /** The plans (Part 11): the name in one language, days, price in rupees, photos and every other number. */
+  planName: number;
+  planDays: number;
+  planPrice: number;
+  planPhotos: number;
+  planNumber: number;
   eventTitle: number;
   eventAbout: number;
   eventPlace: number;
@@ -592,6 +598,27 @@ export declare const FEATURE_PLANS: readonly FeaturePlan[];
 export declare function isFeature(key: string): key is FeatureKey | SiteFeatureKey;
 export declare function featureOfPage(path: string): FeatureKey | null;
 export declare function featureOfPage(path: string, all: typeof SITE_FEATURES): SiteFeatureKey | null;
+
+/** The plans (Part 11): every role has its own three. */
+export declare const PLAN_ROLES: readonly FeatureRole[];
+export declare const PLAN_TIERS: readonly ['BASIC', 'NORMAL', 'PREMIUM'];
+export type PlanTier = (typeof PLAN_TIERS)[number];
+export type PlanNumber = 'properties' | 'projects' | 'team' | 'leads' | 'photos' | 'videoMinutes';
+/** null = no limit. */
+export type PlanLimits = Partial<Record<PlanNumber, number | null>>;
+export interface PlanTerms {
+  name: Record<'en' | 'hi' | 'gu', string>;
+  /** Whole rupees for all its days. */
+  price: number;
+  days: number;
+  limits: PlanLimits;
+}
+export type PlanField = 'name' | 'price' | 'days' | PlanNumber;
+export declare const PLAN_NUMBERS: Readonly<Record<FeatureRole, readonly PlanNumber[]>>;
+export declare function isFreePlan(role: string, tier: string): boolean;
+export declare function isPlanNumber(role: string, tier: string, name: PlanNumber, value: unknown): boolean;
+/** Empty = the plan is right. */
+export declare function planProblems(role: FeatureRole, tier: PlanTier, plan: unknown): PlanField[];
 
 /** Words of Aangan that Super Admin may write in another way (Phase 10.11). */
 export declare const TEXT_AREAS: readonly ['APP', 'NEWS', 'EMAIL'];

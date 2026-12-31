@@ -47,7 +47,7 @@ export interface BrokerDay {
   callsTotal: number;
   /** Reminders of his private diary (Phase 5.5) for today, and late ones. */
   notes: DiaryNote[];
-  visits: { of: 'customer' | 'enquiry'; id: string; name: string | null; at: string; property: OpenLine | null; place: string | null }[];
+  visits: { of: 'customer' | 'enquiry'; id: string; name: string | null; /** Over the number of the plan (Phase 11.1). */ waits?: true; at: string; property: OpenLine | null; place: string | null }[];
 }
 export interface CustomerFilter {
   status?: EnquiryState;
@@ -123,7 +123,7 @@ export class CustomersService {
       const asked = await this.enquiries.agreed(db, member, now, week, MOST);
       const visits: BrokerDay['visits'] = [
         ...own.map((v) => ({ of: 'customer' as const, id: v.customer.id, name: this.open(v.customer.nameEncrypted), at: v.at.toISOString(), property: properties.get(v.listingId ?? '') ?? null, place: this.open(v.placeEncrypted) })),
-        ...asked.flatMap((e) => (e.visit ? [{ of: 'enquiry' as const, id: e.id, name: e.name, at: e.visit.at, property: e.property, place: null }] : [])),
+        ...asked.flatMap((e) => (e.visit ? [{ of: 'enquiry' as const, id: e.id, name: e.name, ...(e.waits && { waits: true as const }), at: e.visit.at, property: e.property, place: null }] : [])),
       ].sort((a, b) => a.at.localeCompare(b.at));
       return { calls: calls.map((c) => ({ id: c.id, name: this.open(c.nameEncrypted) ?? '', phone: this.open(c.phoneEncrypted), at: (c.callAt ?? now).toISOString(), about: this.open(c.callAboutEncrypted) })), callsTotal, notes: notes.map((n) => noteLine(this.config.hashSecret, n)), visits: visits.slice(0, MOST) };
     });
@@ -166,6 +166,7 @@ export class CustomersService {
   /** Somebody who asked on Aangan becomes a customer with one tap: name, number and what the property was. */
   async fromEnquiry(member: AuthMember, enquiryId: string): Promise<{ id: string; known: boolean }> {
     const asked = await this.enquiries.one(member, enquiryId);
+    if (asked.waits) throw refuse('ENQUIRY_WAITS', HttpStatus.CONFLICT);
     if (asked.side !== 'in' || !asked.name) throw refuse('ENQUIRY_GONE', HttpStatus.NOT_FOUND);
     const { name, phone, property } = asked;
     const wanted = { purpose: property?.purpose ?? 'SELL', typeId: property?.typeId ?? null, areaText: null, bhk: property?.bhk ?? null, max: null };

@@ -15,6 +15,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
+import { MyPlanService } from '../plans/my-plan.service.js';
 import { memberSearch } from '../search/member-search.js';
 import { TicketNewsService } from '../tickets/ticket-news.service.js';
 import { aanganLog, TITLE, titleOf } from './listing-log.js';
@@ -64,6 +65,8 @@ export interface AdminListingFull extends ListingFull {
   /** Which broker had it or has it, the newest first (V4-1: the proof comes to Aangan; the record page is Part 10). */
   agreements: AdminAgreement[];
   /** Which broker registered a customer for it, the first one first (V3-9). Who the customer is stays in the book of that broker. */
+  /** So many photos the owner may have (his plan, Phase 11.1). */
+  photosMost: number;
   claims: { id: string; by: string; at: string }[];
   /** Of a test account ("Switch panel"). */
   test: boolean;
@@ -145,6 +148,7 @@ export class AdminListingsService {
     private readonly live: LiveEvents,
     private readonly files: ListingFilesService,
     private readonly news: TicketNewsService,
+    private readonly plan: MyPlanService,
   ) {}
 
   /** The waiting ones: the first one first. All others: the newest first. */
@@ -190,7 +194,7 @@ export class AdminListingsService {
   }
 
   async one(admin: AuthMember, id: string): Promise<AdminListingFull> {
-    return this.database.run(withTests(admin), async (db) => {
+    const full = await this.database.run(withTests(admin), async (db) => {
       const row = await db.listing.findFirst({ where: { id, ...THERE }, include: { ...FULL, owner: { select: { ...OWNER.owner.select, phoneEncrypted: true } } } });
       if (!row) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
       const { phoneEncrypted, ...owner } = row.owner;
@@ -216,6 +220,7 @@ export class AdminListingsService {
         test: row.isTest,
       };
     });
+    return { ...full, photosMost: await this.plan.photos({ userId: full.owner.id, role: full.owner.role }) };
   }
 
   /** A fixed number of questions, however many properties there are. */

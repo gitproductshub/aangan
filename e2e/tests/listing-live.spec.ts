@@ -63,7 +63,7 @@ test('my property: "still available?", new price, offer in talks, sold; three fr
   const draft = await seedListing(email, { status: 'DRAFT', bhk: 4 });
   await loginAs(page, email);
   await page.goto('/app/listings');
-  await expect(main(page).getByText('3 of 3 free places in use')).toBeVisible();
+  await expect(main(page).getByText('3 of 3 places in use')).toBeVisible();
   await expect(main(page).getByRole('heading', { name: 'Still available?' })).toHaveCount(2);
   // The one that got no answer for three days is hidden; one tap and it is back.
   await main(page).getByRole('button', { name: /^Hidden/ }).click();
@@ -73,10 +73,10 @@ test('my property: "still available?", new price, offer in talks, sold; three fr
 
   // A fourth one has no free place: it stays complete, with the reason; Home has a card for it (owner, 25/12/2026).
   await page.goto(`/app/listings/${draft}/edit`);
-  await expect(page.getByText(/^Your 3 free places are full\./)).toBeVisible();
+  await expect(page.getByText(/^All 3 places of your plan are full\./)).toBeVisible();
   await page.getByRole('button', { name: 'Send to Aangan' }).click();
   await heading(page, 'Complete, but not sent');
-  await expect(main(page)).toContainText('the free limit is used up. Plans are coming soon.');
+  await expect(main(page)).toContainText('all places of your plan are in use.');
   await page.request.post('/api/v1/customer/answers', { headers: { 'Idempotency-Key': randomUUID() }, data: { kinds: ['SELLER'], city: 'Junagadh', mode: 'SELL' } });
   await page.goto('/app');
   const waiting = main(page).getByRole('list', { name: 'Not sent yet' });

@@ -38,7 +38,7 @@ export function EditProject({ id }: { id: string }) {
   const setFiles = useCallback((next: (files: ProjectFile[]) => ProjectFile[]) => setOne((p) => (p ? { ...p, files: next(p.files) } : p)), [setOne]);
   const { summary } = useProjectSummary();
   const minutes = summary?.videoMinutes ?? null;
-  const files = useFiles(`/builder/projects/${id}`, PROJECT_FILES, project?.files ?? [], setFiles, minutes);
+  const files = useFiles(`/builder/projects/${id}`, PROJECT_FILES, project?.files ?? [], setFiles, minutes, summary?.photos);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const page = `/app/projects/${id}`;

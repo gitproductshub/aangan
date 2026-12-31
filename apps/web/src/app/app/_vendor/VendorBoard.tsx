@@ -24,7 +24,7 @@ import board from '../_board/Board.module.css';
 import reports from '../_board/Reports.module.css';
 import styles from '../_builder/CompanyBoard.module.css';
 import { monthText } from '../_builder/SoldBars';
-import { type EnquiryLine, STATE_TONE } from '../_enquiry/enquiry-types';
+import { type EnquiryLine, STATE_TONE, whoText } from '../_enquiry/enquiry-types';
 import { useMember } from '../member-context';
 import type { OwnShop } from './vendor-types';
 import own from './VendorBoard.module.css';
@@ -98,10 +98,10 @@ function Latest({ lines }: { lines: EnquiryLine[] }) {
                 {l.name ? initials(l.name) : '–'}
               </span>
               <span className={board.personText}>
-                <b>{l.name ?? e.away}</b>
-                <span>{l.words ?? t.noWords}</span>
+                <b>{whoText(l, e)}</b>
+                <span>{l.waits ? e.waits.line : (l.words ?? t.noWords)}</span>
               </span>
-              <Badge tone={l.fresh ? 'warn' : STATE_TONE[l.status ?? 'NEW']}>{l.fresh ? e.fresh : e.states[l.status ?? 'NEW']}</Badge>
+              <Badge tone={l.waits ? 'off' : l.fresh ? 'warn' : STATE_TONE[l.status ?? 'NEW']}>{l.waits ? e.waits.chip : l.fresh ? e.fresh : e.states[l.status ?? 'NEW']}</Badge>
             </Link>
           </li>
         ))}

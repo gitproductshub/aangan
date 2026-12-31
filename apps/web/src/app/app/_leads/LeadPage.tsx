@@ -21,6 +21,7 @@ import { HowFar } from '../_enquiry/EnquiryPage';
 import { VisitCard } from '../_enquiry/VisitCard';
 import find from '../_find/Find.module.css';
 import { onlyLooks, useMember } from '../member-context';
+import { WaitsCard } from '../_plan/WaitsCard';
 import { UNIT_TONE } from '../_projects/unit-types';
 import property from '../_property/Property.module.css';
 import { Act } from '../_property/PropertyView';
@@ -78,6 +79,9 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
   return (
     <div className={enquiry.one}>
       <div className={enquiry.column}>
+        {lead.waits ? (
+          <WaitsCard at={lead.at} />
+        ) : (
         <section className={`${property.card} ${property.part}`} aria-label={messages.book.customer}>
           <div className={enquiry.person}>
             <span className={enquiry.face} aria-hidden="true">
@@ -90,6 +94,7 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
           </div>
           {lead.phone ? <PhoneLinks phone={lead.phone} words={project.name ? fill(t.toCustomer, { p: project.name }) : ''} onUse={contacted} /> : <p className={enquiry.quiet}>{name ? e.noPhone : e.away}</p>}
         </section>
+        )}
         {sales ? null : (
           <section className={`${property.card} ${property.part}`} aria-label={t.with}>
             <h3 className={property.partTitle}>{t.with}</h3>
@@ -107,7 +112,7 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
             </div>
           </section>
         )}
-        <VisitCard
+        {lead.waits ? null : <VisitCard
           enquiry={{ id, name, side: 'in', visit: lead.visit }}
           path={path}
           open={project.name !== null}
@@ -115,7 +120,7 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
           sure={source !== 'ASKED'}
           start={plan}
           onChanged={load}
-        />
+        />}
       </div>
       <div className={enquiry.column}>
         {project.name ? (
@@ -132,7 +137,7 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
         ) : (
           <p className={`${property.card} ${property.part} ${enquiry.quiet}`}>{t.projectShut}</p>
         )}
-        {lead.units.length > 0 || ((alone || !sales) && project.name) ? (
+        {lead.units.length > 0 || (!lead.waits && (alone || !sales) && project.name) ? (
           <section className={`${property.card} ${property.part}`} aria-label={t.units}>
             <h3 className={property.partTitle}>{t.units}</h3>
             {lead.units.length ? (
@@ -147,14 +152,14 @@ export function LeadPage({ id, plan = false }: { id: string; /** "Site visit" of
             ) : (
               <p className={property.nowText}>{t.unitsNone}</p>
             )}
-            {(alone || !sales) && project.name ? (
+            {!lead.waits && (alone || !sales) && project.name ? (
               <div className={property.acts}>
                 <Act icon={FORM_ICON.FLAT} text={t.bookUnit} onClick={() => setOpen('unit')} />
               </div>
             ) : null}
           </section>
         ) : null}
-        <HowFar path={path} status={lead.status} note={lead.note} label={alone ? t.alone.note : t.note} sub={alone ? t.alone.noteSub : t.onlyTeam} onChanged={load} />
+        {lead.waits ? null : <HowFar path={path} status={lead.status} note={lead.note} label={alone ? t.alone.note : t.note} sub={alone ? t.alone.noteSub : t.onlyTeam} onChanged={load} />}
         <p className={enquiry.quiet}>{e.outside}</p>
       </div>
       {open === 'give' ? <GiveCard lead={lead} onClose={() => setOpen(null)} onDone={() => done(t.given)} /> : null}

@@ -150,6 +150,7 @@ model User {
   agreementsSent  Agreement[]           @relation("agreementFrom")
   agreementsGot   Agreement[]           @relation("agreementTo")
   agreementTerms  AgreementVersion[]
+  subscriptions   Subscription[]
   agreementActs   AgreementEvent[]
   helperLinks     HelperLink[]          @relation("helpAsked")
   helps           HelperLink[]          @relation("helpGiven")
@@ -511,6 +512,9 @@ model Enquiry {
   /// FROM, TO: who proposed this time; the other one answers.
   visitBy        String?   @map("visit_by")
   isTest         Boolean   @default(false) @map("is_test")
+  /// Over the number of the owner's plan (Phase 11.1): who asked stays closed until a higher plan or the next month; `countedAt` = when it opened.
+  waits          Boolean   @default(false)
+  countedAt      DateTime? @map("counted_at") @db.Timestamptz(3)
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -2734,4 +2738,28 @@ model FeaturedSpot {
   @@index([listingId])
   @@index([projectId])
   @@map("featured_spots")
+}
+
+/// One plan of one member for some days (Phase 11.1), with what he bought written in it. Only the server writes; nobody deletes.
+model Subscription {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  userId    String      @map("user_id") @db.Uuid
+  role      AccountRole
+  /// BASIC, NORMAL, PREMIUM.
+  tier      String
+  /// PlanTerms of packages/validation.
+  terms     Json
+  /// PROVISIONAL (24 hours), FIXED, OFF.
+  state     String      @default("FIXED")
+  startsAt  DateTime    @map("starts_at") @db.Timestamptz(3)
+  endsAt    DateTime    @map("ends_at") @db.Timestamptz(3)
+  isTest    Boolean     @default(false) @map("is_test")
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, endsAt])
+  @@index([endsAt])
+  @@map("subscriptions")
 }

@@ -15,7 +15,7 @@ import control from '../_admin/ControlTable.module.css';
 import calendar from '../_admin/Calendar.module.css';
 import { useRefresh } from '../_admin/useRefresh';
 import enquiry from '../_enquiry/Enquiry.module.css';
-import { VISIT_TONE } from '../_enquiry/enquiry-types';
+import { VISIT_TONE, whoText } from '../_enquiry/enquiry-types';
 import { onlyLooks, useMember } from '../member-context';
 import type { VisitLine } from './lead-types';
 import styles from './Leads.module.css';
@@ -51,7 +51,7 @@ export function VisitsScreen() {
     // Another month: its first day, this one: today.
     setDay(next === monthOf(todayDay(), 0) ? todayDay() : next);
   };
-  const name = (v: VisitLine) => v.lead.name ?? e.away;
+  const name = (v: VisitLine) => whoText(v.lead, e);
   const last = addDays(monthOf(month, 1), -1);
   const days = Array.from({ length: Math.ceil((Date.parse(last) - Date.parse(from)) / 86_400_000 / 7 + 0.01) * 7 }, (_, i) => addDays(from, i));
   const today = todayDay();

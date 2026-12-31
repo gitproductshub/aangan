@@ -306,7 +306,7 @@ describe('Add property, step by step', () => {
     used = 3;
     listing = { ...EMPTY, ...READY, step: 'words' };
     await open();
-    expect(screen.getByRole('note').textContent).toBe('Your 3 free places are full. You can fill it in, it stays as a draft.');
+    expect(screen.getByRole('note').textContent).toBe('All 3 places of your plan are full. You can fill it in, it stays as a draft.');
   });
 
   it('first tap: sold or on rent; a farmer sees farm land first, somebody with a factory the godown', async () => {

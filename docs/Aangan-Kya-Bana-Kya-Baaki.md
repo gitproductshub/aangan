@@ -486,7 +486,7 @@ Banne ka order, 10 phase: 11.1 plan, daam aur ginti, 11.2 kis plan me kaunsi suv
 11.5 "Payment mila / Nahi mila", 11.6 Razorpay aur Cashfree, 11.7 bill aur payment ki list, 11.8 demo aur plan khatam, upgrade, 11.9 paid jagah (Featured, banner,
 event), 11.10 points ka inaam, income ke card aur poori jaanch.
 
-1. Plan aur unki limit
+1. Plan aur unki limit. **Aadha bana:** 11.1 me plan, daam, din aur ginti bane, aapka test baaki; suvidhayein 11.2 me
 2. Teen tareeke: UPI QR, Razorpay, Cashfree
 3. Super Admin ki payment settings
 4. Payment ki keys surakshit

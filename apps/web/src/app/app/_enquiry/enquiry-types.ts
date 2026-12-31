@@ -33,8 +33,10 @@ export interface EnquiryLine {
   id: string;
   side: EnquirySide;
   at: string;
-  /** null = the other account is closed. */
+  /** null = the other account is closed, or it waits. */
   name: string | null;
+  /** Over the number of customers of the plan (Phase 11.1): the owner sees that somebody asked, not yet who. */
+  waits: boolean;
   property: OpenLine | null;
   project: EnquiryProject | null;
   /** To the shop of a vendor; `shop` is null when it is not open now. */
@@ -57,6 +59,9 @@ export interface EnquiryFull extends EnquiryLine {
   /** What this member gave the owner. */
   rating: { stars: number; points: RatingPoint[]; words?: string | null; state?: ReviewState | null; reason?: string | null } | null;
 }
+
+/** Who it is, in a list or a card. */
+export const whoText = ({ name, waits }: { name: string | null; waits?: boolean }, { waits: w, away }: Pick<Messages['enquiry'], 'waits' | 'away'>): string => (waits ? w.who : (name ?? away));
 
 export const STATE_TONE: Record<EnquiryState, BadgeTone> = { NEW: 'warn', CONTACTED: 'ok', CLOSED: 'off' };
 export const VISIT_TONE: Record<Visit['state'], BadgeTone> = { ASKED: 'warn', AGREED: 'ok', OFF: 'off' };

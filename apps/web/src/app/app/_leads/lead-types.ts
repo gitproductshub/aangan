@@ -7,8 +7,10 @@ import { isAhead, STATE_TONE, VISIT_TONE, type Visit } from '../_enquiry/enquiry
 /** Answers of GET /builder/leads, /leads/:id, /leads/numbers, /leads/people and /builder/visits (apps/api/src/projects/leads.service.ts). */
 export interface LeadLine {
   id: string;
-  /** null = the account of who asked is closed. */
+  /** null = the account of who asked is closed, or it waits. */
   name: string | null;
+  /** Over the number of customers of the plan (Phase 11.1). */
+  waits: boolean;
   project: { id: string; name: string | null };
   /** Who looks after them; null = not given yet. */
   to: { id: string; name: string } | null;
@@ -42,13 +44,14 @@ export interface LeadPerson {
 }
 export interface VisitLine extends Visit {
   id: string;
-  lead: { id: string; name: string | null };
+  lead: { id: string; name: string | null; waits: boolean };
   project: string | null;
   to: string | null;
 }
 
 /** How a customer stands, in one word: a visit ahead says more than "New". */
 export function leadState(l: LeadLine, { enquiry: t }: Messages): { tone: BadgeTone; text: string } {
+  if (l.waits) return { tone: 'off', text: t.waits.chip };
   if (isAhead(l.visit)) return { tone: VISIT_TONE[l.visit.state], text: t.visit.chip[l.visit.state] };
   return l.fresh ? { tone: 'warn', text: t.fresh } : { tone: STATE_TONE[l.status], text: t.states[l.status] };
 }

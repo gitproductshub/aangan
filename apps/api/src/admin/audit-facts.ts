@@ -1,4 +1,4 @@
-import type { FeatureKey, SiteFeatureKey } from '@aangan/validation';
+import type { FeatureKey, PlanNumber, SiteFeatureKey } from '@aangan/validation';
 import type { AuditAction } from '../audit/audit.js';
 import { newsTitle } from '../news/news-texts.js';
 import { EMERGENCIES, type EmergencyName, LIMIT_NAMES, type LimitName } from '../watch/gate.service.js';
@@ -77,6 +77,7 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'listing.help_sold': 'listings',
   'listing.help_renew': 'listings',
   'listing.free_number.change': 'settings',
+  'plan.change': 'settings',
   'listing.video_minutes.change': 'settings',
   'listing.per_day.change': 'settings',
   'enquiry.per_day.change': 'settings',
@@ -254,7 +255,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'download' | 'lines' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'event' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'wordOn' | 'wordOff' | 'text' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
+  what: 'state' | 'download' | 'lines' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'plan' | 'planName' | 'planPrice' | 'planDays' | 'planOn' | `plan_${PlanNumber}` | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'event' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'wordOn' | 'wordOff' | 'text' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -572,6 +573,17 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'listing.free_number.change':
       add('freeListings', d.from, d.to);
       break;
+    case 'plan.change': {
+      const [from, to] = [object(d.from), object(d.to)];
+      add('plan', null, `${text(to.role)}.${text(to.tier)}`);
+      for (const lang of ['en', 'hi', 'gu']) add('planName', object(from.name)[lang], object(to.name)[lang]);
+      add('planPrice', from.price, to.price);
+      add('planDays', from.days, to.days);
+      add('planOn', from.on, to.on);
+      // No number written there = no limit.
+      for (const [name, most] of Object.entries(object(to.limits))) add(`plan_${name as PlanNumber}`, object(from.limits)[name] ?? 'none', most ?? 'none');
+      break;
+    }
     case 'listing.per_day.change':
       add('listingsPerDay', d.from, d.to);
       break;

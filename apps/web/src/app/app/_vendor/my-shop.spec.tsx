@@ -149,10 +149,10 @@ describe('My shop of a vendor (P6; Phase 8.1)', () => {
     expect(screen.getAllByText('Nothing yet')).toHaveLength(2);
     expect(screen.getByText('Not yet')).toBeTruthy();
     cleanup();
-    const asked = { id: 'e1', side: 'in', at: '2026-12-28T10:00:00Z', name: 'Kiran Joshi', property: null, project: null, toShop: true, shop: null, words: 'Two rooms', visit: null, status: 'NEW', fresh: true, broker: false } as const;
+    const asked = { id: 'e1', side: 'in', at: '2026-12-28T10:00:00Z', name: 'Kiran Joshi', property: null, project: null, toShop: true, shop: null, words: 'Two rooms', visit: null, status: 'NEW', fresh: true, waits: false, broker: false } as const;
     home = {
       months: quiet.months.map((m, i) => ({ ...m, n: i })),
-      latest: [asked, { ...asked, id: 'e2', name: null, words: null, status: 'CONTACTED', fresh: false }],
+      latest: [asked, { ...asked, id: 'e2', name: null, words: null, status: 'CONTACTED', fresh: false, waits: false }],
       works: { items: [{ id: 'a1', number: 'AG-1', kind: 'WORK', offered: false, state: 'ACTIVE', mine: false, turn: null, other: 'Shanti Developers', property: { purpose: 'SELL', type: null, bhk: null, city: null, area: null, areaText: 'Zanzarda Road', price: null, project: { name: 'Shanti Heights', kinds: ['FLAT'], units: null }, cover: null } as never, terms: null, at: '2026-12-20T10:00:00Z', answerBy: null, validUntil: '2027-03-25T10:00:00Z' }], total: 4 },
       stars: { n: 2, stars: null },
       shop: { services: 1, photos: 6, videos: 2, badge: { ...empty.badge, waiting: 'Kala Interiors' } },

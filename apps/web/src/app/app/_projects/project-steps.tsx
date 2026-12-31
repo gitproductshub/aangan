@@ -171,7 +171,7 @@ export function ProjectWords({ project, set }: { project: ProjectFull; set: SetA
 export function ProjectMedia({ project: { type, kinds }, list, files, minutes }: { project: Pick<ProjectFull, 'type' | 'kinds'>; list: readonly ProjectFile[]; files: Files<ProjectFileKind>; minutes: number | null }) {
   const { projects: t, project: words, property } = usePreferences().messages;
   const f = property.files;
-  const n = (kind: ProjectFileKind) => ({ n: PROJECT_FILES[kind].most, mb: FILE_RULES[PROJECT_FILES[kind].as].bytes / 1024 / 1024 });
+  const n = (kind: ProjectFileKind) => ({ n: files.kinds[kind].most, mb: FILE_RULES[PROJECT_FILES[kind].as].bytes / 1024 / 1024 });
   return (
     <MediaBlocks
       list={list}

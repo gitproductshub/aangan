@@ -30,7 +30,8 @@ export interface Job<Kind extends string = FileKind> {
 }
 
 /** The files of a property or a project that is being written: added one after the other, put in order, taken away. */
-export function useFiles<Kind extends string>(/** Its address in the API. */ base: string, kinds: FileSet<Kind>, files: readonly KeptFile<Kind>[], show: (change: (files: KeptFile<Kind>[]) => KeptFile<Kind>[]) => void, minutes: number | null) {
+export function useFiles<Kind extends string>(/** Its address in the API. */ base: string, all: FileSet<Kind>, files: readonly KeptFile<Kind>[], show: (change: (files: KeptFile<Kind>[]) => KeptFile<Kind>[]) => void, minutes: number | null, /** So many photos, by the plan (Phase 11.1). */ photos?: number) {
+  const kinds: FileSet<Kind> = photos === undefined ? all : { ...all, PHOTO: { as: 'PHOTO', most: photos } };
   const [jobs, setJobs] = useState<Job<Kind>[]>([]);
   const next = useRef(1);
   const line = useRef<Promise<void>>(Promise.resolve());

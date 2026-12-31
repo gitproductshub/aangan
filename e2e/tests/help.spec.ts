@@ -118,7 +118,7 @@ test('loan, rent papers, plan and help open from Home; the paper is the only thi
   await customer(page, 'Kiran Vyas', 'RENT');
   await page.goto('/app');
   await expectHome(page);
-  for (const [link, says] of [[/Rent papers/, 'This is how it looks'], [/^Plan/, 'Properties up: 0 of'], [/Help/, 'Still a question?']] as const) {
+  for (const [link, says] of [[/Rent papers/, 'This is how it looks'], [/^Plan/, '0 of 3'], [/Help/, 'Still a question?']] as const) {
     await main(page).getByRole('link', { name: link }).click();
     await expect(main(page).getByText(says)).toBeVisible();
     await page.goto('/app');

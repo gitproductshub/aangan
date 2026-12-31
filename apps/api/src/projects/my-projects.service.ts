@@ -1,5 +1,5 @@
 import { BadRequestException, HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { cleanRera, type Pin, type ProjectFields, projectKinds, type ProjectKind, type ProjectStep, type ProjectType } from '@aangan/validation';
+import { cleanRera, type Pin, PROJECT_FILES, type ProjectFields, projectKinds, type ProjectKind, type ProjectStep, type ProjectType } from '@aangan/validation';
 import { actorOf } from '../admin/members.service.js';
 import { closeProjects } from '../agreements/agreement-close.js';
 import { type AuditAction, writeAudit } from '../audit/audit.js';
@@ -10,10 +10,11 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import { UNDO_MS } from '../listings/gone-files.service.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { PerDayService, today } from '../listings/per-day.service.js';
-import { VideoMinutesService } from '../listings/video-minutes.service.js';
 import { LiveEvents } from '../live/live-events.js';
+import { MyPlanService } from '../plans/my-plan.service.js';
 import { refuseWord, WordsService } from '../words/words.service.js';
 import { companyOf, projectCompany } from './project-company.js';
+import { projectPlaces } from './project-places.js';
 import { isWhole, PROJECT_FULL, PROJECT_LINE, PROJECT_STATES, type ProjectFull, projectFull, type ProjectLine, projectLine, type ProjectRow, type ProjectState } from './project-view.js';
 import { unitsOf } from './unit-view.js';
 
@@ -33,6 +34,8 @@ export interface MyProjects {
   company: boolean;
   /** How long a video may be. */
   videoMinutes: number;
+  /** So many photos in one project. */
+  photos: number;
 }
 
 /** The projects of a builder's company (P2 Project; Phase 6.2) or a developer's (P3; Phase 7.3), from the first question to "sent". The database gives only those of the own company. */
@@ -42,7 +45,7 @@ export class MyProjectsService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
     private readonly perDay: PerDayService,
-    private readonly video: VideoMinutesService,
+    private readonly plan: MyPlanService,
     private readonly live: LiveEvents,
     private readonly words: WordsService,
   ) {}
@@ -64,12 +67,12 @@ export class MyProjectsService {
   }
 
   async summary(member: AuthMember): Promise<MyProjects> {
-    const videoMinutes = await this.video.current();
+    const { videoMinutes, photos = PROJECT_FILES.PHOTO.most } = await this.plan.limits(member);
     return this.database.run(actorOf(member), async (db) => {
       const own = await companyOf(db);
       const groups = own ? await db.project.groupBy({ by: ['status'], where: { companyId: own.id, deletedAt: null }, _count: true }) : [];
       const counts = Object.fromEntries(PROJECT_STATES.map((s) => [s, groups.find((g) => g.status === s)?._count ?? 0])) as MyProjects['counts'];
-      return { counts, company: own !== null && (await this.known(db, own.id)), videoMinutes };
+      return { counts, company: own !== null && (await this.known(db, own.id)), videoMinutes, photos: photos! };
     });
   }
 
@@ -129,7 +132,7 @@ export class MyProjectsService {
   /** "Send": Aangan checks every project before anybody sees it, also after a change (P1 "Approve / Reject"). */
   async send(member: AuthMember, id: string): Promise<void> {
     mayAdd(member);
-    const [aDay, words] = await Promise.all([this.perDay.most('listings'), this.words.current()]);
+    const [aDay, words, { projects: most = null }] = await Promise.all([this.perDay.most('listings'), this.words.current(), this.plan.limits(member)]);
     await this.database.run(actorOf(member), async (db) => {
       const company = await projectCompany(db);
       const row = await this.own(db, id);
@@ -140,6 +143,7 @@ export class MyProjectsService {
       // Held until the end: two sent at once count one after the other.
       await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`projects:${company.id}`}, 0))`;
       if ((await db.project.count({ where: { companyId: company.id, sentAt: { gte: today(new Date()) } } })) >= aDay) throw refuse('LISTING_DAY_FULL', HttpStatus.CONFLICT);
+      await this.placeFor(db, company.id, most);
       const { count } = await db.project.updateMany({
         where: { id, status: 'DRAFT', deletedAt: null },
         data: { status: 'WAITING', sentAt: new Date(), rejectReason: null, ...(row.areaId ? { areaText: null } : {}), ...(row.stage === 'READY' ? { readyBy: null } : {}) },
@@ -147,6 +151,13 @@ export class MyProjectsService {
       if (count === 0) throw refuse('PROJECT_SENT', HttpStatus.CONFLICT);
       await this.log(db, member, 'project.send', id);
     });
+  }
+
+  /** Is one of the places of the plan free? One at a time per company, so two taps never take the last one twice. */
+  private async placeFor(db: Db, companyId: string, most: number | null): Promise<void> {
+    if (most === null) return;
+    await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`projects:${companyId}`}, 0))`;
+    if ((await db.project.count({ where: { companyId, ...projectPlaces } })) >= most) throw refuse('PROJECT_PLACES_FULL', HttpStatus.CONFLICT);
   }
 
   /** "Edit" of one that was sent, is up or was refused: a draft again; nobody sees it until Aangan checked it once more. */
@@ -179,12 +190,14 @@ export class MyProjectsService {
   /** "Undo" of `remove`: as it was. */
   async restore(member: AuthMember, id: string): Promise<void> {
     mayAdd(member);
+    const { projects: most = null } = await this.plan.limits(member);
     await this.database.run(actorOf(member), async (db) => {
       const company = await projectCompany(db);
       const where = { id, companyId: company.id, deletedAt: { not: null }, undoUntil: { gt: new Date() } };
       const row = await db.project.findFirst({ where, select: { status: true } });
       if (!row) throw refuse('PROJECT_GONE', HttpStatus.NOT_FOUND);
       if (row.status === 'DRAFT') await this.roomForDraft(db, company.id);
+      else if (row.status !== 'REJECTED') await this.placeFor(db, company.id, most);
       const { count } = await db.project.updateMany({ where, data: { deletedAt: null, undoUntil: null } });
       if (count > 0) await this.log(db, member, 'project.restore', id);
     });

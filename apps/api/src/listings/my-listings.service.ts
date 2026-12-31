@@ -9,7 +9,7 @@ import { type ListPage, type ListQuery, readListPage } from '../common/list-page
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { AccountRole, Prisma } from '../generated/prisma/client.js';
-import { FreeListingsService, placeOpen, takePlace } from './free-listings.service.js';
+import { placeOpen, takePlace } from './free-listings.service.js';
 import { UNDO_MS } from './gone-files.service.js';
 import type { ListingBody } from './listing-body.js';
 import { goesLive, type ListingState, markLow, stateWhere, UNDECIDED } from './listing-life.js';
@@ -20,6 +20,7 @@ import { refuseWord, WordsService } from '../words/words.service.js';
 import { PerDayService, today } from './per-day.service.js';
 import { isComplete, MY_FULL, MY_LINE, type ListingFull, listingFull, type ListingLine, listingLine, type ListingRow } from './listing-view.js';
 import { type PriceStep, pricesOf } from './open-more.js';
+import { MyPlanService } from '../plans/my-plan.service.js';
 import { copySource, saveSource, startSource } from './listing-source.js';
 
 /** Where a property went: to Aangan, or straight to everybody. */
@@ -33,7 +34,7 @@ export class MyListingsService {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly database: DatabaseService,
-    private readonly free: FreeListingsService,
+    private readonly plan: MyPlanService,
     private readonly perDay: PerDayService,
     private readonly events: LiveEvents,
     private readonly words: WordsService,
@@ -115,7 +116,7 @@ export class MyListingsService {
    */
   async send(member: AuthMember, id: string): Promise<{ status: Sent }> {
     mayAdd(member);
-    const [most, aDay, words] = await Promise.all([this.free.of(member), this.perDay.most('listings'), this.words.current()]);
+    const [{ properties: most = null }, aDay, words] = await Promise.all([this.plan.limits(member), this.perDay.most('listings'), this.words.current()]);
     return this.database.run(actorOf(member), async (db) => {
       const row = await ownListing(db, member, id);
       // Written before a word came into the list, or in the diary.
@@ -137,7 +138,7 @@ export class MyListingsService {
    */
   async again(member: AuthMember, id: string, money: { price: number; deposit: number }): Promise<{ status: Sent | 'DRAFT' }> {
     mayAdd(member);
-    const most = await this.free.of(member);
+    const { properties: most = null } = await this.plan.limits(member);
     return this.database.run(actorOf(member), async (db) => {
       const row = await ownListing(db, member, id);
       if (row.status !== 'SOLD' || row.purpose !== 'RENT') throw refuse('LISTING_CHANGED', HttpStatus.CONFLICT);
@@ -194,7 +195,7 @@ export class MyListingsService {
   /** "Undo" of `remove`: as it was, when its place is still free. */
   async restore(member: AuthMember, id: string): Promise<void> {
     mayAdd(member);
-    const most = await this.free.of(member);
+    const { properties: most = null } = await this.plan.limits(member);
     await this.database.run(actorOf(member), async (db) => {
       const now = new Date();
       const where = { id, ownerId: member.userId, deletedAt: { not: null }, undoUntil: { gt: now } };

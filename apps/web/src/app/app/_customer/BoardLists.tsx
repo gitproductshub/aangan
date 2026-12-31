@@ -8,7 +8,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import { dateText } from '../../../lib/date';
 import { AskedPicture } from '../_enquiry/AskedPicture';
-import { askedText, type EnquiryLine, STATE_TONE, VISIT_TONE, visitText } from '../_enquiry/enquiry-types';
+import { askedText, type EnquiryLine, STATE_TONE, VISIT_TONE, visitText, whoText } from '../_enquiry/enquiry-types';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import { FoundCard } from '../_find/FoundCard';
 import { startFind } from '../_find/kept';
@@ -44,7 +44,7 @@ export function BoardPeople({ mode, board }: { mode: CustomerMode; board: Board 
         </span>
         <span className={enquiry.lineText}>
           <span className={enquiry.lineTop}>
-            <b>{l.name ?? e.away}</b>
+            <b>{whoText(l, e)}</b>
             {badge}
           </span>
           <span className={enquiry.lineSub}>{when}</span>

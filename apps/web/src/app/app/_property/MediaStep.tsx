@@ -8,7 +8,7 @@ import type { Files } from './useFiles';
 /** "Photos and video" of "Add property": photos with their order and cover, one video, papers. */
 export function MediaStep({ listing, list, files, minutes, papers = true }: { listing: ListingKind; list: readonly ListingFile[]; files: Files<FileKind>; /** How long the video may be; not known yet = not said. */ minutes: number | null; /** Aangan adds no papers for a member: they stay the owner's own business. */ papers?: boolean }) {
   const t = wordsFor(usePreferences().messages.property, listing).files;
-  const mb = (kind: FileKind) => ({ n: FILE_RULES[kind].most, mb: FILE_RULES[kind].bytes / 1024 / 1024 });
+  const mb = (kind: FileKind) => ({ n: files.kinds[kind].most, mb: FILE_RULES[kind].bytes / 1024 / 1024 });
   return (
     <MediaBlocks
       list={list}

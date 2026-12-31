@@ -1,4 +1,4 @@
-import type { FeatureKey, ListKind, SiteFeatureKey, StaffRight, StaffScope } from '@aangan/validation';
+import type { FeatureKey, ListKind, PlanNumber, SiteFeatureKey, StaffRight, StaffScope } from '@aangan/validation';
 import type { Names } from '../_property/property-types';
 import type { AccountRole, AccountStatus } from '../../../lib/panel-nav';
 import type { MemberRole } from './member-types';
@@ -19,12 +19,12 @@ export interface AuditPerson {
   fullName: string;
   role: AccountRole;
 }
-type FactKind = 'text' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'agreement' | 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'kindOn' | 'kindOff' | 'answerDays' | 'wordOn' | 'wordOff' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'aanganLine' | 'privateData' | 'privateBrokers' | 'rules' | 'from' | 'until' | 'download' | 'lines';
+type FactKind = 'text' | 'plan' | 'planName' | 'planPrice' | 'planDays' | 'planOn' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'agreement' | 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'kindOn' | 'kindOff' | 'answerDays' | 'wordOn' | 'wordOff' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'aanganLine' | 'privateData' | 'privateBrokers' | 'rules' | 'from' | 'until' | 'download' | 'lines';
 export const EMERGENCIES = ['maintenance', 'readOnly', 'signup', 'listing', 'google', 'oldApps'] as const;
 export type EmergencyName = (typeof EMERGENCIES)[number];
 export interface AuditFact {
   /** `stop_google`: an emergency switch; `limit_login`: one of the limits (watch.names); `feature_diary`: a switch (features.names). */
-  what: FactKind | `stop_${EmergencyName}` | `limit_${LimitName}` | `feature_${FeatureKey | SiteFeatureKey}`;
+  what: FactKind | `plan_${PlanNumber}` | `stop_${EmergencyName}` | `limit_${LimitName}` | `feature_${FeatureKey | SiteFeatureKey}`;
   role: string | null;
   from: string | null;
   to: string | null;

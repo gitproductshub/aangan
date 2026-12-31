@@ -53,7 +53,7 @@ beforeEach(() => {
       '/lists/AREA?of=c1': [{ id: 'a1', ...name('Zanzarda Road') }],
       '/customer/start': { city: 'junagadh' },
       '/referral': { code: 'ABCDEFGHJK', each: 100, joined: 2, waiting: 100, points: 300 },
-      '/my-listings/summary': { counts: {}, used: 2, most: 3, ask: [], renew: [], drafts: [], videoMinutes: 4 },
+      '/my-plan': { plan: null, free: { en: 'Free', hi: 'Free', gu: 'Free' }, numbers: [{ what: 'properties', most: 3, used: 2 }, { what: 'photos', most: 15, used: null }], waiting: 0 },
     };
     return { ok: true, data: (lists[path] ?? { items: path.includes('closed') ? [] : needs, total: needs.length }) as never };
   });
@@ -149,7 +149,8 @@ describe('report, stars, friends, plan, papers (Phase 3.8)', () => {
     expect(screen.getByRole('link', { name: 'Send on WhatsApp' }).getAttribute('href')).toContain('ref%3DABCDEFGHJK');
     cleanup();
     await show(<MyPlan />);
-    expect(screen.getByText('Properties up: 2 of 3')).toBeTruthy();
+    expect(screen.getByText('2 of 3')).toBeTruthy();
+    expect(screen.getByText('up to 15')).toBeTruthy();
   });
 
   it('rent papers: what is typed stands on the paper, nothing is sent', async () => {

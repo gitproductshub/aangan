@@ -1,5 +1,7 @@
 'use client';
 
+import type { FeatureRole } from '@aangan/validation';
+import { SkeletonList } from '../../../components/Skeleton';
 import { Badge } from '../../../components/Chip';
 import { Icon } from '../../../components/icons';
 import { useMessages } from '../../../components/PreferencesProvider';
@@ -7,8 +9,7 @@ import { fill } from '../../../i18n/config';
 import { BILL } from '../../../lib/page-icons';
 import { Nothing, TICK } from '../_admin/ControlTable';
 import property from '../_property/Property.module.css';
-import { isFull } from '../_property/property-types';
-import { useMySummary } from '../_property/StillThere';
+import { PlanNow, useMyPlan, Waiting } from '../_plan/PlanNow';
 import { useMember } from '../member-context';
 import { LOCK, PlanContent } from '../StateScreen';
 import { AskAangan } from './AskAangan';
@@ -34,6 +35,7 @@ function TeamPlan() {
 function BusinessPlan() {
   const { brokerPlan, builderPlan, developerPlan, vendorPlan } = useMessages();
   const { demo, status, role } = useMember();
+  const view = useMyPlan();
   const t = { ...brokerPlan, ...(role === 'BUILDER' && builderPlan), ...(role === 'DEVELOPER' && developerPlan), ...(role === 'VENDOR' && vendorPlan) };
   const trial = status === 'DEMO';
   // Paid places of a vendor come with the payments (Part 11): shut for everybody until then.
@@ -41,7 +43,8 @@ function BusinessPlan() {
   return (
     <div className={styles.two}>
       <div className={styles.column}>
-        <section className={`${property.card} ${property.part}`}>
+        <Waiting n={view?.waiting ?? 0} />
+        {view?.plan ? <PlanNow role={role as FeatureRole} view={view} /> : <section className={`${property.card} ${property.part}`}>
           <div className={styles.planTop}>
             <h2 className={property.partTitle}>{useMessages().help.planPage.now}</h2>
             <Badge tone={trial ? 'warn' : 'ok'}>{trial ? t.demo : t.active}</Badge>
@@ -57,7 +60,7 @@ function BusinessPlan() {
             </>
           ) : null}
           <p className={property.nowText}>{trial ? t.after : t.activeSub}</p>
-        </section>
+        </section>}
         <section className={`${property.card} ${property.part}`}>
           <h3 className={property.partTitle}>{t.open}</h3>
           <ul className={styles.opens}>
@@ -85,26 +88,15 @@ function BusinessPlan() {
   );
 }
 function CustomerPlan() {
-  const t = useMessages().help.planPage;
-  const { summary } = useMySummary();
-  const most = summary?.most ?? null;
+  const { help, common } = useMessages();
+  const t = help.planPage;
+  const view = useMyPlan();
+  const [places] = view?.numbers ?? [];
+  const full = places && places.most !== null && (places.used ?? 0) >= places.most;
+  if (!view) return <SkeletonList rows={4} label={common.loading} />;
   return (
     <div className={styles.two}>
-      <section className={`${property.card} ${property.part}`}>
-        <div className={styles.planTop}>
-          <h2 className={property.partTitle}>{t.now}</h2>
-          <Badge tone="ok">{t.free}</Badge>
-        </div>
-        {summary && most !== null ? (
-          <>
-            <p className={styles.big}>{fill(t.used, { a: summary.used, b: most })}</p>
-            <div className={styles.track} aria-hidden="true">
-              <span style={{ width: `${Math.min(100, (summary.used / Math.max(1, most)) * 100)}%` }} />
-            </div>
-          </>
-        ) : null}
-        <p className={property.nowText}>{isFull(summary) ? `${t.full} ${t.usedSub}` : t.usedSub}</p>
-      </section>
+      <PlanNow role="CUSTOMER" view={view} note={view.free ? (full ? `${t.full} ${t.usedSub}` : t.usedSub) : undefined} />
       <AskAangan title={t.soon} sub={t.soonSub} />
     </div>
   );
