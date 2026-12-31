@@ -84,9 +84,11 @@ export function FeaturesScreen({ start }: { start: Place }) {
   useRefresh(load);
 
   /** For one member also what his plan does not have. */
-  const choose = async (feature: AnyFeature, { member, ...who }: Who) => {
-    const res = member && (await api<FeatureKey[]>(`/admin/features/plan/${member.id}`));
-    setOpen({ feature, who: member ? { member, locked: res?.ok ? res.data : [] } : who });
+  const choose = async (feature: AnyFeature, who: Who) => {
+    setOpen({ feature, who });
+    if (!who.member) return;
+    const res = await api<FeatureKey[]>(`/admin/features/plan/${who.member.id}`);
+    if (res.ok) setOpen((now) => (now?.feature === feature && now.who.member?.id === who.member?.id ? { feature, who: { ...who, locked: res.data } } : now));
   };
 
   type Row = { id: AnyFeature };

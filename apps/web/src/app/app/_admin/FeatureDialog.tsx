@@ -28,7 +28,9 @@ export function FeatureDialog({ feature, place, who, rules, onWho, onClose, onDo
   const [days, setDays] = useState(timed !== null);
   const [from, setFrom] = useState(timed?.from ? dayDate(timed.from) : '');
   const [until, setUntil] = useState(timed?.until ? dayDate(timed.until) : '');
-  const [to, setTo] = useState<FeatureState | 'SAME'>(timed?.state ?? now);
+  // What his plan has comes a moment later: until he taps one, it shows how it is.
+  const [picked, setPicked] = useState<FeatureState | 'SAME' | null>(null);
+  const to = picked ?? timed?.state ?? now;
   const [first, last] = [from, until].map((text) => (text === '' ? null : dayOf(text))) as [string | null, string | null];
   const wrong = { from: first !== null && !rightDay(first), until: last !== null && (!rightDay(last) || last < todayDay() || (first !== null && last < first)) };
   const sameDays = timed !== null && timed.state === to && timed.from === first && timed.until === last;
@@ -99,7 +101,7 @@ export function FeatureDialog({ feature, place, who, rules, onWho, onClose, onDo
           ]}
           onChange={(next) => {
             setDays(next === 'days');
-            setTo(next === 'days' ? (timed?.state ?? to) : now);
+            setPicked(next === 'days' ? (timed?.state ?? to) : null);
           }}
         />
       </div>
@@ -114,7 +116,7 @@ export function FeatureDialog({ feature, place, who, rules, onWho, onClose, onDo
           <TextField label={t.untilDay} value={until} inputMode="numeric" autoComplete="off" placeholder="DD/MM/YYYY" help={t.dayHelp} error={until.length === 10 && wrong.until ? t.dayWrong : undefined} onChange={(e) => setUntil(typeDay(e.target.value))} />
         </div>
       ) : null}
-      <Choices label={t.to} value={to} onChange={setTo} options={[...waysOf(feature, place), ...((days ? timed : own && narrow) ? (['SAME'] as const) : [])].map((way) => ({ value: way, title: (days && way === 'SAME' ? t.noDays[0] : t.ways[way][0]) ?? '', sub: days && way === 'SAME' ? (t.noDays[1] ?? '') : about(way) }))} />
+      <Choices label={t.to} value={to} onChange={setPicked} options={[...waysOf(feature, place), ...((days ? timed : own && narrow) ? (['SAME'] as const) : [])].map((way) => ({ value: way, title: (days && way === 'SAME' ? t.noDays[0] : t.ways[way][0]) ?? '', sub: days && way === 'SAME' ? (t.noDays[1] ?? '') : about(way) }))} />
     </ReasonDialog>
   );
 }
