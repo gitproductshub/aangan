@@ -473,3 +473,5 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 31/12/2026 | 11.3 | Settings > Payment (locked screen): own UPI ID with a real QR code beside it, Razorpay / Cashfree keys checked at the company and kept encrypted, a company only after its test payment, record of changes, reset; a sample ID can take no money; API, unit and E2E tests | PR
 
 31/12/2026 | 11.4 | A member chooses a plan and pays by UPI: bill with number and QR code, "Pay with a UPI app", UTR (12 digits) and optional screenshot, plan on for 24 hours at once, off again when nobody looked; one format for every payment, one UTR once, kept by the database; real members only after his own UPI ID; API, unit and E2E tests | PR
+
+31/12/2026 | 11.5 | "UPI check": Super Admin sees every payment that waits with its UTR and screenshot, "Payment received" makes the plan permanent, "Not received" stops it with a reason, a late or refused one can still be found; after more than 2 not found no 24 hours in advance; news to both sides, daily reminder, "To do today"; API, unit and E2E tests | PR

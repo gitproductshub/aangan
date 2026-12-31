@@ -1291,6 +1291,9 @@ GitHub check "Website" green, and `tools/main-is-green.sh` green before the next
 11. (11.4) **Ek waqt me ek hi payment jaanch me.** Jab tak aap use dekh nahi lete, member doosra plan nahi le sakta. Salah: aise hi, warna ek hi paisa do jagah gina ja sakta hai.
 12. (11.4) **Galat UTR likh diya to?** Member use khud theek kar sakta hai jab tak aapne dekha nahi; 24 ghante wahi rehte hain. Salah: aise hi.
 13. (11.4) **Bill ka number** INV-1001 se shuru hota hai, test accounts ka alag TEST-1001 se. Salah: aise hi. Agar aapke CA ko koi aur tareeka chahiye (jaise saal ke saath), Part 12 se pehle bata do; bane hue bill ka number kabhi nahi badalta.
+14. (11.5) **Bada plan lene par purane plan ke bache din?** Bada plan turant chalu, purane ke bache din uske baad chalte hain, kuch khota nahi. Salah: aise hi.
+15. (11.5) **2 baar se zyada "Nahi mila" ke baad:** us member ka plan UTR daalte hi chalu nahi hota, aapke "Payment received" ke baad hi. Ek sahi payment ke baad ginti phir se shuru. Salah: aise hi.
+16. (11.5) **Test accounts ke payment** alag button "Test accounts" me hain, asli list aur ginti me kabhi nahi. Salah: aise hi.
 
 ## Part 10 Super Admin (rest): plan and rules (30/12/2026; nothing is built before his "haan")
 
@@ -3002,6 +3005,18 @@ Technical choices:
 - The texts of the plans and payments are panel texts (`PANEL_TEXTS`): the public pages do not load them. A new test fails when a part of the language files that no public page uses is not on that list.
 - Super Admin > Plans shows the orange strip with the way to Payment settings while the sample ID stands there.
 
+### Phase 11.5 "Payment mila / Nahi mila": technical choices (31/12/2026)
+
+- Third tab "UPI check" of Settings > Payment (the locked file has this part), because he looks at his UPI ID and at the payments in one place. What waits stands on top, the oldest first; below it what was decided in the last 7 days. The whole record with search and
+  bills comes in 11.7, and with it the right of the Finance Manager (`finance.view`) to press the same two buttons.
+- No authenticator code for the two buttons (he presses them many times a day, the login has two steps and locks itself); every tap asks once more with amount and UTR, and stands in the change log.
+- "Payment received" gives all bought days from the hour the plan began for 24 hours (or from now, when it had stopped). Days left of a smaller plan go on after it. "Not received" stops the plan at once, the member is what he was before and reads the reason.
+  Both can still be put right: a refused or late payment can be "Found after all"; "received" is final (no refund flow in the PDF).
+- "More than 2 not received" (V5-18) counts since the last payment that was found; then the UTR only waits. Late ones (nobody looked) do not count: that is not the member's fault.
+- One decision only: the row is locked, two taps or two devices at the same second give one result, the second reads "already decided". The rules of the states stay in the database.
+- News: a new UTR to Super Admin at once, found / not found / 24 hours over to the member, and once a day (9:00 AM to 8:00 PM, only when the oldest waits 3 hours) "payments wait". No amount and no name in a message on the lock screen.
+- "To do today" has the kind "Payments". Payments of test accounts are only behind the button "Test accounts" and in no number.
+
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 
 Where: `Dashboard.tsx` (order of the cards), `DashParts.tsx` (`DashCard`, `Seg`, `ViewAll`, `FootLink`), `TODO_KINDS` for a new kind of
@@ -3013,7 +3028,7 @@ work. A new card is one more row; nothing else has to move.
 | Listings card, BUILT 25/12/2026, Reported in 3.8, without Buy | 3 (rest with 4 and 5) | photo 1 / 5: between the 3 middle cards and "Newest members"; tabs All / Sell / Rent / Buy; 4 coloured boxes Live (green), Waiting for approval (orange), Expired (grey), Reported (red); By type (bars), Top areas (numbered lines + "Other areas"), Newest listings (picture square, price, state). Phone: 2 x 2 boxes, then tabs Newest / By type / Top areas |
 | Complaints and tickets: "To do today" kinds, BUILT 29/12/2026 (9.11) | 9 / 10 | one more tab each, same line |
 | Leads, BUILT 31/12/2026 (10.14: "Enquiries") | 10 | a card like "New members": number, 7 / 30 days, line |
-| Income, plans, payments | 11 | a number card in the first row (then 2 rows of 4 on a computer) + a line chart card; "Payment received?" as a to-do kind |
+| Income, plans, payments | 11 | a number card in the first row (then 2 rows of 4 on a computer) + a line chart card; "Payment received?" as a to-do kind (BUILT 31/12/2026, 11.5) |
 | Banners, events, BUILT 31/12/2026 (10.14: "On the website now", also how many are Featured) | 10 | a small list card like "Who changed what" |
 
 ## Suggestions (not approved, do not build)

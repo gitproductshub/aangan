@@ -200,6 +200,8 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'payment.keys.change': 'payments',
   'payment.sent': null,
   'payment.overdue': null,
+  'payment.found': 'payments',
+  'payment.not_found': 'payments',
   'connection.block': 'settings',
   'connection.open': 'settings',
   'security.captcha_provider.change': 'settings',
@@ -260,7 +262,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'payMethod' | 'upiId' | 'upiName' | 'payKeys' | 'state' | 'download' | 'lines' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'plan' | 'planName' | 'planPrice' | 'planDays' | 'planOn' | 'planHas' | 'planLacks' | `plan_${PlanNumber}` | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'event' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'wordOn' | 'wordOff' | 'text' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
+  what: 'payMethod' | 'upiId' | 'upiName' | 'payKeys' | 'bill' | 'state' | 'download' | 'lines' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'plan' | 'planName' | 'planPrice' | 'planDays' | 'planOn' | 'planHas' | 'planLacks' | `plan_${PlanNumber}` | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'event' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'wordOn' | 'wordOff' | 'text' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -393,6 +395,10 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'payment.upi.change':
       add('upiId', object(d.from).id, object(d.to).id);
       add('upiName', object(d.from).name, object(d.to).name);
+      break;
+    case 'payment.found':
+    case 'payment.not_found':
+      add('bill', null, d.bill);
       break;
     case 'payment.keys.change':
       add('payKeys', null, d.to);

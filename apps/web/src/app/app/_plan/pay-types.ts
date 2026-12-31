@@ -27,6 +27,8 @@ export interface MyBillFull extends MyBill {
   starts: string | null;
   /** The plan of this payment is on now. */
   runs: boolean;
+  /** false = too many of his payments were not found: the plan starts only when this one is. */
+  trusted: boolean;
   pay: { id: string; name: string; link: string; qr: string } | null;
 }
 /** Answer of GET /my-bills/now. */

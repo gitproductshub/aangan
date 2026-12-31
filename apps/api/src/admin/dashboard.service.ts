@@ -14,7 +14,7 @@ import { SOON_DAYS } from './demo.service.js';
 import { A_MEMBER, actorOf, DAY_MS, MEMBER_ROLES, type MemberListView, type MemberRole, ROW, view, weekStart } from './members.service.js';
 
 /** What can wait for Super Admin now. A later Part adds its own kind here (see DECISIONS.md). */
-export const TODO_KINDS = ['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'review', 'locker', 'phone', 'demo'] as const;
+export const TODO_KINDS = ['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'review', 'locker', 'payment', 'phone', 'demo'] as const;
 export type TodoKind = (typeof TODO_KINDS)[number];
 
 /** One line of "To do today". */
@@ -148,6 +148,9 @@ function todoSql(now: Date, day?: string): Prisma.Sql {
     SELECT 'locker', 0, d.agreed_at, d.id, d.user_id
       FROM locker_doors d WHERE d.state = 'AGREED' AND ${between('d.agreed_at', day)}
     UNION ALL
+    SELECT 'payment', 0, b.sent_at, b.id, b.user_id
+      FROM payments b WHERE b.state IN ('WAITING', 'EXPIRED') AND b.provider = 'UPI' AND ${between('b.sent_at', day)}
+    UNION ALL
     SELECT 'phone', 0, p.created_at, p.id, p.user_id
       FROM phone_changes p WHERE p.status = 'WAITING' AND ${between('p.created_at', day)}
     UNION ALL
@@ -267,6 +270,9 @@ export class DashboardService {
       UNION ALL SELECT 0, asked_at, id FROM tickets WHERE id = ${id}::uuid
       UNION ALL SELECT 0, created_at, id FROM complaints WHERE id = ${id}::uuid
       UNION ALL SELECT 0, created_at, id FROM rera_numbers WHERE id = ${id}::uuid
+      UNION ALL SELECT 0, words_at, id FROM ratings WHERE id = ${id}::uuid
+      UNION ALL SELECT 0, agreed_at, id FROM locker_doors WHERE id = ${id}::uuid
+      UNION ALL SELECT 0, sent_at, id FROM payments WHERE id = ${id}::uuid
       UNION ALL SELECT 0, created_at, id FROM phone_changes WHERE id = ${id}::uuid`;
   }
 

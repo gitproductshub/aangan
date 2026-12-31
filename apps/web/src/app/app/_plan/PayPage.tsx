@@ -86,7 +86,7 @@ function Pay({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> }
           </p>
           <span>{bill.number}</span>
         </div>
-        <p className={styles.starts}>{bill.starts ? fill(t.startsOn, { d: dateText(bill.starts) }) : t.startsNow}</p>
+        <p className={styles.starts}>{bill.starts ? fill(t.startsOn, { d: dateText(bill.starts) }) : bill.trusted ? t.startsNow : t.startsSeen}</p>
         {pay ? (
           <>
             <div className={styles.qr}>
@@ -133,7 +133,7 @@ function Pay({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> }
           <Button type="submit" fullWidth disabled={!isUtr(utr) || busy} aria-busy={busy}>
             {t.sent}
           </Button>
-          <p className={styles.runs}>{messages.paySet.utrOn}</p>
+          <p className={styles.runs}>{bill.trusted ? messages.paySet.utrOn : t.startsSeen}</p>
           <p className={styles.safe}>
             <Icon path={SAFE} size={18} strokeWidth={1.9} />
             {t.safe}
@@ -220,7 +220,7 @@ function Sent({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> 
   const runs = bill.state === 'WAITING' && bill.runs;
   const [icon, tone, title, sub] = {
     NEW: [CLOCK, 'warn', '', ''],
-    WAITING: runs ? [TICK, 'ok', t.onTitle, t.onSub] : [CLOCK, 'warn', t.laterTitle, t.laterSub],
+    WAITING: runs ? [TICK, 'ok', t.onTitle, t.onSub] : [CLOCK, 'warn', t.laterTitle, bill.trusted ? t.laterSub : t.seenSub],
     EXPIRED: [CLOCK, 'warn', t.lateTitle, t.lateSub],
     PAID: [TICK, 'ok', t.paidTitle, t.paidSub],
     REFUSED: [CROSS, 'bad', t.refusedTitle, t.refusedSub],

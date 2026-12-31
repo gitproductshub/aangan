@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 31/12/2026 (Phase 11.4 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 31/12/2026 (Phase 11.5 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -2646,7 +2646,7 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 1. Bill par amount, bill number, QR code aur UPI ID. Amount aur bill number QR me pehle se bhare hote hain, isliye galat rakam nahi jaati.
 2. Phone par "Pay with a UPI app" seedha GPay / PhonePe / Paytm kholta hai. Computer par QR ko phone se scan karo.
 3. Paisa bhejne ke baad member UPI app se **12 ank ka UTR number** daalta hai. "Where is this number?" batata hai ki woh kahan milta hai. Screenshot sirf chaahe to.
-4. "I have paid" dabaate hi **plan 24 ghante ke liye chalu**. Is beech aap bank me paisa dekhte ho (Phase 11.5 me "Payment mila / Nahi mila").
+4. "I have paid" dabaate hi **plan 24 ghante ke liye chalu**. Is beech aap bank me paisa dekhte ho ("Payment received" / "Not received", hissa 106).
 
 ### Niyam
 
@@ -2659,7 +2659,29 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** Switch panel > Broker 4 > Plan > "Choose plan" > koi bhi 12 ank (jaise 412345678901) daalo > "I have paid". Asli paisa mat bhejo: wahan abhi namoone ka UPI ID hai.
 
-## 106. Aage kya banega
+## 106. "Payment mila" ya "Nahi mila" (Phase 11.5)
+
+**Kahan:** Super Admin > Settings > Payment > "UPI check". Naya payment aate hi aapko khabar milti hai, aur "To do today" me "Payments" ki line aati hai.
+
+### Kaam
+
+1. Apne bank ya UPI app me **UTR number** dhoondho. List me member, plan, amount, UTR aur kab daala, sab likha hai. Member ne screenshot diya ho to "Screenshot" se dekho.
+2. **Mil gaya:** "Payment received". Ek baar phir poochhta hai, phir plan poore dino ke liye pakka. Member ko khabar jaati hai.
+3. **Nahi mila:** "Not received" aur kaaran (taiyar kaaran bhi hain). Plan turant band, member ko kaaran dikhta hai.
+4. Baad me mil gaya? "Found after all" se plan phir chalu.
+
+### Niyam
+
+- Rang se samjho: "Runs, 5 hours left" = 24 ghante wala plan chal raha hai. "Plan waits for you" = aapke dabane tak shuru nahi hoga. "24 hours over" = kisi ne nahi dekha, plan ruk gaya; ab bhi sahi maan sakte ho.
+- "Payment received" ke baad badla nahi ja sakta, isliye pehle bank me dekho.
+- Ek member ke 2 se zyada payment "Not received" hue, to uska agla plan turant chalu nahi hota, aapke dekhne ke baad hi. Ek sahi payment ke baad woh phir saamanya ho jaata hai.
+- Koi payment 3 ghante se ruka ho to din me ek baar yaad dilaya jaata hai (subah 9 se raat 8 ke beech).
+- Upar ruke hue, neeche pichhle 7 din ke faisle. Har faisla "Who changed what" me likha jaata hai.
+- Test accounts ke payment sirf "Test accounts" button me dikhte hain.
+
+**Kaise check karein:** Switch panel > Broker 4 se plan lo aur koi 12 ank ka UTR daalo. Wapas Super Admin me aao > Settings > Payment > "UPI check" > "Test accounts". "Not received" karo, phir "Found after all".
+
+## 107. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Builder, Developer, Vendor, Support panel aur Super Admin ka baaki hissa bhi ban gaya, aapne OK kiya (31/12/2026). Aage: payment aur launch.

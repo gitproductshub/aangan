@@ -12,7 +12,7 @@ vi.mock('../../../lib/api', async (actual) => ({ ...(await actual<object>()), ap
 const mocked = vi.mocked(api);
 const name = (text: string) => ({ en: text, hi: text, gu: text });
 const basic = { role: 'BROKER', tier: 'BASIC', name: name('Basic'), price: 499, days: 30, on: true, features: ['customers'], limits: { properties: 25, leads: 100, photos: 15, videoMinutes: 4 } };
-const NEW: MyBillFull = { id: 'one', number: 'INV-1001', state: 'NEW', tier: 'BASIC', name: name('Basic'), days: 30, paise: 49_900, at: '2027-01-01T00:00:00Z', transactionId: null, sentAt: null, until: null, photo: false, reason: null, starts: null, runs: false, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis&am=499.00', qr: '<svg/>' } };
+const NEW: MyBillFull = { id: 'one', number: 'INV-1001', state: 'NEW', tier: 'BASIC', name: name('Basic'), days: 30, paise: 49_900, at: '2027-01-01T00:00:00Z', transactionId: null, sentAt: null, until: null, photo: false, reason: null, starts: null, runs: false, trusted: true, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis&am=499.00', qr: '<svg/>' } };
 let bill: MyBillFull;
 let now: PayNow;
 let refuse: string | null;
@@ -76,6 +76,16 @@ describe('paying for a plan (Phase 11.4)', () => {
     await act(async () => void fireEvent.click(button('I have paid')));
     expect(screen.getByRole('alert').textContent).toBe('This number was used already. Look once more.');
     expect(screen.getByLabelText<HTMLInputElement>(/^UTR/).value).toBe('412345678901');
+  });
+
+  it('after too many payments that were not there: it never promises the 24 hours', async () => {
+    bill = { ...NEW, trusted: false };
+    await show(<PayPage id="one" />);
+    expect(screen.getAllByText('The plan starts when we have seen the payment.')).toHaveLength(2);
+    cleanup();
+    bill = { ...NEW, trusted: false, state: 'WAITING', transactionId: '412345678901', pay: null };
+    await show(<PayPage id="one" />);
+    expect(screen.getByText('We look at the payment. When it is found, Basic starts by itself.')).toBeTruthy();
   });
 
   it('how a bill stands when it is over, each with its own words', async () => {

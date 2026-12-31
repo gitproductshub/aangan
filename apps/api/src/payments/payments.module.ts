@@ -9,14 +9,16 @@ import { CashfreeAdapter } from './cashfree.adapter.js';
 import { MyBillsController } from './my-bills.controller.js';
 import { PaymentKeysService } from './payment-keys.service.js';
 import { PaymentSettingsService } from './payment-settings.service.js';
+import { PaymentCheckController } from './payment-check.controller.js';
+import { PaymentCheckService } from './payment-check.service.js';
 import { PAYMENT_ADAPTERS } from './payment.types.js';
 import { RazorpayAdapter } from './razorpay.adapter.js';
 
 /** The money that comes to Aangan (V5-17/18): one service, and one adapter for each company. */
 @Module({
   imports: [AuthModule, PlansModule, TicketsModule],
-  controllers: [AdminPaymentController, MyBillsController],
-  providers: [PaymentSettingsService, PaymentKeysService, BillsService, BillClock, { provide: PAYMENT_ADAPTERS, useValue: [new RazorpayAdapter(), new CashfreeAdapter()] }],
+  controllers: [AdminPaymentController, MyBillsController, PaymentCheckController],
+  providers: [PaymentSettingsService, PaymentKeysService, BillsService, BillClock, PaymentCheckService, { provide: PAYMENT_ADAPTERS, useValue: [new RazorpayAdapter(), new CashfreeAdapter()] }],
   exports: [PaymentSettingsService],
 })
 export class PaymentsModule {}
