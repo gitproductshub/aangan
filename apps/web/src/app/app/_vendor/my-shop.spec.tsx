@@ -31,7 +31,7 @@ beforeEach(() => {
   sent = [];
   mocked.mockImplementation(async (path, init) => {
     if (init?.method === 'POST') sent.push(init.body);
-    return { ok: true, data: init?.method === 'POST' ? undefined : path === '/my-plan/choices' ? [] : path === '/agreements/numbers' ? { waiting: 2 } : path === '/enquiries/numbers' ? { in: 3, out: 0 } : path === '/vendor/dashboard' ? home : answer } as never;
+    return { ok: true, data: init?.method === 'POST' ? undefined : path === '/my-plan/choices' ? [] : path.startsWith('/my-bills?') ? { items: [], total: 0, nextCursor: null } : path === '/agreements/numbers' ? { waiting: 2 } : path === '/enquiries/numbers' ? { in: 3, out: 0 } : path === '/vendor/dashboard' ? home : answer } as never;
   });
 });
 afterEach(cleanup);

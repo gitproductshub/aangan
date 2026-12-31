@@ -47,7 +47,7 @@ describe('the menu at the side, every role (owner rule 28/12/2026)', () => {
     expect(words('BUILDER')).toEqual(['Home', 'Projects', 'Enquiries', 'Visits', 'Brokers', 'Agreements', 'Company', 'Team', 'Reports', 'Plan', 'Settings']);
     expect(words('DEVELOPER')).toEqual(['Home', 'Projects', 'Land', 'Property for sale', 'Enquiries', 'Investors', 'Brokers', 'Agreements', 'Company', 'Reports', 'Plan', 'Settings']);
     expect(words('VENDOR')).toEqual(['Home', 'Enquiries', 'Shop', 'Services', 'Old work', 'Ratings', 'Agreements', 'Plan', 'Settings']);
-    expect(words('SUPER_ADMIN')).toEqual(['Home', 'Approvals', 'Members', 'Listings', 'Check properties', 'Projects', 'Tickets', 'Complaints', 'Members to call', 'Reviews', 'Agreements', 'Banner', 'Featured', 'Events', 'Aangan’s property', 'Switch panel', 'Reports', 'Settings']);
+    expect(words('SUPER_ADMIN')).toEqual(['Home', 'Approvals', 'Members', 'Listings', 'Check properties', 'Projects', 'Tickets', 'Complaints', 'Members to call', 'Reviews', 'Agreements', 'Payments', 'Banner', 'Featured', 'Events', 'Aangan’s property', 'Switch panel', 'Reports', 'Settings']);
   });
 
   it('while Super Admin works as Aangan: its own few pages (Phase 10.9)', () => {

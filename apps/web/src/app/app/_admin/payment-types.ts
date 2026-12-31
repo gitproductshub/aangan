@@ -1,4 +1,5 @@
 import type { PaymentGateway, PaymentMode, PaymentProvider, PlanTerms, UpiId } from '@aangan/validation';
+import type { BillPaper, PaidLine } from '../_plan/pay-types';
 import type { MemberRole } from './member-types';
 
 export interface PayMethod {
@@ -36,6 +37,27 @@ export interface CheckRow {
   /** The plan runs until then without a look at the money. */
   until: string | null;
   photo: boolean;
+}
+/** One line of the list of all payments (apps/api/src/payments/payment-list.service.ts). */
+export const PAY_SHOWS = ['ALL', 'WAITING', 'PAID', 'REFUSED', 'UNPAID'] as const;
+export type PayShow = (typeof PAY_SHOWS)[number];
+export interface PaymentLine extends PaidLine {
+  member: { id: string; fullName: string; firm: string | null; role: MemberRole };
+  transactionId: string | null;
+}
+export interface PaymentNumbers extends Record<Exclude<PayShow, 'ALL'>, number> {
+  total: number;
+  month: { paise: number; n: number };
+}
+export interface PaymentFull extends PaymentLine {
+  sentAt: string | null;
+  decidedAt: string | null;
+  /** null = the payment company said it, or nobody yet. */
+  decidedBy: string | null;
+  reason: string | null;
+  photo: boolean;
+  test: boolean;
+  bill: BillPaper | null;
 }
 /** Names of companies are the same in every language. */
 export const COMPANY = { UPI: 'UPI (QR)', RAZORPAY: 'Razorpay', CASHFREE: 'Cashfree' } as const;

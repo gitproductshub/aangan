@@ -1,0 +1,203 @@
+/* The bill (Phase 11.7): a sheet of paper, black on white in both themes; and the list "My bills". */
+.frame {
+  margin-top: var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  overflow: hidden;
+}
+.print {
+  margin-top: var(--space-14);
+}
+.hint {
+  margin: var(--space-10) 0 0;
+  color: var(--muted);
+  font-size: var(--text-13);
+  text-align: center;
+}
+.sheet {
+  padding: 26px 22px 22px;
+  background: #fff;
+  color: #111;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #111;
+}
+.sheet h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.brand {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0b6b62;
+}
+.sheet dl {
+  margin: 0;
+}
+.sheet dt {
+  color: #555;
+  font-size: 12.5px;
+}
+.sheet dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  padding: 18px 0 20px;
+}
+.about dd > * {
+  display: block;
+}
+.about > div:last-child {
+  text-align: right;
+}
+.about > div:last-child dd:not(:last-child) {
+  margin-bottom: 8px;
+}
+.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.sheet :is(th, td) {
+  padding: 10px 0;
+  text-align: left;
+  vertical-align: top;
+}
+.sheet :is(th, td):last-child {
+  padding-left: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+.sheet thead th {
+  border-bottom: 1px solid #bbb;
+  color: #555;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.sheet tbody td {
+  border-bottom: 1px solid #bbb;
+}
+.sheet tbody td span {
+  display: block;
+  color: #444;
+  font-size: 13px;
+}
+.sheet tfoot :is(th, td) {
+  font-size: 17px;
+  font-weight: 800;
+}
+.paid {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f3f6f5;
+  print-color-adjust: exact;
+}
+.paid > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 3px 0;
+}
+.paid dd {
+  flex-shrink: 0;
+  max-width: 75%;
+  font-weight: 700;
+  text-align: right;
+}
+.sheet footer {
+  margin-top: 18px;
+  text-align: center;
+}
+.sheet footer p {
+  margin: 0;
+  color: #555;
+  font-size: 12.5px;
+}
+.sheet footer p:first-child {
+  color: #111;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---------- "My bills" on the page of the plan ---------- */
+.list {
+  margin: var(--space-10) calc(var(--space-16) * -1) 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+  min-height: 68px;
+  padding: var(--space-10) var(--space-16);
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+.row:active {
+  background: var(--chip);
+}
+.icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+}
+.text {
+  flex: 1;
+  min-width: 0;
+}
+.text b,
+.text span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.text b {
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+}
+.text span {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--text-13);
+}
+.money {
+  flex-shrink: 0;
+  display: grid;
+  justify-items: end;
+  gap: var(--space-4);
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.row > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.foot {
+  margin-top: var(--space-12);
+}
+@media (min-width: 1200px) {
+  .row:hover {
+    background: var(--chip);
+  }
+}

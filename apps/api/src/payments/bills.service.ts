@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { isFreePlan, isUtr, PLAN_ROLES, PLAN_TIERS, type PlanTerms, type PlanTier, upiLink } from '@aangan/validation';
+import { isFreePlan, isUtr, PLAN_ROLES, type PlanTier, upiLink } from '@aangan/validation';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';

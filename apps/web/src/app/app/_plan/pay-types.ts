@@ -2,11 +2,12 @@ import type { PaymentGateway, PaymentProvider, PlanTerms, PlanTier } from '@aang
 import type { Messages } from '../../../i18n/en';
 import type { Locale } from '../../../i18n/config';
 import { dateText, timeText } from '../../../lib/date';
-import { days } from '../_admin/member-types';
+import type { BadgeTone } from '../../../components/Chip';
+import { days, type MemberRole } from '../_admin/member-types';
 
 type BillState = 'NEW' | 'WAITING' | 'PAID' | 'REFUSED' | 'EXPIRED' | 'CANCELLED';
-/** One bill of the member (apps/api/src/payments/bills.service.ts). */
-interface MyBill {
+/** What every payment says about itself (apps/api/src/payments/bill-paper.ts). */
+export interface PaidLine {
   id: string;
   number: string;
   state: BillState;
@@ -16,6 +17,20 @@ interface MyBill {
   days: number;
   paise: number;
   at: string;
+  paidAt: string | null;
+}
+/** The bill itself, once the money is there. */
+export interface BillPaper extends PaidLine {
+  transactionId: string;
+  /** As he was called that day. */
+  payer: string;
+  firm: string | null;
+  role: MemberRole;
+  from: string | null;
+  to: string | null;
+}
+/** One bill of the member (apps/api/src/payments/bills.service.ts). */
+interface MyBill extends PaidLine {
   transactionId: string | null;
   sentAt: string | null;
   /** The 24 hours before the payment was looked at. */
@@ -32,6 +47,7 @@ export interface MyBillFull extends MyBill {
   trusted: boolean;
   /** By UPI, or on the page of a company. null = payment is not open for him now. */
   pay: { id: string; name: string; link: string; qr: string } | { company: PaymentGateway; started: boolean } | null;
+  paper: BillPaper | null;
 }
 /** Answer of GET /my-bills/now. */
 export interface PayNow {
@@ -39,6 +55,7 @@ export interface PayNow {
   waiting: MyBill | null;
 }
 
+export const BILL_TONE: Record<BillState, BadgeTone> = { NEW: 'off', WAITING: 'warn', EXPIRED: 'warn', PAID: 'ok', REFUSED: 'bad', CANCELLED: 'off' };
 export const momentText = (iso: string): string => `${dateText(iso)}, ${timeText(iso)}`;
 /** "1 month", "45 days". */
 export const longText = (t: Messages['pay'], n: number, locale: Locale): string => (n === 30 ? t.oneMonth : days(n, locale));

@@ -27,6 +27,7 @@ import help from '../_help/Help.module.css';
 import { useMember } from '../member-context';
 import property from '../_property/Property.module.css';
 import { HelpLink } from '../StateScreen';
+import { BillCard } from './BillCard';
 import { longText, momentText, type MyBillFull, payWrong } from './pay-types';
 import styles from './Pay.module.css';
 import { useAskAgain } from './useAskAgain';
@@ -299,7 +300,7 @@ function Sent({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> 
     CANCELLED: [CROSS, 'off', t.closedTitle, t.closedSub],
   }[bill.state] as [string, Tone, string, string];
   return (
-    <>
+    <div className={bill.paper ? styles.page : undefined}>
       <Over icon={icon} tone={tone} title={fill(title, words)} sub={fill(sub, words)}>
         {bill.state === 'REFUSED' && bill.reason ? <p className={styles.reason}>{bill.reason}</p> : null}
         <dl className={styles.facts}>
@@ -321,8 +322,9 @@ function Sent({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> 
         ) : null}
         {bill.state === 'REFUSED' || bill.state === 'EXPIRED' ? <HelpLink /> : null}
       </Over>
+      {bill.paper ? <BillCard bill={bill.paper} /> : null}
       {correcting ? <Correct bill={bill} reload={reload} onClose={() => setCorrecting(false)} /> : null}
-    </>
+    </div>
   );
 }
 type Tone = 'ok' | 'warn' | 'bad' | 'off';

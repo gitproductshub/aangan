@@ -1296,6 +1296,9 @@ GitHub check "Website" green, and `tools/main-is-green.sh` green before the next
 16. (11.5) **Test accounts ke payment** alag button "Test accounts" me hain, asli list aur ginti me kabhi nahi. Salah: aise hi.
 17. (11.6) **Razorpay ki khabar test server tak nahi pahunchti** (woh sirf saaf pate par bhejta hai, hamara test pata ":8443" wala hai). Isse kuch nahi rukta: Aangan khud har minute company se poochta hai. Live server par dono raaste chalenge. Salah: aise hi.
 18. (11.6) **Company chalu hone par UPI (QR) band?** Ek waqt me ek hi tareeka (PDF V5-17). Company ke page par bhi member UPI, card aur net banking se de sakta hai. Salah: aise hi.
+19. (11.7) **Bill par company ka naam, pata aur GST number?** Abhi bill par sirf "Aangan", kisne diya, kya kharida, din, rakam, tareeka aur number hai; GST ki koi line nahi. Salah: apne CA se poochkar naam, pata (aur GST number ho to woh) bata do, main bill par jod
+    dunga. Tab tak yeh "payment ki raseed" ka kaam karta hai.
+20. (11.7) **Finance Manager khud "Payment received" bole?** PDF me haan hai (V5-18 "Super Admin / Finance"). Salah: haan; har baar uska naam aur waqt payment par likha rehta hai. Tareeka, keys, plan aur daam sirf aapke paas.
 
 ## Part 10 Super Admin (rest): plan and rules (30/12/2026; nothing is built before his "haan")
 
@@ -3033,6 +3036,17 @@ Technical choices:
 - **Test / Live apart, in the database too:** test money only for test accounts, live only for real members. A test account pays through UPI as before when no test keys are tested.
 - **"Rs 1 test payment"** = a real page of Rs 1 with the kept keys, 1 hour; only when it is paid the company can be chosen; new keys need a new test. It is no bill and counts nowhere. Authenticator code, change log.
 - The addresses and names of fields come from the companies' own SDKs (razorpay-node, cashfree-pg 2023-08-01). **No real payment was tried: there is no account yet**; the Rs 1 test is the first real proof, and without it nothing can be switched on.
+
+### Phase 11.7 Bills and payments: technical choices (31/12/2026)
+
+- **The bill is the payment.** One bill = one payment, so it is no second table that could say something else: `billPaper` puts it together from the row that can never be changed. It exists only when the money is there (PAID). A number, once given, stays.
+- **The name on the bill is the one of that day** (`payments.payer_name`, `payer_firm`, written by the database when the bill is made). A later change of the name does not change an old bill, and the bill stays readable after an account is deleted for good, like an agreement.
+- **No GST line, no "tax invoice"** until he gives his number (rule 15).
+- **Print or PDF** is the printer of the browser with only the sheet on the paper, as on the project summary: no PDF program on the server, and it works on every phone.
+- **Finance Manager** = the ready right "See payments and bills" (`finance.view`). What he sees comes through row-level security: payments and plans only for reading, never those of test accounts. Saying received / not received goes through the same service as for Super Admin.
+  The method, the keys, plans and prices stay on routes of Super Admin only. A member of the team without "See members" gets the name on the payment, not the member's page.
+- **One menu, one page:** "Payments" has the UPI check inside ("To check"); the same check stays in Settings > Payment, where he knows it from 11.5.
+- **A UTR in a search box** is sent as it is (12 digits); before, a number that long was cut to a phone number.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

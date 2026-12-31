@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Icon, ICON } from '../../../components/icons';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
-import { BADGE, CALLS, CHECK, FLAG, PHONE } from '../../../lib/page-icons';
+import { BADGE, CALLS, CHECK, COIN, FLAG, PHONE } from '../../../lib/page-icons';
 import { SECTION_ICON } from '../../../lib/panel-nav';
 import { ROLE_ICONS } from '../../../lib/role-icons';
 import { TICK } from '../_admin/ControlTable';
@@ -24,6 +24,7 @@ const WORK: Record<StaffWork, { icon: string; href: string }> = {
   rera: { icon: BADGE, href: '/app/settings/rera' },
   shop: { icon: ROLE_ICONS.vendor, href: '/app/settings/shops' },
   phone: { icon: PHONE, href: '/app/settings/phones' },
+  payment: { icon: COIN, href: '/app/payments?show=check' },
   call: { icon: CALLS, href: '/app/follow-up' },
   demo: { icon: HOURGLASS, href: '/app/follow-up?list=ENDING' },
 };

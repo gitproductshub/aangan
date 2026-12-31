@@ -1,7 +1,7 @@
 import type { TeamLine } from '../_tickets/ticket-types';
 
 /** Answer of GET /staff/today (apps/api/src/staff/staff-home.service.ts). */
-export type StaffWork = 'ticket' | 'complaint' | 'listing' | 'check' | 'rera' | 'shop' | 'phone' | 'call' | 'demo';
+export type StaffWork = 'ticket' | 'complaint' | 'listing' | 'check' | 'rera' | 'shop' | 'phone' | 'payment' | 'call' | 'demo';
 export interface WaitingWork {
   kind: StaffWork;
   n: number;

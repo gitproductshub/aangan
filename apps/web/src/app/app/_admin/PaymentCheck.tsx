@@ -12,6 +12,7 @@ import { api } from '../../../lib/api';
 import { rupees } from '../../../lib/money';
 import { BILL, PICTURES } from '../../../lib/page-icons';
 import { longText, momentText } from '../_plan/pay-types';
+import { useMember } from '../member-context';
 import { Nothing } from './ControlTable';
 import { InfoCard } from './InfoCard';
 import type { CheckRow } from './payment-types';
@@ -24,33 +25,34 @@ const HOUR = 3_600_000;
 
 /** "UPI check" (V5-18; Phase 11.5), the second tab of the locked payment screen: look into the bank app, then "Payment received" or "Not received". */
 export function PaymentCheck({ onDecided }: { onDecided: () => Promise<void> }) {
+  const admin = useMember().role === 'SUPER_ADMIN';
   const { messages, locale } = usePreferences();
   const t = messages.paySet;
-  const toast = useToast();
   const [test, setTest] = useState(false);
   const [place, setPlace] = useState<Place>(FIRST);
   const [asking, setAsking] = useState<{ row: CheckRow; yes: boolean } | null>(null);
   const [photo, setPhoto] = useState<CheckRow | null>(null);
   const list = useList<CheckRow>(`/admin/payments/check${test ? '?test=1' : ''}`, place, setPlace);
   const labels = [t.member, t.plan, t.amount, 'UTR', t.when, t.status];
-  const facts = (row: CheckRow) => ({ name: row.member.fullName, a: rupees(row.paise / 100), u: row.utr, n: row.days });
   const cell = (at: number, children: ReactNode) => <td data-label={labels[at]}>{children}</td>;
   return (
     <div className={styles.check}>
       <section className={styles.card}>
         <div className={styles.checkHead}>
           <h2>{t.check}</h2>
-          <button
-            type="button"
-            className={records.tests}
-            aria-pressed={test}
-            onClick={() => {
-              setTest(!test);
-              setPlace(FIRST);
-            }}
-          >
-            {messages.locker.admin.tests}
-          </button>
+          {admin ? (
+            <button
+              type="button"
+              className={records.tests}
+              aria-pressed={test}
+              onClick={() => {
+                setTest(!test);
+                setPlace(FIRST);
+              }}
+            >
+              {messages.locker.admin.tests}
+            </button>
+          ) : null}
         </div>
         <p className={styles.sub}>{t.checkSub}</p>
       </section>
@@ -119,17 +121,11 @@ export function PaymentCheck({ onDecided }: { onDecided: () => Promise<void> }) 
         </InfoCard>
       ) : null}
       {asking ? (
-        <ReasonDialog
-          title={asking.yes ? t.askYes : t.askNo}
-          sub={fill(asking.yes ? t.askYesSub : t.askNoSub, facts(asking.row))}
-          button={asking.yes ? t.yesPaid : t.noPaid}
-          noReason={asking.yes}
-          danger={!asking.yes}
-          ready={asking.yes ? [] : t.notFoundReasons}
-          send={(reason) => api(`/admin/payments/${asking.row.id}/${asking.yes ? 'found' : 'not-found'}`, { method: 'POST', body: asking.yes ? {} : { reason } })}
+        <SayWhether
+          payment={{ id: asking.row.id, name: asking.row.member.fullName, paise: asking.row.paise, utr: asking.row.utr, days: asking.row.days }}
+          yes={asking.yes}
           onClose={() => setAsking(null)}
           onDone={() => {
-            toast(asking.yes ? t.paidToast : t.unpaidToast);
             setAsking(null);
             void list.load();
             void onDecided();
@@ -137,6 +133,28 @@ export function PaymentCheck({ onDecided }: { onDecided: () => Promise<void> }) 
         />
       ) : null}
     </div>
+  );
+}
+
+/** "Payment received" or "Not received": what happens then, and the reason that the member reads. */
+export function SayWhether({ payment, yes, onClose, onDone }: { payment: { id: string; name: string; paise: number; utr: string; days: number }; yes: boolean; onClose: () => void; onDone: () => void }) {
+  const t = usePreferences().messages.paySet;
+  const toast = useToast();
+  return (
+    <ReasonDialog
+      title={yes ? t.askYes : t.askNo}
+      sub={fill(yes ? t.askYesSub : t.askNoSub, { name: payment.name, a: rupees(payment.paise / 100), u: payment.utr, n: payment.days })}
+      button={yes ? t.yesPaid : t.noPaid}
+      noReason={yes}
+      danger={!yes}
+      ready={yes ? [] : t.notFoundReasons}
+      send={(reason) => api(`/admin/payments/${payment.id}/${yes ? 'found' : 'not-found'}`, { method: 'POST', body: yes ? {} : { reason } })}
+      onClose={onClose}
+      onDone={() => {
+        toast(yes ? t.paidToast : t.unpaidToast);
+        onDone();
+      }}
+    />
   );
 }
 

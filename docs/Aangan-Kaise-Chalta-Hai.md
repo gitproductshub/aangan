@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 31/12/2026 (Phase 11.6 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 31/12/2026 (Phase 11.7 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -2707,7 +2707,35 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** Settings > Payment > "Payment company". Bina keys ke "₹1 test payment" aur "Save" dono band hain. Bas itna abhi dekha ja sakta hai.
 
-## 108. Aage kya banega
+## 108. Payments aur bill (Phase 11.7)
+
+### Aapke menu me "Payments"
+
+- Upar do khaane: **is mahine kitna aaya**, aur **kitne jaanchne hain** (UPI wale, jinka UTR aapko bank me dekhna hai).
+- Neeche paanch hisse: All, To check, Received, Not received, Never paid (bill bana par payment kabhi nahi bheja).
+- Khoj: bill number (INV-1001 ya sirf 1001), UTR, ya naam.
+- Ek payment kholo: kisne diya, kya kharida, kaise diya, UTR, kab kya hua aur kisne "Payment received" kaha, aur saath me uska bill.
+- Test accounts ke payment asli me kabhi nahi milte aur ginti me nahi aate. "Test accounts" button se alag dikhte hain.
+
+### Bill
+
+- Paisa pakka hote hi bill apne aap ban jaata hai. Usme: bill number, tareekh, member aur uske office / company ka naam, kaunsa plan, kis din se kis din tak, rakam, kaise diya, UTR.
+- "Print or save as PDF" se kaagaz par ya PDF me.
+- Bill kabhi badalta ya mitta nahi. Naam wahi rehta hai jo us din tha.
+- GST ki line abhi nahi hai: pehle apne CA se poochiye (sawaal 19).
+
+### Member ko
+
+- "Plan and bills" page par "My bills": har bill, uski rakam aur haal. Tap karne par wahi bill, print ya PDF ke saath.
+
+### Finance Manager
+
+- Staff me "Finance Manager" ko bhi menu me "Payments" milta hai, aur Home par "Payments to check". Woh "Payment received" / "Not received" bol sakta hai; uska naam payment par likha rehta hai.
+- Payment ka tareeka, UPI ID, keys, plan aur daam use kabhi nahi dikhte. Test accounts ke payment bhi nahi.
+
+**Kaise check karein:** Switch panel se Test Broker 4 kholo, plan chuno, 12 ank ka koi number likhkar bhejo. Wapas Super Admin: Payments > "Test accounts" > View > "Payment received". Bill turant ban jaata hai. Ab Test Broker 4 me "Plan and bills" > "My bills" dekho.
+
+## 109. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Builder, Developer, Vendor, Support panel aur Super Admin ka baaki hissa bhi ban gaya, aapne OK kiya (31/12/2026). Aage: payment aur launch.

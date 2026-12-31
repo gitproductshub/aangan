@@ -20,6 +20,8 @@ type Person = Awaited<ReturnType<typeof memberWithSessions>>;
 /** Every route that a right opens for staff, looked at one by one (P7, V5-24; Phase 9.1). A route that is not here opens for no staff member. */
 const STAFF_ROUTES: Partial<Record<StaffRight, string[]>> = {
   'members.view': ['GET care/members', 'GET care/members/:id', 'GET care/members/:id/talks', 'POST care/members/:id/number', 'POST care/members/:id/talks'],
+  // The method, the keys, plans and prices are not here: only what came in, its bill, and "received / not received" (Phase 11.7).
+  'finance.view': ['GET admin/payments', 'GET admin/payments/:id', 'GET admin/payments/:id/photo/:size', 'GET admin/payments/check', 'GET admin/payments/numbers', 'GET admin/payments/waiting', 'POST admin/payments/:id/found', 'POST admin/payments/:id/not-found'],
   'members.login': ['POST care/members/:id/code', 'POST care/members/:id/google-off', 'POST care/members/:id/log-out'],
   'members.activate': ['POST care/members/:id/open'],
   'members.demo': ['POST care/members/:id/free-days'],
@@ -44,7 +46,7 @@ const STAFF_ROUTES: Partial<Record<StaffRight, string[]>> = {
 /** Routes that name the role STAFF itself: every staff member, whatever the rights. */
 const EVERY_STAFF = ['GET news', 'GET news/choices', 'GET news/numbers', 'GET staff/today', 'POST admin/2fa/confirm', 'POST news/choices', 'POST news/device', 'POST news/device/off', 'POST news/read'];
 /** Tables a right of staff opens in the database, looked at one by one. Never here: the book of a broker, the land bank, money of a project, codes, sessions. */
-const STAFF_TABLES = ['agreement_asks', 'complaints', 'demo_grants', 'help_articles', 'listing_doubles', 'listing_files', 'listing_reports', 'listings', 'locker_files', 'member_looks', 'member_talks', 'phone_changes', 'problem_notices', 'ready_replies', 'rera_numbers', 'tickets', 'users', 'vendor_shops'];
+const STAFF_TABLES = ['agreement_asks', 'complaints', 'demo_grants', 'help_articles', 'listing_doubles', 'listing_files', 'listing_reports', 'listings', 'locker_files', 'member_looks', 'member_talks', 'payments', 'phone_changes', 'problem_notices', 'ready_replies', 'rera_numbers', 'subscriptions', 'tickets', 'users', 'vendor_shops'];
 
 describe('Rights of staff (Phase 9.1, e2e)', () => {
   let app: INestApplication;

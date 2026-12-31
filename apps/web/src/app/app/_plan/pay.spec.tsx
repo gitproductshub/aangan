@@ -1,20 +1,21 @@
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
 import { location, renderWithPrefs } from '../../../test-utils';
 import { MyPlan } from '../_help/MyPlan';
 import { type Member, MemberProvider } from '../member-context';
-import { momentText, type MyBillFull, type PayNow } from './pay-types';
+import { momentText, type MyBillFull, type PaidLine, type PayNow } from './pay-types';
 import { PayPage } from './PayPage';
 
 vi.mock('../../../lib/api', async (actual) => ({ ...(await actual<object>()), api: vi.fn() }));
 const mocked = vi.mocked(api);
 const name = (text: string) => ({ en: text, hi: text, gu: text });
 const basic = { role: 'BROKER', tier: 'BASIC', name: name('Basic'), price: 499, days: 30, on: true, features: ['customers'], limits: { properties: 25, leads: 100, photos: 15, videoMinutes: 4 } };
-const NEW: MyBillFull = { id: 'one', number: 'INV-1001', state: 'NEW', provider: 'UPI', tier: 'BASIC', name: name('Basic'), days: 30, paise: 49_900, at: '2027-01-01T00:00:00Z', transactionId: null, sentAt: null, until: null, photo: false, reason: null, starts: null, runs: false, trusted: true, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis&am=499.00', qr: '<svg/>' } };
+const NEW: MyBillFull = { id: 'one', number: 'INV-1001', state: 'NEW', provider: 'UPI', tier: 'BASIC', name: name('Basic'), days: 30, paise: 49_900, at: '2027-01-01T00:00:00Z', paidAt: null, paper: null, transactionId: null, sentAt: null, until: null, photo: false, reason: null, starts: null, runs: false, trusted: true, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis&am=499.00', qr: '<svg/>' } };
 let bill: MyBillFull;
 let now: PayNow;
+let bills: PaidLine[];
 let refuse: string | null;
 let sent: { path: string; body: unknown }[];
 
@@ -23,6 +24,7 @@ beforeEach(() => {
   sent = [];
   refuse = null;
   bill = NEW;
+  bills = [];
   now = { open: true, waiting: null };
   mocked.mockImplementation(async (path, init) => {
     if (init?.method === 'POST') {
@@ -32,6 +34,7 @@ beforeEach(() => {
       return { ok: true, data: { id: 'one' } } as never;
     }
     if (path === '/my-bills/now') return { ok: true, data: now } as never;
+    if (path.startsWith('/my-bills?')) return { ok: true, data: { items: bills, total: bills.length, nextCursor: null } } as never;
     if (path.startsWith('/my-bills/')) return { ok: true, data: bill } as never;
     if (path === '/my-plan/choices') return { ok: true, data: [basic, { ...basic, tier: 'PREMIUM', name: name('Premium'), price: 699 }] } as never;
     if (path === '/my-plan') return { ok: true, data: { plan: null, free: null, numbers: [], features: null, waiting: 0 } } as never;
@@ -146,5 +149,35 @@ describe('paying for a plan (Phase 11.4)', () => {
     expect(screen.getByRole('region', { name: 'We are checking your payment' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Open' }).getAttribute('href')).toBe('/app/plan/one');
     expect(screen.queryByRole('button', { name: /^Choose plan/ })).toBeNull();
+  });
+
+  it('received: the bill is there, with who, what, from when to when and how; the printer gets only the sheet (Phase 11.7)', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    const line = { ...NEW, state: 'PAID' as const, paidAt: '2027-01-01T06:00:00Z', transactionId: '412345678901' };
+    bill = { ...line, runs: true, pay: null, paper: { ...line, payer: 'Kiran Vyas', firm: 'Vyas Estate', role: 'BROKER', from: '2027-01-01T06:00:00Z', to: '2027-01-31T06:00:00Z' } };
+    await show(<PayPage id="one" />);
+    const card = screen.getByRole('region', { name: 'Bill' });
+    for (const text of ['Vyas Estate', 'Kiran Vyas', 'INV-1001', 'Broker plan: Basic', '30 days, 01/01/2027 to 31/01/2027', '412345678901', 'Paid in full. Thank you.']) expect(within(card).getByText(text), text).toBeTruthy();
+    expect(within(card).getAllByText('₹499')).toHaveLength(2);
+    fireEvent.click(within(card).getByRole('button', { name: 'Print or save as PDF' }));
+    expect(print).toHaveBeenCalledOnce();
+    expect(document.querySelectorAll('body > div > article')).toHaveLength(1);
+    cleanup();
+    // One that is not paid yet has none.
+    bill = { ...NEW, state: 'WAITING', transactionId: '412345678901', until: '2027-01-02T04:30:00Z', pay: null };
+    await show(<PayPage id="one" />);
+    expect(screen.queryByRole('region', { name: 'Bill' })).toBeNull();
+  });
+
+  it('"My bills" on the page of the plan: what each was for, how it stands, a tap opens it; without one it says so (Phase 11.7)', async () => {
+    await show(<MyPlan />);
+    expect(screen.getByText('No bill yet')).toBeTruthy();
+    cleanup();
+    bills = [{ ...NEW, id: 'two', number: 'INV-1002', state: 'REFUSED', name: name('Premium'), paise: 69_900 }, { ...NEW, state: 'PAID', paidAt: '2027-01-01T06:00:00Z' }];
+    await show(<MyPlan />);
+    const rows = within(screen.getByRole('region', { name: 'My bills' })).getAllByRole('link');
+    expect(rows.map((r) => r.getAttribute('href'))).toEqual(['/app/plan/two', '/app/plan/one']);
+    expect(rows[0]!.textContent).toBe('Premium · 1 monthINV-1002 · 01/01/2027₹699Not found');
+    expect(rows[1]!.textContent).toContain('Paid');
   });
 });

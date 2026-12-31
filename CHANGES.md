@@ -477,3 +477,5 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 31/12/2026 | 11.5 | "UPI check": Super Admin sees every payment that waits with its UTR and screenshot, "Payment received" makes the plan permanent, "Not received" stops it with a reason, a late or refused one can still be found; after more than 2 not found no 24 hours in advance; news to both sides, daily reminder, "To do today"; API, unit and E2E tests | PR
 
 31/12/2026 | 11.6 | Razorpay and Cashfree: pay on the safe page of the company and come back, the plan starts by itself; signed messages, each once, old ones refused, and the company is always asked; Test and Live apart; "Rs 1 test payment" before a company can be chosen; closed until his keys are in; API, unit and E2E tests | PR
+
+31/12/2026 | 11.7 | "Payments" in the menu of Super Admin and Finance Manager: received this month, to check, every payment with search by bill number, UTR or name; one payment with what happened and its bill; the bill to print or save as PDF, for the member too; "My bills" of every member; news and Home of the Finance Manager; API, unit and E2E tests | PR
