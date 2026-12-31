@@ -48,6 +48,9 @@ export declare const LIMITS: Readonly<{
   bannerLink: number;
   /** So many banners at the most. */
   banners: number;
+  eventTitle: number;
+  eventAbout: number;
+  eventPlace: number;
   shop: number;
   serviceAbout: number;
   rate: number;
@@ -292,6 +295,10 @@ export declare function cleanPincodeInput(value: unknown): string;
 export type FeeKind = 'PERCENT' | 'AMOUNT';
 export type BannerKind = 'BUILDER' | 'BROKER' | 'OWNER' | 'AANGAN';
 export declare const BANNER_KINDS: readonly BannerKind[];
+export type EventKind = 'OFFER' | 'EXPO' | 'SEMINAR';
+export declare const EVENT_KINDS: readonly EventKind[];
+export declare const FEATURED_DAYS: readonly number[];
+export declare function isEventTime(startsAt: string, endsAt: string): boolean;
 export declare function isBannerText(value: unknown, most: number): boolean;
 export declare function isBannerLink(value: unknown): boolean;
 export declare function isCompany(value: unknown): boolean;
@@ -571,7 +578,7 @@ export declare function newsGroupsFor(role: string): NewsGroup[];
 /** Master Control (Phase 10.5). */
 export type FeatureRole = 'CUSTOMER' | 'BROKER' | 'BUILDER' | 'DEVELOPER' | 'VENDOR';
 export type FeatureKey = 'panel' | 'vendors' | 'brokers' | 'money' | 'locker' | 'projects' | 'find' | 'listings' | 'enquiries' | 'customers' | 'deals' | 'diary' | 'network' | 'requirements' | 'homeSetup' | 'loan' | 'papers' | 'friends' | 'team' | 'land' | 'services' | 'oldWork' | 'ratings' | 'profile' | 'reports';
-export type SiteFeatureKey = 'siteMap' | 'siteDirectory' | 'siteProjects' | 'siteHomeSetup';
+export type SiteFeatureKey = 'siteMap' | 'siteDirectory' | 'siteProjects' | 'siteHomeSetup' | 'siteEvents';
 export type FeatureLook = 'HIDDEN' | 'SOON' | 'LOCK';
 export type FeaturePlan = 'DEMO' | 'ACTIVE';
 export declare const FEATURES: Readonly<Record<FeatureKey, { roles: readonly FeatureRole[]; pages: readonly string[] }>>;

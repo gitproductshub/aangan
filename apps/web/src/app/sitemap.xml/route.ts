@@ -3,7 +3,7 @@ import { listed, readOff, readPages, siteOrigin } from '../../lib/site.server';
 
 export const dynamic = 'force-dynamic';
 
-const PAGES = ['/', '/properties', '/projects', '/home-setup', '/explore', '/about', '/terms', '/privacy'];
+const PAGES = ['/', '/properties', '/projects', '/events', '/home-setup', '/explore', '/about', '/terms', '/privacy'];
 
 /** All open pages of the website for Google (Phase 4.6); only on the live website. */
 export async function GET(): Promise<Response> {

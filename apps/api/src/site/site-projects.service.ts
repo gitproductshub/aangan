@@ -81,6 +81,15 @@ export class SiteProjectsService {
     });
   }
 
+  /** Those of these that are open: the Featured ones of the start page (Phase 10.13). */
+  among(who: DbActor, ids: string[]): Promise<SiteProjectLine[]> {
+    return this.database.run(SYSTEM, async (db) => {
+      const open = (await db.$queryRaw<{ id: string }[]>`SELECT p.id ${openProjects(who)} AND p.id = ANY (${ids}::uuid[])`).map((r) => r.id);
+      const [rows, units] = [await db.project.findMany({ where: { id: { in: open } }, include: PROJECT_LINE }), await unitsOf(db, open)];
+      return rows.map((row) => publicLine(projectLine(this.config.hashSecret, row, units.get(row.id))));
+    });
+  }
+
   /** The brochures, for a member who is logged in. */
   brochures(who: DbActor, id: string): Promise<ProjectFileView[]> {
     return this.database.run(SYSTEM, async (db) => (await this.open(db, who, id)).files.filter((f) => f.kind === 'BROCHURE').map((f) => projectFile(this.config.hashSecret, f)));

@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { HELP_TOPICS, type HelpTopic, isHelpText, isHelpVideo, LIMITS, NOTICE_HOURS, type NoticeHours, TICKET_CATEGORIES, type TicketCategory } from '@aangan/validation';
+import { HELP_TOPICS, type HelpTopic, isHelpVideo, LIMITS, NOTICE_HOURS, type NoticeHours, TICKET_CATEGORIES, type TicketCategory } from '@aangan/validation';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsIn, IsOptional, IsString, MaxLength, ValidateBy, ValidateNested } from 'class-validator';
 import { MEMBER_ROLES } from '../admin/members.service.js';
@@ -8,29 +8,12 @@ import type { AuthMember } from '../auth/auth.service.js';
 import { OrStaffWith, Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
-import { CleanLines, OrNull, Trim } from '../common/validators.js';
+import { OrNull, Trim } from '../common/validators.js';
 import type { AccountRole } from '../generated/prisma/client.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { type ArticleInput, type ArticleView, HelpContentService, type NoticeInput, type NoticeView, type ReplyInput, type ReplyView, type ThreeTexts } from './help-content.service.js';
+import { threeOf } from './three-texts.js';
 
-const IsHelp = (most: number) => ValidateBy({ name: 'helpText', validator: { validate: (v) => isHelpText(v, most), defaultMessage: () => 'text' } });
-/** One text in the three languages, each to so many characters. */
-function threeOf(most: number) {
-  class Three implements ThreeTexts {
-    @CleanLines()
-    @IsHelp(most)
-    en!: string;
-
-    @CleanLines()
-    @IsHelp(most)
-    hi!: string;
-
-    @CleanLines()
-    @IsHelp(most)
-    gu!: string;
-  }
-  return Three;
-}
 const Question = threeOf(LIMITS.helpQuestion);
 const Answer = threeOf(LIMITS.helpAnswer);
 const ReplyName = threeOf(LIMITS.replyName);

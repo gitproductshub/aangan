@@ -120,7 +120,7 @@ test('Super Admin switches one kind off: reason, saved, nobody gets it; back to 
   await subject.click();
   const kind = main(page).getByRole('switch', { name: 'Your project needs a change' });
   await kind.click();
-  await expect(subject).toContainText('1 of 10 off');
+  await expect(subject).toContainText('1 of 12 off');
   await expect(main(page).getByText('Not saved yet: 1')).toBeVisible();
   if (info.project.name !== 'phone') {
     // Leaving with something not saved asks first.
@@ -140,7 +140,7 @@ test('Super Admin switches one kind off: reason, saved, nobody gets it; back to 
   };
   await change('Save');
   await page.reload();
-  await expect(subject).toContainText('1 of 10 off');
+  await expect(subject).toContainText('1 of 12 off');
   const kinds = async () => {
     const other = await browser.newContext();
     const his = await other.newPage();

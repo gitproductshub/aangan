@@ -1,4 +1,4 @@
-import { type Furnishing, FURNISHINGS, isRupees, LIMITS, type ListingPurpose, NEAR_KM, type Possession, POSSESSIONS, PROJECT_TYPES, type ProjectType, SEARCH_BHK, SEARCH_SORTS, type SearchSort, type Tenant, TENANTS, type Zone, ZONES } from '@aangan/validation';
+import { EVENT_KINDS, type EventKind, type Furnishing, FURNISHINGS, isRupees, LIMITS, type ListingPurpose, NEAR_KM, type Possession, POSSESSIONS, PROJECT_TYPES, type ProjectType, SEARCH_BHK, SEARCH_SORTS, type SearchSort, type Tenant, TENANTS, type Zone, ZONES } from '@aangan/validation';
 
 /** "List property free" and "I want to sell": straight to it, or first a free account. */
 export const listPath = (loggedIn: boolean): string => (loggedIn ? '/app/listings/add' : '/register');
@@ -73,6 +73,11 @@ export function readDirectory(params: Params): { tab: DirectoryTab; at: SitePage
 export const townPath = (type?: ProjectType, { page, after, before }: SitePage = {}): string => write('/projects', { type, page, after, before }).replace(/\?$/, '');
 export const townsPath = (type?: ProjectType, { after, before }: SitePage = {}): string => write('/site/projects', { type, cursor: after ?? before, back: before && !after ? '1' : null });
 export const readTown = (params: Params): { type: ProjectType | undefined; at: SitePage } => ({ type: PROJECT_TYPES.find((type) => type === params.type), at: readSearch(params).at });
+
+/** Offers, expos and seminars (Phase 10.13), all or of one kind. */
+export const eventsPath = (kind?: EventKind, { page, after, before }: SitePage = {}): string => write('/events', { kind, page, after, before }).replace(/\?$/, '');
+export const eventsAsk = (kind?: EventKind, { after, before }: SitePage = {}): string => write('/site/events', { kind, cursor: after ?? before, back: before && !after ? '1' : null });
+export const readEventsAddress = (params: Params): { kind: EventKind | undefined; at: SitePage } => ({ kind: EVENT_KINDS.find((kind) => kind === params.kind), at: readSearch(params).at });
 
 /** The question to the API. `here`: the place of the phone, rounded to about 100 m; without it "near me" does not count yet. */
 export function foundPath({ purpose, q, type, city, area, min, max, more = {}, near, sort }: SiteSearch, { after, before }: SitePage = {}, here: { lat: number; lng: number } | null = null): string {

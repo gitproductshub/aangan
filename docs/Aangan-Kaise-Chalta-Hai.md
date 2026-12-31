@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 30/12/2026 (Phase 10.12 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 31/12/2026 (Phase 10.13 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -85,6 +85,7 @@ Aakhri update: 30/12/2026 (Phase 10.12 tak; Part 1 poora, Super Admin ka shuru k
 | Review, mana shabd, support | 🟡 Ban gaya, aapka test baaki |
 | Website, app ke shabd, message | 🟡 Ban gaya, aapka test baaki |
 | Branding (naam, logo, rang, icon) | 🟡 Ban gaya, aapka test baaki |
+| Offer, expo, seminar aur Featured | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2493,7 +2494,31 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** Branding > Colour > Violet > "Show in the preview". Preview me Light / Dark dabao. Phir "Throw away". Asli badlav: "Support email" bharo > Publish > website ka footer dekho > "Earlier versions" ya "Reset to default" se wapas.
 
-## 100. Aage kya banega
+## 100. Offer, expo, seminar aur Featured (Super Admin)
+
+**Kahan:** Super Admin ke menu me "Featured" aur "Events", Banner ke neeche.
+
+### Events: offer, expo, seminar
+
+- "Add event": Offer, Expo ya Seminar chuno; pehla aur aakhri din, samay, shehar ("Everywhere" bhi), pata, kaun kar raha hai, photo, button ka link. Heading aur jaankari teeno bhasha me.
+- **Tyohaar ke heading taiyar hain:** Akshay Tritiya, Dhanteras, Diwali. Ek tap me teeno bhasha me bhar jaate hain; phir badal sakte ho.
+- Offer me samay nahi hota, poora din chalta hai.
+- Website par: "Events" page (neeche footer me link), har event ka apna page, aur **agle teen Home par**.
+- Aakhri din khatam hote hi event website ki list se **khud hat jaata hai**. Panel me "Over" me rehta hai.
+- "Turn off" = thodi der ke liye chhupao. "Remove" ke baad 8 second "Undo".
+
+### Featured: Home par sabse upar
+
+- "Make Featured": property ya project khojo, 7 / 15 / 30 ya apne din chuno, kaaran likho.
+- Home par "Featured properties" ki line, property aur project saath me, har card par "Featured" likha hua. **Ek saath 6**; zyada hon to har din doosre, taaki sabko mauka mile.
+- Sirf woh dikhte hain jo website par khule hain. Bik gaya, chhupa ya dobara jaanch me: Home se turant hat jaata hai, list me "Not on the website". Khulte hi khud wapas.
+- Maalik ko khabar jaati hai jab uski property ya project Featured ho.
+- **"Asked for":** support ne jo maang bheji hai woh yahan. "Yes" = kitne din; "No" = taiyar jawab chuno ya khud likho, jawab maalik ko jaata hai.
+- **Abhi koi paisa nahi leta.** Paise wala hissa payment ke saath aayega.
+
+**Kaise check karein:** Events > "Add event" > Offer > "Diwali offer" > dono din > jaankari > Save. Phir website ka Home aur neeche "Events" dekho. Featured > "Make Featured" > apni koi khuli property > 7 days > Home dekho > phir "Stop".
+
+## 101. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

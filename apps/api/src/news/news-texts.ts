@@ -229,6 +229,16 @@ export const NEWS_TEXTS = {
     hi: ['आपके प्रोजेक्ट में सुधार चाहिए', 'क्या ठीक करना है, देखने के लिए टैप करें।'],
     gu: ['તમારા પ્રોજેક્ટમાં સુધારો જોઈએ', 'શું સુધારવું તે જોવા ટેપ કરો.'],
   },
+  'LISTING.FEATURED': {
+    en: ['Your property is Featured now', 'It stands on the start page of the website.'],
+    hi: ['आपकी प्रॉपर्टी अब फ़ीचर्ड है', 'यह वेबसाइट के पहले पेज पर दिखेगी।'],
+    gu: ['તમારી પ્રોપર્ટી હવે ફીચર્ડ છે', 'તે વેબસાઇટના પહેલા પેજ પર દેખાશે.'],
+  },
+  'LISTING.PROJECT_FEATURED': {
+    en: ['Your project is Featured now', 'It stands on the start page of the website.'],
+    hi: ['आपका प्रोजेक्ट अब फ़ीचर्ड है', 'यह वेबसाइट के पहले पेज पर दिखेगा।'],
+    gu: ['તમારો પ્રોજેક્ટ હવે ફીચર્ડ છે', 'તે વેબસાઇટના પહેલા પેજ પર દેખાશે.'],
+  },
   'REMINDER.CALL': {
     en: ['Time to call a customer', 'Tap to see whom.'],
     hi: ['ग्राहक को कॉल करने का समय', 'किसे करना है, देखने के लिए टैप करें।'],

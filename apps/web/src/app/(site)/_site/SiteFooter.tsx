@@ -44,6 +44,9 @@ export function SiteFooter({ loggedIn, contact }: { loggedIn: boolean; contact: 
               {t.nav[key]}
             </Link>
           ))}
+          <Link href="/events" prefetch={false} aria-current={place === '/events' ? 'page' : undefined}>
+            {t.program.title}
+          </Link>
         </nav>
         <nav className={styles.footLinks} aria-label={t.company}>
           <p>{t.company}</p>

@@ -2,11 +2,13 @@ import type { ServerResponse } from 'node:http';
 import { Body, Controller, Get, Header, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiTags, OmitType } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
-import { type FeatureLook, PROJECT_TYPES, type ProjectType, type SiteFeatureKey } from '@aangan/validation';
+import { EVENT_KINDS, type EventKind, type FeatureLook, PROJECT_TYPES, type ProjectType, type SiteFeatureKey } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, IsFullName, IsIndianMobile, IsSiteMessage, Trim } from '../common/validators.js';
 import type { CompanyCard } from '../builder/company-cards.js';
+import type { EventFull, EventLine } from '../events/event-view.js';
+import { SiteEventsService } from '../events/site-events.service.js';
 import { Feature } from '../features/feature.decorator.js';
 import { FeaturesService } from '../features/features.service.js';
 import { FindQuery, readFind } from '../listings/find-query.js';
@@ -35,6 +37,11 @@ class SiteProjectsQuery extends SiteListQuery {
   @IsOptional()
   @IsIn(PROJECT_TYPES)
   type?: ProjectType;
+}
+class SiteEventsQuery extends SiteListQuery {
+  @IsOptional()
+  @IsIn(EVENT_KINDS)
+  kind?: EventKind;
 }
 class SiteVendorsQuery extends SiteListQuery implements VendorFilter {
   @IsOptional()
@@ -92,6 +99,7 @@ export class SiteController {
     private readonly builders: SiteBuildersService,
     private readonly projects: SiteProjectsService,
     private readonly vendors: SiteVendorsService,
+    private readonly events: SiteEventsService,
     private readonly features: FeaturesService,
     private readonly texts: ChangedTexts,
   ) {}
@@ -113,7 +121,7 @@ export class SiteController {
   @Get('home')
   @Header('Cache-Control', 'private, no-store')
   async home(@Req() req: SiteRequest, @Res({ passthrough: true }) res: ServerResponse): Promise<SiteHome> {
-    return this.site.home(await this.who.of(req, res));
+    return this.site.home(await this.who.of(req, res), { projects: !!this.features.siteLook('siteProjects'), events: !!this.features.siteLook('siteEvents') });
   }
 
   /** Search and list (Phase 4.2). */
@@ -128,9 +136,9 @@ export class SiteController {
   /** For the sitemap (Phase 4.6): the ids of the open pages, nothing else about them. */
   @Get('pages')
   @Header('Cache-Control', 'public, max-age=300')
-  async pages(): Promise<(SitePage & { of: 'property' | 'projects' })[]> {
-    const [properties, projects] = [await this.site.pages({ kind: 'visitor' }), this.features.siteLook('siteProjects') ? [] : await this.projects.pages({ kind: 'visitor' })];
-    return [...projects.map((p) => ({ ...p, of: 'projects' as const })), ...properties.map((p) => ({ ...p, of: 'property' as const }))];
+  async pages(): Promise<(SitePage & { of: 'property' | 'projects' | 'events' })[]> {
+    const [properties, projects, events] = [await this.site.pages({ kind: 'visitor' }), this.features.siteLook('siteProjects') ? [] : await this.projects.pages({ kind: 'visitor' }), this.features.siteLook('siteEvents') ? [] : await this.events.pages()];
+    return [...events.map((e) => ({ ...e, of: 'events' as const })), ...projects.map((p) => ({ ...p, of: 'projects' as const })), ...properties.map((p) => ({ ...p, of: 'property' as const }))];
   }
 
   /** The page of one property (Phase 4.4). */
@@ -253,6 +261,28 @@ export class SiteController {
   @Feature('siteProjects')
   async projectPhoto(@Param('id', ParseUUIDPipe) id: string, @Res() res: ServerResponse): Promise<void> {
     sendPhoto(res, await this.projects.preview({ kind: 'visitor' }, id));
+  }
+
+  /** Offers for a festival, expos and seminars (P1 "Events / Expo aur seminar ki list"; Phase 10.13). */
+  @Get('events')
+  @Feature('siteEvents')
+  @RateLimit('search')
+  @Header('Cache-Control', 'private, no-store')
+  eventList(@Query() { kind, ...query }: SiteEventsQuery): Promise<ListPage<EventLine>> {
+    return this.events.list(query, kind);
+  }
+
+  @Get('events/:id')
+  @Feature('siteEvents')
+  @Header('Cache-Control', 'private, no-store')
+  event(@Param('id', ParseUUIDPipe) id: string): Promise<EventFull> {
+    return this.events.one(id);
+  }
+
+  @Get('events/:id/photo')
+  @Feature('siteEvents')
+  async eventPhoto(@Param('id', ParseUUIDPipe) id: string, @Res() res: ServerResponse): Promise<void> {
+    sendPhoto(res, await this.events.preview(id));
   }
 
   /** Its brochures: only for who is logged in, as a phone number is. */

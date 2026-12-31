@@ -9,7 +9,7 @@ import { getPreferences } from './preferences.server';
 import { readTexts, siteLook } from './texts.server';
 import type { HomeSetupData } from '../components/vendor/setup-picks';
 import type { SupportContact } from './support-hours';
-import type { SiteBrokerPage, SiteBrokers, SiteBuilderPage, SiteBuilders, SiteFound, SiteHome, SiteProject, SiteProperty, SiteTowns, SiteVendorPage, SiteVendors } from '../app/(site)/_site/site-types';
+import type { EventFull, SiteBrokerPage, SiteBrokers, SiteBuilderPage, SiteBuilders, SiteEvents, SiteFound, SiteHome, SiteProject, SiteProperty, SiteTowns, SiteVendorPage, SiteVendors } from '../app/(site)/_site/site-types';
 
 /** The page never waits longer for the API; the browser asks again then. */
 const WAIT_MS = 3000;
@@ -66,6 +66,9 @@ export const readSetup = (city?: string) => ask<HomeSetupData>(`/site/home-setup
 /** Township and plotting: the projects of developers (Phase 7.4). */
 export const readTowns = (path: string) => ask<SiteTowns>(path);
 export const readProject = cache(async (id: string) => load<SiteProject>(`/site/projects/${encodeURIComponent(id)}`, await asVisitor()));
+/** Offers, expos and seminars (Phase 10.13). */
+export const readEvents = (path: string) => ask<SiteEvents>(path);
+export const readEvent = cache(async (id: string) => load<EventFull>(`/site/events/${encodeURIComponent(id)}`, await asVisitor()));
 /** Aangan's own numbers; the same for everybody, so five minutes old is good enough. */
 export async function readContact(): Promise<SupportContact | null> {
   const contact = await load<SupportContact>('/support/contact', { next: { revalidate: 300 } } as RequestInit);
@@ -87,9 +90,9 @@ export async function isClosed(page: SiteFeatureKey): Promise<boolean> {
 interface OpenPage {
   id: string;
   at: string;
-  of: 'property' | 'projects';
+  of: 'property' | 'projects' | 'events';
 }
-/** The open properties and projects for the sitemap; five minutes old is good enough. */
+/** The open properties, projects and events for the sitemap; five minutes old is good enough. */
 export async function readPages(): Promise<OpenPage[]> {
   const pages = await load<OpenPage[]>('/site/pages', { next: { revalidate: 300 } } as RequestInit);
   return Array.isArray(pages) ? pages : [];

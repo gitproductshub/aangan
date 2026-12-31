@@ -55,11 +55,14 @@ export class GoneFilesService implements OnModuleDestroy {
     await this.takeShops(before);
   }
 
-  /** The photo of a banner that Super Admin took away (Phase 7.11). */
+  /** The photo of a banner (Phase 7.11) or an event (Phase 10.13) that Super Admin took away. */
   private async takeBanners(before: Date): Promise<void> {
     const rows = await this.database.run({ kind: 'system', reason: 'deleted banners' }, (db) => db.siteBanner.findMany({ where: { deletedAt: { lte: before }, photoId: { not: null } }, select: { id: true, photoId: true }, take: AT_ONCE }));
     const gone = await this.gone(rows.map((r) => ({ id: r.photoId ?? '', kind: 'PHOTO' })));
     if (gone.length > 0) await this.database.run({ kind: 'system', reason: 'deleted banners' }, (db) => db.siteBanner.updateMany({ where: { photoId: { in: gone } }, data: { photoId: null } }));
+    const events = await this.database.run({ kind: 'system', reason: 'deleted events' }, (db) => db.siteEvent.findMany({ where: { deletedAt: { lte: before }, photoId: { not: null } }, select: { photoId: true }, take: AT_ONCE }));
+    const over = await this.gone(events.map((r) => ({ id: r.photoId ?? '', kind: 'PHOTO' })));
+    if (over.length > 0) await this.database.run({ kind: 'system', reason: 'deleted events' }, (db) => db.siteEvent.updateMany({ where: { photoId: { in: over } }, data: { photoId: null } }));
   }
 
   /** The same of the projects of the builders (Phase 6.2). */

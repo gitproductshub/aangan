@@ -226,6 +226,17 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'banner.order': 'settings',
   'banner.remove': 'settings',
   'banner.restore': 'settings',
+  'event.add': 'settings',
+  'event.change': 'settings',
+  'event.photo': 'settings',
+  'event.on': 'settings',
+  'event.off': 'settings',
+  'event.remove': 'settings',
+  'event.restore': 'settings',
+  'featured.add': 'settings',
+  'featured.change': 'settings',
+  'featured.end': 'settings',
+  'featured.refuse': 'settings',
   'system.super_admin_created': 'team',
   'team.super_admin_add': 'team',
   'team.access_close': 'team',
@@ -242,7 +253,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'wordOn' | 'wordOff' | 'text' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
+  what: 'state' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'event' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'wordOn' | 'wordOff' | 'text' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -479,6 +490,23 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'banner.remove':
     case 'banner.restore':
       facts.push({ what: 'banner', role: null, from: d.from === d.to ? null : text(d.from), to: text(d.to) });
+      break;
+    case 'event.add':
+    case 'event.change':
+    case 'event.photo':
+    case 'event.on':
+    case 'event.off':
+    case 'event.remove':
+    case 'event.restore':
+      facts.push({ what: 'event', role: null, from: d.from === d.to ? null : text(d.from), to: text(d.to) });
+      break;
+    case 'featured.add':
+    case 'featured.change':
+    case 'featured.end':
+    case 'featured.refuse':
+      add(d.of === 'PROJECT' ? 'project' : 'property', null, d.name);
+      add('until', d.from, d.to);
+      add('ticket', null, d.ticket);
       break;
     case 'list.add':
     case 'list.change':

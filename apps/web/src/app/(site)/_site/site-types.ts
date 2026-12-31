@@ -5,7 +5,7 @@ import type { OpenLine } from '../../app/_find/find-types';
 import type { BrokerCard } from '../../../components/broker/BrokerFace';
 import type { CompanyCard } from '../../../components/company/CompanyHead';
 import type { LookedProject, ProjectTileLine } from '../../../components/project/project-look';
-import type { BannerKind, ListingFields, Pin, PropertyForm } from '@aangan/validation';
+import type { BannerKind, EventKind, ListingFields, Pin, PropertyForm } from '@aangan/validation';
 
 /** Answers of GET /site/... (apps/api/src/site): never who the owner is or the exact place. */
 export type SiteLine = Omit<OpenLine, 'saved' | 'mine' | 'away'>;
@@ -27,8 +27,36 @@ export interface SiteAd {
 }
 export interface SiteHome {
   ads: SiteAd[];
+  /** What Super Admin put first (Phase 10.13): a property or a project each. */
+  featured: { property: SiteLine | null; project: ProjectTileLine | null }[];
   newest: SiteLine[];
+  /** The next three. */
+  events: EventLine[];
   types: SiteType[];
+}
+/** One event on its card (apps/api/src/events/event-view.ts). */
+export interface EventLine {
+  id: string;
+  kind: EventKind;
+  title: Names;
+  by: string | null;
+  /** null = everywhere. */
+  city: Names | null;
+  place: string | null;
+  startsAt: string;
+  endsAt: string;
+  photo: { big: string; small: string } | null;
+}
+/** GET /site/events/:id. */
+export interface EventFull extends EventLine {
+  about: Names;
+  link: string | null;
+}
+/** GET /site/events. */
+export interface SiteEvents {
+  items: EventLine[];
+  nextCursor: string | null;
+  total: number;
 }
 /** GET /site/properties: 20 at a time. */
 export interface SiteFound {
