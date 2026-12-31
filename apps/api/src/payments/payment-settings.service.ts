@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { isSampleUpi, isUpiId, isUpiName, PAYMENT_MODES, PAYMENT_PROVIDERS, type PaymentMode, type PaymentProvider, SAMPLE_UPI, type UpiId, upiLink } from '@aangan/validation';
+import { isSampleUpi, isUpiId, isUpiName, PAYMENT_MODES, PAYMENT_PROVIDERS, type PaymentGateway, type PaymentMode, type PaymentProvider, SAMPLE_UPI, type UpiId, upiLink } from '@aangan/validation';
 import QRCode from 'qrcode';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
@@ -37,7 +37,7 @@ function readUpi(stored: unknown): Stored<UpiId> | null {
 }
 
 /** What a member pays with now. */
-export type PayWay = PayMethod & { upi: UpiId };
+export type PayWay = { provider: 'UPI'; mode: 'LIVE'; upi: UpiId } | { provider: PaymentGateway; mode: PaymentMode };
 
 /** Settings > Payment (V5-17): which way the money comes, and to which UPI ID. The keys of the companies have a service of their own. */
 @Injectable()
@@ -69,9 +69,15 @@ export class PaymentSettingsService {
   async wayFor(member: Pick<AuthMember, 'test' | 'house' | 'status'>): Promise<PayWay | null> {
     const [method, upi] = await Promise.all([this.method(), this.upi()]);
     const open = member.status === 'ACTIVE' || member.status === 'DEMO' || member.status === 'DEMO_EXPIRED';
-    // Paying through a company comes with Phase 11.6.
-    if (!open || member.house || method.provider !== 'UPI') return null;
-    return member.test || !isSampleUpi(upi.id) ? { ...method, upi } : null;
+    if (!open || member.house) return null;
+    const byUpi: PayWay = { provider: 'UPI', mode: 'LIVE', upi };
+    if (method.provider === 'UPI') return member.test || !isSampleUpi(upi.id) ? byUpi : null;
+    // Test and Live never meet: test money opens nothing for a real member, and a test account never pays with real money. Without test keys it goes through UPI, where
+    // no money moves until somebody sends it.
+    const mode: PaymentMode = member.test ? 'TEST' : 'LIVE';
+    const tested = (await this.keys.looks()).some((k) => k.provider === method.provider && k.mode === mode && k.tested);
+    if (member.test) return tested ? { provider: method.provider, mode } : byUpi;
+    return tested && method.mode === 'LIVE' ? { provider: method.provider, mode } : null;
   }
 
   async all(): Promise<PaymentSettings> {

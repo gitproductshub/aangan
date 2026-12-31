@@ -14,6 +14,8 @@ export type PaymentCode =
   | 'BILL_CLOSED'
   /** Somebody of the team has looked at it already. */
   | 'BILL_DECIDED'
+  /** A message that does not carry the signature of the company (Phase 11.6). */
+  | 'PAY_NOT_SIGNED'
   | 'UTR_WRONG'
   | 'UTR_USED';
 /** A refusal in our own words; the screen has a line for it (en / hi / gu). */

@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { isBusyStatus, ProviderBusyError, withRetry } from '../common/retry.js';
 import { PaymentError } from './payment.types.js';
 
@@ -21,4 +22,26 @@ export async function askGateway(who: string, url: string, init: RequestInit, fi
   if (res.ok || fine.includes(res.status)) return res;
   await res.body?.cancel().catch(() => undefined);
   throw new PaymentError(res.status === 401 || res.status === 403 ? 'keys' : 'down', `${who} answered ${res.status}`);
+}
+
+/** The same, read as JSON. An answer that is no JSON is no answer. */
+export async function askJson(who: string, url: string, init: RequestInit, fine: readonly number[] = []): Promise<{ status: number; body: Record<string, unknown> }> {
+  const res = await askGateway(who, url, init, fine);
+  const body: unknown = await res.json().catch(() => null);
+  if (typeof body !== 'object' || body === null) throw new PaymentError('down', `${who} answered without a word`);
+  return { status: res.status, body: body as Record<string, unknown> };
+}
+
+/** The page of the company, and nothing else: a member is never sent to another address, whatever the answer says. */
+export function pageOf(who: string, url: unknown, hosts: readonly string[]): string {
+  const at = typeof url === 'string' && URL.canParse(url) ? new URL(url) : null;
+  if (at?.protocol !== 'https:' || !hosts.some((host) => at.hostname === host || at.hostname.endsWith(`.${host}`))) throw new PaymentError('down', `${who} gave no page of its own`);
+  return at.href;
+}
+
+/** Compared in the same time whatever is wrong with it. */
+export function sameSignature(given: string | string[] | undefined, right: string): string | null {
+  if (typeof given !== 'string') return null;
+  const [a, b] = [Buffer.from(given), Buffer.from(right)];
+  return a.length === b.length && timingSafeEqual(a, b) ? given : null;
 }

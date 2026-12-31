@@ -12,7 +12,7 @@ vi.mock('../../../lib/api', async (actual) => ({ ...(await actual<object>()), ap
 const mocked = vi.mocked(api);
 const name = (text: string) => ({ en: text, hi: text, gu: text });
 const basic = { role: 'BROKER', tier: 'BASIC', name: name('Basic'), price: 499, days: 30, on: true, features: ['customers'], limits: { properties: 25, leads: 100, photos: 15, videoMinutes: 4 } };
-const NEW: MyBillFull = { id: 'one', number: 'INV-1001', state: 'NEW', tier: 'BASIC', name: name('Basic'), days: 30, paise: 49_900, at: '2027-01-01T00:00:00Z', transactionId: null, sentAt: null, until: null, photo: false, reason: null, starts: null, runs: false, trusted: true, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis&am=499.00', qr: '<svg/>' } };
+const NEW: MyBillFull = { id: 'one', number: 'INV-1001', state: 'NEW', provider: 'UPI', tier: 'BASIC', name: name('Basic'), days: 30, paise: 49_900, at: '2027-01-01T00:00:00Z', transactionId: null, sentAt: null, until: null, photo: false, reason: null, starts: null, runs: false, trusted: true, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis&am=499.00', qr: '<svg/>' } };
 let bill: MyBillFull;
 let now: PayNow;
 let refuse: string | null;
@@ -67,6 +67,37 @@ describe('paying for a plan (Phase 11.4)', () => {
     expect(sent).toEqual([{ path: '/my-bills/one/sent', body: { utr: '412345678901' } }]);
     expect(screen.getByRole('heading', { name: 'Basic is on' })).toBeTruthy();
     expect(screen.getByText(momentText('2027-01-02T04:30:00Z').replace(/\s/g, ' '))).toBeTruthy();
+  });
+
+  it('through a company: its page is opened; back from there the server is asked until it is paid', async () => {
+    bill = { ...NEW, provider: 'RAZORPAY', pay: { company: 'RAZORPAY', started: false } };
+    refuse = 'PAYMENT_COMPANY_DOWN';
+    await show(<PayPage id="one" />);
+    expect(screen.queryByLabelText(/^UTR/)).toBeNull();
+    expect(screen.getByText('Aangan never sees your card or UPI details.')).toBeTruthy();
+    await act(async () => void fireEvent.click(button('Pay ₹499')));
+    expect(sent).toEqual([{ path: '/my-bills/one/page', body: undefined }]);
+    expect(screen.getByRole('alert').textContent).toBe('The payment company does not answer.');
+    cleanup();
+
+    refuse = null;
+    sent = [];
+    location.search = 'back=1';
+    vi.useFakeTimers();
+    bill = { ...bill, pay: { company: 'RAZORPAY', started: true } };
+    await show(<PayPage id="one" />);
+    expect(screen.getByText('We ask Razorpay about your payment. A moment ...')).toBeTruthy();
+    expect(button('Go on with the payment').disabled).toBe(false);
+    expect(sent).toEqual([{ path: '/my-bills/one/look', body: undefined }]);
+    bill = { ...NEW, provider: 'RAZORPAY', state: 'PAID', transactionId: 'pay_1', pay: null, runs: true };
+    await act(async () => vi.advanceTimersByTime(4000));
+    expect(screen.getByRole('heading', { name: 'Payment received' })).toBeTruthy();
+    expect(screen.getByText('Payment ID')).toBeTruthy();
+    // Nothing more is asked then.
+    await act(async () => vi.advanceTimersByTime(200_000));
+    expect(sent).toHaveLength(2);
+    vi.useRealTimers();
+    location.search = '';
   });
 
   it('a number that was used already is said on one line, and nothing typed is lost', async () => {

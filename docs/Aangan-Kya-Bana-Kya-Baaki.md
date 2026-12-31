@@ -487,15 +487,15 @@ Banne ka order, 10 phase: 11.1 plan, daam aur ginti, 11.2 kis plan me kaunsi suv
 event), 11.10 points ka inaam, income ke card aur poori jaanch.
 
 1. Plan aur unki limit. **Bana, aapka test baaki:** 11.1 plan, daam, din aur ginti; 11.2 kis plan me kaunsi suvidha
-2. Teen tareeke: UPI QR, Razorpay, Cashfree. **Aadha bana:** settings (11.3); UPI se payment (11.4); company se 11.6 me
-3. Super Admin ki payment settings. **Bana, aapka test baaki** (11.3; "Rs 1 test" 11.6 me)
+2. Teen tareeke: UPI QR, Razorpay, Cashfree. **Bana, aapka test baaki** (11.3, 11.4, 11.6; company aapke keys ke baad khulegi)
+3. Super Admin ki payment settings. **Bana, aapka test baaki** (11.3, 11.6)
 4. Payment ki keys surakshit. **Bana, aapka test baaki** (11.3)
 5. Har payment ka ek jaisa record. **Bana, aapka test baaki** (11.4)
 6. UPI QR se payment. **Bana, aapka test baaki** (11.4)
 7. Member UTR number daale, plan 24 ghante ke liye chalu. **Bana, aapka test baaki** (11.4)
 8. Aap "Payment mila" / "Nahi mila" dabao. **Bana, aapka test baaki** (11.5; Finance Manager 11.7 me)
 9. Ek UTR ek hi baar; ruke payment ka reminder. **Bana, aapka test baaki** (11.5)
-10. Online payment ki suraksha
+10. Online payment ki suraksha. **Bana, aapka test baaki** (11.6)
 11. Bill aur payment ki list
 12. Demo khatam: login, phir plan aur payment ki screen
 13. Paisa sirf Aangan ki apni service ka

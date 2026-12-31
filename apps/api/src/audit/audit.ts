@@ -292,6 +292,9 @@ export type AuditAction =
   | 'payment.overdue'
   | 'payment.found'
   | 'payment.not_found'
+  /** Razorpay or Cashfree says that it is paid (Phase 11.6). */
+  | 'payment.company'
+  | 'payment.keys.tested'
   | 'connection.block'
   | 'connection.open'
   | 'demo.config.change'

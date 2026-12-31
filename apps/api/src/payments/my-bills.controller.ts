@@ -55,6 +55,20 @@ export class MyBillsController {
     return this.bills.sent(member, id, utr);
   }
 
+  /** The page of Razorpay or Cashfree for this bill. */
+  @Post(':id/page')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  page(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<{ url: string }> {
+    return this.bills.page(member, id);
+  }
+  @Post(':id/look')
+  @Idempotent()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  look(@CurrentMember() member: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.bills.look(member, id);
+  }
+
   /** The request body is the picture itself. */
   @Post(':id/photo')
   @Idempotent()

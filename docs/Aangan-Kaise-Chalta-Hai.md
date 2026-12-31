@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 31/12/2026 (Phase 11.5 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 31/12/2026 (Phase 11.6 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -2623,7 +2623,7 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 - Company chuno, uske apne page se mili **keys** daalo, Test ya Live chuno, Save. Aangan pehle company se poochta hai ki keys sahi hain; galat keys rakhi nahi jaati.
 - Keys taale me rehti hain. Baad me sirf thoda sa hissa dikhta hai (jaise rzp_live_8••••Qa), poori key kabhi nahi, aapko bhi nahi.
-- Company tabhi chuni ja sakti hai jab "Rs 1 test payment" ho chuka ho. Woh button Phase 11.6 me khulega. Abhi tak koi asli gateway payment aazmaya nahi gaya, kyunki company me khaata nahi hai.
+- Company tabhi chuni ja sakti hai jab "Rs 1 test payment" ho chuka ho. Poora tareeka hissa 107 me.
 
 ### Record
 
@@ -2681,7 +2681,33 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** Switch panel > Broker 4 se plan lo aur koi 12 ank ka UTR daalo. Wapas Super Admin me aao > Settings > Payment > "UPI check" > "Test accounts". "Not received" karo, phir "Found after all".
 
-## 107. Aage kya banega
+## 107. Razorpay ya Cashfree se payment (Phase 11.6)
+
+**Abhi band hai.** Company me aapka khaata nahi hai, isliye **koi asli payment abhi tak aazmaya nahi gaya**. Sab kuch unke likhe tareeke se bana aur jaancha gaya hai; pehla asli saboot aapka ₹1 ka test hoga. Uske bina company chalu ho hi nahi sakti. Abhi UPI (QR) kaafi hai.
+
+### Jab chalu karna ho
+
+1. Razorpay ya Cashfree par khaata banao (woh PAN, bank aur website dekhte hain, kuch din lagte hain).
+2. Settings > Payment > "Payment company" > company chuno > "Live" > unke page se keys copy karke daalo > Save.
+3. Sirf Razorpay: khaane "Webhook secret" ke neeche ek pata likha hai. Use Razorpay ke "Webhooks" page par daalo. Cashfree me iski zaroorat nahi.
+4. "₹1 test payment" dabao. Company ka page khulega, ₹1 do. Woh aapke hi khaate me aata hai. Wapas aane par "₹1 test went through".
+5. Ab "Save" se company chalu. UPI par wapas aana ho to usi page se ek tap.
+
+### Member ko kya dikhta hai
+
+- Bill par "Pay ₹599". Company ka surakshit page khulta hai: UPI, card ya net banking. UTR likhna nahi padta, aapko "Payment received" bhi nahi dabana padta.
+- Wapas aate hi Aangan company se khud poochta hai. Paisa aaya to plan usi waqt poore dino ke liye chalu.
+- Beech me phone band ho gaya ya net gaya? Aangan har minute khud poochta rehta hai, paisa aur plan khota nahi.
+
+### Suraksha
+
+- Card ya UPI ki jaankari Aangan kabhi nahi dekhta.
+- Koi nakli "paisa aa gaya" bheje to kuch nahi hota: sahi dastakhat chahiye, aur phir bhi Aangan company se khud poochta hai.
+- Ek payment ek hi baar gina jaata hai. "Test" ka paisa asli member ka plan kabhi nahi kholta.
+
+**Kaise check karein:** Settings > Payment > "Payment company". Bina keys ke "₹1 test payment" aur "Save" dono band hain. Bas itna abhi dekha ja sakta hai.
+
+## 108. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Builder, Developer, Vendor, Support panel aur Super Admin ka baaki hissa bhi ban gaya, aapne OK kiya (31/12/2026). Aage: payment aur launch.

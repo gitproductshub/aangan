@@ -202,6 +202,8 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'payment.overdue': null,
   'payment.found': 'payments',
   'payment.not_found': 'payments',
+  'payment.company': 'payments',
+  'payment.keys.tested': 'payments',
   'connection.block': 'settings',
   'connection.open': 'settings',
   'security.captcha_provider.change': 'settings',
@@ -400,6 +402,11 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'payment.not_found':
       add('bill', null, d.bill);
       break;
+    case 'payment.company':
+      add('bill', null, d.bill);
+      add('payKeys', null, d.to);
+      break;
+    case 'payment.keys.tested':
     case 'payment.keys.change':
       add('payKeys', null, d.to);
       break;
