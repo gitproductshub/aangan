@@ -4887,8 +4887,6 @@ export const en = {
     },
     planPage: {
       now: 'Your plan now',
-      free: 'Free',
-      used: 'Properties up: {a} of {b}',
       usedSub: 'These places are free. A sold or closed one makes room again.',
       full: 'All free places are used.',
       soon: 'More places',

@@ -76,7 +76,7 @@ test('my property: "still available?", new price, offer in talks, sold; three fr
   await expect(page.getByText(/^All 3 places of your plan are full\./)).toBeVisible();
   await page.getByRole('button', { name: 'Send to Aangan' }).click();
   await heading(page, 'Complete, but not sent');
-  await expect(main(page)).toContainText('the free limit is used up. Plans are coming soon.');
+  await expect(main(page)).toContainText('all places of your plan are in use.');
   await page.request.post('/api/v1/customer/answers', { headers: { 'Idempotency-Key': randomUUID() }, data: { kinds: ['SELLER'], city: 'Junagadh', mode: 'SELL' } });
   await page.goto('/app');
   const waiting = main(page).getByRole('list', { name: 'Not sent yet' });
