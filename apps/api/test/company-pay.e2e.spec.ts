@@ -57,7 +57,7 @@ describe('Paying through a company (e2e)', () => {
   const make = (role = 'BROKER') => memberWithSessions(db, secret, { role, status: 'ACTIVE' });
   /** Super Admin in one of the test accounts ("Switch panel"). */
   const tester = async (): Promise<Person> => {
-    const id = '01992900-0000-7000-8000-000000000023'; // Test Broker 4
+    const id = '01992900-0000-7000-8000-000000000042'; // Test Developer 2: no other test pays with it, and all tests share one database
     const res = await post('admin/test-panel/open', admin, { id }).expect(204);
     return { id, sessionIds: [], cookies: [`${admin.cookies[0]}; ${String((res.headers['set-cookie'] as unknown as string[])[0]).split(';')[0]}`] };
   };
@@ -271,7 +271,7 @@ describe('Paying through a company (e2e)', () => {
     await db.query(`DELETE FROM payment_keys WHERE mode = 'TEST'`);
     expect((await bill(test, await open(test, 'NORMAL'))).pay.link).toContain('upi://');
     for (const [who, mode] of [[real, 'TEST'], [test, 'LIVE']] as const)
-      await expect(db.query(`INSERT INTO payments (user_id, kind, role, tier, item, amount_paise, provider, mode) VALUES ($1, 'PLAN', 'BROKER', 'BASIC', '{}', 100, 'RAZORPAY', $2)`, [who.id, mode])).rejects.toThrow(/apart/);
+      await expect(db.query(`INSERT INTO payments (user_id, kind, role, tier, item, amount_paise, provider, mode) SELECT id, 'PLAN', role, 'BASIC', '{}', 100, 'RAZORPAY', $2 FROM users WHERE id = $1`, [who.id, mode])).rejects.toThrow(/apart/);
     const paid = `state = 'PAID', transaction_id = 'x-${randomUUID()}', sent_at = now()`;
     const upi = (await db.query(`SELECT id FROM payments WHERE user_id = $1 AND provider = 'UPI'`, [test.id])).rows[0].id;
     // A UPI payment is never "paid" without a look.
