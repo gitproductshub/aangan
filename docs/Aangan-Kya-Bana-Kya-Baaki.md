@@ -17,13 +17,13 @@ Aakhri update: 31/12/2026. Har phase ke baad yeh list badalti hai.
 | 1. Base: login, registration, settings | 36 | 28 | 8 |
 | 2. Super Admin (shuru ka hissa) | 29 | 26 | 3 |
 | 3. Customer panel | 41 | 36 | 5 |
-| 4. Public website | 24 | 21 | 3 |
+| 4. Public website | 24 | 23 | 1 |
 | 5. Broker panel | 34 | 33 | 1 |
 | 6. Builder panel | 23 | 21 | 2 |
 | 7. Developer panel | 18 | 17 | 1 |
 | 8. Vendor panel | 19 | 17 | 2 |
 | 9. Support / Staff panel | 30 | 30 | 0 |
-| 10. Super Admin (baaki hissa) + notifications | 36 | 0 | 36 |
+| 10. Super Admin (baaki hissa) + notifications | 36 | 34 | 2 |
 | 11. Payment | 14 | 0 | 14 |
 | 12. Launch ki taiyari | 17 | 0 | 17 |
 
@@ -34,7 +34,7 @@ Aakhri update: 31/12/2026. Har phase ke baad yeh list badalti hai.
   phone par bhi aapki photo jaisa ban gaya (aapne OK kiya, 24/12/2026). Dashboard bhi poora (aapne OK kiya, 24/12/2026).
   Back par sawaal aur "Reset to default" bhi (aapne OK kiya, 24/12/2026).
   Dashboard me My notes, calendar aur From - To bhi (aapne OK kiya, 25/12/2026).
-  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). Phase 7.10 (project ya jameen broker ko) aur 7.11 (aapke badlav) bhi (aapne OK kiya, 28/12/2026). Vendor panel (8.1 se 8.9) bhi (aapne OK kiya, 29/12/2026). Support / Staff panel (9.1 se 9.11) bhi (aapne OK kiya, 30/12/2026). **Agla:** Part 10, Super Admin ka baaki hissa aur notification, 14 phase me.
+  Customer panel 3.1 se 3.5a bhi (aapne OK kiya, 25/12/2026). 2.9 aur 3.5b se 3.10a bhi (aapne OK kiya, 25/12/2026). Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) bhi (aapne OK kiya, 26/12/2026). Broker panel (5.1 se 5.9) bhi (aapne OK kiya, 26/12/2026). Builder panel (6.1 se 6.9) bhi (aapne OK kiya, 27/12/2026). Developer panel (7.1 se 7.9) bhi (aapne OK kiya, 27/12/2026). Phase 7.10 (project ya jameen broker ko) aur 7.11 (aapke badlav) bhi (aapne OK kiya, 28/12/2026). Vendor panel (8.1 se 8.9) bhi (aapne OK kiya, 29/12/2026). Support / Staff panel (9.1 se 9.11) bhi (aapne OK kiya, 30/12/2026). Super Admin ka baaki hissa aur notification (10.1 se 10.14) bhi (aapne OK kiya, 31/12/2026). **Agla:** Part 11 Payment, 10 phase me.
 - Customer panel 10 phase me banega: 3.1 shuruaat, 3.2 property daalna, 3.3 photo / map, 3.4 approve se Live, 3.5 kiraya / Kisan /
   Industry, 3.5a aapke badlav, 3.5b map, 3.6 dhoondhna, 3.7 sampark, 3.8 madad, 3.9 broker aur samjhaute, 3.10 dashboard.
 - Super Admin ka andar ka order neeche likha hai. Baaki panel ka andar ka order us panel ke shuru hone par tay hoga;
@@ -202,11 +202,11 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 
 ## 4. Public website
 
-**Kul 24 kaam: 21 ban gaye, 3 baaki.** Bache hue apne panel ke saath banenge.
+**Kul 24 kaam: 23 ban gaye, 1 baaki.** Bacha hua doosre shehar ke saath banega.
 
 1. Home: bade photo wale button. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 2. Home: Aangan kyun, 3 kaaran. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
-3. Home: banner, event, featured listing. **Aadha bana**: banner ban gaya (Phase 7.11, aapne OK kiya, 28/12/2026); event aur Featured bane, aapka test baaki (10.13)
+3. Home: banner, event, featured listing. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026)
 4. Bada search box aur filter. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 5. Search: budget, shehar, vistar, pincode, taluka, gaam **Aadha bana** (4.2): pincode sirf tab mile jab malik ne pate me likha ho; rajya, jilla, taluka doosre shehar ke saath
 6. List aur map me dekhna, sort. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -220,7 +220,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 14. Land / Township listing. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 15. Builder, Broker, Vendor ka public profile. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
 16. Vendor ki list: category + shehar. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
-17. Event / Expo ki list **Bana, aapka test baaki** (10.13)
+17. Event / Expo ki list. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026)
 18. "Kaise kaam karta hai" page. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 19. About aur Contact. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 20. Privacy, Terms, Cookie ki ijazat. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -424,7 +424,7 @@ Baad me, abhi nahi: app ke andar chat.
 
 ## 10. Super Admin (baaki hissa) + notifications
 
-**Kul 36 kaam: 0 ban gaye, 36 baaki**
+**Kul 36 kaam: 34 ban gaye, 2 baaki**
 
 Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna, 10.3 login ki settings, 10.4 nigrani aur alert, 10.5 feature ON / OFF,
 10.6 tay samay, purani setting wapas aur emergency, 10.7 member par poora control, 10.8 broker data ka switch aur samjhaute ki settings, 10.9 Aangan ki apni property,
@@ -432,55 +432,59 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 
 ### Listing, complaint, website
 
-1. Fake / duplicate listing pakadna. **Bana, aapka test baaki** (10.10)
-2. Complaint sambhalna. **Bana, aapka test baaki** (10.10)
-3. Galat shabd ki list, review ki jaanch (iske saath customer apne shabd bhi likh sakega), support tickets. **Bana, aapka test baaki** (10.10)
-4. Featured listing aur ads. **Bana, aapka test baaki** (10.13); paisa Part 11 me
-5. Banner aur seminar ke event. **Bana, aapka test baaki** (banner 7.11 se, aapne OK kiya; seminar 10.13)
-6. Event / Expo. **Bana, aapka test baaki** (10.13)
-7. Home page aur website badalna. **Bana, aapka test baaki** (10.11)
-8. App ke shabd 3 bhasha me badalna. **Bana, aapka test baaki** (10.11)
-9. Notification, email, WhatsApp ke message badalna. **Bana, aapka test baaki** (10.11)
-10. Data Excel / PDF me nikaalna. **Bana, aapka test baaki** (10.14)
-11. Naam, logo, rang, contact badalna. **Bana, aapka test baaki** (10.12)
+1. Fake / duplicate listing pakadna. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.10)
+2. Complaint sambhalna. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.10)
+3. Galat shabd ki list, review ki jaanch (iske saath customer apne shabd bhi likh sakega), support tickets. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.10)
+4. Featured listing aur ads. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.13); paisa Part 11 me
+5. Banner aur seminar ke event. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (banner 7.11, seminar 10.13)
+6. Event / Expo. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.13)
+7. Home page aur website badalna. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.11)
+8. App ke shabd 3 bhasha me badalna. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.11)
+9. Notification, email, WhatsApp ke message badalna. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.11)
+10. Data Excel / PDF me nikaalna. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.14)
+11. Naam, logo, rang, contact badalna. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.12)
 
 ### Master Control
 
-12. Koi bhi feature ya poora panel ON / OFF. **Bana, aapka test baaki** (10.5; sirf kuch din ke liye bhi, 10.6)
-13. Kiske liye ON: sab, role, plan ya ek member. **Bana, aapka test baaki** (10.5; asli plan Part 11 me judenge)
-14. Tay samay par badlav, aur purani setting wapas. **Bana, aapka test baaki** (10.6)
-15. Emergency: app thodi der band, naye signup band. **Bana, aapka test baaki** (10.6)
-16. Member ki screen dekhna; delete hua 30 din me wapas laana. **Bana, aapka test baaki** (10.7)
-17. Super Admin khud naya member jode. Tareeke par aapki haan (30/12/2026). **Bana, aapka test baaki** (10.7)
-18. Khatarnak kaam par wajah aur 2FA. **Bana, aapka test baaki** (10.6)
-19. Broker ka private data dekhne ka switch (shuru se OFF). **Bana, aapka test baaki** (10.8)
-20. Samjhaute ka record aur settings. **Bana, aapka test baaki** (10.8)
-21. Aangan ki apni property. **Bana, aapka test baaki** (10.9)
-22. Support ki settings. **Bana, aapka test baaki** (10.10)
-23. Limit ki settings aur blocked IP. **Bana, aapka test baaki** (10.4)
-24. Server ka istemaal kitna. **Bana, aapka test baaki** (10.4)
-25. Account delete ki requests. **Bana, aapka test baaki** (10.7)
+12. Koi bhi feature ya poora panel ON / OFF. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.5; sirf kuch din ke liye bhi, 10.6)
+13. Kiske liye ON: sab, role, plan ya ek member. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.5; asli plan Part 11 me judenge)
+14. Tay samay par badlav, aur purani setting wapas. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.6)
+15. Emergency: app thodi der band, naye signup band. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.6)
+16. Member ki screen dekhna; delete hua 30 din me wapas laana. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.7)
+17. Super Admin khud naya member jode. Tareeke par aapki haan (30/12/2026). ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.7)
+18. Khatarnak kaam par wajah aur 2FA. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.6)
+19. Broker ka private data dekhne ka switch (shuru se OFF). ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.8)
+20. Samjhaute ka record aur settings. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.8)
+21. Aangan ki apni property. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.9)
+22. Support ki settings. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.10)
+23. Limit ki settings aur blocked IP. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.4)
+24. Server ka istemaal kitna. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.4)
+25. Account delete ki requests. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.7)
 
 ### Login ki settings
 
-26. Phone OTP ON / OFF. **Aadha bana:** switch bana, par band hai jab tak SMS ki company na jude (10.3)
-27. Captcha ki company chunna. **Bana, aapka test baaki** (10.3)
-28. Email ki company chunna. **Bana, aapka test baaki** (10.3)
-29. Remember me ke din badalna. **Bana, aapka test baaki** (10.3)
-30. Translation ki company chunna. **Bana, aapka test baaki** (10.3)
+26. Phone OTP ON / OFF. **Aadha bana (aapne OK kiya):** switch bana, par band hai jab tak SMS ki company na jude (10.3)
+27. Captcha ki company chunna. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.3)
+28. Email ki company chunna. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.3)
+29. Remember me ke din badalna. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.3)
+30. Translation ki company chunna. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.3)
 
 ### Notifications
 
-31. Phone par notification, app band ho tab bhi. **Bana, aapka test baaki** (10.1)
-32. Kis baat par notification: listing, lead, demo, plan, ticket. **Bana, aapka test baaki** (10.2)
-33. Purani notification ki list, aur member ki pasand. **Bana, aapka test baaki** (10.1)
-34. Har notification ON / OFF. **Bana, aapka test baaki** (10.2)
-35. Shak wali baat par aapko turant alert. **Bana, aapka test baaki** (10.4)
-36. Dashboard ke baaki card: lead, income, plan, complaint, ticket (aakhri). **Bana, aapka test baaki** (10.14; complaint aur ticket 9.11 se). Income aur plan ke card Part 11 me
+31. Phone par notification, app band ho tab bhi. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.1)
+32. Kis baat par notification: listing, lead, demo, plan, ticket. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.2)
+33. Purani notification ki list, aur member ki pasand. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.1)
+34. Har notification ON / OFF. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.2)
+35. Shak wali baat par aapko turant alert. ✅ **Ban gaya** (aapne OK kiya, 31/12/2026) (10.4)
+36. Dashboard ke baaki card: lead, income, plan, complaint, ticket (aakhri). **Aadha bana (aapne OK kiya):** income aur plan ke card Part 11 me
 
 ## 11. Payment
 
 **Kul 14 kaam: 0 ban gaye, 14 baaki**
+
+Banne ka order, 10 phase: 11.1 plan, daam aur ginti, 11.2 kis plan me kaunsi suvidha, 11.3 payment ki settings, 11.4 member ka UPI payment,
+11.5 "Payment mila / Nahi mila", 11.6 Razorpay aur Cashfree, 11.7 bill aur payment ki list, 11.8 demo aur plan khatam, upgrade, 11.9 paid jagah (Featured, banner,
+event), 11.10 points ka inaam, income ke card aur poori jaanch.
 
 1. Plan aur unki limit
 2. Teen tareeke: UPI QR, Razorpay, Cashfree

@@ -1,20 +1,20 @@
 # PROGRESS
 
-Overall: 75.9% done (31/12/2026)
+Overall: 84.5% done (31/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
 | 1 | Base: login, roles, design system | 8% | 78% | `[########--]` | Phases poore; owner ne sab test kiya (OK 19/12/2026); Sentry chalu (19/12/2026). Baaki lines: company details, aage ke Parts |
 | 2 | Super Admin (basic) | 8% | 90% | `[#########-]` | 2.1 se 2.9 poore, owner OK 25/12/2026; ticket / complaint aur role ki permission Part 9 ke saath, owner OK 30/12/2026. Baaki 3 lines: lead / income (10, 11), demo ka "limited access" (sawaal), paid ki ginti (11) |
 | 3 | Customer panel | 14% | 88% | `[#########-]` | 3.1 se 3.10a sab bane, owner OK 25/12/2026. Baaki 5 lines: virus scanner (Part 12), plan / Featured broker / points ka inaam (Part 11) |
-| 4 | Public Website | 12% | 88% | `[#########-]` | 4.1 se 4.7 bane, owner OK 26/12/2026; project ka page (6.3) aur township / plotting ki list (7.4) owner OK 27/12/2026; vendor ka page aur list (8.1) owner OK 29/12/2026. Baaki 3 lines apne panel ke saath: banner / events (10, 11), rajya / jilla / taluka (doosre shehar ke saath) |
+| 4 | Public Website | 12% | 96% | `[##########]` | 4.1 se 4.7 bane, owner OK 26/12/2026; project ka page (6.3) aur township / plotting ki list (7.4) owner OK 27/12/2026; vendor ka page aur list (8.1) owner OK 29/12/2026; events aur Featured (10.13) owner OK 31/12/2026. Baaki 1 line: rajya / jilla / taluka (doosre shehar ke saath) |
 | 5 | Broker panel | 14% | 97% | `[##########]` | 5.1 se 5.9 sab bane, owner OK 26/12/2026. Baaki 1 line: plan kharidna aur bill (Part 11) |
 | 6 | Builder panel | 10% | 91% | `[#########-]` | 6.1 se 6.9 sab bane, owner OK 27/12/2026. Baaki 2 lines: plan kharidna aur paid prachar (Part 11) |
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
 | 9 | Support / Staff panel | 6% | 100% | `[##########]` | 9.1 se 9.11 sab bane, owner OK 30/12/2026 |
-| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | 10.1 se 10.14 bane (poora Part), owner ka test baaki |
-| 11 | Payment system | 4% | 0% | `[----------]` | |
+| 10 | Super Admin (rest) + notifications | 8% | 94% | `[#########-]` | 10.1 se 10.14 sab bane, owner OK 31/12/2026. Baaki 2 lines: SMS ki company (Phase 2), income / plan ke card (Part 11) |
+| 11 | Payment system | 4% | 0% | `[----------]` | Plan taiyar (11.1 se 11.10), owner haan 31/12/2026; nayi chat me |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
 
 Rule: a feature counts as done only when tests pass AND the owner tested it and said OK.
@@ -285,7 +285,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 
 ---
 
-## Part 4: Public Website - 21 / 24
+## Part 4: Public Website - 23 / 24
 Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Website-LOCKED.dc.html`; tay 25/12/2026, owner ki "haan" 25/12/2026, saare 6 ek saath; rules: DECISIONS.md "Raat ka kaam: Part 4 public website"):
 - 4.1 Home aur dhaancha: header, footer, bhasha, theme, bade picture-button, 3 kaaran, search box, nayi property, How it works, About, Contact, cookie: line 1, 2, 18, 19, 20, 21
 - 4.2 Search aur list: Kharidna / Kiraya, budget, shehar, vistar, pincode, "Aur filter", sort, page number, sirf Live wali, chhodi hui neeche: line 4, 5, 7, 12, 14 (jameen) + 6 ki list
@@ -301,7 +301,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 
 - [x] 1. Home: ek line me platform; bade picture-button (kharidna / bechna / kiraya / broker / builder / dukan-service) (Web Home) (4.1: bana, owner OK 26/12/2026)
 - [x] 2. Home: 3 kaaran icon (listing free, verified log, seedha Call / WhatsApp) (Web Home) (4.1: bana, owner OK 26/12/2026)
-- [ ] 3. Home: Super Admin control wale banner, events, featured listing (Web Home) (banner 7.11 me bana, owner OK 28/12/2026; 10.13: events aur Featured bhi bane, owner ka test baaki)
+- [x] 3. Home: Super Admin control wale banner, events, featured listing (Web Home) (banner 7.11 me bana, owner OK 28/12/2026; 10.13: events aur Featured bhi bane, owner OK 31/12/2026)
 - [x] 4. Bada search box + filters: Kharidna / Kiraya, shehar, budget, type; "Aur filter" (Web Search) (4.2: bana, owner OK 26/12/2026)
 - [ ] 5. Search by budget, shehar, vistar, pincode, rajya, jilla, taluka, gaam (Web Search) (4.2: pincode sirf tab mile jab malik ne pate me likha ho; rajya, jilla, taluka doosre shehar ke saath)
 - [x] 6. List view + Map view (lazy load), sort (newest, price, verified pehle), pagination (Web Search) (4.3: bana, owner OK 26/12/2026)
@@ -315,7 +315,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [x] 14. Land / Township listing (Web Search) (4.2: jameen; 7.4: township aur plotting ki list; owner OK 27/12/2026)
 - [x] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6) (broker ka hissa 5.1 me bana, owner OK 26/12/2026; Builder ka hissa 6.1 aur 6.9 me bana, owner OK 27/12/2026; Vendor ka hissa 8.1 me bana 29/12/2026, owner OK 29/12/2026)
 - [x] 16. Vendor directory: category + shehar (Web Profiles): 8.1 me bana 29/12/2026, owner OK 29/12/2026
-- [ ] 17. Events / Expo / seminar list (Web Profiles) (10.13: bana: website ka Events page aur har event ka page; tests pass, owner ka test baaki)
+- [x] 17. Events / Expo / seminar list (Web Profiles) (10.13: bana: website ka Events page aur har event ka page; tests pass, owner OK 31/12/2026)
 - [x] 18. How it works (3 step, pictures) (Web Baaki) (4.1: bana, owner OK 26/12/2026)
 - [x] 19. About aur Contact (Web Baaki) (4.1: bana, owner OK 26/12/2026)
 - [x] 20. Privacy Policy, Terms, Cookie consent (Web Baaki, Common p4) (4.1: bana, owner OK 26/12/2026)
@@ -554,70 +554,82 @@ Part 9 ke phase (line number neeche ki list ke; plan 29/12/2026, saare 11 ek saa
 
 ---
 
-## Part 10: Super Admin (rest) + notifications - 0 / 36
+## Part 10: Super Admin (rest) + notifications - 34 / 36
 
 Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek phase poora aur har jagah hara, tabhi agla; shuru sirf owner ki haan ke baad; rules: DECISIONS.md "Part 10 Super Admin (rest): plan and rules"):
-- 10.1 (bana, owner ka test baaki) Phone par notification: app band ho tab bhi, member ki bhasha me, tap par sahi page; Notification Center aur "kaunsi khabar chahiye": line 26, 28
-- 10.2 (bana, owner ka test baaki) Saari khabrein jodna, har role ki apni (listing, 15 din check, lead, yaad, samjhauta, demo 2 din + 1 din, ticket, complaint, naya member); har type ON / OFF: line 27, 29
-- 10.3 (bana, owner ka test baaki) Login ki settings: Phone OTP, captcha, email aur translation ki company, Remember me ke din: line 25, 25a, 25b, 25c, 25d
-- 10.4 (bana, owner ka test baaki) Nigrani: shak wali baat par turant alert, limit ki settings, blocked IP, API kitni chali: line 22, 23, 30
-- 10.5 (bana, owner ka test baaki) Master Control 1: koi bhi feature ya poora panel ON / OFF; sab / role / plan / ek member; chhupa, "Jald aa raha" ya lock: line 12, 13
-- 10.6 (bana, owner ka test baaki) Master Control 2: tay samay par, history aur wapas, settings ki file, emergency switch, khatarnak kaam par kaaran + 2FA: line 14, 15, 17
-- 10.7 (bana, owner ka test baaki) Member par poora control: uski nazar se dekhna, member / listing badalna, delete ki request, 30 din me wapas laana; naya member khud jodna (owner haan 30/12/2026): line 16, 16a, 24
-- 10.8 (bana, owner ka test baaki) Broker ka private data dekhne ka switch (shuru se OFF); samjhaute ki settings: line 18, 19
-- 10.9 (bana, owner ka test baaki) Aangan ki apni property: Saved, website / network / ek broker, wapas: line 20
-- 10.10 (bana, owner ka test baaki) Fake / duplicate aur complaint ka baaki hissa, galat shabd ki list, review ki jaanch + customer ke apne shabd, support ki settings: line 1, 2, 3, 21
-- 10.11 (bana, owner ka test baaki) Website ka content, app ke shabd 3 bhasha me, notification / email / WhatsApp ke message: line 7, 8, 9
-- 10.12 (bana, owner ka test baaki) Branding: naam, tagline, logo, icon, rang, footer, contact, SEO; pehle dekho, publish, wapas: line 11
-- 10.13 (bana, owner ka test baaki) Event / expo / seminar (website par list bhi, Part 4 line 17), Featured aur ads ka page: line 4, 5, 6
-- 10.14 (bana, owner ka test baaki) Excel / PDF me nikaalna, dashboard ke baaki card, poore Part ki PDF se aakhri jaanch, ek QA list: line 10, 34
+- 10.1 (bana, owner OK 31/12/2026) Phone par notification: app band ho tab bhi, member ki bhasha me, tap par sahi page; Notification Center aur "kaunsi khabar chahiye": line 26, 28
+- 10.2 (bana, owner OK 31/12/2026) Saari khabrein jodna, har role ki apni (listing, 15 din check, lead, yaad, samjhauta, demo 2 din + 1 din, ticket, complaint, naya member); har type ON / OFF: line 27, 29
+- 10.3 (bana, owner OK 31/12/2026) Login ki settings: Phone OTP, captcha, email aur translation ki company, Remember me ke din: line 25, 25a, 25b, 25c, 25d
+- 10.4 (bana, owner OK 31/12/2026) Nigrani: shak wali baat par turant alert, limit ki settings, blocked IP, API kitni chali: line 22, 23, 30
+- 10.5 (bana, owner OK 31/12/2026) Master Control 1: koi bhi feature ya poora panel ON / OFF; sab / role / plan / ek member; chhupa, "Jald aa raha" ya lock: line 12, 13
+- 10.6 (bana, owner OK 31/12/2026) Master Control 2: tay samay par, history aur wapas, settings ki file, emergency switch, khatarnak kaam par kaaran + 2FA: line 14, 15, 17
+- 10.7 (bana, owner OK 31/12/2026) Member par poora control: uski nazar se dekhna, member / listing badalna, delete ki request, 30 din me wapas laana; naya member khud jodna (owner haan 30/12/2026): line 16, 16a, 24
+- 10.8 (bana, owner OK 31/12/2026) Broker ka private data dekhne ka switch (shuru se OFF); samjhaute ki settings: line 18, 19
+- 10.9 (bana, owner OK 31/12/2026) Aangan ki apni property: Saved, website / network / ek broker, wapas: line 20
+- 10.10 (bana, owner OK 31/12/2026) Fake / duplicate aur complaint ka baaki hissa, galat shabd ki list, review ki jaanch + customer ke apne shabd, support ki settings: line 1, 2, 3, 21
+- 10.11 (bana, owner OK 31/12/2026) Website ka content, app ke shabd 3 bhasha me, notification / email / WhatsApp ke message: line 7, 8, 9
+- 10.12 (bana, owner OK 31/12/2026) Branding: naam, tagline, logo, icon, rang, footer, contact, SEO; pehle dekho, publish, wapas: line 11
+- 10.13 (bana, owner OK 31/12/2026) Event / expo / seminar (website par list bhi, Part 4 line 17), Featured aur ads ka page: line 4, 5, 6
+- 10.14 (bana, owner OK 31/12/2026) Excel / PDF me nikaalna, dashboard ke baaki card, poore Part ki PDF se aakhri jaanch, ek QA list: line 10, 34
 - Ab nahi: Featured / banner / event ka paisa, plan, income ke card (Part 11); SMS / WhatsApp ki company (Phase 2).
 
 **Listing, complaint, content**
-- [ ] 1. Fake / duplicate listing pehchaan (phone + photo se) (P1 Listing) (the engine is there since 9.8: `admin/checks`, page `/app/listings/check`; Super Admin only needs his line in the menu and on the dashboard) (10.10: bana: "Check properties" (double aur kharab photo, 9.8 se) Super Admin ke menu me; tests pass, owner ka test baaki)
-- [ ] 2. Complaint aur report management (P1 Listing) (10.10: bana: shikayat 9.9 se; 10.10: shikayat ke page par review ke shabd, hataya hua star kahin nahi ginta, staff ki seema Super Admin tay karta hai; tests pass, owner ka test baaki)
-- [ ] 3. Spam / banned words list, reviews moderation, support tickets inbox (P1 Listing); iske saath customer review me apne shabd bhi likh sake (owner ka haan 29/12/2026) (10.10: bana: mana shabd ki list (har form par rok), review pehle Super Admin padhta hai; support tickets Part 9 se; tests pass, owner ka test baaki)
-- [ ] 4. Featured / premium listing aur advertisement management (P1 Plan) (10.13: bana: menu "Featured": property ya project ko Home par sabse upar, din ke saath; support ki bheji maang par Haan / Na; Home ke upar ka ad "Banner" se; paisa Part 11; tests pass, owner ka test baaki)
-- [ ] 5. Banner management: local advertiser banner, seminar events (P1 Plan) (banner 7.11 me bana 28/12/2026, owner OK 28/12/2026; events yahin) (10.13: bana: seminar "Events" me; banner 7.11 se; tests pass, owner ka test baaki)
-- [ ] 6. Event / expo management (Akshay Tritiya, Dhanteras, Diwali) (P1 Plan) (10.13: bana: menu "Events": offer (Akshay Tritiya, Dhanteras, Diwali), expo, seminar; website par list aur apna page; tests pass, owner ka test baaki)
-- [ ] 7. Home page aur website content control (P1 Content) (10.11: bana: Settings > "Website": har page ke shabd, aur Home par kitni nayi property; tests pass, owner ka test baaki)
-- [ ] 8. Translations edit (en / hi / gu) (P1 Content) (10.11: bana: Settings > "Words of the app": har shabd khoj kar teen bhasha me badlo; tests pass, owner ka test baaki)
-- [ ] 9. Notification, email, WhatsApp templates (language-wise) (P1 Content) (10.11: bana: Settings > "Messages": notification, email, WhatsApp ke shabd teen bhasha me; tests pass, owner ka test baaki)
-- [ ] 10. Data export (Excel / PDF) (P1 Content) (10.14: bana: Aangan control > "Download data": 8 list, tareekh chuno, Excel ya PDF, kaaran + code, record; tests pass, owner ka test baaki)
-- [ ] 11. Branding: naam, tagline, logo light/dark, favicon, app icon, colors, footer, support contact, social, SEO; preview, publish, rollback (P1 Branding) (10.12: bana: Settings > "Branding": pehle preview, phir Publish, purana version wapas; tests pass, owner ka test baaki)
+- [x] 1. Fake / duplicate listing pehchaan (phone + photo se) (P1 Listing) (the engine is there since 9.8: `admin/checks`, page `/app/listings/check`; Super Admin only needs his line in the menu and on the dashboard) (10.10: bana: "Check properties" (double aur kharab photo, 9.8 se) Super Admin ke menu me; tests pass, owner OK 31/12/2026)
+- [x] 2. Complaint aur report management (P1 Listing) (10.10: bana: shikayat 9.9 se; 10.10: shikayat ke page par review ke shabd, hataya hua star kahin nahi ginta, staff ki seema Super Admin tay karta hai; tests pass, owner OK 31/12/2026)
+- [x] 3. Spam / banned words list, reviews moderation, support tickets inbox (P1 Listing); iske saath customer review me apne shabd bhi likh sake (owner ka haan 29/12/2026) (10.10: bana: mana shabd ki list (har form par rok), review pehle Super Admin padhta hai; support tickets Part 9 se; tests pass, owner OK 31/12/2026)
+- [x] 4. Featured / premium listing aur advertisement management (P1 Plan) (10.13: bana: menu "Featured": property ya project ko Home par sabse upar, din ke saath; support ki bheji maang par Haan / Na; Home ke upar ka ad "Banner" se; paisa Part 11; tests pass, owner OK 31/12/2026)
+- [x] 5. Banner management: local advertiser banner, seminar events (P1 Plan) (banner 7.11 me bana 28/12/2026, owner OK 28/12/2026; events yahin) (10.13: bana: seminar "Events" me; banner 7.11 se; tests pass, owner OK 31/12/2026)
+- [x] 6. Event / expo management (Akshay Tritiya, Dhanteras, Diwali) (P1 Plan) (10.13: bana: menu "Events": offer (Akshay Tritiya, Dhanteras, Diwali), expo, seminar; website par list aur apna page; tests pass, owner OK 31/12/2026)
+- [x] 7. Home page aur website content control (P1 Content) (10.11: bana: Settings > "Website": har page ke shabd, aur Home par kitni nayi property; tests pass, owner OK 31/12/2026)
+- [x] 8. Translations edit (en / hi / gu) (P1 Content) (10.11: bana: Settings > "Words of the app": har shabd khoj kar teen bhasha me badlo; tests pass, owner OK 31/12/2026)
+- [x] 9. Notification, email, WhatsApp templates (language-wise) (P1 Content) (10.11: bana: Settings > "Messages": notification, email, WhatsApp ke shabd teen bhasha me; tests pass, owner OK 31/12/2026)
+- [x] 10. Data export (Excel / PDF) (P1 Content) (10.14: bana: Aangan control > "Download data": 8 list, tareekh chuno, Excel ya PDF, kaaran + code, record; tests pass, owner OK 31/12/2026)
+- [x] 11. Branding: naam, tagline, logo light/dark, favicon, app icon, colors, footer, support contact, social, SEO; preview, publish, rollback (P1 Branding) (10.12: bana: Settings > "Branding": pehle preview, phir Publish, purana version wapas; tests pass, owner OK 31/12/2026)
 
 **Master Control**
-- [ ] 12. Feature Control Center: Platform > Panel > Feature ON / OFF; poora panel band (P1 Master Control) (10.5: bana (Aangan control > Features on and off): har panel ki har suvidha, poora panel, website ke 4 page; server par bhi band; tests pass, owner ka test baaki)
-- [ ] 13. Kiske liye: sab / role / plan / member (priority member > plan > role > sab); OFF par chhupa / "Jald aa raha" / lock + Upgrade (P1 Master Control) (10.5: bana: sab / role / demo ya active / ek member; chhupa, Jald aa raha, lock; asli plan Part 11 me judenge; tests pass, owner ka test baaki)
-- [ ] 14. Schedule, history + rollback, settings export / import (P1 Master Control) (10.6: bana: suvidha sirf kuch din ke liye (pehla / aakhiri din); "Who changed what" me har setting par "Put it back"; settings ki file rakhna aur lagana; tests pass, owner ka test baaki)
-- [ ] 15. Emergency: maintenance, read-only, signup band, listing band, Google login band; Phone OTP ON/OFF (P1 Master Control) (10.6: bana (Aangan control > Emergency switches): Aangan band, sirf dekhna, naye khaate band, nayi property band, Google login band; tests pass, owner ka test baaki)
-- [ ] 16. View as user (banner); kisi bhi member / listing edit, approve, hide; soft delete + 30 din restore, duplicate me band hua account bhi (owner haan 23/12/2026) (P1 Master Control) (10.7: bana: "View as user" 15 minute sirf dekhna; band khaata aur delete ki property 30 din me wapas, uske baad sirf Super Admin hamesha ke liye hataye; tests pass, owner ka test baaki)
-- [ ] 16a. Super Admin khud naya member jode: role, naam, phone, email, shehar (owner 23/12/2026; PDF me nahi tha, owner ne jodha). Tareeka samjhaya, owner haan 30/12/2026 (DECISIONS.md) (10.7: bana: Members > "+ Add member"; registration wali hi jaanch, demo ya active, member ko email, Terms khud tick kare; tests pass, owner ka test baaki)
-- [ ] 17. Khatarnak kaam par confirm + wajah + dobara 2FA (P1 Master Control, V5-24) (10.6: bana: Super Admin ka har badlav kaaran + authenticator code + record; ek test naye raste ko bhi pakadta hai; owner ka test baaki)
-- [ ] 18. "Broker Private Data dekhna" switch (shuru se OFF; broker chunna; kaaran + 2FA + audit) (V3-10) (10.8: bana: "Broker private data" shuru se OFF; chune hue broker, har baar kaaran + code, sirf 15 minute dekhna, har dekhna record me, staff kabhi nahi (server aur database); tests pass, owner ka test baaki)
-- [ ] 19. Samjhauta record page (search, filter, timeline, PDF), settings (jawab ki avadhi, Aangan line 3 bhasha), har type ON/OFF (V4-6) (3.10a: record page, search, timeline, print / PDF bana, owner OK 25/12/2026; settings, ON/OFF BAAKI) (10.8: bana: "Rules for agreements": jawab ke din, Aangan ki line 3 bhasha me, samjhaute ke tareeke ON / OFF; record pehle se (Agreements); tests pass, owner ka test baaki)
-- [ ] 20. Aangan ki apni property: Saved (draft), publish / network / ek broker, bulk, unpublish (V4-9) (10.9: bana: "Aangan's property": Saved > website / Broker Network / ek broker, ek saath kai, wapas lena; poochhtaachh aur samjhaute ka jawab wahin; tests pass, owner ka test baaki)
-- [ ] 21. Support settings: categories, priority, SLA, samay, numbers, ready replies, staff limits, escalation (P1 Support settings) (ready replies, help ke sawaal, notice aur support ki report 9.10 se `/app/settings/help` aur `/app/reports` par hain; Super Admin ko sirf menu ki line chahiye) (10.10: bana: Settings > Support (samay, jawab ka waqt, vishay, number, staff ki seema, der wala ticket apne aap upar) aur menu me "Reports"; tests pass, owner ka test baaki)
-- [ ] 22. Rate limit settings + blocked IP (P1 Security) (10.4: bana (Watch and limits > Limits, Blocked); listing aur enquiry ki roz ki seema Listings ki settings me; tests pass, owner ka test baaki)
-- [ ] 23. API Usage Monitor (P1 Security) (10.4: bana (Watch and limits > Use): kaun, kab, kaunsi API, kitni baar; tests pass, owner ka test baaki)
-- [ ] 24. Account delete requests ki list aur action (V3-2) (10.7: bana: Aangan control > "Closed and deleted"; data ki copy member khud download kare; tests pass, owner ka test baaki)
-- [ ] 25. Settings > Login aur OTP: Phone OTP ON/OFF, provider, keys (encrypted), DLT ID, "Test OTP bhejo" (V5-20) (10.3: bana jitna abhi ho sakta hai: Phone / Dono ka chunav band hai aur kaaran likha hai (SMS company nahi); DLT aur Test OTP company judne par; tests pass, owner ka test baaki)
-- [ ] 25a. Master Control > Security > "Captcha provider" (Turnstile / Google reCAPTCHA / Off) screen, 2FA confirm + change log, sirf locked components (V5-25) (1.4: backend switch + change log + database niyam bane; screen Super Admin login + 2FA (1.10) ke baad) (10.3: screen bani, doosri company chunne se pehle box ek baar hal karna zaroori; tests pass, owner ka test baaki)
-- [ ] 25b. Settings > Login aur OTP > "Email provider" (Brevo / apna domain SMTP) switch, 2FA confirm + change log, keys sirf Environment Variables me (owner rule 15/12/2026) (1.4: backend switch + change log bane; screen 1.10 ke baad) (10.3: screen bani, "mujhe test email bhejo"; tests pass, owner ka test baaki)
-- [ ] 25c. Master Control > Security > "Login session" (Remember me ke din: 7 / 15 / 30 ya koi bhi), 2FA confirm + change log (owner rule 15/12/2026, V5 point 26) (1.5: backend setting + change log bane; screen 1.10 ke baad) (10.3: screen bani, 7 / 15 / 30 ya khud ka number; tests pass, owner ka test baaki)
-- [ ] 25d. Translation ki company ka switch (Google / doosri company / Off), 2FA confirm + change log, keys sirf Environment Variables me (owner haan 23/12/2026) (10.3: bana: Google Gemini / Microsoft / Off; tests pass (Microsoft asli key se nahi jaancha, key nahi hai), owner ka test baaki)
+- [x] 12. Feature Control Center: Platform > Panel > Feature ON / OFF; poora panel band (P1 Master Control) (10.5: bana (Aangan control > Features on and off): har panel ki har suvidha, poora panel, website ke 4 page; server par bhi band; tests pass, owner OK 31/12/2026)
+- [x] 13. Kiske liye: sab / role / plan / member (priority member > plan > role > sab); OFF par chhupa / "Jald aa raha" / lock + Upgrade (P1 Master Control) (10.5: bana: sab / role / demo ya active / ek member; chhupa, Jald aa raha, lock; asli plan Part 11 me judenge; tests pass, owner OK 31/12/2026)
+- [x] 14. Schedule, history + rollback, settings export / import (P1 Master Control) (10.6: bana: suvidha sirf kuch din ke liye (pehla / aakhiri din); "Who changed what" me har setting par "Put it back"; settings ki file rakhna aur lagana; tests pass, owner OK 31/12/2026)
+- [x] 15. Emergency: maintenance, read-only, signup band, listing band, Google login band; Phone OTP ON/OFF (P1 Master Control) (10.6: bana (Aangan control > Emergency switches): Aangan band, sirf dekhna, naye khaate band, nayi property band, Google login band; tests pass, owner OK 31/12/2026)
+- [x] 16. View as user (banner); kisi bhi member / listing edit, approve, hide; soft delete + 30 din restore, duplicate me band hua account bhi (owner haan 23/12/2026) (P1 Master Control) (10.7: bana: "View as user" 15 minute sirf dekhna; band khaata aur delete ki property 30 din me wapas, uske baad sirf Super Admin hamesha ke liye hataye; tests pass, owner OK 31/12/2026)
+- [x] 16a. Super Admin khud naya member jode: role, naam, phone, email, shehar (owner 23/12/2026; PDF me nahi tha, owner ne jodha). Tareeka samjhaya, owner haan 30/12/2026 (DECISIONS.md) (10.7: bana: Members > "+ Add member"; registration wali hi jaanch, demo ya active, member ko email, Terms khud tick kare; tests pass, owner OK 31/12/2026)
+- [x] 17. Khatarnak kaam par confirm + wajah + dobara 2FA (P1 Master Control, V5-24) (10.6: bana: Super Admin ka har badlav kaaran + authenticator code + record; ek test naye raste ko bhi pakadta hai; owner OK 31/12/2026)
+- [x] 18. "Broker Private Data dekhna" switch (shuru se OFF; broker chunna; kaaran + 2FA + audit) (V3-10) (10.8: bana: "Broker private data" shuru se OFF; chune hue broker, har baar kaaran + code, sirf 15 minute dekhna, har dekhna record me, staff kabhi nahi (server aur database); tests pass, owner OK 31/12/2026)
+- [x] 19. Samjhauta record page (search, filter, timeline, PDF), settings (jawab ki avadhi, Aangan line 3 bhasha), har type ON/OFF (V4-6) (3.10a: record page, search, timeline, print / PDF bana, owner OK 25/12/2026; settings, ON/OFF BAAKI) (10.8: bana: "Rules for agreements": jawab ke din, Aangan ki line 3 bhasha me, samjhaute ke tareeke ON / OFF; record pehle se (Agreements); tests pass, owner OK 31/12/2026)
+- [x] 20. Aangan ki apni property: Saved (draft), publish / network / ek broker, bulk, unpublish (V4-9) (10.9: bana: "Aangan's property": Saved > website / Broker Network / ek broker, ek saath kai, wapas lena; poochhtaachh aur samjhaute ka jawab wahin; tests pass, owner OK 31/12/2026)
+- [x] 21. Support settings: categories, priority, SLA, samay, numbers, ready replies, staff limits, escalation (P1 Support settings) (ready replies, help ke sawaal, notice aur support ki report 9.10 se `/app/settings/help` aur `/app/reports` par hain; Super Admin ko sirf menu ki line chahiye) (10.10: bana: Settings > Support (samay, jawab ka waqt, vishay, number, staff ki seema, der wala ticket apne aap upar) aur menu me "Reports"; tests pass, owner OK 31/12/2026)
+- [x] 22. Rate limit settings + blocked IP (P1 Security) (10.4: bana (Watch and limits > Limits, Blocked); listing aur enquiry ki roz ki seema Listings ki settings me; tests pass, owner OK 31/12/2026)
+- [x] 23. API Usage Monitor (P1 Security) (10.4: bana (Watch and limits > Use): kaun, kab, kaunsi API, kitni baar; tests pass, owner OK 31/12/2026)
+- [x] 24. Account delete requests ki list aur action (V3-2) (10.7: bana: Aangan control > "Closed and deleted"; data ki copy member khud download kare; tests pass, owner OK 31/12/2026)
+- [ ] 25. Settings > Login aur OTP: Phone OTP ON/OFF, provider, keys (encrypted), DLT ID, "Test OTP bhejo" (V5-20) (10.3: bana jitna abhi ho sakta hai: Phone / Dono ka chunav band hai aur kaaran likha hai (SMS company nahi); DLT aur Test OTP company judne par; tests pass, owner OK 31/12/2026) (BAAKI: SMS ki company, DLT, Test OTP: Phase 2, owner kahe tab)
+- [x] 25a. Master Control > Security > "Captcha provider" (Turnstile / Google reCAPTCHA / Off) screen, 2FA confirm + change log, sirf locked components (V5-25) (1.4: backend switch + change log + database niyam bane; screen Super Admin login + 2FA (1.10) ke baad) (10.3: screen bani, doosri company chunne se pehle box ek baar hal karna zaroori; tests pass, owner OK 31/12/2026)
+- [x] 25b. Settings > Login aur OTP > "Email provider" (Brevo / apna domain SMTP) switch, 2FA confirm + change log, keys sirf Environment Variables me (owner rule 15/12/2026) (1.4: backend switch + change log bane; screen 1.10 ke baad) (10.3: screen bani, "mujhe test email bhejo"; tests pass, owner OK 31/12/2026)
+- [x] 25c. Master Control > Security > "Login session" (Remember me ke din: 7 / 15 / 30 ya koi bhi), 2FA confirm + change log (owner rule 15/12/2026, V5 point 26) (1.5: backend setting + change log bane; screen 1.10 ke baad) (10.3: screen bani, 7 / 15 / 30 ya khud ka number; tests pass, owner OK 31/12/2026)
+- [x] 25d. Translation ki company ka switch (Google / doosri company / Off), 2FA confirm + change log, keys sirf Environment Variables me (owner haan 23/12/2026) (10.3: bana: Google Gemini / Microsoft / Off; tests pass (Microsoft asli key se nahi jaancha, key nahi hai), owner OK 31/12/2026)
 
 **Notifications**
-- [ ] 26. Web Push (installed PWA, app band ho tab bhi), user ki language, deep link (V4-11) (10.1: bana: Web Push app band ho tab bhi, member ki bhasha, tap par sahi page; tests pass, owner ka test baaki)
-- [ ] 27. Sab events wire: listing, expiry, 15 din check, lead, reminders, agreement, demo 2 din + 1 din, plan expiry, ticket, complaint (role-wise list) (V4-11) (10.2: bana: har role ko sirf uske kaam ki khabar, 62 prakaar; tests pass, owner ka test baaki. Plan / payment ki khabar Part 11 ke saath)
-- [ ] 28. Notification Center (history) + user preferences (account / agreement band nahi) (Common p3, V4-11) (10.1: bana: Notification Center + pasand, account aur agreement band nahi hote; tests pass, owner ka test baaki)
-- [ ] 29. Master Control se har notification type ON / OFF; background queue (V4-11) (10.2: bana: Aangan control > Notifications, har prakaar ON / OFF, kaaran + code, record, wapas default; tests pass, owner ka test baaki)
-- [ ] 30. Alerts: ek IP se zyada login try, achanak zyada download -> Super Admin ko turant (V5-24 "Nigrani") (10.4: bana (Watch and limits > Alerts + phone par khabar); tests pass, owner ka test baaki)
-- [ ] 34. Super Admin dashboard ke baaki card: leads, income, plans, complaints, tickets (is Part ka aakhri phase; owner rule 22/12/2026) (10.14: bana: "Enquiries" (7 / 30 din) aur "On the website now" (banner, event, Featured); complaint / ticket 9.11 se; income aur plan Part 11 me; tests pass, owner ka test baaki)
+- [x] 26. Web Push (installed PWA, app band ho tab bhi), user ki language, deep link (V4-11) (10.1: bana: Web Push app band ho tab bhi, member ki bhasha, tap par sahi page; tests pass, owner OK 31/12/2026)
+- [x] 27. Sab events wire: listing, expiry, 15 din check, lead, reminders, agreement, demo 2 din + 1 din, plan expiry, ticket, complaint (role-wise list) (V4-11) (10.2: bana: har role ko sirf uske kaam ki khabar, 62 prakaar; tests pass, owner OK 31/12/2026. Plan / payment ki khabar Part 11 ke saath)
+- [x] 28. Notification Center (history) + user preferences (account / agreement band nahi) (Common p3, V4-11) (10.1: bana: Notification Center + pasand, account aur agreement band nahi hote; tests pass, owner OK 31/12/2026)
+- [x] 29. Master Control se har notification type ON / OFF; background queue (V4-11) (10.2: bana: Aangan control > Notifications, har prakaar ON / OFF, kaaran + code, record, wapas default; tests pass, owner OK 31/12/2026)
+- [x] 30. Alerts: ek IP se zyada login try, achanak zyada download -> Super Admin ko turant (V5-24 "Nigrani") (10.4: bana (Watch and limits > Alerts + phone par khabar); tests pass, owner OK 31/12/2026)
+- [ ] 34. Super Admin dashboard ke baaki card: leads, income, plans, complaints, tickets (is Part ka aakhri phase; owner rule 22/12/2026) (10.14: bana: "Enquiries" (7 / 30 din) aur "On the website now" (banner, event, Featured); complaint / ticket 9.11 se; income aur plan Part 11 me; tests pass, owner OK 31/12/2026) (BAAKI: income aur plan ke card, Part 11)
 
 ---
 
 ## Part 11: Payment system - 0 / 14
+
+Part 11 ke phase (line number neeche ki list ke; plan 31/12/2026, 10 phase; ek phase poora aur har jagah hara, tabhi agla; rules: DECISIONS.md "Part 11 Payment: plan and rules"):
+- 11.1 Plan ki table: har role ke apne 3 plan (naam, daam, din, ON / OFF) aur unki ginti (property, project, team, lead, photo, video), Super Admin khud badle; server par limit lagu: line 1
+- 11.2 Kis plan me kaunsi suvidha: har role ki suvidhayein tick karna, "Features on and off" se jodna, member ko taala + "kis plan me milega": line 1
+- 11.3 Ek Payment Service + 3 adapter, Settings > Payment (locked screen), keys encrypted, 2FA, record: line 2, 3, 4
+- 11.4 Member: plan chuno, bill, UPI QR, "UPI app se pay karo", UTR + screenshot, 24 ghante chalu; har payment ek format me: line 5, 6, 7
+- 11.5 "UPI verification": Payment mila / Nahi mila, ek UTR ek baar, 24 ghante, 2 reject ka niyam, roz yaad: line 8, 9
+- 11.6 Razorpay aur Cashfree: signature, ek hi baar, purana message rok, Test / Live alag; key aane tak band: line 10
+- 11.7 Bill (invoice) aur payment ki list, Finance Manager ka menu, member ke apne bill: line 11
+- 11.8 Demo khatam, plan khatam hone ki yaad, renew aur upgrade, sab panel me; listing chhupna aur wapas aana: line 12, 14
+- 11.9 Paid jagah: Featured (property, project, dukaan, broker ki 2 jagah), banner, event: daam Super Admin ka: line 13 (saath me Part 3 line 27, Part 6 line 19, Part 8 line 11)
+- 11.10 Points ka inaam, demo se paid ki ginti, income aur plan ke card, download me payment, poore Part ki PDF se aakhri jaanch, ek QA list (saath me Part 2 line 1, 14, Part 3 line 13, 36, 37, Part 5 line 33, Part 6 line 4, Part 7 line 15, Part 8 line 12, Part 10 line 34)
 
 - [ ] 1. Subscription plans + limits (Builder / Broker / Developer alag; listing, user, lead) (P1 Plan) (owner haan 25/12/2026: har role ke 3 plan Free / Normal / Premium, Super Admin khud bhare; Free sirf Customer)
 - [ ] 2. Ek Payment Service + adapters UPI (QR), Razorpay, Cashfree (teeno pehle din se) (V5-17)

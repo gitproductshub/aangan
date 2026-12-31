@@ -1249,6 +1249,37 @@ to read. (3) On publish he chooses "All members agree again" (chosen already) or
   the source; one item here = one checklist line there. Super Admin has two sections (Part 2 and Part 10), as in the build order.
 - The order inside a panel that has not started is not decided yet; the list says so.
 
+## Part 11 Payment: plan and rules (31/12/2026, ONLY the chat that gets his master prompt)
+
+**Part 10 (10.1 to 10.14): owner OK, 31/12/2026** ("everything went through QA testing and passed"); all advice accepted. The panel is locked. In the same message he asked for the
+master prompt of Part 11: one phase starts, everything is green everywhere, only then the next. 10 phases, 11.1 to 11.10: "Part 11 ke phase" in PROGRESS.md.
+Rules 1 to 6, 13 and 14 of "Raat ka kaam: Part 5 Broker panel" count here word for word, with 11.x for 5.x and "Baad me poochna hai (Payment)" for the questions; "Live" = the Hostinger server and the
+GitHub check "Website" green, and `tools/main-is-green.sh` green before the next phase starts. One hourly reminder into the chat that builds it, deleted at the end. In place of its rules 7 to 12:
+
+7. **Plans, his question of 31/12/2026: "can I choose myself which role gets how much in the 499, 599 and 699 plan?" Answer: yes, this is what is built (11.1, 11.2).** Every role has its own three plans;
+   Super Admin fills in for each: name (3 languages), price, days, ON / OFF, the numbers (properties, projects, team members, leads, photos, video minutes) and ticks which features of that role's panel are in it
+   (the list `FEATURES` of 10.5). A change needs reason + authenticator code, change log, "Put it back", "Reset to default". It counts for new purchases and renewals; who has paid keeps what he bought until
+   his days are over. Which rule wins stays as in the PDF: member > plan > role > everybody. A plan only takes away or opens what the role may do; it never opens another role's panel.
+8. **Never for money and on no plan:** approval, Verified / RERA badge, private data of others, agreements and their proof, help / tickets, own data and its export, log out, delete account; the fair turn of the brokers
+   (V3-5; only the 2 "Featured" places are paid). Free is only for customers; a business role has its demo and then needs a plan (his word of 25/12/2026).
+9. **Starting values (his word: "put any for now, I change them in the panel"):** Customer Free 0 / Normal 499 / Premium 599; Broker, Builder, Developer, Vendor Basic 499 / Normal 599 / Premium 699; 30 days each. The numbers and
+   ticks of the start are chosen by Claude Code, rising from plan to plan, and written under the questions; Premium has every feature. Places (Featured, banner, event) get a starting price too.
+10. **UPI ID of the start is only a sample and cannot take money.** A made-up ID could be the real one of a stranger. So as long as the sample stands there: test accounts can go through the whole flow, a real member sees "Payment starts
+   soon" + Help and is never asked to pay, and Super Admin sees an orange strip "Put in your own UPI ID". The moment he saves his own ID (code + change log) it opens for everybody. No real member's plan or state is
+   changed by us: who is Active now stays as he is, who is in his demo keeps his days.
+11. **Money:** tests first. The amount is always worked out on the server, in whole paise, never taken from the screen. One bill = one payment; one UTR once (the database refuses the second, also at the same second); idempotency; a
+   gateway answer counts only with the right signature and once; Test and Live never mix; test accounts' payments never count in income, bills or numbers. A payment or a bill is never edited or deleted, only its state goes on
+   (a list of all states, everything else is refused). Only Super Admin changes method, keys, plans, prices; the Finance Manager sees payments and bills and may press "Payment received" / "Not received"; no other staff.
+   Aangan takes money only for its own services, never for a property or between members (V4-1, V5-17).
+12. **Keys of Razorpay / Cashfree** are typed into the locked screen by himself (V5-17), stored encrypted with the key of the server, shown as ****, never in answers, logs, exports or the settings file. He has no account there yet: both adapters are built and
+   tested against their official documents with signed test messages, and stay "not set" (cannot be chosen) until he puts keys in and the "Rs 1 test payment" goes through. The guide says honestly that no real payment was tried.
+   The locked screen `design-reference/SuperAdmin-Payment-Settings.html` is copied exactly; the other screens follow CLAUDE.md section 23.
+15. **Not in this Part, only questions with advice:** GST on bills (his CA), refunds (the PDF has no refund flow; staff never), coupons, automatic monthly payment, commission through Aangan. The bill says what was bought, for whom, when, how paid and its number; no GST number until he gives one.
+
+### Baad me poochna hai (Payment)
+
+(Filled while building, with the advice first.)
+
 ## Part 10 Super Admin (rest): plan and rules (30/12/2026; nothing is built before his "haan")
 
 He asked for the plan and said again: one phase starts, everything is green everywhere, only then the next. 14 phases, 10.1 to 10.14: "Part 10 ke phase" in PROGRESS.md.

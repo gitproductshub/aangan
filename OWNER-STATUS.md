@@ -1,8 +1,8 @@
 # Aangan: kaam kahan tak pahuncha
 
-**Overall: 75.9% complete** (321 me se 229 kaam aapke OK ke saath poore)
+**Overall: 84.5% complete** (321 me se 265 kaam aapke OK ke saath poore)
 
-`███████████████░░░░░` 75.9%
+`█████████████████░░░` 84.5%
 
 Aakhri update: 31/12/2026
 
@@ -15,20 +15,22 @@ Aakhri update: 31/12/2026
 | 1 | Base: login, design, bhasha | 78% | ✅ ho gaya (bachi lines aage ke Parts ke saath) |
 | 2 | Super Admin (shuru ka) | 90% | ✅ ho gaya, aapke OK, lock (bachi 3 lines lead / income, demo ka ek sawaal aur payment ke saath) |
 | 3 | Customer panel | 88% | ✅ ho gaya, aapke OK, lock (bachi 5 lines payment aur launch ke saath) |
-| 4 | Public website | 88% | ✅ ho gaya, aapke OK, lock (bachi 3 lines apne panel ke saath: banner / events, doosre shehar) |
+| 4 | Public website | 96% | ✅ ho gaya, aapke OK, lock (bachi 1 line doosre shehar ke saath) |
 | 5 | Broker panel | 97% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 6 | Builder panel | 91% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur paid prachar: payment ke saath) |
 | 7 | Developer panel | 94% | ✅ ho gaya, aapke OK, lock (bachi 1 line plan kharidna: payment ke saath) |
 | 8 | Vendor panel | 89% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur Featured: payment ke saath) |
 | 9 | Support / Staff panel | 100% | ✅ ho gaya, aapke OK, lock |
-| 10 | Super Admin (baaki) + notifications | 0% | 🔄 10.1 se 10.14 bane (poora Part), owner ka test baaki |
-| 11 | Payment | 0% | ⏳ baaki |
+| 10 | Super Admin (baaki) + notifications | 94% | ✅ ho gaya, aapke OK, lock (bachi 2 lines SMS company aur income ke card) |
+| 11 | Payment | 0% | ⏳ agla; plan taiyar (10 phase), nayi chat me aapke master prompt se shuru |
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Part 10 Super Admin ka baaki hissa chal raha hai.** 10.1 se 10.14 tak saare phase ban gaye, aapka test baaki (ek hi list: Testing PDF 10.14). 30 sawaalon par aapki haan mil gayi (31/12/2026). Agla: aapka test, phir Part 11 Payment, sirf aapki haan ke baad.
+**Agla: Part 11 Payment.** Plan taiyar hai: 10 phase, ek poora hara ho tabhi doosra. Shuru aapke master prompt se, nayi chat me.
+
+**Part 10 Super Admin ka baaki hissa poora (10.1 se 10.14):** aapne 31/12/2026 ko test karke OK kiya, 30 sawaalon par bhi aapki haan. Ab lock hai.
 
 **Part 9 Support / Staff panel poora (9.1 se 9.11):** aapne 30/12/2026 ko test karke OK kiya, 35 sawaalon par bhi aapki haan. Ab lock hai.
 
@@ -183,30 +185,29 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 30/12/2026) Phase 9.9: Staff ki "Complaints" (chetaavni, chhupana, rokna, aage bhejna, jawab) aur "Members to call" (kisko aaj call karna hai). Test: https://aangans.duckdns.org:8443/app/complaints
 - ✅ (aapne OK kiya, 30/12/2026) Phase 9.10: Staff "Help and notices" (madad ke sawaal, ready jawab, "aaj dikkat hai" ka notice) aur "Reports" (kitne ticket, jawab ka samay, stars). Test: https://aangans.duckdns.org:8443/app/settings/help
 - ✅ (aapne OK kiya, 30/12/2026) Phase 9.11: Staff ka Home: aaj kya karna hai, mere tickets aur unka samay, team ka kaam. Super Admin ke "To do today" me ticket aur complaint. Jhagde me samjhauta ka record aapki haan ke baad. Test: https://aangans.duckdns.org:8443/app
-- 🟡 (bana, aapka test baaki) Phase 10.1: Phone par notification, app band ho tab bhi. Upar ki ghanti (bell) me saari khabrein, aur kaunsi khabar chahiye woh khud chuno. Test: https://aangans.duckdns.org:8443/app/notifications
-- 🟡 (bana, aapka test baaki) Phase 10.2: Har role ko uske kaam ki khabar apne aap: samjhauta, visit, demo khatam, 15 din ki jaanch, ticket, complaint, naya member. Super Admin har khabar ko on / off kar sakta hai. Test: https://aangans.duckdns.org:8443/app/settings/news
-- 🟡 (bana, aapka test baaki) Phase 10.3: Login ki saari settings ek page par: login ka tareeka, email company, Remember me ke din, robot-jaanch (captcha), translation company. Test: https://aangans.duckdns.org:8443/app/settings/login
-- 🟡 (bana, aapka test baaki) Phase 10.4: Nigrani: kuch ajeeb ho (bahut login koshish, bahut data, koi service band) to turant phone par khabar; seemayein badalna; internet connection band karna; kaun kitna istemaal karta hai. Test: https://aangans.duckdns.org:8443/app/settings/watch
-- 🟡 (bana, aapka test baaki) Phase 10.5: Koi bhi suvidha ya poora panel band karna: sabke liye, ek role, demo wale, ya sirf ek member. Unhe "Jald aa raha hai", taala, ya kuch bhi nahi dikhta. Test: https://aangans.duckdns.org:8443/app/settings/features
-- 🟡 (bana, aapka test baaki) Phase 10.6: Emergency me ek tap: Aangan thodi der band, sirf dekhna, ya naye khaate band. Kisi bhi setting ko "Who changed what" se pehle jaisa karna. Suvidha sirf kuch din ke liye band. Test: https://aangans.duckdns.org:8443/app/settings/emergency
-- 🟡 (bana, aapka test baaki) Phase 10.7: Members me "+ Add member" se naya member. Member ke page par: uski nazar se dekhna, jaankari badalna, khaata band karna, 30 din me wapas kholna. "Closed and deleted" me band khaate, data ki copy, delete ki property. Test: https://aangans.duckdns.org:8443/app/members
-- 🟡 (bana, aapka test baaki) Phase 10.8: Settings > "Broker private data": broker ki diary, customer aur sauda sirf tab dikhe jab aap switch chalu karke us broker ko chuno. "Rules for agreements": jawab ke din, Aangan ki line, kaunse samjhaute ban sakte hain. Test: https://aangans.duckdns.org:8443/app/settings/broker-data
-- 🟡 (bana, aapka test baaki) Phase 10.9: Menu > "Aangan's property": Aangan ke naam se apni property daalo. Pehle "Saved" me rehti hai, phir aap chunte ho: website, sab broker, ya ek broker. Kai property ek saath bhi. Test: https://aangans.duckdns.org:8443/app/own
-- 🟡 (bana, aapka test baaki) Phase 10.10: Menu > "Reviews": customer dukaan ke baare me apne shabd likhta hai, pehle aap padhte ho, tabhi sabko dikhta hai. Settings me "Words not allowed" (mana shabd) aur "Support" (samay, number, jawab ka waqt). Test: https://aangans.duckdns.org:8443/app/reviews
-- 🟡 (bana, aapka test baaki) Phase 10.11: Settings me teen nayi line: "Website" (website ke shabd), "Words of the app" (app ka koi bhi shabd khoj kar badlo), "Messages" (notification, email, WhatsApp). Sab teen bhasha me. Test: https://aangans.duckdns.org:8443/app/settings/website
-- 🟡 (bana, aapka test baaki) Phase 10.12: Settings > "Branding": naam, logo, rang, app ka icon, footer, support email, Google ke shabd, social link khud badlo. Pehle preview, phir Publish; purana ek tap me wapas. Test: https://aangans.duckdns.org:8443/app/settings/branding
-- 🟡 (bana, aapka test baaki) Phase 10.13: "Events" se offer, expo, seminar website par; "Featured" se koi bhi property ya project Home par sabse upar (kitne din, aap tay karo). Test: https://aangans.duckdns.org:8443/app/events
-- 🟡 (bana, aapka test baaki) Phase 10.14: "Download data" se koi bhi list Excel ya PDF me; Home par "Enquiries" aur "On the website now"; property ko khud theek karna / chhupana; "Old versions off". Poore Part 10 ki ek test list bhi. Test: https://aangans.duckdns.org:8443/app/settings/download
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.1: Phone par notification, app band ho tab bhi. Upar ki ghanti (bell) me saari khabrein, aur kaunsi khabar chahiye woh khud chuno. Test: https://aangans.duckdns.org:8443/app/notifications
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.2: Har role ko uske kaam ki khabar apne aap: samjhauta, visit, demo khatam, 15 din ki jaanch, ticket, complaint, naya member. Super Admin har khabar ko on / off kar sakta hai. Test: https://aangans.duckdns.org:8443/app/settings/news
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.3: Login ki saari settings ek page par: login ka tareeka, email company, Remember me ke din, robot-jaanch (captcha), translation company. Test: https://aangans.duckdns.org:8443/app/settings/login
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.4: Nigrani: kuch ajeeb ho (bahut login koshish, bahut data, koi service band) to turant phone par khabar; seemayein badalna; internet connection band karna; kaun kitna istemaal karta hai. Test: https://aangans.duckdns.org:8443/app/settings/watch
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.5: Koi bhi suvidha ya poora panel band karna: sabke liye, ek role, demo wale, ya sirf ek member. Unhe "Jald aa raha hai", taala, ya kuch bhi nahi dikhta. Test: https://aangans.duckdns.org:8443/app/settings/features
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.6: Emergency me ek tap: Aangan thodi der band, sirf dekhna, ya naye khaate band. Kisi bhi setting ko "Who changed what" se pehle jaisa karna. Suvidha sirf kuch din ke liye band. Test: https://aangans.duckdns.org:8443/app/settings/emergency
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.7: Members me "+ Add member" se naya member. Member ke page par: uski nazar se dekhna, jaankari badalna, khaata band karna, 30 din me wapas kholna. "Closed and deleted" me band khaate, data ki copy, delete ki property. Test: https://aangans.duckdns.org:8443/app/members
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.8: Settings > "Broker private data": broker ki diary, customer aur sauda sirf tab dikhe jab aap switch chalu karke us broker ko chuno. "Rules for agreements": jawab ke din, Aangan ki line, kaunse samjhaute ban sakte hain. Test: https://aangans.duckdns.org:8443/app/settings/broker-data
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.9: Menu > "Aangan's property": Aangan ke naam se apni property daalo. Pehle "Saved" me rehti hai, phir aap chunte ho: website, sab broker, ya ek broker. Kai property ek saath bhi. Test: https://aangans.duckdns.org:8443/app/own
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.10: Menu > "Reviews": customer dukaan ke baare me apne shabd likhta hai, pehle aap padhte ho, tabhi sabko dikhta hai. Settings me "Words not allowed" (mana shabd) aur "Support" (samay, number, jawab ka waqt). Test: https://aangans.duckdns.org:8443/app/reviews
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.11: Settings me teen nayi line: "Website" (website ke shabd), "Words of the app" (app ka koi bhi shabd khoj kar badlo), "Messages" (notification, email, WhatsApp). Sab teen bhasha me. Test: https://aangans.duckdns.org:8443/app/settings/website
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.12: Settings > "Branding": naam, logo, rang, app ka icon, footer, support email, Google ke shabd, social link khud badlo. Pehle preview, phir Publish; purana ek tap me wapas. Test: https://aangans.duckdns.org:8443/app/settings/branding
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.13: "Events" se offer, expo, seminar website par; "Featured" se koi bhi property ya project Home par sabse upar (kitne din, aap tay karo). Test: https://aangans.duckdns.org:8443/app/events
+- ✅ (aapne OK kiya, 31/12/2026) Phase 10.14: "Download data" se koi bhi list Excel ya PDF me; Home par "Enquiries" aur "On the website now"; property ko khud theek karna / chhupana; "Old versions off". Poore Part 10 ki ek test list bhi. Test: https://aangans.duckdns.org:8443/app/settings/download
 
 ## Aage kya banega
-1. Part 10, 14 phase (aapki haan ke baad): phone par notification, login ki settings, nigrani, Master Control (feature ON / OFF, emergency), member par control, Aangan ki apni property, review ki jaanch, website ka content, branding, events, Excel / PDF, dashboard
-2. Part 11: payment, phir Part 12: launch ki taiyari
-3. Part 10 me (aapke kehne par joda): customer review me apne shabd likh sake, jab review jaanchne ka page bane (29/12/2026); translation ki company ka switch; Super Admin khud naya member jode (aapki haan, 30/12/2026)
-4. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
-5. **Launch par yaad se (aapka faisla, 28/12/2026): API ki list wala page LOCK karna hai** (https://aangans.duckdns.org:8443/api/v1/docs ). Test server par abhi khula hai, launch ke baad kisi ko nahi khulna chahiye. Claude Code khud karega aur kholkar jaanchega
+1. Part 11 Payment, 10 phase: plan aur daam, kis plan me kya milega, UPI QR, "Payment mila / Nahi mila", Razorpay / Cashfree, bill, demo aur plan khatam, paid Featured / banner / event, points ka inaam aur income ke card
+2. Part 12: launch ki taiyari
+3. Launch ke waqt (Part 12): "Apna SMTP" email (Gmail App Password ya apne domain ka mail) + Super Admin mein Brevo / Apna SMTP switch, "Test email bhejo" button ke saath
+4. **Launch par yaad se (aapka faisla, 28/12/2026): API ki list wala page LOCK karna hai** (https://aangans.duckdns.org:8443/api/v1/docs ). Test server par abhi khula hai, launch ke baad kisi ko nahi khulna chahiye. Claude Code khud karega aur kholkar jaanchega
 
 ## Aapko kya karna hai
-**Sabse pehle:** Part 10 test karo (Testing PDF 10.14 me ek hi list) aur "OK" likho. Phir Part 11 Payment nayi chat me. Uske liye chahiye: aapki UPI ID aur har plan ke daam. Jab chaho: Aangan ki apni property par dikhane ke liye ek phone number.
+**Sabse pehle:** nayi chat kholo (Opus + High) aur Part 11 ka master prompt bhejo (chat me diya hai). UPI ID aur plan ke daam abhi namoone ke rahenge, baad me aap khud badloge. Jab chaho: Aangan ki apni property par dikhane ke liye ek phone number.
 
 **Abhi:** Aangan ab poora aapke Hostinger server par chalta hai (28/12/2026): https://aangans.duckdns.org:8443 . Vercel (sirf Aangan), Render aur Supabase aapne band kar diye (28/12/2026); kuch hafte sab theek chale to Render aur Supabase delete kar sakte ho. Baaki chhote kaam, jab time ho: Google aur Cloudflare me purana Vercel wala pata hatana; DuckDNS ka token badalna (badalne ke turant baad server ke Terminal me `aangan keys`). Friend ke product ko haath nahi lagta. Yeh plan 27/01/2027 tak hai; uske baad aapke apne server par wahi script chalegi, naye khaali database aur roz ke backup ke saath.
 
