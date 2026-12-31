@@ -90,8 +90,9 @@ describe('the website, the login and the registration do without the texts of th
 
   it('a part that no such page takes is on the list: else every visitor of the website loads it', () => {
     const code = [...files].filter((file) => !PANEL_ONLY.includes(path.relative(src, file))).map((file) => readFileSync(file, 'utf8')).join('\n');
-    const left = Object.keys(MESSAGES.en).filter((part) => !PANEL_TEXTS.includes(part));
-    expect(left.filter((part) => !new RegExp(`(messages|useMessages\\(\\)|\\bt|\\bm|MESSAGES\\.\\w+|MESSAGES\\[[^\\]]+\\])\\??\\.${part}\\b`).test(code) && !new RegExp(`\\{[^{}=]*\\b${part}\\b[^{}=]*\\} = [^;\\n]*(essages)`).test(code)).map((part) => `${part} ${JSON.stringify((MESSAGES.gu as unknown as Tree)[part]).length}`)).toEqual([]);
+    const taken = new Set([...code.matchAll(/(?:messages|useMessages\(\)|\bt|\bm|MESSAGES\.\w+|MESSAGES\[[^\]]+\])\??\.(\w+)/g)].map((m) => m[1]));
+    for (const [, names = ''] of code.matchAll(/\{([^{}=]*)\} = [^;\n]*essages/g)) for (const [name] of names.matchAll(/\w+/g)) taken.add(name);
+    expect(Object.keys(MESSAGES.en).filter((part) => !PANEL_TEXTS.includes(part) && !taken.has(part))).toEqual([]);
   });
 
   it('they get all the others', () => {
