@@ -1,7 +1,8 @@
+import { gzipSync } from 'node:zlib';
 import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
-const PAGES = ['/', '/app/notifications', '/app/notifications/choose', '/app/settings/login', '/app/settings/watch', '/app/settings/features', '/stopped', '/app/listings/check', '/app/banner', '/app/tickets', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/app/my-tickets', '/app/my-tickets/00000000-0000-7000-8000-000000000001', '/directory?show=vendors', '/home-setup', '/app/home-setup', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/members/00000000-0000-7000-8000-000000000001', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/settings/news', '/app/settings/branding', '/app/settings/website', '/app/settings/texts', '/app/settings/messages', '/app/settings/deletions', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/enquiries/asked', '/app/enquiries/asked/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
+const PAGES = ['/', '/app/notifications', '/app/notifications/choose', '/app/settings/login', '/app/settings/watch', '/app/settings/features', '/stopped', '/app/listings/check', '/app/banner', '/app/events', '/app/featured', '/events', '/events?kind=EXPO', '/app/tickets', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/app/my-tickets', '/app/my-tickets/00000000-0000-7000-8000-000000000001', '/directory?show=vendors', '/home-setup', '/app/home-setup', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/members/00000000-0000-7000-8000-000000000001', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/settings/news', '/app/settings/branding', '/app/settings/website', '/app/settings/texts', '/app/settings/messages', '/app/settings/deletions', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/enquiries/asked', '/app/enquiries/asked/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -269,11 +270,14 @@ test('website: page of a property; no owner, address, pin or paper in it; its ph
 });
 
 test('speed and Google: the pages are light; photos stay near the visitor; the test link is not in Google', async ({ request, baseURL }) => {
-  for (const path of ['/', '/properties?for=SELL', '/login']) {
+  for (const path of ['/', '/properties?for=SELL', '/about', '/login']) {
     const res = await request.get(`${baseURL}${path}`);
     expect(res.headers()['x-robots-tag']).toContain('noindex');
-    // Before the texts of the panels were taken out it was 128 KB and more.
-    expect((await res.body()).length / 1024, path).toBeLessThan(110);
+    const page = await res.body();
+    // Before the texts of the panels were taken out it was 128 KB and more, on every page.
+    if (path === '/about' || path === '/login') expect(page.length / 1024, path).toBeLessThan(100);
+    // What travels to the phone, however many properties and events are on it (the budget of speed.spec.ts).
+    expect(gzipSync(page).length / 1024, path).toBeLessThan(35);
   }
   expect((await request.get(`${baseURL}/sitemap.xml`)).status()).toBe(404);
   expect(await (await request.get(`${baseURL}/robots.txt`)).text()).not.toContain('Sitemap');
@@ -1396,7 +1400,7 @@ test('Aangan control 6: routes 401; website, words of the app, messages; 3 langu
       const line = main.locator('section li button').first();
       const open = () => (wide ? Promise.resolve() : main.locator('button[aria-expanded]').first().click());
       await page.goto('/app/settings/website');
-      await expect(main.locator('button[aria-expanded]')).toHaveCount(5);
+      await expect(main.locator('button[aria-expanded]')).toHaveCount(6);
       await open();
       await shot('website');
       await line.click();
@@ -1413,6 +1417,81 @@ test('Aangan control 6: routes 401; website, words of the app, messages; 3 langu
       await shot('messages');
     }
   }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+// Phase 10.13: offers, expos and seminars, and what is Featured.
+test('Events and Featured: routes 401, the public part open; both pages with their cards and the website; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.slow();
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['admin/events', 'admin/events/numbers', 'admin/featured', 'admin/featured/numbers', 'admin/featured/asked']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['admin/events', `admin/events/${ID}`, `admin/events/${ID}/photo`, `admin/events/${ID}/on`, `admin/events/${ID}/off`, `admin/events/${ID}/remove`, `admin/events/${ID}/restore`, 'admin/featured', `admin/featured/asked/${ID}/yes`, `admin/featured/asked/${ID}/no`, `admin/featured/${ID}/days`, `admin/featured/${ID}/end`]) {
+    expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  }
+  // Every event that is there: only what everybody may see, and its page opens. One that is not there says so.
+  const { items } = (await (await request.get(`${baseURL}/api/v1/site/events`)).json()) as { items: { id: string }[] };
+  for (const event of items.slice(0, 3)) {
+    expect(Object.keys(event).sort()).toEqual(['by', 'city', 'endsAt', 'id', 'kind', 'photo', 'place', 'startsAt', 'title']);
+    expect((await request.get(`${baseURL}/events/${event.id}`)).status()).toBe(200);
+  }
+  expect((await request.get(`${baseURL}/events/${ID}`)).status()).toBe(404);
+  const home = (await (await request.get(`${baseURL}/api/v1/site/home`)).json()) as { featured: object[]; events: object[] };
+  expect(home.featured.length).toBeLessThanOrEqual(6);
+  expect(home.events.length).toBeLessThanOrEqual(3);
+
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  const three = (en: string, hi: string, gu: string) => ({ en, hi, gu });
+  const city = three('Junagadh', 'जूनागढ़', 'જૂનાગઢ');
+  const event = (n: number, more: object) => ({ id: ID.slice(0, -1) + n, kind: 'EXPO', title: three('Property expo of the whole district 2027', 'पूरे जिले का प्रॉपर्टी एक्सपो 2027', 'આખા જિલ્લાનો પ્રોપર્ટી એક્સ્પો 2027'), about: three('Forty builders in one hall.', 'एक हॉल में चालीस बिल्डर।', 'એક હોલમાં ચાલીસ બિલ્ડર.'), by: 'Junagadh Builders Association', city, cityId: ID, place: 'Town hall, near the railway station', startsAt: '2027-01-12T04:30:00.000Z', endsAt: '2027-01-14T12:30:00.000Z', photo: { big: FILE(1, 'PHOTO').url, small: FILE(1, 'PHOTO').small }, link: '/projects', shown: true, ...more });
+  await give('/admin/events?*', { items: [event(1, {}), event(2, { kind: 'OFFER', photo: null, city: null, cityId: null, place: null }), event(3, { kind: 'SEMINAR', shown: false })], total: 3, nextCursor: null });
+  await give('/admin/events/numbers', { next: 3, over: 0 });
+  const listing = { id: ID, purpose: 'SELL', status: 'LIVE', typeId: ID, type: three('Flat', 'फ्लैट', 'ફ્લેટ'), form: 'FLAT', city, area: three('Zanzarda Road', 'झांझरडा रोड', 'ઝાંઝરડા રોડ'), bhk: 3, size: 1250, unit: 'SQFT', price: 4_500_000, cover: null };
+  const owner = { id: ID, fullName: 'Rameshchandra Bhagvanjibhai Chudasama', role: 'BROKER', company: 'Shanti Homes and Developers' };
+  const spot = (n: number, more: object) => ({ id: ID.slice(0, -1) + n, listing, project: null, owner, open: true, until: '2099-01-14T18:29:59.000Z', since: '2026-12-30T10:00:00.000Z', ...more });
+  await give('/admin/featured?*', { items: [spot(1, {}), spot(2, { open: false })], total: 2, nextCursor: null });
+  await give('/admin/featured/asked?*', { items: [{ ...spot(3, {}), ticket: 1042, at: '2026-12-30T10:00:00.000Z', words: 'The owner called: he wants it on top for a week.', there: false }], total: 1, nextCursor: null });
+  await give('/admin/featured/numbers', { now: 2, asked: 1, over: 0 });
+  const main = page.getByRole('main');
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
+    const at = `${lang}-${theme}`;
+    const shot = async (name: string, fullPage = false) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && [...document.querySelectorAll('[role=dialog]')].every((d) => d.scrollWidth <= d.clientWidth)), `${at} ${name}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`events-${info.project.name}-${at}-${name}.png`), fullPage });
+    };
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    const lines = main.getByRole(isPhone(page) ? 'listitem' : 'row');
+    for (const [path, words] of [['events', '12/01/2027'], ['featured', 'BHK']] as const) {
+      await page.goto(`/app/${path}`);
+      await expect(lines.filter({ hasText: words })).toHaveCount(path === 'events' ? 3 : 2);
+      await shot(path);
+      if (isPhone(page)) {
+        await lines.filter({ hasText: words }).first().getByRole('button').first().click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await shot(`${path}-card`);
+      }
+    }
+    await page.goto('/app/featured');
+    await main.locator('button[aria-pressed]').nth(1).click();
+    await expect(lines.filter({ hasText: 'BHK' })).toHaveCount(1);
+    await shot('asked');
+    await page.goto('/events');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await shot('website', true);
+  }
+  // English again: the form of an event.
+  await page.context().clearCookies();
+  await page.goto('/app/events');
+  await main.getByRole('button', { name: 'Add event' }).click();
+  const form = page.getByRole('dialog');
+  await form.getByRole('button', { name: 'Diwali offer' }).click();
+  await form.getByLabel('First day').fill('05112027');
+  await form.getByLabel('Last day').fill('01112027');
+  await expect(form.getByText('It ends before it starts.')).toBeVisible();
+  await expect(form.getByRole('button', { name: 'Save' })).toBeDisabled();
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });
@@ -3941,7 +4020,7 @@ test('Banner, side menu, small arrow, 12-hour time: routes 401; the ad on top of
   await page.goto('/app/banner');
   expect(await page.getByRole('button', { name: 'Go back', exact: true }).first().evaluate((b) => [b.getBoundingClientRect().width, b.getBoundingClientRect().height])).toEqual([36, 36]);
   if (isPhone(page)) await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await expect(page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveText([/^Home/, /^Approvals/, /^Members/, /^Listings/, /^Check properties/, /^Projects/, /^Tickets/, /^Complaints/, /^Reviews/, /^Agreements/, /^Banner/, /^Aangan’s property/, /^Switch panel/, /^Reports/, /^Settings/]);
+  await expect(page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveText([/^Home/, /^Approvals/, /^Members/, /^Listings/, /^Check properties/, /^Projects/, /^Tickets/, /^Complaints/, /^Reviews/, /^Agreements/, /^Banner/, /^Featured/, /^Events/, /^Aangan’s property/, /^Switch panel/, /^Reports/, /^Settings/]);
   await page.screenshot({ path: info.outputPath(`menu-${info.project.name}.png`) });
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

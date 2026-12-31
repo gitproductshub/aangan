@@ -1,0 +1,45 @@
+/* Super Admin > Events (Phase 10.13). */
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-14);
+  align-items: start;
+}
+@media (min-width: 700px) {
+  .top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-20);
+  }
+  .whole {
+    grid-column: 1 / -1;
+  }
+}
+.label {
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+}
+.select {
+  width: 100%;
+  min-height: var(--h-50);
+}
+.select > span {
+  flex-grow: 1;
+}
+.two {
+  display: block;
+  font-size: var(--text-13);
+  color: var(--muted);
+}
+.words {
+  margin: var(--space-12) 0 0;
+  color: var(--muted);
+  font-size: var(--text-14);
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/* Under the head of the card, over the table. */
+.under {
+  padding: 0 var(--space-20) var(--space-14);
+}

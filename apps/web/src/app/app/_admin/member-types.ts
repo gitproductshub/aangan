@@ -226,7 +226,13 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
     case 'BANNER_NO_PHOTO':
       return m.banners.errPhoto;
     case 'BANNERS_CHANGED':
+    case 'EVENT_GONE':
+    case 'TICKET_CHANGED':
       return m.admin.changed;
+    case 'FEATURED_THERE':
+      return m.featured.errThere;
+    case 'FEATURED_CLOSED':
+      return m.featured.errClosed;
     case 'BANNER_LINK_GONE':
       return m.banners.errLink;
     case 'FILE_NOT_PHOTO':

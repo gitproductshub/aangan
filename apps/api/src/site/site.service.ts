@@ -2,6 +2,9 @@ import { buffer } from 'node:stream/consumers';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { type BannerKind, LIMITS, type PropertyForm } from '@aangan/validation';
 import { SiteHomeService } from './site-home.service.js';
+import type { EventLine } from '../events/event-view.js';
+import { SiteEventsService } from '../events/site-events.service.js';
+import { nowWhere, todays } from '../featured/featured-now.js';
 import type { ListPage, ListQuery } from '../common/list-page.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
@@ -13,6 +16,7 @@ import { type Names, names } from '../listings/listing-view.js';
 import { type Listed, type PriceStep, pricesOf, withListedBy } from '../listings/open-more.js';
 import { type Near, nearOf, PUBLIC_FULL, PUBLIC_LINE, publicFull, type PublicFull, publicLine, type PublicLine } from '../listings/open-view.js';
 import { type PropertyFilter, PropertySearch } from '../search/property-search.js';
+import { type SiteProjectLine, SiteProjectsService } from './site-projects.service.js';
 import { FILE_STORAGE, type FileStorage } from '../storage/storage.types.js';
 
 /** `by`: who put it up, only the role, never the person. */
@@ -33,9 +37,14 @@ export interface SiteAd {
   link: string;
   photo: { big: string; small: string };
 }
+export type SiteFeatured = { property: SiteLine; project: null } | { property: null; project: SiteProjectLine };
 export interface SiteHome {
   /** In Super Admin's order; empty = only our own "Advertise your property here". */
   ads: SiteAd[];
+  /** Chosen by Super Admin, a few of them every day (Phase 10.13); empty = the part is not there. */
+  featured: SiteFeatured[];
+  /** Offers, expos and seminars: the next ones. */
+  events: EventLine[];
   /** The newest open properties, to buy and on rent. */
   newest: SiteLine[];
   /** Kinds of property for the search box: Super Admin's list. */
@@ -81,6 +90,10 @@ const MOST_PINS = 200;
 const MOST_PAGES = 10_000;
 /** One row of the locked design. */
 const LIKE = 3;
+/** Two rows of it. */
+const FEATURED = 6;
+/** More than these at the same time are too many for one page; the newest count. */
+const MOST_FEATURED = 200;
 
 const PLACE = { id: true, nameEn: true, nameHi: true, nameGu: true } as const;
 
@@ -93,11 +106,39 @@ export class SiteService {
     private readonly search: PropertySearch,
     @Inject(FILE_STORAGE) private readonly storage: FileStorage | null,
     private readonly start: SiteHomeService,
+    private readonly events: SiteEventsService,
+    private readonly projects: SiteProjectsService,
   ) {}
 
-  async home(who: DbActor): Promise<SiteHome> {
+  /** `off`: pages Super Admin switched off, so nothing here leads to them. */
+  async home(who: DbActor, off: { projects: boolean; events: boolean }): Promise<SiteHome> {
     const many = await this.start.newest();
-    return this.database.run(who, async (db) => ({ ads: await this.ads(db), newest: many ? await this.lines(db, await this.search.newest(db, many, new Date())) : [], types: await this.types(db) }));
+    const { spots, ...home } = await this.database.run(who, async (db) => ({
+      ads: await this.ads(db),
+      spots: await this.spots(db),
+      events: off.events ? [] : await this.events.next(db),
+      newest: many ? await this.lines(db, await this.search.newest(db, many, new Date())) : [],
+      types: await this.types(db),
+    }));
+    return { ...home, featured: await this.featured(who, spots, off.projects) };
+  }
+
+  /** What stands under "Featured" now: open properties, and projects that are looked at below. */
+  private async spots(db: Db): Promise<{ property: string | null; project: string | null }[]> {
+    const rows = await db.featuredSpot.findMany({ where: { ...nowWhere(), OR: [{ projectId: { not: null } }, { listing: { is: { AND: [pageWhere(new Date()), { status: 'LIVE' }] } } }] }, orderBy: { id: 'desc' }, take: MOST_FEATURED, select: { listingId: true, projectId: true } });
+    return rows.map((r) => ({ property: r.listingId, project: r.projectId }));
+  }
+
+  private async featured(who: DbActor, spots: { property: string | null; project: string | null }[], noProjects: boolean): Promise<SiteFeatured[]> {
+    const ids = spots.flatMap((s) => (s.project ? [s.project] : []));
+    const projects = ids.length && !noProjects ? await this.projects.among(who, ids) : [];
+    const open = todays([...spots.flatMap((s) => (s.property ? [s.property] : [])), ...projects.map((p) => p.id)], FEATURED);
+    const lines = open.length > 0 ? await this.database.run(who, (db) => this.lines(db, open.filter((id) => !projects.some((p) => p.id === id)))) : [];
+    return open.flatMap((id): SiteFeatured[] => {
+      const project = projects.find((p) => p.id === id);
+      const property = lines.find((l) => l.id === id);
+      return project ? [{ property: null, project }] : property ? [{ property, project: null }] : [];
+    });
   }
 
   private async ads(db: Db): Promise<SiteAd[]> {

@@ -86,13 +86,13 @@ describe('the ad banner on top of Home (owner, 28/12/2026)', () => {
 
 describe('start page of the website', () => {
   it('shows the newest properties with their price and who listed them; without one the part is not there', () => {
-    const { unmount } = renderWithPrefs(<HomeScreen initial={{ ads: [], newest: [line], types }} />);
+    const { unmount } = renderWithPrefs(<HomeScreen initial={{ ads: [], featured: [], events: [], newest: [line], types }} />);
     const card = screen.getByRole('link', { name: /Zanzarda Road/ });
     expect(card.getAttribute('href')).toBe('/property/p1');
     expect(card.textContent).toContain('₹85 L');
     expect(card.textContent).toContain('Listed by Aangan');
     unmount();
-    renderWithPrefs(<HomeScreen initial={{ ads: [], newest: [], types }} />);
+    renderWithPrefs(<HomeScreen initial={{ ads: [], featured: [], events: [], newest: [], types }} />);
     expect(screen.queryByRole('heading', { name: 'New properties' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'See all' })).toBeNull();
   });
@@ -106,7 +106,7 @@ describe('start page of the website', () => {
   });
 
   it('the search takes only what was chosen; land is not offered on rent, the budgets change with buy or rent', () => {
-    renderWithPrefs(<HomeScreen initial={{ ads: [], newest: [], types }} />);
+    renderWithPrefs(<HomeScreen initial={{ ads: [], featured: [], events: [], newest: [], types }} />);
     fireEvent.change(screen.getByLabelText('Property type'), { target: { value: LAND } });
     fireEvent.change(screen.getByLabelText('Budget'), { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));

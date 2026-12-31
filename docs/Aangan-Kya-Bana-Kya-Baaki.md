@@ -1,6 +1,6 @@
 # Aangan: kya ban gaya, kya baaki hai
 
-Aakhri update: 30/12/2026. Har phase ke baad yeh list badalti hai.
+Aakhri update: 31/12/2026. Har phase ke baad yeh list badalti hai.
 
 ## Yeh list kaise padhein
 
@@ -206,7 +206,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 
 1. Home: bade photo wale button. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 2. Home: Aangan kyun, 3 kaaran. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
-3. Home: banner, event, featured listing. **Aadha bana**: banner ban gaya (Phase 7.11, aapne OK kiya, 28/12/2026); event Part 10 me, featured Part 11 me
+3. Home: banner, event, featured listing. **Aadha bana**: banner ban gaya (Phase 7.11, aapne OK kiya, 28/12/2026); event aur Featured bane, aapka test baaki (10.13)
 4. Bada search box aur filter. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 5. Search: budget, shehar, vistar, pincode, taluka, gaam **Aadha bana** (4.2): pincode sirf tab mile jab malik ne pate me likha ho; rajya, jilla, taluka doosre shehar ke saath
 6. List aur map me dekhna, sort. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -220,7 +220,7 @@ Baad me, abhi nahi: saved search alert, property ki tulna, app ke andar chat.
 14. Land / Township listing. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 15. Builder, Broker, Vendor ka public profile. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
 16. Vendor ki list: category + shehar. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
-17. Event / Expo ki list
+17. Event / Expo ki list **Bana, aapka test baaki** (10.13)
 18. "Kaise kaam karta hai" page. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 19. About aur Contact. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
 20. Privacy, Terms, Cookie ki ijazat. ✅ **Ban gaya** (aapne OK kiya, 26/12/2026)
@@ -435,9 +435,9 @@ Banne ka order, 14 phase: 10.1 phone par notification, 10.2 saari khabrein jodna
 1. Fake / duplicate listing pakadna. **Bana, aapka test baaki** (10.10)
 2. Complaint sambhalna. **Bana, aapka test baaki** (10.10)
 3. Galat shabd ki list, review ki jaanch (iske saath customer apne shabd bhi likh sakega), support tickets. **Bana, aapka test baaki** (10.10)
-4. Featured listing aur ads
-5. Banner aur seminar ke event. **Aadha bana**: banner ka page ban gaya (Phase 7.11, aapne OK kiya, 28/12/2026); event yahin
-6. Event / Expo
+4. Featured listing aur ads. **Bana, aapka test baaki** (10.13); paisa Part 11 me
+5. Banner aur seminar ke event. **Bana, aapka test baaki** (banner 7.11 se, aapne OK kiya; seminar 10.13)
+6. Event / Expo. **Bana, aapka test baaki** (10.13)
 7. Home page aur website badalna. **Bana, aapka test baaki** (10.11)
 8. App ke shabd 3 bhasha me badalna. **Bana, aapka test baaki** (10.11)
 9. Notification, email, WhatsApp ke message badalna. **Bana, aapka test baaki** (10.11)

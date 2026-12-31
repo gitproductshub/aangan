@@ -3,6 +3,7 @@
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { cleanLines, isHelpText } from '@aangan/validation';
 import { Button } from '../../../components/Button';
+import { Chip } from '../../../components/Chip';
 import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { TextArea } from '../../../components/TextArea';
@@ -42,6 +43,7 @@ export function WordsDialog({
   fields,
   top,
   bottom,
+  ready: titles,
   button,
   blocked = false,
   changed: other = false,
@@ -54,6 +56,8 @@ export function WordsDialog({
   fields: Field[];
   top?: ReactNode;
   bottom?: (texts: Three[]) => ReactNode;
+  /** Words for the first field to choose from, in all three languages at once. */
+  ready?: { label: string; list: readonly Three[] };
   button: string;
   /** What stands in `top` is not complete yet. */
   blocked?: boolean;
@@ -138,6 +142,18 @@ export function WordsDialog({
     <DialogFrame title={title} icon={icon} wide="languages" busy={busy !== null} error={error} onClose={onClose}>
       <form onSubmit={submit} noValidate className={admin.stack}>
         {top}
+        {titles?.list.length ? (
+          <div>
+            <p className={styles.label}>{titles.label}</p>
+            <div className={styles.chips}>
+              {titles.list.map((one) => (
+                <Chip key={one.en} selected={texts[0]?.en === one.en} onClick={() => setTexts((old) => [one, ...old.slice(1)])}>
+                  {one[locale]}
+                </Chip>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <div className={policy.phoneOnly}>
           <OptionGroup label={messages.policyEdit.language} value={language} onChange={setLanguage} options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l].label }))} />
         </div>

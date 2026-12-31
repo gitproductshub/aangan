@@ -27,6 +27,7 @@ export function ReasonDialog<T>({
   askDays = false,
   blocked = false,
   ready: list = [],
+  words,
   children,
   send,
   onClose,
@@ -42,6 +43,8 @@ export function ReasonDialog<T>({
   blocked?: boolean;
   /** Reasons to choose from; the chosen one stands in the field and can be changed. */
   ready?: readonly string[];
+  /** What the field asks for, when it is not a reason: the answer a member reads. */
+  words?: { label: string; placeholder: string };
   /** A choice that belongs to this question; the caller keeps its value. */
   children?: ReactNode;
   /** `days`: only with `askDays`; undefined = until Super Admin opens it. */
@@ -125,8 +128,8 @@ export function ReasonDialog<T>({
           ) : null}
           {noReason ? null : (
             <TextField
-              label={t.reason}
-              placeholder={t.reasonPh}
+              label={words?.label ?? t.reason}
+              placeholder={words?.placeholder ?? t.reasonPh}
               value={reason}
               maxLength={LIMITS.reason}
               autoComplete="off"

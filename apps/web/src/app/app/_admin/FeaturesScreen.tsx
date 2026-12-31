@@ -55,6 +55,7 @@ const ICONS: Record<AnyFeature, string> = {
   siteDirectory: page.BAG,
   siteProjects: SECTION_ICON.projects,
   siteHomeSetup: page.HEART,
+  siteEvents: ADD_ICON.visit,
 };
 const TONES: Record<FeatureState, BadgeTone> = { ON: 'ok', SOON: 'warn', LOCK: 'info', HIDDEN: 'off' };
 const stateText = (m: Messages, state: FeatureState) => (state === 'ON' ? m.switches.on : m.switches.looks[state]);

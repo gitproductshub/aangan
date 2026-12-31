@@ -31,6 +31,8 @@ import { BrokerModule } from './broker/broker.module.js';
 import { NewsModule } from './news/news.module.js';
 import { HelpModule } from './help/help.module.js';
 import { ListingsModule } from './listings/listings.module.js';
+import { EventsModule } from './events/events.module.js';
+import { FeaturedModule } from './featured/featured.module.js';
 import { SiteModule } from './site/site.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { OtpModule } from './otp/otp.module.js';
@@ -83,6 +85,8 @@ export class AppModule {
         ReviewsModule,
         ProjectsModule,
         SiteModule,
+        EventsModule,
+        FeaturedModule,
         MapModule,
         CaptchaModule,
         MessagingModule,

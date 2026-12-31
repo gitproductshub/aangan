@@ -252,6 +252,8 @@ describe('Super Admin dashboard (e2e)', () => {
     await get('todo?kind=lead').expect(400);
     await get('todo?limit=15').expect(400);
     const asked = async (path: string) => {
+      // Once in a while a look also writes down that the member was here: that belongs to the first one.
+      await get(path).expect(200);
       const spy = vi.spyOn(pg.Client.prototype, 'query');
       await get(path).expect(200);
       const n = spy.mock.calls.length;
@@ -259,7 +261,8 @@ describe('Super Admin dashboard (e2e)', () => {
       return n;
     };
     const before = await asked('dashboard');
-    expect(await asked('todo?limit=100')).toBe(await asked('todo?limit=10'));
+    // One question more at most, however many lines: the names of people without an account (tickets), when such a line is among them.
+    expect(await asked('todo?limit=100')).toBeLessThanOrEqual((await asked('todo?limit=10')) + 1);
     for (let i = 0; i < 12; i++) await memberWithSessions(db, config.hashSecret, { role: 'BROKER', status: 'PENDING', name: `Again ${city}` });
     expect(await asked('dashboard')).toBe(before);
   });

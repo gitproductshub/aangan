@@ -444,6 +444,7 @@ model Listing {
   joined       Listing[]        @relation("Joined")
   doubleFirst  ListingDouble[]  @relation("first")
   doubleSecond ListingDouble[]  @relation("second")
+  featured     FeaturedSpot[]
 
   @@index([joinedIntoId])
   @@index([ownerId, deletedAt, id])
@@ -1262,6 +1263,7 @@ model Project {
   offers     ProjectOffer[]
   claims     ProjectClaim[]
   deals      ProjectDeal[]
+  featured   FeaturedSpot[]
 
   @@index([companyId, id])
   @@map("projects")
@@ -1539,6 +1541,7 @@ model ListEntry {
   projectsInArea  Project[]        @relation("projectArea")
   shopsOfCategory VendorCategory[] @relation("shopCategory")
   shopsInArea     VendorArea[]     @relation("shopArea")
+  eventsInCity    SiteEvent[]
 
   @@index([kind, parentId, id])
   @@index([parentId])
@@ -2677,4 +2680,54 @@ model FeatureRule {
   @@index([userId])
   @@index([byId])
   @@map("feature_rules")
+}
+
+/// An offer, an expo or a seminar on the website (P1 Plan and business; Phase 10.13).
+model SiteEvent {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  /// OFFER, EXPO or SEMINAR.
+  kind      String
+  titleEn   String    @map("title_en")
+  titleHi   String    @map("title_hi")
+  titleGu   String    @map("title_gu")
+  aboutEn   String    @map("about_en")
+  aboutHi   String    @map("about_hi")
+  aboutGu   String    @map("about_gu")
+  /// Who does it, when it is not Aangan.
+  byName    String?   @map("by_name")
+  /// null = everywhere.
+  cityId    String?   @map("city_id") @db.Uuid
+  place     String?
+  startsAt  DateTime  @map("starts_at") @db.Timestamptz(3)
+  endsAt    DateTime  @map("ends_at") @db.Timestamptz(3)
+  link      String?
+  photoId   String?   @map("photo_id") @db.Uuid
+  shown     Boolean   @default(false)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  city ListEntry? @relation(fields: [cityId], references: [id], onDelete: SetNull)
+
+  @@index([startsAt, id])
+  @@index([cityId])
+  @@map("site_events")
+}
+
+/// One property or one project that stands under "Featured" on the website until a day (Phase 10.13). One of the two ids.
+model FeaturedSpot {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  listingId String?   @map("listing_id") @db.Uuid
+  projectId String?   @map("project_id") @db.Uuid
+  until     DateTime  @db.Timestamptz(3)
+  /// Stopped by Super Admin, or put aside for a new one after its days.
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  listing Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([listingId])
+  @@index([projectId])
+  @@map("featured_spots")
 }

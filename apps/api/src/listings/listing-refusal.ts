@@ -23,6 +23,10 @@ type ListingErrorCode =
   | 'BANNERS_FULL'
   | 'BANNER_NO_PHOTO'
   | 'BANNERS_CHANGED'
+  /** Events and Featured (Phase 10.13): the page is over or away; it stands there already; it is not up now. */
+  | 'EVENT_GONE'
+  | 'FEATURED_THERE'
+  | 'FEATURED_CLOSED'
   | 'LISTING_GONE'
   /** It is not a draft (any more). */
   | 'LISTING_SENT'

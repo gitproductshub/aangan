@@ -155,6 +155,18 @@ export type AuditAction =
   | 'banner.order'
   | 'banner.remove'
   | 'banner.restore'
+  // Events and Featured places on the website (Phase 10.13).
+  | 'event.add'
+  | 'event.change'
+  | 'event.photo'
+  | 'event.on'
+  | 'event.off'
+  | 'event.remove'
+  | 'event.restore'
+  | 'featured.add'
+  | 'featured.change'
+  | 'featured.end'
+  | 'featured.refuse'
   // A member's own property (Phase 3.2).
   | 'listing.send'
   | 'listing.reopen'

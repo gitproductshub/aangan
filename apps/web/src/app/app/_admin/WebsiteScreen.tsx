@@ -8,6 +8,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { GLOBE, NOTE, STAR, TALK } from '../../../lib/page-icons';
+import { ADD_ICON } from '../../../lib/panel-nav';
 import { PIN } from './MemberRows';
 import { type OwnGroup, type OwnText, WEBSITE } from './own-texts';
 import styles from './OwnTexts.module.css';
@@ -15,7 +16,7 @@ import { SaveCard } from './SaveCard';
 import { TextGroups } from './TextGroups';
 import { useRefresh } from './useRefresh';
 
-const ICONS: Record<(typeof WEBSITE)[number]['id'], string> = { home: GLOBE, explore: STAR, about: TALK, directory: PIN, end: NOTE };
+const ICONS: Record<(typeof WEBSITE)[number]['id'], string> = { home: GLOBE, explore: STAR, about: TALK, directory: PIN, events: ADD_ICON.visit, end: NOTE };
 
 /** Aangan control > Website (P1 "Home page aur website content control"; Phase 10.11): the words of each page, and how many new properties stand on Home. */
 export function WebsiteScreen({ texts }: { texts: Record<string, OwnText> }) {

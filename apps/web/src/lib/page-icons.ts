@@ -40,3 +40,5 @@ export const PEN = 'M4 20h4L18.500 9.500a2.828 2.828 0 0 0-4-4L4 16v4M13.500 6.5
 /** A page of the website. */
 export const GLOBE = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3.600 9h16.800M3.600 15h16.800M11.500 3a17 17 0 0 0 0 18M12.500 3a17 17 0 0 1 0 18';
 export const LETTER = 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l9 6l9-6';
+/** A crown: what stands first ("Featured"). */
+export const CROWN = 'M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z';

@@ -45,8 +45,8 @@ export function ownText(all: Record<Locale, Messages>, changed: Changed, key: st
 }
 
 /** The pages of the website, and the texts on each from top to bottom ("Home page aur website ka content control"). */
-export const WEBSITE: readonly { id: 'home' | 'explore' | 'about' | 'directory' | 'end'; link: string; keys: readonly string[] }[] = [
-  { id: 'home', link: '/', keys: ['site.heroTitle', 'site.newest', 'site.viewMore', 'site.listFree'] },
+export const WEBSITE: readonly { id: 'home' | 'explore' | 'about' | 'directory' | 'events' | 'end'; link: string; keys: readonly string[] }[] = [
+  { id: 'home', link: '/', keys: ['site.heroTitle', 'site.first.0', 'site.newest', 'site.viewMore', 'site.listFree'] },
   {
     id: 'explore',
     link: '/explore',
@@ -54,6 +54,7 @@ export const WEBSITE: readonly { id: 'home' | 'explore' | 'about' | 'directory' 
   },
   { id: 'about', link: '/about', keys: ['site.aboutTitle', 'site.aboutText', 'site.howTitle', ...pairs('site.how', 3), 'site.contactTitle', 'site.sent', 'site.sentSub'] },
   { id: 'directory', link: '/directory', keys: ['site.dirTitle', 'site.dirSub', 'site.town.title', 'site.town.sub', 'site.town.none', 'site.town.noneSub'] },
+  { id: 'events', link: '/events', keys: ['site.program.title', 'site.program.sub', 'site.program.next', 'site.program.none', 'site.program.noneSub'] },
   { id: 'end', link: '/', keys: ['site.rights'] },
 ];
 function pairs(key: string, n: number): string[] {

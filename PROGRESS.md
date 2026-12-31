@@ -1,6 +1,6 @@
 # PROGRESS
 
-Overall: 75.9% done (30/12/2026)
+Overall: 75.9% done (31/12/2026)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
@@ -13,7 +13,7 @@ Overall: 75.9% done (30/12/2026)
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
 | 9 | Support / Staff panel | 6% | 100% | `[##########]` | 9.1 se 9.11 sab bane, owner OK 30/12/2026 |
-| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | 10.1 se 10.12 bane, owner ka test baaki; 10.13 aur 10.14 baaki |
+| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | 10.1 se 10.13 bane, owner ka test baaki; 10.14 baaki |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
 
@@ -301,7 +301,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 
 - [x] 1. Home: ek line me platform; bade picture-button (kharidna / bechna / kiraya / broker / builder / dukan-service) (Web Home) (4.1: bana, owner OK 26/12/2026)
 - [x] 2. Home: 3 kaaran icon (listing free, verified log, seedha Call / WhatsApp) (Web Home) (4.1: bana, owner OK 26/12/2026)
-- [ ] 3. Home: Super Admin control wale banner, events, featured listing (Web Home) (banner 7.11 me bana 28/12/2026, owner OK 28/12/2026; events Part 10, featured Part 11)
+- [ ] 3. Home: Super Admin control wale banner, events, featured listing (Web Home) (banner 7.11 me bana, owner OK 28/12/2026; 10.13: events aur Featured bhi bane, owner ka test baaki)
 - [x] 4. Bada search box + filters: Kharidna / Kiraya, shehar, budget, type; "Aur filter" (Web Search) (4.2: bana, owner OK 26/12/2026)
 - [ ] 5. Search by budget, shehar, vistar, pincode, rajya, jilla, taluka, gaam (Web Search) (4.2: pincode sirf tab mile jab malik ne pate me likha ho; rajya, jilla, taluka doosre shehar ke saath)
 - [x] 6. List view + Map view (lazy load), sort (newest, price, verified pehle), pagination (Web Search) (4.3: bana, owner OK 26/12/2026)
@@ -315,7 +315,7 @@ Part 4 ke phase (line number neeche ki list ke; design = `design-reference/Websi
 - [x] 14. Land / Township listing (Web Search) (4.2: jameen; 7.4: township aur plotting ki list; owner OK 27/12/2026)
 - [x] 15. Builder, Broker, Vendor public profile; "Itni property biki" count (Web Profiles, V3-6) (broker ka hissa 5.1 me bana, owner OK 26/12/2026; Builder ka hissa 6.1 aur 6.9 me bana, owner OK 27/12/2026; Vendor ka hissa 8.1 me bana 29/12/2026, owner OK 29/12/2026)
 - [x] 16. Vendor directory: category + shehar (Web Profiles): 8.1 me bana 29/12/2026, owner OK 29/12/2026
-- [ ] 17. Events / Expo / seminar list (Web Profiles)
+- [ ] 17. Events / Expo / seminar list (Web Profiles) (10.13: bana: website ka Events page aur har event ka page; tests pass, owner ka test baaki)
 - [x] 18. How it works (3 step, pictures) (Web Baaki) (4.1: bana, owner OK 26/12/2026)
 - [x] 19. About aur Contact (Web Baaki) (4.1: bana, owner OK 26/12/2026)
 - [x] 20. Privacy Policy, Terms, Cookie consent (Web Baaki, Common p4) (4.1: bana, owner OK 26/12/2026)
@@ -569,7 +569,7 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - 10.10 (bana, owner ka test baaki) Fake / duplicate aur complaint ka baaki hissa, galat shabd ki list, review ki jaanch + customer ke apne shabd, support ki settings: line 1, 2, 3, 21
 - 10.11 (bana, owner ka test baaki) Website ka content, app ke shabd 3 bhasha me, notification / email / WhatsApp ke message: line 7, 8, 9
 - 10.12 (bana, owner ka test baaki) Branding: naam, tagline, logo, icon, rang, footer, contact, SEO; pehle dekho, publish, wapas: line 11
-- 10.13 Event / expo / seminar (website par list bhi, Part 4 line 17), Featured aur ads ka page: line 4, 5, 6
+- 10.13 (bana, owner ka test baaki) Event / expo / seminar (website par list bhi, Part 4 line 17), Featured aur ads ka page: line 4, 5, 6
 - 10.14 Excel / PDF me nikaalna, dashboard ke baaki card, poore Part ki PDF se aakhri jaanch, ek QA list: line 10, 34
 - Ab nahi: Featured / banner / event ka paisa, plan, income ke card (Part 11); SMS / WhatsApp ki company (Phase 2).
 
@@ -577,9 +577,9 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - [ ] 1. Fake / duplicate listing pehchaan (phone + photo se) (P1 Listing) (the engine is there since 9.8: `admin/checks`, page `/app/listings/check`; Super Admin only needs his line in the menu and on the dashboard) (10.10: bana: "Check properties" (double aur kharab photo, 9.8 se) Super Admin ke menu me; tests pass, owner ka test baaki)
 - [ ] 2. Complaint aur report management (P1 Listing) (10.10: bana: shikayat 9.9 se; 10.10: shikayat ke page par review ke shabd, hataya hua star kahin nahi ginta, staff ki seema Super Admin tay karta hai; tests pass, owner ka test baaki)
 - [ ] 3. Spam / banned words list, reviews moderation, support tickets inbox (P1 Listing); iske saath customer review me apne shabd bhi likh sake (owner ka haan 29/12/2026) (10.10: bana: mana shabd ki list (har form par rok), review pehle Super Admin padhta hai; support tickets Part 9 se; tests pass, owner ka test baaki)
-- [ ] 4. Featured / premium listing aur advertisement management (P1 Plan)
-- [ ] 5. Banner management: local advertiser banner, seminar events (P1 Plan) (banner 7.11 me bana 28/12/2026, owner OK 28/12/2026; events yahin)
-- [ ] 6. Event / expo management (Akshay Tritiya, Dhanteras, Diwali) (P1 Plan)
+- [ ] 4. Featured / premium listing aur advertisement management (P1 Plan) (10.13: bana: menu "Featured": property ya project ko Home par sabse upar, din ke saath; support ki bheji maang par Haan / Na; Home ke upar ka ad "Banner" se; paisa Part 11; tests pass, owner ka test baaki)
+- [ ] 5. Banner management: local advertiser banner, seminar events (P1 Plan) (banner 7.11 me bana 28/12/2026, owner OK 28/12/2026; events yahin) (10.13: bana: seminar "Events" me; banner 7.11 se; tests pass, owner ka test baaki)
+- [ ] 6. Event / expo management (Akshay Tritiya, Dhanteras, Diwali) (P1 Plan) (10.13: bana: menu "Events": offer (Akshay Tritiya, Dhanteras, Diwali), expo, seminar; website par list aur apna page; tests pass, owner ka test baaki)
 - [ ] 7. Home page aur website content control (P1 Content) (10.11: bana: Settings > "Website": har page ke shabd, aur Home par kitni nayi property; tests pass, owner ka test baaki)
 - [ ] 8. Translations edit (en / hi / gu) (P1 Content) (10.11: bana: Settings > "Words of the app": har shabd khoj kar teen bhasha me badlo; tests pass, owner ka test baaki)
 - [ ] 9. Notification, email, WhatsApp templates (language-wise) (P1 Content) (10.11: bana: Settings > "Messages": notification, email, WhatsApp ke shabd teen bhasha me; tests pass, owner ka test baaki)

@@ -1293,6 +1293,8 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 24. (10.11) **Website par aur kya khud badalna hai?** Abhi har page ke shabd aur Home par nayi property ki ginti. Page ka dhancha (kaun sa card kahan) nahi badalta, kyunki design lock hai. Salah: aise hi rehne do.
 25. (10.11) **Shabd badalne par kaaran likhna?** Abhi sirf code maangta hai, kaaran nahi, kyunki purane aur naye shabd khud record me aate hain. Salah: aise hi.
 26. (10.12) **Naam badle to purani photo par lage nishaan ka kya?** Abhi purani photo waisi rehti hai, nayi par naya nishaan aata hai. Salah: aise hi, kyunki sab photo dobara banana bhari kaam hai aur naam roz nahi badalta.
+27. (10.13) **Featured ek saath kitne?** Abhi Home par kul 6 (property aur project mila kar); zyada hon to har din doosre. Salah: aise hi, taaki Home lamba na ho aur sabko mauka mile.
+28. (10.13) **Tyohaar ke offer apne aap aayein?** Abhi heading taiyar hai, par offer aap khud daalte ho. Salah: aise hi, kyunki offer kya hai yeh har saal builder tay karta hai.
 
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2882,6 +2884,16 @@ Technical choices:
 - Watermark: his own logo on a light plate, or only the house. Our name is not burnt into photos while another name is published. Old photos are not made again.
 - Aangan's own account carries the published name, because it is shown as the owner of Aangan's own property; the database lets only Super Admin's role change it.
 - The logo of the locked design is a mark plus the name in text; an own logo picture takes the place of both, at the same height.
+
+### Phase 10.13 Offer, expo, seminar aur Featured: technical choices (31/12/2026)
+
+- `site_events`: texts in three languages (all three are required), moments in UTC of days and hours in India; an offer counts whole days. Visitors get only shown ones that are not over (row-level security and the query); the page of a past one still opens for 30 days and says that it is over.
+- `featured_spots`: exactly one of property / project, only one running spot for each (partial unique index), never deleted: stopping ends it. The start page takes only what visitors can open now, so Featured never opens anything that is not approved.
+- Six at a time: with more, a fixed order of the day (hash of id and day) chooses, so all servers and visitors see the same ones and each has its turn. The answer of Home is kept as before.
+- Links of an event: only a page of the website that is there, or https://. The photo is made anew by our server like every photo.
+- What support hands on (9.x) is a ticket; Yes / No here answers and closes it, with the news to the owner. No new way for members to ask, and no price is shown: money, member buying and the two top broker places are Part 11.
+- The names of the festival offers are texts to begin with, nothing happens by itself on a festival.
+- Test: "Super Admin dashboard, no N+1" counted a request that also wrote "was here" once a minute; the count now comes after a first look. It also allows one fixed question more for a long list: the names in tickets of people without an account.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 
