@@ -24,6 +24,7 @@ beforeEach(() => {
     if (init?.method === 'POST') sent.push({ path, body: init.body });
     if (path === '/my-plan/choices') return { ok: true, data: [basic, { ...basic, tier: 'PREMIUM', name: name('Premium'), features: ['customers', 'diary', 'deals', 'network', 'reports'] }] } as never;
     if (path === '/my-plan') return { ok: true, data: mine } as never;
+    if (path.startsWith('/my-bills?')) return { ok: true, data: { items: [], total: 0, nextCursor: null } } as never;
     return { ok: true, data: { plans: { BROKER: { BASIC: basic } }, defaults: { BROKER: { BASIC: { ...basic, price: 399 } } } } } as never;
   });
 });

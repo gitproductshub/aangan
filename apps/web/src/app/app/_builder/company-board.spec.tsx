@@ -34,7 +34,7 @@ beforeEach(() => {
   asked = [];
   vi.mocked(api).mockImplementation(async (path) => {
     asked.push(path);
-    return { ok: true, data: (path === '/my-plan/choices' ? [] : path === '/builder/dashboard' ? data.board : data.report) as never };
+    return { ok: true, data: (path === '/my-plan/choices' ? [] : path.startsWith('/my-bills?') ? { items: [], total: 0, nextCursor: null } : path === '/builder/dashboard' ? data.board : data.report) as never };
   });
   wide(false);
 });

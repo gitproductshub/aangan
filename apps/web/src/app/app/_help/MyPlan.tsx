@@ -10,6 +10,7 @@ import { fill } from '../../../i18n/config';
 import { BILL } from '../../../lib/page-icons';
 import { Nothing, TICK, useControlTable } from '../_admin/ControlTable';
 import property from '../_property/Property.module.css';
+import { MyBills } from '../_plan/MyBills';
 import { PlanHas, PlanNow, useMyPlan, Waiting } from '../_plan/PlanNow';
 import { PayWaits, PlanShop, usePayNow } from '../_plan/PlanShop';
 import { useMember } from '../member-context';
@@ -95,14 +96,7 @@ function BusinessPlan() {
       plan={plan}
       has={has}
       shop={view ? <PlanShop role={role as FeatureRole} view={view} now={now} /> : null}
-      bills={
-        now?.waiting ? null : (
-          <section className={`${property.card} ${property.part}`}>
-            <h3 className={property.partTitle}>{t.bills}</h3>
-            <Nothing icon={BILL} title={t.noBills} sub={t.noBillsSub} />
-          </section>
-        )
-      }
+      bills={<MyBills empty={{ title: t.noBills, sub: t.noBillsSub }} />}
     />
   );
 }
@@ -148,6 +142,7 @@ function CustomerPlan() {
       plan={<PlanNow role="CUSTOMER" view={view} note={view.free ? (full ? `${t.full} ${t.usedSub}` : t.usedSub) : undefined} />}
       has={view.features ? <PlanHas role="CUSTOMER" features={view.features} /> : null}
       shop={<PlanShop role="CUSTOMER" view={view} now={now} />}
+      bills={<MyBills />}
     />
   );
 }

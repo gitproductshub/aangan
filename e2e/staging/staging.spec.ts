@@ -4,7 +4,7 @@ import { expect, type Page, test } from '@playwright/test';
 // Pages that exist now. Every phase adds its new pages here.
 /** GET /my-plan of a business member without a plan (Phase 11.1). */
 const NO_PLAN = { plan: null, free: null, numbers: [], features: null, waiting: 0 };
-const PAGES = ['/', '/app/settings/plans', '/app/settings/plans/broker/basic', '/app/settings/payment', '/app/settings/payment?show=check', '/app/notifications', '/app/notifications/choose', '/app/settings/login', '/app/settings/watch', '/app/settings/features', '/stopped', '/app/listings/check', '/app/banner', '/app/events', '/app/featured', '/events', '/events?kind=EXPO', '/app/tickets', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/app/my-tickets', '/app/my-tickets/00000000-0000-7000-8000-000000000001', '/directory?show=vendors', '/home-setup', '/app/home-setup', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/plan/00000000-0000-7000-8000-000000000001', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/members/00000000-0000-7000-8000-000000000001', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/settings/news', '/app/settings/branding', '/app/settings/website', '/app/settings/texts', '/app/settings/messages', '/app/settings/deletions', '/app/settings/download', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/enquiries/asked', '/app/enquiries/asked/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
+const PAGES = ['/', '/app/settings/plans', '/app/settings/plans/broker/basic', '/app/settings/payment', '/app/settings/payment?show=check', '/app/payments', '/app/payments?show=paid', '/app/payments/00000000-0000-7000-8000-000000000001', '/app/notifications', '/app/notifications/choose', '/app/settings/login', '/app/settings/watch', '/app/settings/features', '/stopped', '/app/listings/check', '/app/banner', '/app/events', '/app/featured', '/events', '/events?kind=EXPO', '/app/tickets', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/app/my-tickets', '/app/my-tickets/00000000-0000-7000-8000-000000000001', '/directory?show=vendors', '/home-setup', '/app/home-setup', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/plan/00000000-0000-7000-8000-000000000001', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/members/00000000-0000-7000-8000-000000000001', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/settings/news', '/app/settings/branding', '/app/settings/website', '/app/settings/texts', '/app/settings/messages', '/app/settings/deletions', '/app/settings/download', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/enquiries/asked', '/app/enquiries/asked/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -69,6 +69,8 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/my-plan/choices', (r) => r.fulfill({ json: [] }));
   // Paying for a plan (Phase 11.4): not open yet, and nothing waits.
   await page.route('**/api/v1/my-bills/now', (r) => r.fulfill({ json: { open: false, waiting: null } }));
+  // "My bills" on the page of the plan (Phase 11.7): none.
+  await page.route('**/api/v1/my-bills?*', (r) => r.fulfill({ json: { items: [], nextCursor: null, total: 0 } }));
   await page.route('**/api/v1/my-tickets/numbers', (r) => r.fulfill({ json: { unread: 0 } }));
   await page.route('**/api/v1/help-articles?*', (r) => r.fulfill({ json: ['FIND', 'PROPERTY', 'MONEY'].map((topic, i) => ({ id: `00000000-0000-4000-8000-00000000000${i}`, topic, question: 'How do I ask about a property?', answer: 'Open it and tap "Ask".', video: null })) }));
   await page.route('**/api/v1/agreements/numbers', (r) => r.fulfill({ json: { waiting: 0 } }));
@@ -2047,11 +2049,55 @@ test('A plan without a feature (Phase 11.2): the page is locked and says in whic
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });
+// Phase 11.7: every payment with its bill, for Super Admin and the Finance Manager.
+test('Payments and bills: routes 401; the list, one payment, the bill; Finance Manager; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.setTimeout(150_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['admin/payments', 'admin/payments/numbers', `admin/payments/${ID}`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const as = (role: string) => give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role, status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20, rights: role === 'STAFF' ? ['finance.view'] : [] } });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  const who = { id: ID, fullName: 'Rameshchandra Bhagvanjibhai Chudasama', firm: 'Shree Girnar Infrastructure and Developers Private Limited', role: 'BUILDER' };
+  const line = (n: number, state: string, more: object = {}) => ({ id: ID.replace(/0$/, String(n)), number: `INV-100${n}`, state, provider: 'UPI', tier: 'NORMAL', name: NAMED('Normal', 'नॉर्मल', 'નોર્મલ'), days: 30, paise: 59_900, at: longAgo, paidAt: state === 'PAID' ? longAgo : null, member: who, transactionId: `41234567890${n}`, ...more });
+  const paid = line(1, 'PAID');
+  await give('/admin/payments?*', { items: [paid, line(2, 'WAITING'), line(3, 'EXPIRED'), line(4, 'REFUSED'), line(5, 'NEW', { transactionId: null }), line(6, 'PAID', { provider: 'RAZORPAY', transactionId: 'pay_QsT4mZk81xVbC2', firm: null })], nextCursor: null, total: 6 });
+  await give('/admin/payments/numbers*', { total: 6, PAID: 2, WAITING: 2, REFUSED: 1, UNPAID: 1, month: { paise: 119_800, n: 2 } });
+  await give('/admin/payments/check?*', { items: [], nextCursor: null, total: 0 });
+  const one = { ...paid, sentAt: longAgo, decidedAt: longAgo, decidedBy: 'Hetal Shah', reason: null, photo: false, test: false };
+  await give(`/admin/payments/${paid.id}`, { ...one, bill: { ...paid, payer: who.fullName, firm: who.firm, role: who.role, from: longAgo, to: day(28) } });
+  await give(`/admin/payments/${ID.replace(/0$/, '2')}`, { ...one, ...line(2, 'WAITING'), decidedAt: null, decidedBy: null, bill: null });
+  const main = page.getByRole('main');
+  for (const [lang, theme, role] of [['en', 'light', 'SUPER_ADMIN'], ['hi', 'dark', 'STAFF'], ['gu', 'light', 'SUPER_ADMIN'], ['en', 'dark', 'STAFF']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    await as(role);
+    const shot = async (name: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${lang} ${name}`).toBeLessThanOrEqual(0);
+      await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}-${lang}-${theme}.png`) });
+    };
+    await page.goto('/app/payments');
+    await expect(main.getByText('₹1,198')).toBeVisible();
+    await expect(main.getByText('INV-1006').or(main.getByRole('link', { name: /Rameshchandra/ })).first()).toBeVisible();
+    await shot('payments');
+    await page.goto('/app/payments?show=check');
+    await expect(main.locator('[aria-pressed="true"]').first()).toBeVisible();
+    await shot('payments-check');
+    await page.goto(`/app/payments/${paid.id}`);
+    await expect(main.locator('article').getByText('INV-1001')).toBeVisible();
+    await shot('payment-bill');
+    await page.goto(`/app/payments/${ID.replace(/0$/, '2')}`);
+    await expect(main.locator('section').nth(1).getByRole('button')).toHaveCount(2);
+    await shot('payment-waits');
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
 // Phase 11.4: the plans with their buttons, the bill with its QR code, and how it stands after the number was typed.
 test('Paying for a plan: routes 401; choose, the bill, waiting, not found; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
   test.setTimeout(180_000);
   const w = watch(page, baseURL ?? '');
-  for (const path of ['my-bills/now', `my-bills/${ID}`, `my-bills/${ID}/photo/small`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['my-bills', 'my-bills/now', `my-bills/${ID}`, `my-bills/${ID}/photo/small`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
   // Without the signature of the company nothing is heard (Phase 11.6).
   for (const company of ['razorpay', 'cashfree']) expect((await request.post(`${baseURL}/api/v1/payment-messages/${company}`, { data: { event: 'payment_link.paid' } })).status(), company).toBe(401);
   for (const path of ['my-bills', `my-bills/${ID}/sent`, `my-bills/${ID}/page`, `my-bills/${ID}/look`]) {
@@ -2059,7 +2105,7 @@ test('Paying for a plan: routes 401; choose, the bill, waiting, not found; 3 lan
   }
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   const basic = { tier: 'BASIC', name: NAMED('Basic', 'बेसिक', 'બેઝિક'), price: 499, days: 30, limits: { properties: 25, leads: 100, photos: 15, videoMinutes: 4 }, features: ['customers', 'diary'] };
-  const bill = { id: ID, number: 'INV-1001', state: 'NEW', provider: 'UPI', tier: 'BASIC', name: basic.name, days: 30, paise: 49_900, at: longAgo, transactionId: null as string | null, sentAt: null, until: null as string | null, photo: false, reason: null as string | null, starts: null, runs: false, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis', qr: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path d="M1 1h7v7H1z"/></svg>' } };
+  const bill = { id: ID, number: 'INV-1001', state: 'NEW', provider: 'UPI', tier: 'BASIC', name: basic.name, days: 30, paise: 49_900, at: longAgo, transactionId: null as string | null, sentAt: null, until: null as string | null, photo: false, reason: null as string | null, starts: null, runs: false, paidAt: null as string | null, paper: null as object | null, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis', qr: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path d="M1 1h7v7H1z"/></svg>' } };
   const sent = { ...bill, transactionId: '412345678901', sentAt: longAgo, pay: null };
   await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'BROKER', status: 'DEMO', sessionKind: 'remembered', demo: { daysLeft: 4, totalDays: 14 }, rowsPerPage: 20, rights: [] } });
   await give('/account/consent', { current: true, policyVersion: '1' });
@@ -2103,6 +2149,16 @@ test('Paying for a plan: routes 401; choose, the bill, waiting, not found; 3 lan
       await page.goto(`/app/plan/${ID}`);
       await expect(main.getByRole('heading', { name: lost })).toBeVisible();
       await shot('pay-lost');
+      // Phase 11.7: received, with its bill; and "My bills".
+      const paid = { ...sent, state: 'PAID', paidAt: longAgo };
+      await give(`/my-bills/${ID}`, { ...paid, runs: true, paper: { ...paid, payer: 'Kiran Vyas', firm: 'Shree Girnar Infrastructure and Developers Private Limited', role: 'BROKER', from: longAgo, to: day(28) } });
+      await page.goto(`/app/plan/${ID}`);
+      await expect(main.locator('article').getByText('INV-1001')).toBeVisible();
+      await shot('bill');
+      await give('/my-bills?*', { items: [paid, { ...sent, id: ID.replace(/0$/, '1'), number: 'INV-1002', state: 'REFUSED' }], nextCursor: null, total: 2 });
+      await page.goto('/app/plan');
+      await main.getByRole('link', { name: /INV-1001/ }).scrollIntoViewIfNeeded();
+      await shot('bills');
     }
   }
   expect(w.api).toEqual([]);
@@ -4221,7 +4277,7 @@ test('Banner, side menu, small arrow, 12-hour time: routes 401; the ad on top of
   await page.goto('/app/banner');
   expect(await page.getByRole('button', { name: 'Go back', exact: true }).first().evaluate((b) => [b.getBoundingClientRect().width, b.getBoundingClientRect().height])).toEqual([36, 36]);
   if (isPhone(page)) await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await expect(page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveText([/^Home/, /^Approvals/, /^Members/, /^Listings/, /^Check properties/, /^Projects/, /^Tickets/, /^Complaints/, /^Members to call/, /^Reviews/, /^Agreements/, /^Banner/, /^Featured/, /^Events/, /^Aangan’s property/, /^Switch panel/, /^Reports/, /^Settings/]);
+  await expect(page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveText([/^Home/, /^Approvals/, /^Members/, /^Listings/, /^Check properties/, /^Projects/, /^Tickets/, /^Complaints/, /^Members to call/, /^Reviews/, /^Agreements/, /^Payments/, /^Banner/, /^Featured/, /^Events/, /^Aangan’s property/, /^Switch panel/, /^Reports/, /^Settings/]);
   await page.screenshot({ path: info.outputPath(`menu-${info.project.name}.png`) });
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);

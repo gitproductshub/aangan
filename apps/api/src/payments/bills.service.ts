@@ -1,15 +1,17 @@
 import { isDeepStrictEqual } from 'node:util';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { isFreePlan, isUtr, PLAN_ROLES, PLAN_TIERS, type PlanTerms, type PlanTier, upiLink } from '@aangan/validation';
+import { isFreePlan, isUtr, PLAN_ROLES, type PlanTier, upiLink } from '@aangan/validation';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DatabaseService, type Db, type DbActor } from '../database/database.service.js';
+import { type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
 import type { FileSize } from '../files/file-links.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { Sent } from '../listings/file-keeper.service.js';
 import { LiveEvents } from '../live/live-events.js';
 import { PlansService } from '../plans/plans.service.js';
 import { type OpenedFile, TicketFilesService } from '../tickets/ticket-files.service.js';
+import { type BillPaper, billPaper, type PaidLine, paidLine } from './bill-paper.js';
 import { CompanyPayService } from './company-pay.service.js';
 import { tellPaymentTeam } from './payment-check.service.js';
 import { refusePayment } from './payment.errors.js';
@@ -19,18 +21,8 @@ import { alone, beginOf, type Bill, runForADay, switchOff, trusted } from './pla
 
 type BillState = 'NEW' | 'WAITING' | 'PAID' | 'REFUSED' | 'EXPIRED' | 'CANCELLED';
 /** One bill as the member sees it: every payment has the same form, however it was paid (V5-18). */
-interface MyBill {
-  id: string;
-  /** INV-1001 */
-  number: string;
+interface MyBill extends PaidLine {
   state: BillState;
-  /** UPI, RAZORPAY or CASHFREE. */
-  provider: string;
-  tier: PlanTier;
-  name: PlanTerms['name'];
-  days: number;
-  paise: number;
-  at: string;
   transactionId: string | null;
   sentAt: string | null;
   /** The number was sent: until then the plan runs without a look at the money. */
@@ -47,6 +39,8 @@ export interface MyBillFull extends MyBill {
   trusted: boolean;
   /** Only while it is open: where to pay. `company` = on the page of Razorpay or Cashfree. null = payment is not open for him now, or it comes another way since. */
   pay: { id: string; name: string; link: string; qr: string } | { company: string; started: boolean } | null;
+  /** To print or save, once the money is there. */
+  paper: BillPaper | null;
 }
 /** Can he pay now, and is one of his payments looked at? */
 export interface PayNow {
@@ -56,6 +50,8 @@ export interface PayNow {
 
 const SYSTEM: DbActor = { kind: 'system', reason: 'payment of a member' };
 const OPEN: BillState[] = ['NEW', 'WAITING'];
+/** On his list stands what he paid, and what he can still pay. */
+const LISTED: BillState[] = ['NEW', 'WAITING', 'EXPIRED', 'PAID', 'REFUSED'];
 
 /** The bills of a member and how they are paid (V5-17/18; Phase 11.4). Every amount is worked out here, never taken from the screen. */
 @Injectable()
@@ -72,6 +68,21 @@ export class BillsService {
   async now(member: AuthMember): Promise<PayNow> {
     const [way, waiting] = await Promise.all([this.settings.wayFor(member), this.database.run(SYSTEM, (db) => waitingOf(db, member.userId))]);
     return { open: way !== null, waiting: waiting && viewOf(waiting) };
+  }
+
+  /** All his bills, the newest on top (Common p3 "Billing"; Phase 11.7). */
+  list(member: AuthMember, query: ListQuery): Promise<ListPage<PaidLine>> {
+    const where = { userId: member.userId, state: { in: LISTED } };
+    return this.database.run(SYSTEM, async (db) => {
+      const page = await readListPage(
+        member.role,
+        query,
+        'desc',
+        ({ where: from, ...rest }) => db.payment.findMany({ where: { AND: [where, from] }, ...rest }),
+        () => db.payment.count({ where }),
+      );
+      return { ...page, items: page.items.map(paidLine) };
+    });
   }
 
   /** The bill for this plan. The one that is still open for the same thing is taken again; another open one is put away. */
@@ -102,11 +113,11 @@ export class BillsService {
   }
 
   async one(member: AuthMember, id: string): Promise<MyBillFull> {
-    const { bill, starts, runs, open } = await this.database.run(SYSTEM, async (db) => {
+    const { bill, starts, runs, open, paper } = await this.database.run(SYSTEM, async (db) => {
       const row = await his(db, member, id);
       const now = new Date();
       const plan = await db.subscription.count({ where: { paymentId: id, state: { not: 'OFF' }, startsAt: { lte: now }, endsAt: { gt: now } } });
-      return { bill: row, starts: row.state === 'NEW' ? await beginOf(db, row, now) : null, runs: plan > 0, open: await trusted(db, member.userId) };
+      return { bill: row, starts: row.state === 'NEW' ? await beginOf(db, row, now) : null, runs: plan > 0, open: await trusted(db, member.userId), paper: await billPaper(db, row) };
     });
     const way = bill.state === 'NEW' ? await this.settings.wayFor(member) : null;
     return {
@@ -115,6 +126,7 @@ export class BillsService {
       runs,
       trusted: open,
       pay: way && (way.provider === bill.provider || bill.gatewayRef) ? await placeOf(way, bill) : null,
+      paper,
     };
   }
 
@@ -229,17 +241,9 @@ async function placeOf(way: PayWay, bill: Bill): Promise<MyBillFull['pay']> {
   return { ...way.upi, link, qr: await qrOf(link) };
 }
 function viewOf(row: Bill): MyBill {
-  const { name, days } = row.item as unknown as PlanTerms;
   return {
-    id: row.id,
-    number: row.number,
+    ...paidLine(row),
     state: row.state as BillState,
-    provider: row.provider,
-    tier: PLAN_TIERS.find((t) => t === row.tier)!,
-    name,
-    days,
-    paise: row.amountPaise,
-    at: row.createdAt.toISOString(),
     transactionId: row.transactionId,
     sentAt: row.sentAt?.toISOString() ?? null,
     until: row.state === 'WAITING' && row.sentAt ? new Date(row.sentAt.getTime() + PROVISIONAL_MS).toISOString() : null,

@@ -11,11 +11,12 @@ import styles from './Members.module.css';
 
 export const FILTER = 'M4 6h16M7 12h10M10 18h4';
 const isNumber = (text: string) => /^[+\d\s-]+$/.test(text.trim());
-/** What is really searched: 2+ letters; a number only when all 10 digits are there (part of a phone cannot be found), or `paper`: the number on an agreement; `book`: a broker's own customers, also by a part of the number. */
+/** What is really searched: 2+ letters; a number only when all 10 digits are there (part of a phone cannot be found), or `paper`: the number on an agreement, a bill or a payment; `book`: a broker's own customers, also by a part of the number. */
 function searchFor(text: string, paper = false, book = false): string {
   const q = text.trim();
   if (book) return !isNumber(q) || q.replace(/\D/g, '').length >= 4 ? q : '';
-  if (paper && /^\d{1,6}$/.test(q)) return q;
+  // The number of an agreement or a bill, or the 12 digits of a UTR: as they are, never cut to a phone number.
+  if (paper && (/^\d{1,6}$/.test(q) || (isNumber(q) && q.replace(/\D/g, '').length > LIMITS.phone))) return q;
   if (isNumber(q)) return isIndianMobile(cleanPhoneInput(q)) ? cleanPhoneInput(q) : '';
   return q.length >= 2 ? q : '';
 }

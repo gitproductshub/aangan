@@ -28,7 +28,7 @@ beforeEach(() => {
   months = [month(4, { earned: 40_000, customers: 2, deals: { BUY: { n: 1, fee: 45_000 }, SELL: none, RENT: none } }), month(5, { earned: 9_000, customers: 1, deals: { BUY: none, SELL: none, RENT: { n: 2, fee: 9_000 } } })];
   vi.mocked(api).mockImplementation(async (path) => {
     asked.push(path);
-    const data = path === '/my-plan/choices' ? [] : path.startsWith('/broker/dashboard') ? { ...board, period: /period=(\w+)/.exec(path)?.[1] } : path.startsWith('/broker/reports') ? { year: 2025, since: 2024, months, asked: [] } : { items: [{ id: 'c', name: 'Savita', phone: '9876501234', purpose: 'SELL', type: null, areaText: null, bhk: null, max: null }] };
+    const data = path === '/my-plan/choices' ? [] : path.startsWith('/my-bills?') ? { items: [], total: 0, nextCursor: null } : path.startsWith('/broker/dashboard') ? { ...board, period: /period=(\w+)/.exec(path)?.[1] } : path.startsWith('/broker/reports') ? { year: 2025, since: 2024, months, asked: [] } : { items: [{ id: 'c', name: 'Savita', phone: '9876501234', purpose: 'SELL', type: null, areaText: null, bhk: null, max: null }] };
     return { ok: true, data: data as never };
   });
   wide(false);

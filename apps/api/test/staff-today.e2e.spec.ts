@@ -61,7 +61,8 @@ describe('Home of staff, and what the team sends on to Super Admin (Phase 9.11, 
   it('only the kinds of his rights; without work of that kind nothing; a member and Super Admin have another Home', async () => {
     const all: [StaffRight[], string[] | null][] = [
       [['content.help'], null],
-      [['reports.view', 'members.view', 'finance.view'], null],
+      [['reports.view', 'members.view'], null],
+      [['finance.view'], ['payment']],
       [['listings.approve', 'listings.check'], ['check', 'listing']],
       [['verify.rera', 'verify.vendor', 'members.phone'], ['phone', 'rera', 'shop']],
       [['outreach.work'], ['call', 'demo']],

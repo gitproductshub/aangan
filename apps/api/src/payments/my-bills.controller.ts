@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseEnumPipe, ParseUUIDPipe, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseEnumPipe, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsString, MaxLength } from 'class-validator';
 import { PLAN_ROLES, PLAN_TIERS, type PlanTier } from '@aangan/validation';
@@ -7,9 +7,11 @@ import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { AlwaysOn } from '../features/feature.decorator.js';
+import { type ListPage, ListQuery } from '../common/list-page.js';
 import { FILE_SIZES, type FileSize } from '../files/file-links.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
 import { answerWithFile } from '../tickets/my-tickets.controller.js';
+import type { PaidLine } from './bill-paper.js';
 import { BillsService, type MyBillFull, type PayNow } from './bills.service.js';
 
 class ChooseBody {
@@ -30,6 +32,11 @@ class SentBody {
 @AlwaysOn()
 export class MyBillsController {
   constructor(private readonly bills: BillsService) {}
+
+  @Get()
+  list(@CurrentMember() member: AuthMember, @Query() query: ListQuery): Promise<ListPage<PaidLine>> {
+    return this.bills.list(member, query);
+  }
 
   @Get('now')
   now(@CurrentMember() member: AuthMember): Promise<PayNow> {

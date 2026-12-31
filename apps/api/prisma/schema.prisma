@@ -2829,6 +2829,9 @@ model Payment {
   gatewayUrl    String?     @map("gateway_url")
   gatewayAt     DateTime?   @map("gateway_at") @db.Timestamptz(3)
   lookedAt      DateTime?   @map("looked_at") @db.Timestamptz(3)
+  /// For whom the bill was written, as he was called that day; the database writes both.
+  payerName     String      @default("") @map("payer_name")
+  payerFirm     String?     @map("payer_firm")
   createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -2837,5 +2840,6 @@ model Payment {
 
   @@index([userId, id])
   @@index([state, sentAt])
+  @@index([isTest, id])
   @@map("payments")
 }
