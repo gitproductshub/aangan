@@ -104,7 +104,7 @@ test('@pr Settings of Super Admin: Aangan control first, theme in its old place;
     await expect(side).toBeHidden();
     await page.goto('/app/settings');
   } else {
-    await expect(side.getByRole('link')).toHaveText(['Home', 'Approvals', 'Members', 'Listings', 'Check properties', 'Projects', 'Tickets', 'Complaints', 'Reviews', 'Agreements', 'Banner', 'Aangan’s property', 'Switch panel', 'Reports', 'Settings']);
+    await expect(side.getByRole('link')).toHaveText(['Home', 'Approvals', 'Members', 'Listings', 'Check properties', 'Projects', 'Tickets', 'Complaints', 'Reviews', 'Agreements', 'Banner', 'Featured', 'Events', 'Aangan’s property', 'Switch panel', 'Reports', 'Settings']);
     await side.getByRole('link', { name: 'Settings' }).click();
     await expect(side.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
   }
