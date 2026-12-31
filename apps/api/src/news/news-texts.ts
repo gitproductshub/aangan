@@ -54,6 +54,21 @@ export const NEWS_TEXTS = {
     hi: ['वेरिफ़ाइड बैज के लिए सुधार चाहिए', 'क्या ठीक करना है, पढ़ने के लिए टैप करें।'],
     gu: ['વેરિફાઇડ બેજ માટે સુધારો જોઈએ', 'શું સુધારવું તે વાંચવા ટેપ કરો.'],
   },
+  'ACCOUNT.PAID': {
+    en: ['Payment received', 'Thank you. Your plan is yours for all its days.'],
+    hi: ['भुगतान मिल गया', 'धन्यवाद। प्लान अब पूरे दिनों के लिए आपका है।'],
+    gu: ['ચુકવણી મળી ગઈ', 'આભાર. પ્લાન હવે બધા દિવસ માટે તમારો છે.'],
+  },
+  'ACCOUNT.PAY_REFUSED': {
+    en: ['We did not find your payment', 'Tap to read why and what you can do.'],
+    hi: ['आपका भुगतान हमें नहीं मिला', 'कारण और अगला कदम पढ़ने के लिए टैप करें।'],
+    gu: ['તમારી ચુકવણી અમને મળી નહીં', 'કારણ અને આગળનું પગલું વાંચવા ટેપ કરો.'],
+  },
+  'ACCOUNT.PAY_LATE': {
+    en: ['Your payment is still being checked', 'The plan starts by itself when it is found.'],
+    hi: ['आपके भुगतान की जांच अभी चल रही है', 'मिलते ही प्लान अपने आप शुरू होगा।'],
+    gu: ['તમારી ચુકવણીની તપાસ હજી ચાલુ છે', 'મળતાં જ પ્લાન આપમેળે શરૂ થશે.'],
+  },
   'ACCOUNT.WARNING': {
     en: ['A warning from Aangan', 'Please read it now.'],
     hi: ['आंगन की ओर से चेतावनी', 'कृपया इसे अभी पढ़ें।'],
@@ -288,6 +303,16 @@ export const NEWS_TEXTS = {
     en: ['A member wants to delete the account', 'Tap to see who.'],
     hi: ['एक सदस्य खाता हटाना चाहता है', 'कौन है, देखने के लिए टैप करें।'],
     gu: ['એક સભ્ય ખાતું કાઢવા માંગે છે', 'કોણ છે તે જોવા ટેપ કરો.'],
+  },
+  'WORK.PAYMENT': {
+    en: ['A payment waits for a check', 'Look for its number in your bank app.'],
+    hi: ['एक भुगतान की जांच बाकी है', 'उसका नंबर अपने बैंक ऐप में देखें।'],
+    gu: ['એક ચુકવણીની તપાસ બાકી છે', 'તેનો નંબર તમારી બેંક એપમાં જુઓ.'],
+  },
+  'WORK.PAYMENTS': {
+    en: ['Payments still wait for a check', 'Still open {n}. Tap to check them.'],
+    hi: ['भुगतान की जांच अभी बाकी है', 'अभी बाकी {n}। जांचने के लिए टैप करें।'],
+    gu: ['ચુકવણીની તપાસ હજી બાકી છે', 'હજી બાકી {n}. ચકાસવા ટેપ કરો.'],
   },
   'WORK.PHONE': {
     en: ['A phone number change waits', 'Tap to decide.'],

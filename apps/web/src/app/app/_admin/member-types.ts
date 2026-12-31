@@ -205,6 +205,11 @@ export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { o
       return m.admin.mergeOther;
     case 'UPI_WRONG':
       return m.paySet.upiWrong;
+    case 'BILL_DECIDED':
+    case 'BILL_CLOSED':
+      return m.paySet.errDecided;
+    case 'UTR_USED':
+      return m.paySet.errUtr;
     case 'PAYMENT_NOT_TESTED':
       return m.paySet.errTest;
     case 'PAYMENT_KEYS_REFUSED':

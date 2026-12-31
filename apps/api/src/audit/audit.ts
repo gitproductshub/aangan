@@ -290,6 +290,8 @@ export type AuditAction =
   /** The member says he has paid; nobody looked for 24 hours (Phase 11.4). */
   | 'payment.sent'
   | 'payment.overdue'
+  | 'payment.found'
+  | 'payment.not_found'
   | 'connection.block'
   | 'connection.open'
   | 'demo.config.change'

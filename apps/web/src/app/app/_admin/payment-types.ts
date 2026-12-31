@@ -1,4 +1,5 @@
-import type { PaymentGateway, PaymentMode, PaymentProvider, UpiId } from '@aangan/validation';
+import type { PaymentGateway, PaymentMode, PaymentProvider, PlanTerms, UpiId } from '@aangan/validation';
+import type { MemberRole } from './member-types';
 
 export interface PayMethod {
   provider: PaymentProvider;
@@ -20,6 +21,21 @@ export interface PaymentSettings {
   keys: KeysLook[];
   defaults: { method: PayMethod; upi: UpiId };
   example: { name: Record<'en' | 'hi' | 'gu', string>; price: number; days: number };
+}
+/** One payment of a member that Super Admin looks at (apps/api/src/payments/payment-check.service.ts). */
+export interface CheckRow {
+  id: string;
+  number: string;
+  state: 'WAITING' | 'EXPIRED' | 'PAID' | 'REFUSED';
+  member: { id: string; fullName: string; role: MemberRole };
+  name: PlanTerms['name'];
+  days: number;
+  paise: number;
+  utr: string;
+  sentAt: string;
+  /** The plan runs until then without a look at the money. */
+  until: string | null;
+  photo: boolean;
 }
 /** Names of companies are the same in every language. */
 export const COMPANY = { UPI: 'UPI (QR)', RAZORPAY: 'Razorpay', CASHFREE: 'Cashfree' } as const;

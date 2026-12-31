@@ -8,7 +8,7 @@ export interface PlanRow {
   startsAt: Date;
   endsAt: Date;
 }
-const rankOf = (tier: string): number => (PLAN_TIERS as readonly string[]).indexOf(tier);
+export const rankOf = (tier: string): number => (PLAN_TIERS as readonly string[]).indexOf(tier);
 
 /**
  * When a plan that is bought now begins: at once, when nothing or only a smaller plan runs; else after the last day of what he has already.

@@ -493,8 +493,8 @@ event), 11.10 points ka inaam, income ke card aur poori jaanch.
 5. Har payment ka ek jaisa record. **Bana, aapka test baaki** (11.4)
 6. UPI QR se payment. **Bana, aapka test baaki** (11.4)
 7. Member UTR number daale, plan 24 ghante ke liye chalu. **Bana, aapka test baaki** (11.4)
-8. Aap "Payment mila" / "Nahi mila" dabao
-9. Ek UTR ek hi baar; ruke payment ka reminder
+8. Aap "Payment mila" / "Nahi mila" dabao. **Bana, aapka test baaki** (11.5; Finance Manager 11.7 me)
+9. Ek UTR ek hi baar; ruke payment ka reminder. **Bana, aapka test baaki** (11.5)
 10. Online payment ki suraksha
 11. Bill aur payment ki list
 12. Demo khatam: login, phir plan aur payment ki screen

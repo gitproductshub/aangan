@@ -12,6 +12,8 @@ export type PaymentCode =
   | 'PAY_WAITS'
   | 'BILL_NOT_FOUND'
   | 'BILL_CLOSED'
+  /** Somebody of the team has looked at it already. */
+  | 'BILL_DECIDED'
   | 'UTR_WRONG'
   | 'UTR_USED';
 /** A refusal in our own words; the screen has a line for it (en / hi / gu). */

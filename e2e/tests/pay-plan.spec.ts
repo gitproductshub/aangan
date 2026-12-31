@@ -15,7 +15,7 @@ test('a plan: choose it, the bill with its QR code, the number of the payment, 2
   test.setTimeout(120_000);
   // Each size its own test account: both run at the same time. What an earlier try left behind is over.
   const [who, owner, name] = info.project.name === 'phone' ? (['Broker 4', '01992900-0000-7000-8000-000000000023', 'Normal'] as const) : (['Builder 3', '01992900-0000-7000-8000-000000000033', 'Normal'] as const);
-  await sql(`UPDATE payments SET state = 'REFUSED' WHERE user_id = $1 AND state IN ('WAITING', 'EXPIRED')`, [owner]);
+  await sql(`UPDATE payments SET state = 'PAID', decided_at = now() WHERE user_id = $1 AND state IN ('WAITING', 'EXPIRED', 'REFUSED')`, [owner]);
   await sql(`UPDATE subscriptions SET state = 'OFF' WHERE user_id = $1 AND state <> 'OFF'`, [owner]);
   await loginAsAdmin(page);
   await page.goto('/app/switch-panel');

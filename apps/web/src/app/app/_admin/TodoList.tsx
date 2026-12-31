@@ -6,7 +6,7 @@ import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import type { Messages } from '../../../i18n/messages';
 import { dateText } from '../../../lib/date';
-import { FLAG, STAR } from '../../../lib/page-icons';
+import { BILL, FLAG, STAR } from '../../../lib/page-icons';
 import { ROLE_ICONS } from '../../../lib/role-icons';
 import { ADD_ICON, initials, SECTION_ICON } from '../../../lib/panel-nav';
 import { CityCell } from './ControlTable';
@@ -22,7 +22,7 @@ import { Seg, Where } from './DashParts';
 
 export const SHIELD = 'M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5c-4.5-1.5-7.5-5-7.5-9.5V6zM9 12l2.2 2.2L15 10';
 export const PHONE = 'M5 4h4l1.7 4.5L8.5 10a11 11 0 0 0 5.5 5.5l1.5-2.2L20 15v4a1.5 1.5 0 0 1-1.6 1.5C10.5 20 4 13.5 3.5 5.6A1.5 1.5 0 0 1 5 4z';
-export const WORK_ICON: Record<TodoKind, string> = { account: ADD_ICON.member, listing: SECTION_ICON.home, project: SECTION_ICON.projects, ticket: SECTION_ICON.tickets, complaint: FLAG, rera: SHIELD, shop: ROLE_ICONS.vendor, review: STAR, locker: LOCK, phone: PHONE, demo: HOURGLASS };
+export const WORK_ICON: Record<TodoKind, string> = { account: ADD_ICON.member, listing: SECTION_ICON.home, project: SECTION_ICON.projects, ticket: SECTION_ICON.tickets, complaint: FLAG, rera: SHIELD, shop: ROLE_ICONS.vendor, review: STAR, locker: LOCK, payment: BILL, phone: PHONE, demo: HOURGLASS };
 const buttonText = (m: Messages, kind: TodoKind) => (kind === 'rera' || kind === 'shop' ? m.dash.check : kind === 'demo' ? m.demo.change : kind === 'ticket' || kind === 'complaint' ? m.admin.view : m.admin.review);
 /** Somebody without an account may write without a name. */
 export const todoName = (m: Messages, row: TodoRow) => row.fullName || m.tickets.noAccount;

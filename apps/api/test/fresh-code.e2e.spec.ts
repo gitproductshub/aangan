@@ -81,6 +81,8 @@ const NO_CODE: Record<string, string> = {
   'admin/locker/doors/:id/:step': DAILY,
   'admin/projects/:id/approve': DAILY,
   'admin/projects/:id/reject': DAILY,
+  'admin/payments/:id/found': DAILY,
+  'admin/payments/:id/not-found': DAILY,
   'admin/watch/alerts/seen': 'only a mark',
   'admin/watch/alerts/:id/seen': 'only a mark',
 };
