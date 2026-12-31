@@ -2999,6 +2999,7 @@ Technical choices:
 - Screenshot: optional, made small in the browser, checked and cleaned like every photo (`TicketFilesService`), private; the replaced one is deleted from the storage.
 - Real members can pay only with his own UPI ID; test accounts always (rule 10). The house account never.
 - Screens: `/app/plan` (plans beside each other on a computer, one at a time on a phone) and `/app/plan/<bill>` (the phone picture of the locked payment screen as a page; the QR code on white also in Dark; "Pay with a UPI app" only on a phone). New live event `payments`.
+- The texts of the plans and payments are panel texts (`PANEL_TEXTS`): the public pages do not load them. A new test fails when a part of the language files that no public page uses is not on that list.
 - Super Admin > Plans shows the orange strip with the way to Payment settings while the sample ID stands there.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
