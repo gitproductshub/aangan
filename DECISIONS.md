@@ -1267,6 +1267,12 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 
 ### Baad me poochna hai (Super Admin, baaki hissa)
 
+**Owner, 31/12/2026: "Haan sab salah theek": yes to all 30, as advised.** They are decisions now; nothing had to be changed in the product. He has not tested Part 10 yet, so nothing is "[x]". Left to do later:
+- 4: the key of Google reCAPTCHA before the launch (Part 12). 7: the real plans join "Features on and off" in Part 11.
+- 14: before "Broker private data" is switched on for a real broker the first time: one line in the Privacy Policy, read by his lawyer; he publishes it himself.
+- 17: he names one phone number for Aangan's own property; until then none is shown.
+- 22: when the staff begins to work: "9 support hours" for a late ticket (his own switch).
+
 1. (10.2) **Raat ko khabar nahi:** demo, 15 din ki jaanch, samjhaute ka aakhri din jaisi khabar sirf subah 9 se raat 9 ke beech jaati hai. Salah: aise hi rehne do.
 2. (10.2) **Visit ki yaad 2 ghante pehle** jaati hai (dono ko). Salah: 2 ghante theek hai; kaho to 1 ghanta ya ek din pehle bhi.
 3. (10.2) **Naye ticket ki khabar Super Admin ko** sirf tab, jab support ka koi staff nahi hai; warna sirf staff ko, aur aapko jab ticket late ho ya aage bheja jaaye. Salah: aise hi, warna din bhar message aayenge.
