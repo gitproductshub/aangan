@@ -5,7 +5,7 @@ import { EMERGENCIES, type EmergencyName, LIMIT_NAMES, type LimitName } from '..
 import { MEMBER_ROLES } from './members.service.js';
 
 /** The groups of the "Who changed what" page. */
-export const AUDIT_GROUPS = ['members', 'listings', 'demo', 'settings', 'team', 'accounts', 'tickets'] as const;
+export const AUDIT_GROUPS = ['members', 'listings', 'demo', 'settings', 'team', 'accounts', 'tickets', 'payments'] as const;
 export type AuditGroup = (typeof AUDIT_GROUPS)[number];
 
 /**
@@ -195,6 +195,9 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'feature.change': 'settings',
   'feature.reset': 'settings',
   'feature.restore': 'settings',
+  'payment.method.change': 'payments',
+  'payment.upi.change': 'payments',
+  'payment.keys.change': 'payments',
   'connection.block': 'settings',
   'connection.open': 'settings',
   'security.captcha_provider.change': 'settings',
@@ -255,7 +258,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'state' | 'download' | 'lines' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'plan' | 'planName' | 'planPrice' | 'planDays' | 'planOn' | 'planHas' | 'planLacks' | `plan_${PlanNumber}` | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'event' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'wordOn' | 'wordOff' | 'text' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
+  what: 'payMethod' | 'upiId' | 'upiName' | 'payKeys' | 'state' | 'download' | 'lines' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'plan' | 'planName' | 'planPrice' | 'planDays' | 'planOn' | 'planHas' | 'planLacks' | `plan_${PlanNumber}` | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'event' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'wordOn' | 'wordOff' | 'text' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -379,6 +382,18 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'feature.reset':
     case 'feature.restore':
       add('rules', null, d.rules);
+      break;
+    case 'payment.method.change': {
+      const way = ({ provider, mode }: Json) => (provider === 'UPI' ? 'UPI' : provider === undefined ? null : `${String(provider)}.${String(mode)}`);
+      add('payMethod', way(object(d.from)), way(object(d.to)));
+      break;
+    }
+    case 'payment.upi.change':
+      add('upiId', object(d.from).id, object(d.to).id);
+      add('upiName', object(d.from).name, object(d.to).name);
+      break;
+    case 'payment.keys.change':
+      add('payKeys', null, d.to);
       break;
     case 'connection.block':
       add('days', null, d.days);

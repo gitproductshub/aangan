@@ -283,6 +283,10 @@ export type AuditAction =
   | 'feature.change'
   | 'feature.reset'
   | 'feature.restore'
+  /** Which way money comes to Aangan (Phase 11.3); of the keys only which company. */
+  | 'payment.method.change'
+  | 'payment.upi.change'
+  | 'payment.keys.change'
   | 'connection.block'
   | 'connection.open'
   | 'demo.config.change'

@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 31/12/2026 (Phase 10.14 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 31/12/2026 (Phase 11.3 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -2608,7 +2608,30 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** "Switch panel" > "Test Broker 6" (Basic plan) > menu me Deals par taala > kholo: kis plan me hai likha hoga. Phir Plan page par poori list.
 
-## 104. Aage kya banega
+## 104. Payment ki settings (Phase 11.3)
+
+**Kahan:** Super Admin > Settings > Payment. Sirf Super Admin; staff ko yeh page nahi dikhta.
+
+### UPI (abhi yahi chalu hai)
+
+- **UPI ID** aur **naam** (jo member ko UPI app me dikhega) daalo. Daayein taraf phone ki tasveer me asli QR code usi waqt banta hai: apne phone se scan karke dekh sakte ho ki naam sahi aata hai.
+- "Save" > card ek baar aur ID dikhata hai > authenticator code. Galat ID (jaise gmail wala) save nahi hota.
+- **Shuru me sirf namoone ka ID hai.** Jab tak woh hai, upar orange patti rehti hai aur kisi asli member se paisa nahi maanga jaata. Apna ID save karte hi payment sab ke liye khul jaata hai.
+- "Reset to default" namoone ka ID wapas laata hai, yaani payment phir ruk jaata hai.
+
+### Payment company (Razorpay / Cashfree)
+
+- Company chuno, uske apne page se mili **keys** daalo, Test ya Live chuno, Save. Aangan pehle company se poochta hai ki keys sahi hain; galat keys rakhi nahi jaati.
+- Keys taale me rehti hain. Baad me sirf thoda sa hissa dikhta hai (jaise rzp_live_8••••Qa), poori key kabhi nahi, aapko bhi nahi.
+- Company tabhi chuni ja sakti hai jab "Rs 1 test payment" ho chuka ho. Woh button Phase 11.6 me khulega. Abhi tak koi asli gateway payment aazmaya nahi gaya, kyunki company me khaata nahi hai.
+
+### Record
+
+- "Record of changes": kab, kya badla (kis se kis par), kisne. Wahi baat "Who changed what" > Payments me bhi hai, wahan "Put it back" bhi hai (keys ke liye nahi).
+
+**Kaise check karein:** Settings > Payment. UPI ID me apna ID likho (Save mat karo): QR code badlega, phone se scan karke dekho. Jab sach me shuru karna ho tab Save.
+
+## 105. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Builder, Developer, Vendor, Support panel aur Super Admin ka baaki hissa bhi ban gaya, aapne OK kiya (31/12/2026). Aage: payment aur launch.

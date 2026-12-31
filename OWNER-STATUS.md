@@ -22,13 +22,13 @@ Aakhri update: 31/12/2026
 | 8 | Vendor panel | 89% | ✅ ho gaya, aapke OK, lock (bachi 2 lines plan kharidna aur Featured: payment ke saath) |
 | 9 | Support / Staff panel | 100% | ✅ ho gaya, aapke OK, lock |
 | 10 | Super Admin (baaki) + notifications | 94% | ✅ ho gaya, aapke OK, lock (bachi 2 lines SMS company aur income ke card) |
-| 11 | Payment | 0% | 🔄 chal raha (10 phase; 11.1, 11.2 bane, aapka test baaki) |
+| 11 | Payment | 0% | 🔄 chal raha (10 phase; 11.1 se 11.3 bane, aapka test baaki) |
 | 12 | Launch ki taiyari (suraksha, speed, apna server) | 0% | ⏳ baaki |
 
 ## Abhi kya chal raha hai
 Part 4 Public website (4.1 se 4.6) aur aapke 3 badlav (4.7) poore; aapne 26/12/2026 ko test karke OK kiya, ab lock hai. 
 
-**Chal raha hai: Part 11 Payment** (10 phase, ek poora hara ho tabhi doosra). 11.1 plan, daam aur ginti aur 11.2 kis plan me kaunsi suvidha ban gaye, aapka test baaki. Agla: 11.3 payment ki settings.
+**Chal raha hai: Part 11 Payment** (10 phase, ek poora hara ho tabhi doosra). 11.1 plan, daam aur ginti 11.2 kis plan me kaunsi suvidha aur 11.3 payment ki settings ban gaye, aapka test baaki. Agla: 11.4 member ka UPI payment.
 
 **Part 10 Super Admin ka baaki hissa poora (10.1 se 10.14):** aapne 31/12/2026 ko test karke OK kiya, 30 sawaalon par bhi aapki haan. Ab lock hai.
 
@@ -201,6 +201,7 @@ Part 2 Super Admin (shuru ka): pehla hissa (Phase 2.1, Members aur Approvals) po
 - ✅ (aapne OK kiya, 31/12/2026) Phase 10.14: "Download data" se koi bhi list Excel ya PDF me; Home par "Enquiries" aur "On the website now"; property ko khud theek karna / chhupana; "Old versions off". Poore Part 10 ki ek test list bhi. Test: https://aangans.duckdns.org:8443/app/settings/download
 - 🆕 (aapka test baaki, 31/12/2026) Phase 11.1: "Plans and prices": har role ke 3 plan ka naam, daam, din aur ginti khud badlo; member apna plan aur kitna use hua dekhta hai. Test: https://aangans.duckdns.org:8443/app/settings/plans
 - 🆕 (aapka test baaki, 31/12/2026) Phase 11.2: har plan me tick karo ki usme kaunsi suvidha hai; jiske plan me nahi use taala dikhta hai aur "kis plan me hai". Test: https://aangans.duckdns.org:8443/app/settings/plans/broker/basic
+- 🆕 (aapka test baaki, 31/12/2026) Phase 11.3: Settings > Payment: apna UPI ID aur naam daalo, QR code saamne banta hai; Razorpay / Cashfree ki keys taale me; har badlav ka record. Jab tak namoone ka ID hai, kisi member se paisa nahi maanga jaata. Test: https://aangans.duckdns.org:8443/app/settings/payment
 
 ## Aage kya banega
 1. Part 11 Payment, 10 phase: plan aur daam, kis plan me kya milega, UPI QR, "Payment mila / Nahi mila", Razorpay / Cashfree, bill, demo aur plan khatam, paid Featured / banner / event, points ka inaam aur income ke card
@@ -232,6 +233,7 @@ Kuch nahi. Part 11 ek ke baad ek ban raha hai; sab poora hone par ek hi message 
 - Phase 10.14 Excel / PDF nikalna, dashboard ke card, poore Part 10 ki jaanch (31/12/2026): testing/Testing-Guide-2026-12-31-phase-10.14-download-dashboard-qa.pdf
 - Phase 11.1 Plan, daam aur ginti (31/12/2026): testing/Testing-Guide-2026-12-31-phase-11.1-plan-daam-ginti.pdf
 - Phase 11.2 Kis plan me kaunsi suvidha (31/12/2026): testing/Testing-Guide-2026-12-31-phase-11.2-plan-suvidha.pdf
+- Phase 11.3 Payment ki settings (31/12/2026): testing/Testing-Guide-2026-12-31-phase-11.3-payment-settings.pdf
 - Phase 10.13 Offer, expo, seminar aur Featured (31/12/2026): testing/Testing-Guide-2026-12-31-phase-10.13-events-featured.pdf
 - Phase 10.12 Naam, logo, rang aur app ka icon khud badalna (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.12-branding.pdf
 - Phase 10.11 Website, app ke shabd aur message khud badalna (30/12/2026): testing/Testing-Guide-2026-12-30-phase-10.11-website-shabd-message.pdf

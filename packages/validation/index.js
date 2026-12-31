@@ -3,7 +3,7 @@
 // build step.
 
 /** Longest values we accept (V5-28: max length on every field). */
-export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, planName: 20, planDays: 730, planPrice: 99_999, planPhotos: 50, planNumber: 9_999, shop: 80, serviceAbout: 300, rate: 9_999_999, ticketWords: 2000, ticketFiles: 3, helpQuestion: 120, helpAnswer: 1500, replyName: 40, noticeWords: 160, reviewWords: 300, bannedWord: 40, ownText: 2000, helpVideo: 200, notices: 3, eventTitle: 60, eventAbout: 600, eventPlace: 80 });
+export const LIMITS = Object.freeze({ email: 254, emailLocal: 64, otp: 6, backupCode: 10, phone: 10, fullName: 80, city: 60, search: 80, reason: 200, suspendDays: 365, demoDays: 365, inviteCode: 10, inviteUses: 1000, inviteNote: 60, devices: 5, roleName: 40, listName: 60, rera: 80, note: 200, policyHeading: 120, policyPoint: 1500, policyPoints: 40, policySide: 6000, policySections: 60, address: 200, nearby: 80, survey: 40, power: 99_999, description: 1500, fileName: 80, rupees: 9_999_999_999, size: 10_000_000, floors: 99, parking: 20, freeListings: 50, videoMinutes: 60, perDay: 99, agreementWords: 500, siteMessage: 1000, office: 60, experience: 60, diaryText: 1000, company: 80, companyAbout: 600, project: 80, bannerTitle: 60, bannerLine: 90, bannerSmall: 40, bannerLink: 300, banners: 8, planName: 20, planDays: 730, planPrice: 99_999, planPhotos: 50, planNumber: 9_999, shop: 80, serviceAbout: 300, rate: 9_999_999, ticketWords: 2000, ticketFiles: 3, helpQuestion: 120, helpAnswer: 1500, replyName: 40, noticeWords: 160, reviewWords: 300, bannedWord: 40, ownText: 2000, helpVideo: 200, notices: 3, eventTitle: 60, eventAbout: 600, eventPlace: 80, upiId: 100, upiName: 50, gatewayKey: 200 });
 
 // Records on one page of a list (V5-35, owner 22 Dec): Super Admin / Staff 10, 20, 50, 100; the other roles 10, 20, 50;
 // the public website always 20. Never "All". The API checks the same lists.
@@ -1174,6 +1174,30 @@ export function planProblems(role, tier, plan) {
   ];
 }
 const isOneLine = (value, most) => typeof value === 'string' && value.trim() !== '' && value === value.trim() && value.length <= most && !/[\n\r<>]/.test(value);
+/** How money comes to Aangan (V5-17/18; Phase 11.3): his own UPI ID with a QR code, or one of two companies (a "gateway") that say by themselves when it came. */
+export const PAYMENT_PROVIDERS = Object.freeze(['UPI', 'RAZORPAY', 'CASHFREE']);
+export const PAYMENT_GATEWAYS = Object.freeze(['RAZORPAY', 'CASHFREE']);
+export const PAYMENT_MODES = Object.freeze(['TEST', 'LIVE']);
+/** How Aangan comes: only a sample. As long as it stands there, no real member is asked to pay: a made-up ID could be the real one of a stranger. */
+export const SAMPLE_UPI = Object.freeze({ id: 'aangan.junagadh@okaxis', name: 'Aangan' });
+/** "aangan@okaxis": the part after the @ is the name of a bank, never a website. */
+export const isUpiId = (value) => typeof value === 'string' && value.length <= LIMITS.upiId && /^[\w.-]{2,}@[a-zA-Z][a-zA-Z0-9]+$/.test(value);
+export const isUpiName = (value) => isOneLine(value, LIMITS.upiName);
+/** Also written with other capitals it is the sample. */
+export const isSampleUpi = (id) => String(id).toLowerCase() === SAMPLE_UPI.id;
+/** What every UPI app (GPay, PhonePe, Paytm) opens, also out of a QR code. `paise` are whole paise. */
+export const upiLink = ({ id, name, paise, note }) => `upi://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent(name)}&am=${(paise / 100).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`;
+/**
+ * Which keys of a gateway cannot be right: "id", "secret" or "webhook". A key says itself whether it is for testing, so the two never get mixed up.
+ * Cashfree signs its messages with the same secret, so it has no webhook secret of its own.
+ */
+export function gatewayKeyProblems(provider, mode, keys) {
+  const word = (value, least) => typeof value === 'string' && value.length >= least && value.length <= LIMITS.gatewayKey && /^[\x21-\x7e]+$/.test(value);
+  const test = mode === 'TEST';
+  const id = word(keys?.id, 6) && (provider === 'RAZORPAY' ? new RegExp(`^rzp_${test ? 'test' : 'live'}_[A-Za-z0-9]{6,}$`).test(keys.id) : test || !/^test/i.test(keys.id));
+  const secret = word(keys?.secret, 8) && !(provider === 'CASHFREE' && (test ? /_prod_/ : /_test_/).test(keys.secret));
+  return [...(id ? [] : ['id']), ...(secret ? [] : ['secret']), ...(provider !== 'RAZORPAY' || word(keys?.webhook, 6) ? [] : ['webhook'])];
+}
 /** Pages of the public website, the same for everybody. */
 export const SITE_FEATURES = Object.freeze({
   siteMap: { pages: ['/explore'] },

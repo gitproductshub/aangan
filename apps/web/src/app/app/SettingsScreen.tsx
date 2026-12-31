@@ -69,6 +69,7 @@ export function SettingsScreen() {
   const control = isAdmin
     ? ([
         ["/app/settings/plans", messages.control.plans],
+        ["/app/settings/payment", messages.control.payment],
         ["/app/settings/demo", messages.control.demo],
         ...requests,
         ["/app/settings/locker", messages.control.locker],

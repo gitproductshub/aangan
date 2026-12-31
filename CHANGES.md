@@ -469,3 +469,5 @@ Entries with phase "Owner rule" are owner decisions and win over the PDF (CLAUDE
 22/12/2026 | 2.1 fix | Offline page: opens the wanted page by itself once the site really answers (checks every 3 s); before, an early "online" event could leave it on "No internet" until "Try again" | PR #77
 
 23/12/2026 | 2.2 | Super Admin member tools: bulk reject / suspend / block, log out one or all devices, reset two-step login, give back / free an old email, close a duplicate account; 10 backup codes, "New backup codes", "Change phone"; API, unit and E2E tests | PR #97
+
+31/12/2026 | 11.3 | Settings > Payment (locked screen): own UPI ID with a real QR code beside it, Razorpay / Cashfree keys checked at the company and kept encrypted, a company only after its test payment, record of changes, reset; a sample ID can take no money; API, unit and E2E tests | PR

@@ -5,6 +5,7 @@ import { rupees } from '../../../lib/money';
 import { daysText as daysOfWeek } from '../../../lib/support-hours';
 import type { AuditFact, AuditRow } from './control-types';
 import { days as daysText } from './member-types';
+import { COMPANY } from './payment-types';
 
 /** A role of the PDF is stored by its key, one of Super Admin by its name. */
 export const staffRoleName = (m: Messages, keyOrName: string) => (m.staff.names as Record<string, string>)[keyOrName] ?? keyOrName;
@@ -76,6 +77,12 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
       return value === 'APPROVAL' ? m.demo.startApp : m.demo.startReg;
     case 'provider':
       return (m.loginSet.values as Record<string, string>)[value] ?? value;
+    case 'payMethod':
+    case 'payKeys': {
+      const [company, mode] = value.split('.');
+      const name = COMPANY[company as keyof typeof COMPANY] ?? company;
+      return mode ? `${name} (${m.paySet.modes[mode as 'TEST']})` : name;
+    }
     case 'mapProvider':
       return (m.maps.names as Record<string, string>)[value] ?? value;
     case 'ticketState':

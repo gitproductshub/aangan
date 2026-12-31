@@ -87,6 +87,8 @@ const NO_CODE: Record<string, string> = {
 const NEW = 'something new; its own card says what it does';
 /** With the code, but without a reason. */
 const NO_REASON: Record<string, string> = {
+  'admin/payment': 'the locked screen (V5-17): what was and what is stands in the record',
+  'admin/payment/keys': 'the same screen; of the keys only the company goes into the record',
   'admin/policy/publish': 'the text itself says it, and every version stays',
   'admin/texts': 'the new words say it, and the old ones stand in the change log',
   'admin/demo/apply': 'the rules it uses have their reason',

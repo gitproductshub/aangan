@@ -1285,6 +1285,8 @@ GitHub check "Website" green, and `tools/main-is-green.sh` green before the next
 5. (11.2) **Kis plan me kaunsi suvidha?** Shuru ke tick maine rakhe hai. Broker: Basic me Customers aur Diary, Normal me + Deals aur Broker Network, Premium me + Reports. Builder: Basic me Team aur Locker, Normal me + Brokers aur Vendors, Premium me + Reports. Developer: Basic me Search, What I need, Land aur Locker, Normal me + Brokers aur Vendors, Premium me + Money aur Reports. Vendor: Old work Normal se. Customer: Free me bhi sab (unse kuch wapas nahi liya). Salah: inhi se shuru karo, "Plans and prices" me tick kabhi bhi badal sakte ho.
 6. (11.2) **Jo kabhi plan se band nahi hota:** property / project / dukaan, poochhtaachh, profile, agreement, madad, dost bulana, apna data. Salah: aise hi, kyunki inke bina member ka kaam hi ruk jaata hai.
 7. (11.2) **Jiska plan chhota hai uske purane kaagaz ya deal?** Kuch mita nahi, sirf page par taala lagta hai; bada plan lene par sab waisa hi khulta hai. Salah: aise hi.
+8. (11.3) **Reset to default UPI ID ko namoone par le jaata hai:** tab payment sab ke liye band ho jaata hai, jab tak aap apna ID wapas na daalo. Card yeh pehle batata hai. Salah: aise hi, galat jagah paisa jaane se behtar hai ki payment ruke.
+9. (11.3) **Razorpay ya Cashfree me khaata?** Zaroorat abhi nahi: UPI se kaam chalega (bina kharche). Jab roz bahut payment aane lage tab ek khaata banao (dono har payment par lagbhag 2% lete hain). Salah: abhi sirf UPI.
 
 ## Part 10 Super Admin (rest): plan and rules (30/12/2026; nothing is built before his "haan")
 
@@ -2967,6 +2969,18 @@ Technical choices:
 - The plan is read with the login on every request (one indexed lookup), so a new plan counts at the next tap. A team has the plan of its company. A demo, an Active member without a plan and the account of Aangan have no ticks.
 - The locked page asks `GET /my-plan/choices` (plans of his own role that can be chosen now) and names the plans that have it. Somebody of a team reads that the owner of the company chooses.
 - The five test accounts with a plan got the ticks of their smallest plan (migration `20270227000000_plan_features`, only `is_test` rows).
+
+### Phase 11.3 Payment ki settings: technical choices (31/12/2026)
+
+- `apps/api/src/payments`: `PaymentSettingsService` (method and UPI ID, two settings of `SuperAdminSetting`), `PaymentKeysService` (keys) and one `PaymentAdapter` for each company. UPI needs no adapter to be checked: its link and QR code are made by `upiLink` (validation) and `qrOf`.
+- Keys: table `payment_keys`, one row for a company and mode, every value encrypted with the key of the server (AES-GCM, its own purpose for each field). Only the server itself reads the table (row-level security), nobody deletes from it, and the database refuses a value that is not
+  encrypted. The screen gets only a hint ("rzp_live_8••••Qa"). Change log: which company and mode, and the hint.
+- Before keys are kept the company is asked something harmless with them (Razorpay: one order of the list; Cashfree: an order that does not exist). Refused = not kept. A test key can never be saved as a live one: the key itself says it.
+- New keys = "not tested". A company can only be chosen when the Rs 1 test payment went through with exactly these keys (`tested_at`; 11.6 sets it). Until 11.6 the button is off and the screen says so.
+- "Reason": the locked screen asks only for the authenticator code, so these changes have no reason; the record says from what to what. "Put it back" works for method and UPI ID, never for keys. None of it is in the settings file.
+- The QR code of the preview is a real one of the ID in the field, made by the server (no new package in the website). The picture of the phone is always light, as in the locked file.
+- Addresses, headers and fields of the companies come from their own SDKs (razorpay 2.9.9, cashfree-pg 6.0.6), read, not installed.
+- Payment opens for real members only when the sample ID is gone or a company is live; 11.4 asks `PaymentSettingsService` for that.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

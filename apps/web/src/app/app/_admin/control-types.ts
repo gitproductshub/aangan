@@ -19,7 +19,7 @@ export interface AuditPerson {
   fullName: string;
   role: AccountRole;
 }
-type FactKind = 'text' | 'plan' | 'planName' | 'planPrice' | 'planDays' | 'planOn' | 'planHas' | 'planLacks' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'agreement' | 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'kindOn' | 'kindOff' | 'answerDays' | 'wordOn' | 'wordOff' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'aanganLine' | 'privateData' | 'privateBrokers' | 'rules' | 'from' | 'until' | 'download' | 'lines';
+type FactKind = 'text' | 'plan' | 'planName' | 'planPrice' | 'planDays' | 'planOn' | 'planHas' | 'planLacks' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'agreement' | 'state' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'switchPanel' | 'mapProvider' | 'payMethod' | 'upiId' | 'upiName' | 'payKeys' | 'banner' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'kindOn' | 'kindOff' | 'answerDays' | 'wordOn' | 'wordOff' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'aanganLine' | 'privateData' | 'privateBrokers' | 'rules' | 'from' | 'until' | 'download' | 'lines';
 export const EMERGENCIES = ['maintenance', 'readOnly', 'signup', 'listing', 'google', 'oldApps'] as const;
 export type EmergencyName = (typeof EMERGENCIES)[number];
 export interface AuditFact {
@@ -30,7 +30,7 @@ export interface AuditFact {
   to: string | null;
 }
 /** What "Who changed what" can show. */
-export const GROUPS = ['all', 'members', 'demo', 'settings', 'tickets', 'team', 'accounts'] as const;
+export const GROUPS = ['all', 'members', 'demo', 'settings', 'tickets', 'payments', 'team', 'accounts'] as const;
 export interface AuditRow {
   id: string;
   at: string;

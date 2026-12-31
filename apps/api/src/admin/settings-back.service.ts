@@ -17,6 +17,7 @@ import { LiveEvents } from '../live/live-events.js';
 import { MapService } from '../map/map.service.js';
 import type { MapProviderId } from '../map/map.types.js';
 import { PLAN_DEFAULTS } from '../plans/plan-defaults.js';
+import { PAYMENT_DEFAULTS, PaymentSettingsService } from '../payments/payment-settings.service.js';
 import { PLAN_KEYS } from '../plans/plans.service.js';
 import { settingNamed } from '../settings/provider-setting.js';
 import { NEWEST } from '../site/site-home.service.js';
@@ -29,6 +30,8 @@ import { type Json, undone } from './settings-back.js';
 /** These ask a company first, or have a rule of their own: they go back the way they are changed. */
 const BY_LOGIN: Record<string, LoginSetting> = { 'login.method': 'method', 'login.email_provider': 'email', 'security.captcha_provider': 'captcha', 'translation.provider': 'translation' };
 const MAP = 'map.provider';
+/** Which way money comes, and to whom: also not in the settings file. */
+const PAYMENT: Record<string, 'method' | 'upi'> = { 'payment.method': 'method', 'payment.upi': 'upi' };
 
 /** What the settings file holds: no company (its keys belong to one server), no emergency switch, nothing about one member, and not who may look at the private data of a broker. */
 const IN_FILE = ['limits', 'security.two_factor_roles', 'security.device_limits', 'security.login_session', 'demo.config', 'news.off', 'listings.per_day', 'enquiries.per_day', 'listings.free_per_customer', 'listings.video_minutes', 'agreement.days', 'agreement.line', 'agreement.off', 'words.banned', 'support.time', 'support.answer', 'support.kinds', 'support.numbers', 'support.staff', 'site.home', ...PLAN_KEYS.map(({ key }) => key)];
@@ -74,6 +77,7 @@ export class SettingsBackService {
     private readonly gate: GateService,
     private readonly live: LiveEvents,
     private readonly support: SupportRulesService,
+    private readonly payment: PaymentSettingsService,
   ) {}
 
   /** One line of the change log back. It is a change like every other: reason, authenticator code, a line of its own. */
@@ -160,6 +164,8 @@ export class SettingsBackService {
       'agreement.off': [],
       'words.banned': [...BANNED_WORDS],
       'site.home': NEWEST,
+      'payment.method': { ...PAYMENT_DEFAULTS.method },
+      'payment.upi': { ...PAYMENT_DEFAULTS.upi },
       ...Object.fromEntries(PLAN_KEYS.map(({ role, tier, key }) => [key, PLAN_DEFAULTS[role][tier] as unknown as Json])),
       ...Object.fromEntries(Object.entries(this.support.defaults).map(([name, value]) => [`support.${name}`, value as Json])),
     };
@@ -168,6 +174,7 @@ export class SettingsBackService {
   private async put(admin: AuthMember, key: string, value: Json, reason: string): Promise<void> {
     const by = { userId: admin.userId, twoFactorVerifiedAt: await this.twoFactor.requireFresh(admin), reason };
     if (BY_LOGIN[key]) return this.login.change(admin, BY_LOGIN[key], String(value), reason);
+    if (PAYMENT[key]) return this.payment.change(admin, { [PAYMENT[key]]: value }, reason);
     if (key === MAP) return this.map.change(by, value as MapProviderId);
     const setting = settingNamed(this.database, key);
     const next = setting?.parse(value) as Json | null | undefined;

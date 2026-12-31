@@ -111,6 +111,16 @@
   --skyLamp: #ffe08a;
   --skyBird: #3f7f8c;
   --skyKite: #f2654a;
+  /* The picture of a member's phone in Settings > Payment (locked SuperAdmin-Payment-Settings.html): the same on both themes */
+  --phoneBody: #0b0b0b;
+  --phoneShade: 0 24px 60px rgba(10, 79, 92, 0.25);
+  --phoneBg: #ffffff;
+  --phoneInk: #111a1e;
+  --phoneMuted: #5f6f76;
+  --phoneLine: #e3eaee;
+  --phoneSoft: #f4f8f9;
+  --phonePrimary: #00838f;
+  --phoneGood: #0f7a55;
   /* Website extras */
   --mapBg: #eaf4f2;
   --road: #ffffff;

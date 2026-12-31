@@ -57,6 +57,9 @@ export declare const LIMITS: Readonly<{
   eventTitle: number;
   eventAbout: number;
   eventPlace: number;
+  upiId: number;
+  upiName: number;
+  gatewayKey: number;
   shop: number;
   serviceAbout: number;
   rate: number;
@@ -622,6 +625,32 @@ export declare function isFreePlan(role: string, tier: string): boolean;
 export declare function isPlanNumber(role: string, tier: string, name: PlanNumber, value: unknown): boolean;
 /** Empty = the plan is right. */
 export declare function planProblems(role: FeatureRole, tier: PlanTier, plan: unknown): PlanField[];
+
+/** How money comes to Aangan (V5-17/18; Phase 11.3). */
+export declare const PAYMENT_PROVIDERS: readonly ['UPI', 'RAZORPAY', 'CASHFREE'];
+export type PaymentProvider = (typeof PAYMENT_PROVIDERS)[number];
+export declare const PAYMENT_GATEWAYS: readonly ['RAZORPAY', 'CASHFREE'];
+export type PaymentGateway = (typeof PAYMENT_GATEWAYS)[number];
+export declare const PAYMENT_MODES: readonly ['TEST', 'LIVE'];
+export type PaymentMode = (typeof PAYMENT_MODES)[number];
+export interface UpiId {
+  id: string;
+  /** What the member sees in the UPI app. */
+  name: string;
+}
+export declare const SAMPLE_UPI: Readonly<UpiId>;
+export declare function isUpiId(value: unknown): value is string;
+export declare function isUpiName(value: unknown): value is string;
+export declare function isSampleUpi(id: string): boolean;
+export declare function upiLink(order: UpiId & { paise: number; note: string }): string;
+export interface GatewayKeys {
+  id: string;
+  secret: string;
+  /** Razorpay only. */
+  webhook?: string;
+}
+/** Empty = the keys can be right. */
+export declare function gatewayKeyProblems(provider: PaymentGateway, mode: PaymentMode, keys: unknown): (keyof GatewayKeys)[];
 
 /** Words of Aangan that Super Admin may write in another way (Phase 10.11). */
 export declare const TEXT_AREAS: readonly ['APP', 'NEWS', 'EMAIL'];
