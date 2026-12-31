@@ -1,4 +1,4 @@
-import type { PlanTerms, PlanTier } from '@aangan/validation';
+import type { PaymentGateway, PaymentProvider, PlanTerms, PlanTier } from '@aangan/validation';
 import type { Messages } from '../../../i18n/en';
 import type { Locale } from '../../../i18n/config';
 import { dateText, timeText } from '../../../lib/date';
@@ -10,6 +10,7 @@ interface MyBill {
   id: string;
   number: string;
   state: BillState;
+  provider: PaymentProvider;
   tier: PlanTier;
   name: PlanTerms['name'];
   days: number;
@@ -29,7 +30,8 @@ export interface MyBillFull extends MyBill {
   runs: boolean;
   /** false = too many of his payments were not found: the plan starts only when this one is. */
   trusted: boolean;
-  pay: { id: string; name: string; link: string; qr: string } | null;
+  /** By UPI, or on the page of a company. null = payment is not open for him now. */
+  pay: { id: string; name: string; link: string; qr: string } | { company: PaymentGateway; started: boolean } | null;
 }
 /** Answer of GET /my-bills/now. */
 export interface PayNow {

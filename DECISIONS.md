@@ -1294,6 +1294,8 @@ GitHub check "Website" green, and `tools/main-is-green.sh` green before the next
 14. (11.5) **Bada plan lene par purane plan ke bache din?** Bada plan turant chalu, purane ke bache din uske baad chalte hain, kuch khota nahi. Salah: aise hi.
 15. (11.5) **2 baar se zyada "Nahi mila" ke baad:** us member ka plan UTR daalte hi chalu nahi hota, aapke "Payment received" ke baad hi. Ek sahi payment ke baad ginti phir se shuru. Salah: aise hi.
 16. (11.5) **Test accounts ke payment** alag button "Test accounts" me hain, asli list aur ginti me kabhi nahi. Salah: aise hi.
+17. (11.6) **Razorpay ki khabar test server tak nahi pahunchti** (woh sirf saaf pate par bhejta hai, hamara test pata ":8443" wala hai). Isse kuch nahi rukta: Aangan khud har minute company se poochta hai. Live server par dono raaste chalenge. Salah: aise hi.
+18. (11.6) **Company chalu hone par UPI (QR) band?** Ek waqt me ek hi tareeka (PDF V5-17). Company ke page par bhi member UPI, card aur net banking se de sakta hai. Salah: aise hi.
 
 ## Part 10 Super Admin (rest): plan and rules (30/12/2026; nothing is built before his "haan")
 
@@ -3017,6 +3019,20 @@ Technical choices:
 - News: a new UTR to Super Admin at once, found / not found / 24 hours over to the member, and once a day (9:00 AM to 8:00 PM, only when the oldest waits 3 hours) "payments wait". No amount and no name in a message on the lock screen.
 - Website check after 11.5 was red once (two page tests, `net::ERR_ABORTED`): the test opened an address in the moment the page stepped back over its own history marks. Only the test was wrong; `staging.spec.ts` now waits for that step before every address.
 - "To do today" has the kind "Payments". Payments of test accounts are only behind the button "Test accounts" and in no number.
+
+### Phase 11.6 Razorpay and Cashfree: technical choices (31/12/2026)
+
+- **The page of the company ("payment link"), not its script inside our page.** So no outside script runs in Aangan (the strict CSP stays), card data never touches us, and both companies work the same way: open a page, ask how it stands, shut it. Only an address of the
+  company itself is ever opened (rzp.io, razorpay.com, cashfree.com, https).
+- **Nobody is believed, the company is asked.** The browser that comes back, a message of the company and our own clock are only a reason to ask it with our keys; only "paid", the whole amount and INR settles a bill. So a forged "paid", a replayed message or messages in
+  the wrong order can open nothing, and a lost message is no harm: the clock asks every minute in the first hour, then every 10 minutes, and after the page was shut four times a day for 3 days.
+- **Messages** (`POST /api/v1/payment-messages/razorpay | cashfree`): open route, the signature over the untouched body is the key (Razorpay HMAC-SHA256 hex with its webhook secret; Cashfree base64 over time + body, at most 5 minutes old). Each signature is heard once
+  (table `payment_messages`, only a keyed hash, 30 days).
+- **Once:** the row of the member is locked, NEW or CANCELLED -> PAID happens one time in one transaction with the plan. A bill whose page was shut in the same second in which he paid still becomes PAID: his money is not lost.
+- **Another plan while a page is open:** the old page is shut at the company first; does the company not answer, nothing new is opened. One bill always gets the same page, also when an answer got lost (our own bill ID is the reference there).
+- **Test / Live apart, in the database too:** test money only for test accounts, live only for real members. A test account pays through UPI as before when no test keys are tested.
+- **"Rs 1 test payment"** = a real page of Rs 1 with the kept keys, 1 hour; only when it is paid the company can be chosen; new keys need a new test. It is no bill and counts nowhere. Authenticator code, change log.
+- The addresses and names of fields come from the companies' own SDKs (razorpay-node, cashfree-pg 2023-08-01). **No real payment was tried: there is no account yet**; the Rs 1 test is the first real proof, and without it nothing can be switched on.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

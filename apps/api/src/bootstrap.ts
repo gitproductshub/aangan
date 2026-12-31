@@ -15,6 +15,8 @@ import { ApiUseService } from './watch/api-use.service.js';
 export async function createApp(config: AppConfig): Promise<NestExpressApplication> {
   const development = config.environment === 'development';
   const app = await NestFactory.create<NestExpressApplication>(AppModule.register(config), {
+    // The signature of a payment company is over the body exactly as it came (payment-messages.controller.ts).
+    rawBody: true,
     // Staging / live: one JSON object per line (time, level, context, message), easy to search and keep 30 days
     // (CLAUDE.md section 20 point 3). Development: the readable coloured lines.
     logger: development

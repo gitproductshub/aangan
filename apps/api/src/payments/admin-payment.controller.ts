@@ -8,6 +8,7 @@ import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText, Trim } from '../common/validators.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
+import { CompanyPayService } from './company-pay.service.js';
 import { PaymentKeysService } from './payment-keys.service.js';
 import { type PaymentSettings, PaymentSettingsService } from './payment-settings.service.js';
 
@@ -40,13 +41,14 @@ class ChangeBody {
   @Type(() => UpiBody)
   upi?: UpiBody;
 }
-class KeysBody implements GatewayKeys {
+class CompanyBody {
   @IsIn(PAYMENT_GATEWAYS)
   provider!: PaymentGateway;
 
   @IsIn(PAYMENT_MODES)
   mode!: PaymentMode;
-
+}
+class KeysBody extends CompanyBody implements GatewayKeys {
   @Trim()
   @IsString()
   @MaxLength(LIMITS.gatewayKey)
@@ -73,6 +75,7 @@ export class AdminPaymentController {
   constructor(
     private readonly settings: PaymentSettingsService,
     private readonly keys: PaymentKeysService,
+    private readonly company: CompanyPayService,
   ) {}
 
   @Get()
@@ -98,5 +101,20 @@ export class AdminPaymentController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async save(@CurrentMember() admin: AuthMember, @Body() { provider, mode, ...keys }: KeysBody): Promise<void> {
     await this.keys.save(admin, provider, mode, keys);
+  }
+
+  /** "Rs 1 test payment": the page of the company where he pays it. */
+  @Post('test')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  test(@CurrentMember() admin: AuthMember, @Body() { provider, mode }: CompanyBody): Promise<{ url: string }> {
+    return this.company.startTest(admin, provider, mode);
+  }
+  /** Back from there: did it go through? */
+  @Post('tested')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  tested(@Body() { provider, mode }: CompanyBody): Promise<{ tested: boolean }> {
+    return this.company.testDone(provider, mode);
   }
 }

@@ -2,7 +2,8 @@
 
 import { isUtr } from '@aangan/validation';
 import Link from 'next/link';
-import { type ReactNode, useCallback, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Icon } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
@@ -20,12 +21,15 @@ import { useUnfinished } from '../../../lib/unfinished';
 import { upload } from '../../../lib/upload';
 import { DialogFrame } from '../_admin/DialogFrame';
 import { TICK } from '../_admin/ControlTable';
+import { COMPANY } from '../_admin/payment-types';
 import { useRefresh } from '../_admin/useRefresh';
+import help from '../_help/Help.module.css';
 import { useMember } from '../member-context';
 import property from '../_property/Property.module.css';
 import { HelpLink } from '../StateScreen';
 import { longText, momentText, type MyBillFull, payWrong } from './pay-types';
 import styles from './Pay.module.css';
+import { useAskAgain } from './useAskAgain';
 
 const CLOCK = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 3';
 const CROSS = 'M6 6l12 12M18 6L6 18';
@@ -61,7 +65,8 @@ function Pay({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> }
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState<string | null>(null);
   useUnfinished(utr.length > 0, 'page');
-  const { pay } = bill;
+  const pay = bill.pay && 'link' in bill.pay ? bill.pay : null;
+  const company = bill.pay && 'company' in bill.pay ? bill.pay : null;
   const send = async () => {
     setBusy(true);
     setWrong(null);
@@ -86,7 +91,7 @@ function Pay({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> }
           </p>
           <span>{bill.number}</span>
         </div>
-        <p className={styles.starts}>{bill.starts ? fill(t.startsOn, { d: dateText(bill.starts) }) : bill.trusted ? t.startsNow : t.startsSeen}</p>
+        <p className={styles.starts}>{bill.starts ? fill(t.startsOn, { d: dateText(bill.starts) }) : bill.trusted || company ? t.startsNow : t.startsSeen}</p>
         {pay ? (
           <>
             <div className={styles.qr}>
@@ -108,8 +113,15 @@ function Pay({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> }
               {t.scan}
             </p>
           </>
+        ) : company ? (
+          <AtCompany id={bill.id} name={COMPANY[company.company]} started={company.started} amount={rupees(bill.paise / 100)} reload={reload} />
         ) : (
-          <p className={property.nowText}>{t.soon}</p>
+          <>
+            <p className={property.nowText}>{t.soon}</p>
+            <Link href="/app/plan" className={styles.toPlan}>
+              {t.toPlan}
+            </Link>
+          </>
         )}
       </section>
       {pay ? (
@@ -139,7 +151,67 @@ function Pay({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> }
             {t.safe}
           </p>
         </form>
+      ) : company ? (
+        <section className={`${property.card} ${property.part}`} aria-label={t.companyHow}>
+          <h2 className={property.partTitle}>{t.companyHow}</h2>
+          <ol className={help.steps}>
+            {t.companySteps.map((step) => (
+              <li key={step}>{fill(step, { name: COMPANY[company.company] })}</li>
+            ))}
+          </ol>
+        </section>
       ) : null}
+    </div>
+  );
+}
+
+/** On the page of Razorpay or Cashfree (V5-17; Phase 11.6). What he does there Aangan never sees; whether it is paid, the company says to the server. */
+function AtCompany({ id, name, started, amount, reload }: { id: string; name: string; started: boolean; amount: string; reload: () => Promise<void> }) {
+  const t = usePreferences().messages.pay;
+  const [back, setBack] = useState(useSearchParams().get('back') === '1');
+  const [busy, setBusy] = useState(false);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const ask = useCallback(async () => {
+    await api(`/my-bills/${id}/look`, { method: 'POST' });
+    await reload();
+    // Paid: this card is gone then.
+    return false;
+  }, [id, reload]);
+  useAskAgain(back, ask, useCallback(() => setBack(false), []));
+  useEffect(() => {
+    // Back from there with the button of the browser: the page stands as he left it.
+    const again = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      setBusy(false);
+      setBack(true);
+    };
+    window.addEventListener('pageshow', again);
+    return () => window.removeEventListener('pageshow', again);
+  }, []);
+  const go = async () => {
+    setBusy(true);
+    setWrong(null);
+    const res = await api<{ url: string }>(`/my-bills/${id}/page`, { method: 'POST' });
+    if (res.ok) return window.location.assign(res.data.url);
+    setBusy(false);
+    setWrong(payWrong(t, res.error.code));
+  };
+  return (
+    <div className={styles.company}>
+      {back ? (
+        <p className={styles.asking} role="status">
+          <Icon path={CLOCK} size={20} strokeWidth={1.9} />
+          {fill(t.asking, { name })}
+        </p>
+      ) : null}
+      {wrong ? <OneLine className={styles.wrong}>{wrong}</OneLine> : null}
+      <Button fullWidth disabled={busy} aria-busy={busy} variant={back ? 'outline' : 'primary'} onClick={() => void go()}>
+        {started ? t.goOn : fill(t.payAmount, { a: amount })}
+      </Button>
+      <p className={styles.safe}>
+        <Icon path={SAFE} size={18} strokeWidth={1.9} />
+        {t.safeCompany}
+      </p>
     </div>
   );
 }
@@ -236,7 +308,7 @@ function Sent({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> 
           </Fact>
           <Fact label={t.amount}>{rupees(bill.paise / 100)}</Fact>
           <Fact label={t.bill}>{bill.number}</Fact>
-          {bill.transactionId ? <Fact label={t.utr}>{bill.transactionId}</Fact> : null}
+          {bill.transactionId ? <Fact label={bill.provider === 'UPI' ? t.utr : t.payId}>{bill.transactionId}</Fact> : null}
           {runs && bill.until ? <Fact label={t.until}>{momentText(bill.until)}</Fact> : null}
         </dl>
         {bill.state === 'WAITING' ? (

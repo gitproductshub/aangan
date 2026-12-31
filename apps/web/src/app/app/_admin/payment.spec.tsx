@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react
 import { SAMPLE_UPI } from '@aangan/validation';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { en } from '../../../i18n/en';
-import { renderWithPrefs } from '../../../test-utils';
+import { location, renderWithPrefs } from '../../../test-utils';
 import type { PaymentSettings } from './payment-types';
 import { PaymentScreen } from './PaymentScreen';
 
@@ -74,6 +74,32 @@ describe('Settings > Payment (V5-17)', () => {
     await act(async () => fireEvent.click(save));
     await act(async () => fireEvent.click(screen.getByRole('button', { name: t.keepKeys })));
     await waitFor(() => expect(posts[0]).toMatchObject({ path: '/admin/payment/keys', body: { provider: 'RAZORPAY', mode: 'LIVE', ...KEYS } }));
+  });
+
+  it('the Rs 1 test: only with kept keys and nothing typed; back from the company it says how it went', async () => {
+    const kept: PaymentSettings['keys'][number] = { provider: 'RAZORPAY', mode: 'LIVE', hint: 'rzp_li••••Qa', savedAt: '2026-12-31T10:00:00.000Z', tested: false };
+    location.search = 'tested=RAZORPAY.LIVE';
+    const posts = open({ ...NOW, keys: [kept] });
+    // The answer of this test is empty: not tested yet.
+    expect(await screen.findByText('We ask Razorpay about your payment. A moment ...')).toBeTruthy();
+    expect(posts[0]).toEqual({ path: '/admin/payment/tested', body: { provider: 'RAZORPAY', mode: 'LIVE' } });
+    expect(screen.getByText(/payment-messages\/razorpay/)).toBeTruthy();
+    const test = () => screen.getByRole('button', { name: t.rupeeTest });
+    expect(disabled(test())).toBe(false);
+    type('Key ID', KEYS.id);
+    expect(disabled(test())).toBe(true);
+    type('Key ID', '');
+    await act(async () => fireEvent.click(test()));
+    expect(screen.getByRole('dialog', { name: t.askTest }).textContent).toContain('your own account at the company');
+    cleanup();
+    location.search = '';
+    open({ ...NOW, keys: [{ ...kept, tested: true }] });
+    fireEvent.click(await screen.findByRole('radio', { name: new RegExp(t.gateway) }));
+    expect(disabled(test())).toBe(true);
+    expect(screen.getByText(t.testOnly)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Live' }));
+    expect(screen.getByText(t.keysTested)).toBeTruthy();
+    expect(disabled(test())).toBe(true);
   });
 
   it('kept keys show only their hint; tested ones can be chosen', async () => {

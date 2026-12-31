@@ -2750,11 +2750,24 @@ model PaymentKey {
   webhookSealed String?   @map("webhook_sealed")
   hint          String
   testedAt      DateTime? @map("tested_at") @db.Timestamptz(3)
+  /// The Rs 1 test payment that is on its way.
+  testRef       String?   @map("test_ref")
+  testAt        DateTime? @map("test_at") @db.Timestamptz(3)
   savedBy       String?   @map("saved_by") @db.Uuid
   savedAt       DateTime  @default(now()) @map("saved_at") @db.Timestamptz(3)
 
   @@id([provider, mode])
   @@map("payment_keys")
+}
+
+/// Messages of Razorpay / Cashfree that were heard already: each counts once (Phase 11.6). Older than a month = deleted.
+model PaymentMessage {
+  signatureHash String   @id @map("signature_hash")
+  provider      String
+  receivedAt    DateTime @default(now()) @map("received_at") @db.Timestamptz(3)
+
+  @@index([receivedAt])
+  @@map("payment_messages")
 }
 
 /// One plan of one member for some days (Phase 11.1), with what he bought written in it. Only the server writes; nobody deletes.
@@ -2811,6 +2824,11 @@ model Payment {
   decidedBy     String?     @map("decided_by") @db.Uuid
   reason        String?
   isTest        Boolean     @default(false) @map("is_test")
+  /// The page of Razorpay / Cashfree for this bill (Phase 11.6), and when the company was asked last.
+  gatewayRef    String?     @map("gateway_ref")
+  gatewayUrl    String?     @map("gateway_url")
+  gatewayAt     DateTime?   @map("gateway_at") @db.Timestamptz(3)
+  lookedAt      DateTime?   @map("looked_at") @db.Timestamptz(3)
   createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 

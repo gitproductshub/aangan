@@ -1120,7 +1120,7 @@ test('Aangan control: routes 401; map, notifications, login, watch, features; 3 
   test.slow();
   const w = watch(page, baseURL ?? '');
   for (const path of ['admin/map', 'admin/payments/check', 'admin/payments/waiting', `admin/payments/${ID}/photo/small`, 'admin/login', 'admin/watch', 'admin/watch/alerts', 'admin/watch/blocked', 'admin/watch/use', 'admin/watch/use/one', 'admin/features', `admin/features/plan/${ID}`, 'admin/plans', 'admin/payment', 'admin/payment/qr?id=a.b@okaxis&name=A', 'my-plan', 'my-plan/choices']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
-  for (const path of ['admin/map', `admin/payments/${ID}/found`, `admin/payments/${ID}/not-found`, 'admin/login', 'admin/login/reset', 'admin/login/test-email', 'admin/login/test-captcha', 'admin/watch/alerts/seen', 'admin/watch/limits', 'admin/watch/limits/reset', 'admin/watch/blocked', `admin/watch/blocked/${ID}/open`, 'admin/features', 'admin/features/reset', 'admin/plans', 'admin/payment', 'admin/payment/keys']) {
+  for (const path of ['admin/map', 'admin/payment/test', 'admin/payment/tested', `admin/payments/${ID}/found`, `admin/payments/${ID}/not-found`, 'admin/login', 'admin/login/reset', 'admin/login/test-email', 'admin/login/test-captcha', 'admin/watch/alerts/seen', 'admin/watch/limits', 'admin/watch/limits/reset', 'admin/watch/blocked', `admin/watch/blocked/${ID}/open`, 'admin/features', 'admin/features/reset', 'admin/plans', 'admin/payment', 'admin/payment/keys']) {
     expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   }
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
@@ -1217,6 +1217,9 @@ test('Aangan control: routes 401; map, notifications, login, watch, features; 3 
       await shot('payment-upi');
       await main.getByRole('radio').nth(1).click();
       await expect(main.getByLabel('Key ID')).toBeVisible();
+      // Phase 11.6: the keys are kept, so the Rs 1 test payment can be done.
+      await expect(main.locator('button[class*="outline"]').last()).toBeEnabled();
+      await expect(main.getByText('/api/v1/payment-messages/razorpay')).toBeVisible();
       await shot('payment-company');
       // Phase 11.5: "UPI check", what waits and what was decided.
       await page.goto('/app/settings/payment?show=check');
@@ -2049,12 +2052,14 @@ test('Paying for a plan: routes 401; choose, the bill, waiting, not found; 3 lan
   test.setTimeout(180_000);
   const w = watch(page, baseURL ?? '');
   for (const path of ['my-bills/now', `my-bills/${ID}`, `my-bills/${ID}/photo/small`]) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
-  for (const path of ['my-bills', `my-bills/${ID}/sent`]) {
+  // Without the signature of the company nothing is heard (Phase 11.6).
+  for (const company of ['razorpay', 'cashfree']) expect((await request.post(`${baseURL}/api/v1/payment-messages/${company}`, { data: { event: 'payment_link.paid' } })).status(), company).toBe(401);
+  for (const path of ['my-bills', `my-bills/${ID}/sent`, `my-bills/${ID}/page`, `my-bills/${ID}/look`]) {
     expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
   }
   const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
   const basic = { tier: 'BASIC', name: NAMED('Basic', 'बेसिक', 'બેઝિક'), price: 499, days: 30, limits: { properties: 25, leads: 100, photos: 15, videoMinutes: 4 }, features: ['customers', 'diary'] };
-  const bill = { id: ID, number: 'INV-1001', state: 'NEW', tier: 'BASIC', name: basic.name, days: 30, paise: 49_900, at: longAgo, transactionId: null as string | null, sentAt: null, until: null as string | null, photo: false, reason: null as string | null, starts: null, runs: false, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis', qr: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path d="M1 1h7v7H1z"/></svg>' } };
+  const bill = { id: ID, number: 'INV-1001', state: 'NEW', provider: 'UPI', tier: 'BASIC', name: basic.name, days: 30, paise: 49_900, at: longAgo, transactionId: null as string | null, sentAt: null, until: null as string | null, photo: false, reason: null as string | null, starts: null, runs: false, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis', qr: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path d="M1 1h7v7H1z"/></svg>' } };
   const sent = { ...bill, transactionId: '412345678901', sentAt: longAgo, pay: null };
   await give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'BROKER', status: 'DEMO', sessionKind: 'remembered', demo: { daysLeft: 4, totalDays: 14 }, rowsPerPage: 20, rights: [] } });
   await give('/account/consent', { current: true, policyVersion: '1' });
@@ -2063,6 +2068,7 @@ test('Paying for a plan: routes 401; choose, the bill, waiting, not found; 3 lan
   await give('/my-plan', NO_PLAN);
   await give('/my-plan/choices', [basic, { ...basic, tier: 'PREMIUM', name: NAMED('Premium', 'प्रीमियम', 'પ્રીમિયમ'), price: 699, features: ['customers', 'diary', 'deals', 'network', 'reports'] }]);
   await give('/my-bills/now', { open: true, waiting: null });
+  await page.route(`**/api/v1/my-bills/${ID}/look`, (r) => r.fulfill({ status: 204 }));
   for (const [lang, choose, wait, lost] of [['en', 'Choose plan: Basic', 'Basic is on', 'We did not find this payment'], ['hi', 'प्लान चुनें: बेसिक', 'बेसिक चालू है', 'यह भुगतान हमें नहीं मिला'], ['gu', 'પ્લાન પસંદ કરો: બેઝિક', 'બેઝિક ચાલુ છે', 'આ ચુકવણું અમને મળ્યું નથી']] as const) {
     for (const theme of ['light', 'dark']) {
       await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
@@ -2083,6 +2089,12 @@ test('Paying for a plan: routes 401; choose, the bill, waiting, not found; 3 lan
       await expect(main.locator('button[type="submit"]')).toBeEnabled();
       await shot('pay');
       await main.locator('input[inputmode="numeric"]').fill('');
+      // Phase 11.6: through a company, and back from its page.
+      await give(`/my-bills/${ID}`, { ...bill, provider: 'RAZORPAY', pay: { company: 'RAZORPAY', started: true } });
+      await page.goto(`/app/plan/${ID}?back=1`);
+      await expect(main.getByRole('status')).toContainText('Razorpay');
+      await expect(main.locator('input')).toHaveCount(0);
+      await shot('pay-company');
       await give(`/my-bills/${ID}`, { ...sent, state: 'WAITING', runs: true, until: day(0) });
       await page.goto(`/app/plan/${ID}`);
       await expect(main.getByRole('heading', { name: wait })).toBeVisible();

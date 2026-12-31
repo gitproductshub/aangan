@@ -50,6 +50,7 @@
   margin: var(--space-6) 0 0;
   font-size: var(--text-12-5);
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 .error {
   margin: var(--space-6) 0 0;

@@ -10,9 +10,10 @@ import type { Sent } from '../listings/file-keeper.service.js';
 import { LiveEvents } from '../live/live-events.js';
 import { PlansService } from '../plans/plans.service.js';
 import { type OpenedFile, TicketFilesService } from '../tickets/ticket-files.service.js';
+import { CompanyPayService } from './company-pay.service.js';
 import { tellPaymentTeam } from './payment-check.service.js';
 import { refusePayment } from './payment.errors.js';
-import { PaymentSettingsService, qrOf } from './payment-settings.service.js';
+import { PaymentSettingsService, type PayWay, qrOf } from './payment-settings.service.js';
 import { PROVISIONAL_MS } from './plan-days.js';
 import { alone, beginOf, type Bill, runForADay, switchOff, trusted } from './plan-of-bill.js';
 
@@ -23,6 +24,8 @@ interface MyBill {
   /** INV-1001 */
   number: string;
   state: BillState;
+  /** UPI, RAZORPAY or CASHFREE. */
+  provider: string;
   tier: PlanTier;
   name: PlanTerms['name'];
   days: number;
@@ -42,8 +45,8 @@ export interface MyBillFull extends MyBill {
   runs: boolean;
   /** The 24 hours before the money was looked at. false = too many of his payments were not found, so the plan starts only when this one is. */
   trusted: boolean;
-  /** Only while it is open: where to pay. null = payment is not open for him now. */
-  pay: { id: string; name: string; link: string; qr: string } | null;
+  /** Only while it is open: where to pay. `company` = on the page of Razorpay or Cashfree. null = payment is not open for him now, or it comes another way since. */
+  pay: { id: string; name: string; link: string; qr: string } | { company: string; started: boolean } | null;
 }
 /** Can he pay now, and is one of his payments looked at? */
 export interface PayNow {
@@ -63,6 +66,7 @@ export class BillsService {
     private readonly settings: PaymentSettingsService,
     private readonly files: TicketFilesService,
     private readonly live: LiveEvents,
+    private readonly company: CompanyPayService,
   ) {}
 
   async now(member: AuthMember): Promise<PayNow> {
@@ -80,11 +84,18 @@ export class BillsService {
     const { name, price, days, limits, features } = plan;
     const item = { name, price, days, limits, features };
     const bill = { kind: 'PLAN', role, tier, amountPaise: price * 100, provider: way.provider, mode: way.mode };
+    const openOne = (db: Db) => db.payment.findFirst({ where: { userId: member.userId, kind: 'PLAN', state: 'NEW' } });
+    const same = (before: Bill) => isDeepStrictEqual(before.item, JSON.parse(JSON.stringify(item))) && Object.entries(bill).every(([key, value]) => before[key as keyof typeof bill] === value);
+    // On the page of a company he could still pay the old bill: first that one is shut. Paid a moment ago: then it is that one he sees.
+    const old = await this.database.run(SYSTEM, openOne);
+    if (old && !same(old) && (await this.company.shut(old))) return { id: old.id };
     return this.database.run(SYSTEM, async (db) => {
       await alone(db, member.userId);
       if (await waitingOf(db, member.userId)) throw refusePayment('PAY_WAITS', HttpStatus.CONFLICT);
-      const before = await db.payment.findFirst({ where: { userId: member.userId, kind: 'PLAN', state: 'NEW' } });
-      if (before && isDeepStrictEqual(before.item, JSON.parse(JSON.stringify(item))) && Object.entries(bill).every(([key, value]) => before[key as keyof typeof bill] === value)) return { id: before.id };
+      const before = await openOne(db);
+      if (before && same(before)) return { id: before.id };
+      // Another phone opened a page of a company in this second.
+      if (before?.gatewayRef && !old?.gatewayRef) throw refusePayment('PAY_WAITS', HttpStatus.CONFLICT);
       if (before) await db.payment.update({ where: { id: before.id }, data: { state: 'CANCELLED' } });
       return db.payment.create({ data: { ...bill, userId: member.userId, item: item as unknown as Prisma.InputJsonObject }, select: { id: true } });
     });
@@ -98,14 +109,30 @@ export class BillsService {
       return { bill: row, starts: row.state === 'NEW' ? await beginOf(db, row, now) : null, runs: plan > 0, open: await trusted(db, member.userId) };
     });
     const way = bill.state === 'NEW' ? await this.settings.wayFor(member) : null;
-    const link = way && upiLink({ ...way.upi, paise: bill.amountPaise, note: `Aangan ${bill.number}` });
     return {
       ...viewOf(bill),
       starts: starts && starts.getTime() > Date.now() ? starts.toISOString() : null,
       runs,
       trusted: open,
-      pay: way && link ? { ...way.upi, link, qr: await qrOf(link) } : null,
+      pay: way && (way.provider === bill.provider || bill.gatewayRef) ? await placeOf(way, bill) : null,
     };
+  }
+
+  /** The page of the company where he pays this bill (Phase 11.6). */
+  async page(member: AuthMember, id: string): Promise<{ url: string }> {
+    const way = await this.settings.wayFor(member);
+    const bill = await this.database.run(SYSTEM, async (db) => {
+      const row = await his(db, member, id);
+      if (row.state === 'NEW' && (await waitingOf(db, member.userId))) throw refusePayment('PAY_WAITS', HttpStatus.CONFLICT);
+      return row;
+    });
+    if (bill.state !== 'NEW' || bill.provider === 'UPI') throw refusePayment('BILL_CLOSED', HttpStatus.CONFLICT);
+    if (!bill.gatewayRef && (way?.provider !== bill.provider || way.mode !== bill.mode)) throw refusePayment('PAY_SOON', HttpStatus.CONFLICT);
+    return { url: await this.company.pageOf(bill) };
+  }
+  /** Back from there, or waiting: the company is asked. */
+  async look(member: AuthMember, id: string): Promise<void> {
+    await this.company.lookAgain(await this.database.run(SYSTEM, (db) => his(db, member, id)));
   }
 
   /**
@@ -120,15 +147,16 @@ export class BillsService {
         await alone(db, member.userId);
         const bill = await his(db, member, id);
         if (bill.state === 'WAITING' && bill.transactionId === utr) return;
-        if (!OPEN.includes(bill.state as BillState)) throw refusePayment('BILL_CLOSED', HttpStatus.CONFLICT);
-        if (!way && bill.state === 'NEW') throw refusePayment('PAY_SOON', HttpStatus.CONFLICT);
+        if (!OPEN.includes(bill.state as BillState) || bill.provider !== 'UPI') throw refusePayment('BILL_CLOSED', HttpStatus.CONFLICT);
+        const upi = way && 'upi' in way ? way.upi : null;
+        if (!upi && bill.state === 'NEW') throw refusePayment('PAY_SOON', HttpStatus.CONFLICT);
         if (bill.state === 'NEW' && (await waitingOf(db, member.userId))) throw refusePayment('PAY_WAITS', HttpStatus.CONFLICT);
         // Looked at before and not found: the same number does not open a plan again.
         if ((await db.payment.count({ where: { userId: member.userId, transactionId: utr } })) > 0) throw refusePayment('UTR_USED', HttpStatus.CONFLICT);
         const now = new Date();
         const user = await db.user.findUniqueOrThrow({ where: { id: member.userId }, select: { status: true } });
         const wasDemo = user.status === 'DEMO' || user.status === 'DEMO_EXPIRED';
-        await db.payment.update({ where: { id }, data: { transactionId: utr, ...(bill.state === 'NEW' ? { state: 'WAITING', sentAt: now, payTo: way?.upi.id, wasDemo } : {}) } });
+        await db.payment.update({ where: { id }, data: { transactionId: utr, ...(bill.state === 'NEW' ? { state: 'WAITING', sentAt: now, payTo: upi?.id, wasDemo } : {}) } });
         await writeAudit(db, { actorUserId: member.userId, actorRole: member.role, action: 'payment.sent', entityType: 'payment', entityId: id, details: { bill: bill.number } });
         if (bill.state === 'NEW') await runForADay(db, bill, now);
       })
@@ -146,7 +174,7 @@ export class BillsService {
   /** A picture of the payment, only if he likes: it helps when the number is not found. A new one takes the place of the old one. */
   async addPhoto(member: AuthMember, id: string, body: Sent): Promise<void> {
     const mayAdd = (db: Db) => his(db, member, id).then((bill) => {
-      if (!OPEN.includes(bill.state as BillState)) throw refusePayment('BILL_CLOSED', HttpStatus.CONFLICT);
+      if (!OPEN.includes(bill.state as BillState) || bill.provider !== 'UPI') throw refusePayment('BILL_CLOSED', HttpStatus.CONFLICT);
       return bill;
     });
     await this.files.store(
@@ -194,12 +222,19 @@ async function his(db: Db, member: AuthMember, id: string): Promise<Bill> {
   if (!bill) throw refusePayment('BILL_NOT_FOUND', HttpStatus.NOT_FOUND);
   return bill;
 }
+async function placeOf(way: PayWay, bill: Bill): Promise<MyBillFull['pay']> {
+  if (bill.provider !== 'UPI') return { company: bill.provider, started: bill.gatewayRef !== null };
+  if (!('upi' in way)) return null;
+  const link = upiLink({ ...way.upi, paise: bill.amountPaise, note: `Aangan ${bill.number}` });
+  return { ...way.upi, link, qr: await qrOf(link) };
+}
 function viewOf(row: Bill): MyBill {
   const { name, days } = row.item as unknown as PlanTerms;
   return {
     id: row.id,
     number: row.number,
     state: row.state as BillState,
+    provider: row.provider,
     tier: PLAN_TIERS.find((t) => t === row.tier)!,
     name,
     days,

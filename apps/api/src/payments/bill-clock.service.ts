@@ -1,6 +1,7 @@
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import { LiveEvents } from '../live/live-events.js';
 import { BillsService } from './bills.service.js';
+import { CompanyPayService } from './company-pay.service.js';
 
 const MINUTE = 60_000;
 
@@ -12,6 +13,7 @@ export class BillClock implements OnModuleDestroy {
 
   constructor(
     private readonly bills: BillsService,
+    private readonly company: CompanyPayService,
     private readonly live: LiveEvents,
   ) {}
 
@@ -29,5 +31,6 @@ export class BillClock implements OnModuleDestroy {
       this.live.tell(userId, 'account');
       this.live.tell(userId, 'payments');
     }
+    await this.company.due(now);
   }
 }

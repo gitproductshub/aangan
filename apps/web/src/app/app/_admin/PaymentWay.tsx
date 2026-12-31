@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useState } from 'react';
 import { gatewayKeyProblems, isUpiId, isUpiName, LIMITS, PAYMENT_GATEWAYS, PAYMENT_MODES, type PaymentGateway, type PaymentMode } from '@aangan/validation';
 import { Button } from '../../../components/Button';
 import { usePreferences } from '../../../components/PreferencesProvider';
@@ -11,6 +12,7 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { useUnfinished } from '../../../lib/unfinished';
 import { COMPANY, type PaymentSettings, type PayMethod } from './payment-types';
+import { useAskAgain } from '../_plan/useAskAgain';
 import styles from './Payment.module.css';
 import { PaymentPreview } from './PaymentPreview';
 import { ReasonDialog } from './ReasonDialog';
@@ -24,13 +26,17 @@ export function PaymentWay({ settings, load }: { settings: PaymentSettings; load
   const t = messages.paySet;
   const toast = useToast();
   const { method, upi, sample, keys, defaults } = settings;
-  const [byUpi, setByUpi] = useState(method.provider === 'UPI');
+  const [from] = useState(useSearchParams().get('tested')?.split('.') ?? []);
+  const cameFrom = PAYMENT_GATEWAYS.find((one) => one === from[0]);
+  const [byUpi, setByUpi] = useState(method.provider === 'UPI' && !cameFrom);
   const [typed, setTyped] = useState<{ id?: string; name?: string }>({});
-  const [company, setCompany] = useState<PaymentGateway>(method.provider === 'UPI' ? 'RAZORPAY' : method.provider);
-  const [mode, setMode] = useState<PaymentMode>(method.provider === 'UPI' ? 'TEST' : method.mode);
+  const [company, setCompany] = useState<PaymentGateway>(cameFrom ?? (method.provider === 'UPI' ? 'RAZORPAY' : method.provider));
+  const [mode, setMode] = useState<PaymentMode>(PAYMENT_MODES.find((one) => one === from[1]) ?? (method.provider === 'UPI' ? 'TEST' : method.mode));
   const [entered, setEntered] = useState(NO_KEYS);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const [asking, setAsking] = useState<'method' | 'keys' | null>(null);
+  const [asking, setAsking] = useState<'method' | 'keys' | 'test' | null>(null);
+  // Back from the page of the company, where he paid the one rupee.
+  const [back, setBack] = useState(useSearchParams().get('tested') !== null);
 
   const id = (typed.id ?? upi.id).trim();
   const name = (typed.name ?? upi.name).trim();
@@ -45,6 +51,17 @@ export function PaymentWay({ settings, load }: { settings: PaymentSettings; load
   const mayGo = byUpi ? upiRight && (upiNew || other) : typing ? wrong.length === 0 : other && saved?.tested === true;
   useUnfinished(byUpi ? upiNew : typing, 'page');
 
+  const ask = useCallback(async () => {
+    const res = await api<{ tested: boolean }>('/admin/payment/tested', { method: 'POST', body: { provider: company, mode } });
+    if (!res.ok || !res.data.tested) return false;
+    setBack(false);
+    toast(t.testDone);
+    await load();
+    return true;
+  }, [company, mode, load, toast, t]);
+  const over = useCallback(() => setBack(false), []);
+  useAskAgain(back && !!cameFrom, ask, over);
+
   const send = (body: { method?: PayMethod; upi?: { id: string; name: string } }) => api('/admin/payment', { method: 'POST', body });
   const done = () => {
     setAsking(null);
@@ -54,8 +71,11 @@ export function PaymentWay({ settings, load }: { settings: PaymentSettings; load
     void load();
   };
   const nameOf = (m: PayMethod) => (m.provider === 'UPI' ? COMPANY.UPI : `${COMPANY[m.provider]} (${t.modes[m.mode]})`);
-  const keyField = (field: 'id' | 'secret' | 'webhook', label: string) => (
+  // Where Razorpay sends its messages; Cashfree gets the address with every payment.
+  const hook = `${t.hook} ${typeof window === 'undefined' ? '' : window.location.origin}/api/v1/payment-messages/razorpay`;
+  const keyField = (field: 'id' | 'secret' | 'webhook', label: string, help?: string) => (
     <TextField
+      help={help}
       label={label}
       value={entered[field]}
       type={field === 'id' ? 'text' : 'password'}
@@ -142,7 +162,7 @@ export function PaymentWay({ settings, load }: { settings: PaymentSettings; load
                 {keyField('id', company === 'RAZORPAY' ? 'Key ID' : 'App ID')}
                 {keyField('secret', company === 'RAZORPAY' ? 'Key Secret' : 'Secret Key')}
               </div>
-              {company === 'RAZORPAY' ? keyField('webhook', 'Webhook secret') : null}
+              {company === 'RAZORPAY' ? keyField('webhook', 'Webhook secret', hook) : null}
               <div className={styles.modeRow}>
                 <span className={styles.label}>{t.mode}</span>
                 <div className={styles.segment} role="group" aria-label={t.mode}>
@@ -152,11 +172,14 @@ export function PaymentWay({ settings, load }: { settings: PaymentSettings; load
                     </button>
                   ))}
                 </div>
-                <Button variant="outline" disabled>
+                <Button variant="outline" disabled={!saved || saved.tested || typing} onClick={() => setAsking('test')}>
                   {t.rupeeTest}
                 </Button>
               </div>
-              <p className={styles.hint}>{typing ? t.keysNew : !saved ? t.keysNone : saved.tested ? t.keysTested : t.keysUntested}</p>
+              <p className={styles.hint} role="status">
+                {typing ? t.keysNew : !saved ? t.keysNone : saved.tested ? t.keysTested : back ? fill(messages.pay.asking, { name: COMPANY[company] }) : t.keysUntested}
+              </p>
+              {mode === 'TEST' ? <p className={styles.hint}>{t.testOnly}</p> : null}
             </div>
           )}
           <div className={styles.actions}>
@@ -181,7 +204,17 @@ export function PaymentWay({ settings, load }: { settings: PaymentSettings; load
         </section>
         <PaymentPreview upi={byUpi ? (upiRight ? { id, name } : null) : undefined} company={COMPANY[company]} example={settings.example} />
       </div>
-      {asking ? (
+      {asking === 'test' ? (
+        <ReasonDialog<{ url: string }>
+          noReason
+          title={t.askTest}
+          sub={fill(mode === 'TEST' ? t.askTestFree : t.askTestSub, { name: COMPANY[company] })}
+          button={t.goTest}
+          send={() => api<{ url: string }>('/admin/payment/test', { method: 'POST', body: { provider: company, mode } })}
+          onClose={() => setAsking(null)}
+          onDone={({ url }) => window.location.assign(url)}
+        />
+      ) : asking ? (
         <ReasonDialog
           noReason
           title={asking === 'keys' ? t.askKeys : other ? t.askWay : t.askUpi}

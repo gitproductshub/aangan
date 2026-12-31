@@ -3,7 +3,7 @@ import { type GatewayKeys, gatewayKeyProblems, type PaymentGateway, type Payment
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
-import { encryptText } from '../common/crypto.js';
+import { decryptText, encryptText } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService } from '../database/database.service.js';
 import { refusePayment } from './payment.errors.js';
@@ -40,6 +40,15 @@ export class PaymentKeysService {
     return rows.map(({ provider, mode, hint, savedAt, testedAt }) => ({ provider: provider as PaymentGateway, mode: mode as PaymentMode, hint, savedAt: savedAt.toISOString(), tested: testedAt !== null }));
   }
 
+  /** Only for the server itself when it talks to the company; null = none are kept. */
+  async read(provider: PaymentGateway, mode: PaymentMode): Promise<GatewayKeys | null> {
+    const row = await this.database.run({ kind: 'system', reason: 'talk to a payment company' }, (db) => db.paymentKey.findUnique({ where: { provider_mode: { provider, mode } } }));
+    if (!row) return null;
+    const open = (name: string, sealed: string) => decryptText(this.config.hashSecret, `payment-${provider}-${mode}-${name}`, sealed);
+    const [id, secret, webhook] = [open('id', row.keySealed), open('secret', row.secretSealed), row.webhookSealed && open('webhook', row.webhookSealed)];
+    return id && secret ? { id, secret, ...(webhook && { webhook }) } : null;
+  }
+
   /** The company is asked first: wrong keys are never kept. New keys need a test payment of their own. */
   async save(admin: AuthMember, provider: PaymentGateway, mode: PaymentMode, keys: GatewayKeys): Promise<void> {
     await this.twoFactor.requireFresh(admin);
@@ -52,7 +61,7 @@ export class PaymentKeysService {
     }
     const seal = (name: string, value: string) => encryptText(this.config.hashSecret, `payment-${provider}-${mode}-${name}`, value);
     const hint = hintOf(keys.id);
-    const row = { keySealed: seal('id', keys.id), secretSealed: seal('secret', keys.secret), webhookSealed: provider === 'RAZORPAY' ? seal('webhook', keys.webhook!) : null, hint, testedAt: null, savedBy: admin.userId, savedAt: new Date() };
+    const row = { keySealed: seal('id', keys.id), secretSealed: seal('secret', keys.secret), webhookSealed: provider === 'RAZORPAY' ? seal('webhook', keys.webhook!) : null, hint, testedAt: null, testRef: null, testAt: null, savedBy: admin.userId, savedAt: new Date() };
     await this.database.run({ kind: 'system', reason: 'payment keys saved' }, async (db) => {
       await db.paymentKey.upsert({ where: { provider_mode: { provider, mode } }, create: { provider, mode, ...row }, update: row });
       await writeAudit(db, { actorUserId: admin.userId, actorRole: 'SUPER_ADMIN', action: 'payment.keys.change', entityType: 'payment_keys', entityId: `${provider}.${mode}`, details: { to: `${provider}.${mode}`, hint } });
