@@ -4277,7 +4277,7 @@ test('Banner, side menu, small arrow, 12-hour time: routes 401; the ad on top of
   await page.goto('/app/banner');
   expect(await page.getByRole('button', { name: 'Go back', exact: true }).first().evaluate((b) => [b.getBoundingClientRect().width, b.getBoundingClientRect().height])).toEqual([36, 36]);
   if (isPhone(page)) await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await expect(page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveText([/^Home/, /^Approvals/, /^Members/, /^Listings/, /^Check properties/, /^Projects/, /^Tickets/, /^Complaints/, /^Members to call/, /^Reviews/, /^Agreements/, /^Banner/, /^Featured/, /^Events/, /^Aangan’s property/, /^Switch panel/, /^Reports/, /^Settings/]);
+  await expect(page.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveText([/^Home/, /^Approvals/, /^Members/, /^Listings/, /^Check properties/, /^Projects/, /^Tickets/, /^Complaints/, /^Members to call/, /^Reviews/, /^Agreements/, /^Payments/, /^Banner/, /^Featured/, /^Events/, /^Aangan’s property/, /^Switch panel/, /^Reports/, /^Settings/]);
   await page.screenshot({ path: info.outputPath(`menu-${info.project.name}.png`) });
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
