@@ -2,32 +2,34 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
-import { renderWithPrefs } from '../../../test-utils';
+import { location, renderWithPrefs } from '../../../test-utils';
 import { type Member, MemberProvider } from '../member-context';
 import { PlanEdit } from '../_admin/PlanEdit';
+import { FeatureOff } from '../FeatureOff';
 import { MyPlan } from '../_help/MyPlan';
 import { nextFirst } from './plan-types';
 import { WaitsCard } from './WaitsCard';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => '/app' }));
 vi.mock('../../../lib/api', async (actual) => ({ ...(await actual<object>()), api: vi.fn() }));
 const mocked = vi.mocked(api);
 const name = (text: string) => ({ en: text, hi: text, gu: text });
-const basic = { role: 'BROKER', tier: 'BASIC', name: name('Basic'), price: 499, days: 30, on: true, limits: { properties: 25, leads: 100, photos: 15, videoMinutes: 4 } };
+const basic = { role: 'BROKER', tier: 'BASIC', name: name('Basic'), price: 499, days: 30, on: true, features: ['customers', 'diary'], limits: { properties: 25, leads: 100, photos: 15, videoMinutes: 4 } };
 let mine: object;
 let sent: { path: string; body: unknown }[];
 
 beforeEach(() => {
+  location.pathname = '/app';
   sent = [];
   mocked.mockImplementation(async (path, init) => {
     if (init?.method === 'POST') sent.push({ path, body: init.body });
+    if (path === '/my-plan/choices') return { ok: true, data: [basic, { ...basic, tier: 'PREMIUM', name: name('Premium'), features: ['customers', 'diary', 'deals', 'network', 'reports'] }] } as never;
     if (path === '/my-plan') return { ok: true, data: mine } as never;
     return { ok: true, data: { plans: { BROKER: { BASIC: basic } }, defaults: { BROKER: { BASIC: { ...basic, price: 399 } } } } } as never;
   });
 });
 afterEach(cleanup);
-const show = async (page: ReactElement, member: object = { role: 'SUPER_ADMIN', status: 'ACTIVE' }) => {
-  renderWithPrefs(<MemberProvider value={member as Member}>{page}</MemberProvider>);
+const show = async (screen: ReactElement, member: object = { role: 'SUPER_ADMIN', status: 'ACTIVE' }) => {
+  renderWithPrefs(<MemberProvider value={member as Member}>{screen}</MemberProvider>);
   await act(async () => {});
 };
 
@@ -66,5 +68,37 @@ describe('plans (Phase 11.1)', () => {
     cleanup();
     await show(<WaitsCard at="2026-12-30T10:00:00Z" />, { role: 'BUILDER', status: 'ACTIVE', team: { role: 'SALES' } });
     expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('what a plan has is ticked; taken out it is said before saving (Phase 11.2)', async () => {
+    await show(<PlanEdit role="BROKER" tier="BASIC" />);
+    const tick = (what: RegExp) => screen.getByRole('checkbox', { name: what });
+    expect(screen.getAllByRole('checkbox').filter((box) => box.getAttribute('aria-checked') === 'true')).toHaveLength(2);
+    fireEvent.click(tick(/^Diary/));
+    fireEvent.click(tick(/^Reports/));
+    fireEvent.click(screen.getByRole('button', { name: 'Save plan' }));
+    expect(within(screen.getByRole('dialog')).getByText(/Diary: In it → Not in it\. Reports: Not in it → In it/)).toBeTruthy();
+  });
+
+  it('a page that his plan does not have says in which plan it is; the team of a company has no way to buy', async () => {
+    mine = { plan: { tier: 'BASIC', name: name('Basic'), provisional: false, from: '2027-01-01T00:00:00Z', until: '2027-01-31T00:00:00Z' }, free: null, numbers: [], waiting: 0, features: ['customers', 'diary'] };
+    location.pathname = '/app/reports';
+    await show(<FeatureOff look="LOCK" />, { role: 'BROKER', status: 'ACTIVE' });
+    expect(await screen.findByText('This is in the plan: Premium.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'See plans' }).getAttribute('href')).toBe('/app/plan');
+    cleanup();
+    await show(<FeatureOff look="LOCK" />, { role: 'BUILDER', status: 'ACTIVE', team: { role: 'SALES' } });
+    expect(await screen.findByText(/Its owner can choose another one/)).toBeTruthy();
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/app');
+    // Locked by a switch of Super Admin, not by the plan.
+    cleanup();
+    mine = { ...mine, features: null };
+    await show(<FeatureOff look="LOCK" />, { role: 'BROKER', status: 'ACTIVE' });
+    expect(screen.getByText('This opens with a plan.')).toBeTruthy();
+    // On his plan page: a tick at what he has, the plan beside the rest.
+    cleanup();
+    mine = { ...mine, features: ['customers', 'diary'] };
+    await show(<MyPlan />, { role: 'BROKER', status: 'ACTIVE' });
+    expect(screen.getAllByText('In Premium')).toHaveLength(3);
   });
 });

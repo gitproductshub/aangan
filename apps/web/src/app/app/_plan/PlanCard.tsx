@@ -3,8 +3,9 @@ import type { ReactNode } from 'react';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { daysOfPlan, mostText, numberLabel, priceOfPlan } from './plan-types';
 import styles from './Plan.module.css';
+import { PlanFeatures } from './PlanFeatures';
 
-/** One plan as a member sees it: name, price, how long, and how much is in it. `top`: a mark beside the name; `children`: what can be done with it. */
+/** One plan as a member sees it: name, price, how long, how much and what is in it. `top`: a mark beside the name; `children`: what can be done with it. */
 export function PlanCard({ role, plan, top, children }: { role: FeatureRole; plan: PlanTerms; top?: ReactNode; children?: ReactNode }) {
   const { messages, locale } = usePreferences();
   const t = messages.plans;
@@ -25,6 +26,7 @@ export function PlanCard({ role, plan, top, children }: { role: FeatureRole; pla
           </div>
         ))}
       </dl>
+      <PlanFeatures role={role} features={plan.features} />
       {children}
     </article>
   );

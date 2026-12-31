@@ -1,5 +1,5 @@
 import { Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
-import { FEATURES, type FeatureKey, type FeatureLook, type FeaturePlan, type FeatureRole, SITE_FEATURES, type SiteFeatureKey } from '@aangan/validation';
+import { FEATURES, type FeatureKey, type FeatureLook, type FeaturePlan, type FeatureRole, PLAN_FEATURES, type PlanTier, SITE_FEATURES, type SiteFeatureKey } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { DatabaseService, type DbActor } from '../database/database.service.js';
 import { LiveEvents } from '../live/live-events.js';
@@ -16,7 +16,9 @@ export interface FeatureRuleLine {
   fromAt: Date | null;
   untilAt: Date | null;
 }
-type Who = Pick<AuthMember, 'userId' | 'role' | 'status' | 'companyOwnerId' | 'house'>;
+type Who = Pick<AuthMember, 'userId' | 'role' | 'status' | 'companyOwnerId' | 'house' | 'plan'>;
+/** The setting of one plan (plans.service.ts). */
+export const planKey = (role: FeatureRole, tier: PlanTier) => `plans.${role}.${tier}`;
 /** The account of Aangan has only what its own properties need (Phase 10.9), and is on no switch. */
 const OF_THE_HOUSE: FeatureKey[] = ['panel', 'listings', 'enquiries', 'network'];
 
@@ -43,6 +45,8 @@ const planOf = (status: string): FeaturePlan | null => (status === 'DEMO' || sta
 export class FeaturesService implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger('Features');
   private rules = new Map<string, FeatureRuleLine[]>();
+  /** What the free plan of a customer has; null = everything a plan can have. */
+  private free: FeatureKey[] | null = null;
   /** The rules with a time that ran at the last look; null = not looked yet. */
   private running: string | null = null;
   private timer: NodeJS.Timeout | undefined;
@@ -69,9 +73,11 @@ export class FeaturesService implements OnApplicationBootstrap, OnModuleDestroy 
   }
 
   async refresh(): Promise<void> {
-    const found = await this.database.run(SYSTEM, (db) =>
-      db.featureRule.findMany({ where: { endedAt: null, OR: [{ untilAt: null }, { untilAt: { gt: new Date() } }] }, select: { id: true, feature: true, scope: true, role: true, plan: true, userId: true, isOn: true, look: true, fromAt: true, untilAt: true } }),
-    );
+    const [found, free] = await this.database.run(SYSTEM, async (db) => [
+      await db.featureRule.findMany({ where: { endedAt: null, OR: [{ untilAt: null }, { untilAt: { gt: new Date() } }] }, select: { id: true, feature: true, scope: true, role: true, plan: true, userId: true, isOn: true, look: true, fromAt: true, untilAt: true } }),
+      await db.platformSetting.findUnique({ where: { key: planKey('CUSTOMER', 'BASIC') }, select: { value: true } }),
+    ]);
+    this.free = (free?.value as { features?: FeatureKey[] } | null | undefined)?.features ?? null;
     const next = new Map<string, FeatureRuleLine[]>();
     for (const rule of found) next.set(rule.feature, [...(next.get(rule.feature) ?? []), rule]);
     this.rules = next;
@@ -84,13 +90,22 @@ export class FeaturesService implements OnApplicationBootstrap, OnModuleDestroy 
   /** Off for this member, and what he sees instead; null = on. */
   lookOf(key: FeatureKey, who: Who): FeatureLook | null {
     if (who.house) return OF_THE_HOUSE.includes(key) ? null : 'HIDDEN';
-    const rules = this.rules.get(key);
-    if (!rules || !FEATURES[key].roles.includes(who.role as FeatureRole)) return null;
+    const rules = this.rules.get(key) ?? [];
+    if (!FEATURES[key].roles.includes(who.role as FeatureRole)) return null;
     // A team works under the rules of its company.
     const userId = who.companyOwnerId ?? who.userId;
     const plan = planOf(who.status);
     const rule = closest(rules.filter((r) => r.scope === 'ALL' || (r.scope === 'MEMBER' ? r.userId === userId : r.role === who.role && (r.scope === 'ROLE' || (plan !== null && r.plan === plan)))));
-    return rule && !rule.isOn ? (rule.look as FeatureLook) : null;
+    if (rule && !rule.isOn) return rule.look as FeatureLook;
+    // On for him alone goes before his plan; everything else that is on is only there when the plan has it.
+    return rule?.scope === 'MEMBER' || this.planHas(key, who) ? null : 'LOCK';
+  }
+
+  /** Nothing is missing on a demo, for one who is active without a plan, and of what no plan can lack (PLAN_FEATURES). */
+  planHas(key: FeatureKey, who: Pick<Who, 'role' | 'plan'>): boolean {
+    if (!PLAN_FEATURES[who.role as FeatureRole]?.includes(key)) return true;
+    const features = who.plan ? who.plan.features : who.role === 'CUSTOMER' ? this.free : null;
+    return features === null || features.includes(key);
   }
 
   /** The whole panel, or the feature this route belongs to. */
@@ -100,7 +115,6 @@ export class FeaturesService implements OnApplicationBootstrap, OnModuleDestroy 
 
   /** Everything that is off for this member, for his screens. */
   offFor(who: Who): Partial<Record<FeatureKey, FeatureLook>> {
-    if (this.rules.size === 0 && !who.house) return {};
     return Object.fromEntries((Object.keys(FEATURES) as FeatureKey[]).flatMap((key) => {
       const look = this.lookOf(key, who);
       return look ? [[key, look]] : [];

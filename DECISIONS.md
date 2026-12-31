@@ -1282,6 +1282,9 @@ GitHub check "Website" green, and `tools/main-is-green.sh` green before the next
 2. (11.1) **Mahine ki customer ginti poori ho jaaye to?** Abhi: naya customer khota nahi, "Waiting" me rukta hai (naam aur number band), 1 tareekh ko ya bada plan lene par apne aap khulta hai. Jisne poocha use member ka number milta hi hai. Salah: aise hi, isse bada plan lene ka kaaran banta hai aur customer ka nuksaan nahi.
 3. (11.1) **Customer ki ginti me kya nahi ginte?** Jo member ne khud likhe, aur jo broker laaya. Salah: aise hi, sirf Aangan se aaye customer gino.
 4. (11.1) **Jise aapne bina plan ke Active kiya hai, uski seema?** Abhi koi seema nahi, jaise pehle tha. Salah: aise hi rakho jab tak plan bikna shuru na ho; phir unhe plan lene ko kaho.
+5. (11.2) **Kis plan me kaunsi suvidha?** Shuru ke tick maine rakhe hai. Broker: Basic me Customers aur Diary, Normal me + Deals aur Broker Network, Premium me + Reports. Builder: Basic me Team aur Locker, Normal me + Brokers aur Vendors, Premium me + Reports. Developer: Basic me Search, What I need, Land aur Locker, Normal me + Brokers aur Vendors, Premium me + Money aur Reports. Vendor: Old work Normal se. Customer: Free me bhi sab (unse kuch wapas nahi liya). Salah: inhi se shuru karo, "Plans and prices" me tick kabhi bhi badal sakte ho.
+6. (11.2) **Jo kabhi plan se band nahi hota:** property / project / dukaan, poochhtaachh, profile, agreement, madad, dost bulana, apna data. Salah: aise hi, kyunki inke bina member ka kaam hi ruk jaata hai.
+7. (11.2) **Jiska plan chhota hai uske purane kaagaz ya deal?** Kuch mita nahi, sirf page par taala lagta hai; bada plan lene par sab waisa hi khulta hai. Salah: aise hi.
 
 ## Part 10 Super Admin (rest): plan and rules (30/12/2026; nothing is built before his "haan")
 
@@ -2955,6 +2958,15 @@ Technical choices:
 - Limits are checked on the server, where the thing is made: property and project when it is sent or goes Live again, team when somebody is invited, photos and video when the file starts. The screen only shows them.
 - New customers of a month: enquiries through Aangan in one calendar month of India. The database itself puts one too many on "waits" and gives no name, phone or words of it to anybody of the company; the clock of the server opens them, oldest first, on the 1st or as soon as the plan allows more, and then they are "New" again.
 - "Plans and prices" stands in Settings > Aangan control, not in the side menu: his menu keeps its order of 28/12/2026.
+
+### Phase 11.2 Kis plan me kaunsi suvidha: technical choices (31/12/2026)
+
+- `PLAN_FEATURES` (packages/validation) = what a plan of each role can have or not; it is a part of `FEATURES` of 10.5. What is never for money is in no list, so no tick can take it away.
+- The ticks are one more field of the plan (`features`) and are written into what was bought (`subscriptions.terms`). A purchase without that field (before 11.2) has everything. The free plan of a customer is read from its setting and counts at once, also on open screens.
+- One question for all: `FeaturesService.lookOf`. Order: a switch for this member; a switch that is off for his state, his role or everybody (it keeps its look: soon, lock, hidden); then the ticks of his plan ("Locked"). So "On" for a role opens no plan that lacks it, but "On" for one member does. The switches keep only demo / active and got no second place for the three plans: a plan is ticked in one place.
+- The plan is read with the login on every request (one indexed lookup), so a new plan counts at the next tap. A team has the plan of its company. A demo, an Active member without a plan and the account of Aangan have no ticks.
+- The locked page asks `GET /my-plan/choices` (plans of his own role that can be chosen now) and names the plans that have it. Somebody of a team reads that the owner of the company chooses.
+- The five test accounts with a plan got the ticks of their smallest plan (migration `20270227000000_plan_features`, only `is_test` rows).
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

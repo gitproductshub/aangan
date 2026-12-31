@@ -1,6 +1,6 @@
 'use client';
 
-import type { FeatureRole } from '@aangan/validation';
+import type { FeatureKey, FeatureRole } from '@aangan/validation';
 import { useCallback, useState } from 'react';
 import { Badge } from '../../../components/Chip';
 import { usePreferences } from '../../../components/PreferencesProvider';
@@ -13,7 +13,8 @@ import { useRefresh } from '../_admin/useRefresh';
 import { LOCK } from '../_diary/DiaryFrame';
 import property from '../_property/Property.module.css';
 import styles from './Plan.module.css';
-import { mostText, type MyPlanView, nextFirst, numberLabel } from './plan-types';
+import { PlanFeatures } from './PlanFeatures';
+import { mostText, type MyPlanView, nextFirst, numberLabel, type PlanChoice } from './plan-types';
 
 /** GET /my-plan: which plan the member has and how much of it is used. */
 export function useMyPlan(on = true): MyPlanView | null {
@@ -25,6 +26,40 @@ export function useMyPlan(on = true): MyPlanView | null {
   }, [on]);
   useRefresh(load);
   return plan;
+}
+
+/** GET /my-plan/choices: the plans of his role that can be chosen now. */
+export function useChoices(): PlanChoice[] {
+  const [choices, setChoices] = useState<PlanChoice[]>([]);
+  const load = useCallback(async () => {
+    const res = await api<PlanChoice[]>('/my-plan/choices');
+    if (res.ok) setChoices(res.data);
+  }, []);
+  useRefresh(load);
+  return choices;
+}
+/** "Normal, Premium": the plans that have it. */
+export const plansWith = (choices: PlanChoice[], key: FeatureKey, locale: keyof PlanChoice['name']): string => choices.flatMap(({ features, name }) => (features.includes(key) ? [name[locale]] : [])).join(', ');
+
+/** "What is in it": the features of his plan, and where the others are. */
+export function PlanHas({ role, features }: { role: FeatureRole; features: readonly FeatureKey[] }) {
+  const { messages, locale } = usePreferences();
+  const t = messages.plans;
+  const choices = useChoices();
+  return (
+    <section className={`${property.card} ${property.part}`}>
+      <h2 className={property.partTitle}>{t.has}</h2>
+      <PlanFeatures
+        role={role}
+        features={features}
+        where={(key) => {
+          const names = plansWith(choices, key, locale);
+          return names ? fill(t.mine.inPlan, { p: names }) : null;
+        }}
+      />
+      <p className={property.nowText}>{fill(t.always, { l: t.alwaysIn[role] })}</p>
+    </section>
+  );
 }
 
 /** "Your plan now": its name and last day, and a line for each number with how much of it is used. */

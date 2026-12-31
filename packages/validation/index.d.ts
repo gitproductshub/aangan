@@ -601,6 +601,7 @@ export declare function featureOfPage(path: string, all: typeof SITE_FEATURES): 
 
 /** The plans (Part 11): every role has its own three. */
 export declare const PLAN_ROLES: readonly FeatureRole[];
+export declare const PLAN_FEATURES: Readonly<Record<FeatureRole, readonly FeatureKey[]>>;
 export declare const PLAN_TIERS: readonly ['BASIC', 'NORMAL', 'PREMIUM'];
 export type PlanTier = (typeof PLAN_TIERS)[number];
 export type PlanNumber = 'properties' | 'projects' | 'team' | 'leads' | 'photos' | 'videoMinutes';
@@ -612,8 +613,10 @@ export interface PlanTerms {
   price: number;
   days: number;
   limits: PlanLimits;
+  /** Which of PLAN_FEATURES are in it. */
+  features: FeatureKey[];
 }
-export type PlanField = 'name' | 'price' | 'days' | PlanNumber;
+export type PlanField = 'name' | 'price' | 'days' | 'features' | PlanNumber;
 export declare const PLAN_NUMBERS: Readonly<Record<FeatureRole, readonly PlanNumber[]>>;
 export declare function isFreePlan(role: string, tier: string): boolean;
 export declare function isPlanNumber(role: string, tier: string, name: PlanNumber, value: unknown): boolean;

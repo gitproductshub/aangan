@@ -1,6 +1,6 @@
 'use client';
 
-import type { FeatureRole } from '@aangan/validation';
+import { type FeatureKey, type FeatureRole, PLAN_FEATURES, PLAN_TIERS } from '@aangan/validation';
 import { useCallback, useState } from 'react';
 import { Badge, type BadgeTone, Chip } from '../../../components/Chip';
 import { Icon, ICON } from '../../../components/icons';
@@ -21,6 +21,7 @@ import { type AnyFeature, exceptionsOf, type FeatureRule, featuresOf, hasDays, r
 import { FeatureDialog } from './FeatureDialog';
 import styles from './Features.module.css';
 import login from './LoginSettings.module.css';
+import { usePlans } from './PlansScreen';
 import { MemberFinder } from './MemberFinder';
 import { ResetToDefault } from './ResetToDefault';
 import { useRefresh } from './useRefresh';
@@ -65,8 +66,9 @@ const placeText = (m: Messages, place: Place) => (place === 'SITE' || place === 
 
 /** Aangan control > "Features on and off" (P1 Master Control 1, 2, 3, 6; Phase 10.5): panel by panel what is on, and for whom it is another way. */
 export function FeaturesScreen({ start }: { start: Place }) {
-  const { messages } = usePreferences();
+  const { messages, locale } = usePreferences();
   const t = messages.switches;
+  const { all: plans } = usePlans();
   const wide = useControlTable();
   const toast = useToast();
   const [place, setPlace] = useState<Place>(start);
@@ -81,11 +83,25 @@ export function FeaturesScreen({ start }: { start: Place }) {
   }, []);
   useRefresh(load);
 
+  /** For one member also what his plan does not have. */
+  const choose = async (feature: AnyFeature, who: Who) => {
+    setOpen({ feature, who });
+    if (!who.member) return;
+    const res = await api<FeatureKey[]>(`/admin/features/plan/${who.member.id}`);
+    if (res.ok) setOpen((now) => (now?.feature === feature && now.who.member?.id === who.member?.id ? { feature, who: { ...who, locked: res.data } } : now));
+  };
+
   type Row = { id: AnyFeature };
   const all = rules ?? [];
   const list = { items: rules ? featuresOf(place).map((id): Row => ({ id })) : null, failed, load };
   const empty = { icon: page.SLIDERS, title: t.title };
   const state = (id: AnyFeature) => <Badge tone={TONES[stateFor(all, id, place)]}>{stateText(messages, stateFor(all, id, place))}</Badge>;
+  /** The plans of this role that do not have it: "Basic, Normal". */
+  const without = (id: AnyFeature): string => {
+    const role = place === 'SITE' || place === 'ALL' ? null : place;
+    if (!role || !plans || !(PLAN_FEATURES[role] as readonly AnyFeature[]).includes(id)) return '';
+    return PLAN_TIERS.map((tier) => plans.plans[role][tier]).flatMap(({ features, name }) => ((features as AnyFeature[]).includes(id) ? [] : [name[locale]])).join(', ');
+  };
   /** "On the free demo: Locked · 2 members". */
   const others = (id: AnyFeature): string => {
     const found = exceptionsOf(all, id, place);
@@ -94,6 +110,7 @@ export function FeaturesScreen({ start }: { start: Place }) {
     return [
       ...(days ? [`${spanText(messages, days)}: ${stateText(messages, days.state)}`] : []),
       ...found.filter((r) => !r.member).map((r) => `${[place === 'ALL' && r.role ? messages.panel.role[r.role] : null, r.plan ? t.plans[r.plan] : null].filter(Boolean).join(', ')}${hasDays(r) ? `, ${spanText(messages, r)}` : ''}: ${stateText(messages, r.state)}`),
+      ...(without(id) ? [fill(t.notInPlan, { p: without(id) })] : []),
       ...(members ? [members === 1 ? t.oneMember : fill(t.members, { n: members })] : []),
     ].join(' · ');
   };
@@ -157,7 +174,7 @@ export function FeaturesScreen({ start }: { start: Place }) {
           role={place === 'ALL' || place === 'SITE' ? undefined : place}
           not=""
           onPick={(m) => {
-            setOpen({ ...open, who: { member: { id: m.id, name: m.fullName, role: m.role as FeatureRole, status: m.status } } });
+            void choose(open.feature, { member: { id: m.id, name: m.fullName, role: m.role as FeatureRole, status: m.status } });
             setFinding(false);
           }}
           onClose={() => setFinding(false)}
@@ -170,7 +187,7 @@ export function FeaturesScreen({ start }: { start: Place }) {
           place={place}
           who={open.who}
           rules={all}
-          onWho={(who: Who | 'find') => (who === 'find' ? setFinding(true) : setOpen({ ...open, who }))}
+          onWho={(who: Who | 'find') => (who === 'find' ? setFinding(true) : void choose(open.feature, who))}
           onClose={() => setOpen(null)}
           onDone={() => {
             setOpen(null);

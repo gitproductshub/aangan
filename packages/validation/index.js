@@ -1143,6 +1143,17 @@ export const PLAN_NUMBERS = Object.freeze({
   DEVELOPER: Object.freeze(['projects', 'properties', 'leads', 'photos', 'videoMinutes']),
   VENDOR: Object.freeze(['leads', 'photos', 'videoMinutes']),
 });
+/**
+ * What a plan can have or not have (Phase 11.2). Everything else is in every plan and on every demo: selling and the enquiries, own profile,
+ * agreements and their proof, help, own data. Nothing of that is ever for money.
+ */
+export const PLAN_FEATURES = Object.freeze({
+  CUSTOMER: Object.freeze(['requirements', 'homeSetup', 'loan', 'papers']),
+  BROKER: Object.freeze(['customers', 'diary', 'deals', 'network', 'reports']),
+  BUILDER: Object.freeze(['team', 'locker', 'brokers', 'vendors', 'reports']),
+  DEVELOPER: Object.freeze(['find', 'requirements', 'land', 'locker', 'brokers', 'vendors', 'money', 'reports']),
+  VENDOR: Object.freeze(['oldWork']),
+});
 export const isFreePlan = (role, tier) => role === 'CUSTOMER' && tier === 'BASIC';
 const upTo = (value, most) => Number.isInteger(value) && value >= 1 && value <= most;
 const PLAN_MOST = Object.freeze({ photos: LIMITS.planPhotos, videoMinutes: LIMITS.videoMinutes });
@@ -1159,6 +1170,7 @@ export function planProblems(role, tier, plan) {
     ...((free ? plan?.price === 0 : upTo(plan?.price, LIMITS.planPrice)) ? [] : ['price']),
     ...((free ? plan?.days === 0 : upTo(plan?.days, LIMITS.planDays)) ? [] : ['days']),
     ...(PLAN_NUMBERS[role] ?? []).filter((name) => !isPlanNumber(role, tier, name, plan?.limits?.[name])),
+    ...(Array.isArray(plan?.features) && plan.features.every((key) => PLAN_FEATURES[role]?.includes(key)) ? [] : ['features']),
   ];
 }
 const isOneLine = (value, most) => typeof value === 'string' && value.trim() !== '' && value === value.trim() && value.length <= most && !/[\n\r<>]/.test(value);
@@ -1172,7 +1184,7 @@ export const SITE_FEATURES = Object.freeze({
 });
 /** What a member sees instead: nothing at all, "Coming soon", or a lock with "Upgrade". */
 export const FEATURE_LOOKS = Object.freeze(['HIDDEN', 'SOON', 'LOCK']);
-/** Until the plans come (Part 11) a member is on his free demo or active. */
+/** For whom a switch can be another way: those on a free demo, or active. What each plan has is ticked in the plan itself (PLAN_FEATURES). */
 export const FEATURE_PLANS = Object.freeze(['DEMO', 'ACTIVE']);
 export const isFeature = (key) => Object.hasOwn(FEATURES, key) || Object.hasOwn(SITE_FEATURES, key);
 

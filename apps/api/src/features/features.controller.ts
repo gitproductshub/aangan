@@ -1,6 +1,6 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { FEATURE_LOOKS, FEATURE_PLANS, FEATURES, type FeaturePlan, type FeatureRole } from '@aangan/validation';
+import { FEATURE_LOOKS, FEATURE_PLANS, type FeatureKey, FEATURES, type FeaturePlan, type FeatureRole } from '@aangan/validation';
 import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
@@ -67,6 +67,11 @@ export class FeaturesController {
   @Get()
   rules(@CurrentMember() admin: AuthMember): Promise<FeatureRule[]> {
     return this.features.rules(admin);
+  }
+
+  @Get('plan/:id')
+  locked(@CurrentMember() admin: AuthMember, @Param('id', ParseUUIDPipe) id: string): Promise<FeatureKey[]> {
+    return this.features.lockedByPlan(admin, id);
   }
 
   @Post()

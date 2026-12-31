@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsObject, IsString, MaxLength, ValidateNested } from 'class-validator';
-import { type FeatureRole, LIMITS, PLAN_ROLES, PLAN_TIERS, type PlanLimits, type PlanTier } from '@aangan/validation';
+import { ArrayUnique, IsArray, IsBoolean, IsIn, IsInt, IsObject, IsString, MaxLength, ValidateNested } from 'class-validator';
+import { type FeatureKey, type FeatureRole, LIMITS, PLAN_FEATURES, PLAN_ROLES, PLAN_TIERS, type PlanLimits, type PlanTier } from '@aangan/validation';
 import { ReasonBody } from '../admin/members.controller.js';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
@@ -10,7 +10,7 @@ import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { CleanText } from '../common/validators.js';
 import { AlwaysOn } from '../features/feature.decorator.js';
 import { Idempotent } from '../idempotency/idempotency.interceptor.js';
-import { type MyPlan, MyPlanService } from './my-plan.service.js';
+import { type MyPlan, MyPlanService, type PlanChoice } from './my-plan.service.js';
 import { type AllPlans, PlansService } from './plans.service.js';
 
 class NameBody {
@@ -52,6 +52,11 @@ class PlanBody extends ReasonBody {
 
   @IsObject()
   limits!: PlanLimits;
+
+  @IsArray()
+  @ArrayUnique()
+  @IsIn(Object.values(PLAN_FEATURES).flat(), { each: true })
+  features!: FeatureKey[];
 }
 
 /** Aangan control > Plans (P1 Plan; Phase 11.1): only Super Admin, never staff. */
@@ -87,5 +92,11 @@ export class MyPlanController {
   @Get()
   mine(@CurrentMember() member: AuthMember): Promise<MyPlan> {
     return this.plan.mine(member);
+  }
+
+  /** The plans of his role that can be chosen now: on the page of a feature that his plan does not have. */
+  @Get('choices')
+  choices(@CurrentMember() member: AuthMember): Promise<PlanChoice[]> {
+    return this.plan.choices(member);
   }
 }

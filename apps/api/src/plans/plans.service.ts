@@ -1,8 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { type FeatureRole, isFreePlan, PLAN_NUMBERS, PLAN_ROLES, PLAN_TIERS, planProblems, type PlanTier } from '@aangan/validation';
+import { type FeatureRole, isFreePlan, PLAN_FEATURES, PLAN_NUMBERS, PLAN_ROLES, PLAN_TIERS, planProblems, type PlanTier } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
+import { FeaturesService, planKey } from '../features/features.service.js';
+import { LiveEvents } from '../live/live-events.js';
 import { DatabaseService } from '../database/database.service.js';
 import { FreeListingsService } from '../listings/free-listings.service.js';
 import { VideoMinutesService } from '../listings/video-minutes.service.js';
@@ -12,7 +14,6 @@ import { type Plan, PLAN_DEFAULTS, type RolePlans } from './plan-defaults.js';
 
 type Stored = Plan & Prisma.InputJsonObject;
 export type AllPlans = Record<FeatureRole, RolePlans>;
-const planKey = (role: FeatureRole, tier: PlanTier) => `plans.${role}.${tier}`;
 export const PLAN_KEYS = PLAN_ROLES.flatMap((role) => PLAN_TIERS.map((tier) => ({ role, tier, key: planKey(role, tier) })));
 const roles = <T>(of: (role: FeatureRole) => T) => Object.fromEntries(PLAN_ROLES.map((role) => [role, of(role)])) as Record<FeatureRole, T>;
 
@@ -30,8 +31,10 @@ function readPlan(role: FeatureRole, tier: PlanTier, stored: unknown): Plan | nu
     // The free one is always there: nobody loses his place to sell by a wrong tap.
     on: isFreePlan(role, tier) || (given.on ?? first.on),
     limits: Object.fromEntries(PLAN_NUMBERS[role].map((name) => [name, given.limits?.[name] === undefined ? first.limits[name] : given.limits[name]])),
+    features: given.features ?? first.features,
   };
-  return typeof stored === 'object' && stored !== null && typeof plan.on === 'boolean' && planProblems(role, tier, plan).length === 0 ? plan : null;
+  if (typeof stored !== 'object' || stored === null || typeof plan.on !== 'boolean' || planProblems(role, tier, plan).length > 0) return null;
+  return { ...plan, features: PLAN_FEATURES[role].filter((key) => plan.features.includes(key)) };
 }
 
 /**
@@ -47,6 +50,8 @@ export class PlansService {
     private readonly free: FreeListingsService,
     private readonly video: VideoMinutesService,
     private readonly twoFactor: TwoFactorService,
+    private readonly features: FeaturesService,
+    private readonly live: LiveEvents,
   ) {
     this.settings = new Map(PLAN_KEYS.map(({ role, tier, key }) => [key, new SuperAdminSetting<Stored>(database, key, (stored) => readPlan(role, tier, stored) as Stored | null, 'plan.change')]));
   }
@@ -83,5 +88,10 @@ export class PlansService {
       for (const one of [stored, before]) one.limits = { ...one.limits, properties: p, videoMinutes: v };
     }
     if (!isDeepStrictEqual(stored, before)) await this.settings.get(planKey(role, tier))!.change(by, stored as Stored, before as Stored);
+    if (isFreePlan(role, tier) && !isDeepStrictEqual(stored.features, before.features)) {
+      // The free plan counts at once, also on open screens.
+      await this.features.refresh();
+      this.live.tellAll('notices');
+    }
   }
 }
