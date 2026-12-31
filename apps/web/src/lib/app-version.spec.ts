@@ -16,6 +16,11 @@ describe('compareVersion (V5-19)', () => {
   it('too old a build = force refresh', () => {
     expect(compareVersion(own, null, { minBuild: 202612171001, blocked: [] })).toBe('force');
   });
+  it('the live version is never forced, also when old ones are switched off: no refresh without end (Phase 10.14)', () => {
+    expect(compareVersion(own, { ...own }, { minBuild: 202612179999, blocked: ['aaa1111'] })).toBe('ok');
+    // The owner went back to an older version: the bad newer one goes too.
+    expect(compareVersion(own, { version: 'zzz0000', build: 202612170900 }, { minBuild: 202612171200, blocked: [] })).toBe('force');
+  });
   it('a switched-off version = force refresh', () => {
     expect(compareVersion(own, null, { minBuild: 0, blocked: ['aaa1111'] })).toBe('force');
   });

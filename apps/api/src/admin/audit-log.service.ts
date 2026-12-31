@@ -69,6 +69,11 @@ export class AuditLogService {
     return this.rows(db, rows);
   }
 
+  /** Every entry of a stretch of time, the newest first, for a file (Phase 10.14). */
+  async between(db: Db, createdAt: { gte: Date; lt: Date }, take: number): Promise<AuditRow[]> {
+    return this.rows(db, await db.auditLog.findMany({ where: { action: { in: auditActions() }, createdAt }, orderBy: { id: 'desc' }, take }));
+  }
+
   /** With the people of these rows, asked once. */
   private async rows(db: Db, items: Logged[]): Promise<AuditRow[]> {
     const onOf = (row: Logged) => (row.entityType === 'user' && row.entityId !== row.actorUserId ? row.entityId : null);

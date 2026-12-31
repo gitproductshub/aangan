@@ -22,6 +22,8 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
   switch (fact.what) {
     case 'state':
       return (m.admin.state as Record<string, string>)[value] ?? value;
+    case 'download':
+      return (m.download.kinds as Record<string, string>)[value] ?? value;
     case 'from':
     case 'until':
       return dayDate(value);

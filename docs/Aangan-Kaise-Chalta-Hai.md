@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 31/12/2026 (Phase 10.13 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 31/12/2026 (Phase 10.14 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -86,6 +86,7 @@ Aakhri update: 31/12/2026 (Phase 10.13 tak; Part 1 poora, Super Admin ka shuru k
 | Website, app ke shabd, message | 🟡 Ban gaya, aapka test baaki |
 | Branding (naam, logo, rang, icon) | 🟡 Ban gaya, aapka test baaki |
 | Offer, expo, seminar aur Featured | 🟡 Ban gaya, aapka test baaki |
+| Excel / PDF nikalna, dashboard ke naye card | 🟡 Ban gaya, aapka test baaki |
 
 ---
 
@@ -2518,7 +2519,37 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** Events > "Add event" > Offer > "Diwali offer" > dono din > jaankari > Save. Phir website ka Home aur neeche "Events" dekho. Featured > "Make Featured" > apni koi khuli property > 7 days > Home dekho > phir "Stop".
 
-## 101. Aage kya banega
+## 101. Excel / PDF nikalna aur dashboard ke naye card (Super Admin)
+
+### Download data
+
+**Kahan:** Settings > Aangan control > "Download data". Sirf Super Admin.
+
+- Ek list chuno: Members, Listings, Projects, Enquiries, Agreements, Tickets, Complaints, "Who changed what".
+- Kaun se din: is mahine, pichhla mahina, is saal, ya khud tareekh. Members me role bhi chun sakte ho.
+- Excel ya PDF. Neeche pehle hi likha hota hai kitni line aayengi. Ek file me zyada se zyada 5,000 line.
+- "Download" par **kaaran aur code**. "Who changed what" me line banti hai: kaun si list, kaun se din, kitni line.
+- PDF me phone ya computer ka print khulta hai: wahan "Save as PDF" chuno.
+- **Kabhi file me nahi:** broker ki diary, kaagaz (documents), code, test wale khaate.
+- File me logon ke naam aur number hote hain: sambhal kar rakho, kaam ke baad delete karo.
+
+### Home ke naye card
+
+- **"Enquiries":** har din kitni poochhtaachh, 7 ya 30 din.
+- **"On the website now":** abhi kaun se banner aur event chal rahe ya aane wale hain, aur kitni property Featured hai. Line dabao to wahi page.
+
+### Property ko khud theek karna
+
+- Kisi bhi member ki property kholo > "What you can do": **Put it right** (daam, jagah, photo), **Mark as sold / rented**, **Renew**, **End it today**, **Hide**, **Show again**. Har baar kaaran likhna hai; maalik ko dikhta hai.
+- List me "Select" se kai property ek saath Hide.
+
+### Purana version band karna
+
+- Settings > "Emergency switches" > **"Old versions off"**. Kabhi kharab version nikal jaaye to naya version aane ke baad yeh dabao: jis phone me purana khula hai woh turant naya laata hai. Aam din me zaroorat nahi, app khud naya hota rehta hai.
+
+**Kaise check karein:** Settings > "Download data" > Members > "This month" > Excel > Download > kaaran > file kholo. Phir PDF se bhi. "Who changed what" me line dekho.
+
+## 102. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Aage: Builder, Developer, Vendor, Support panel, payment aur launch.

@@ -297,6 +297,10 @@ export type BannerKind = 'BUILDER' | 'BROKER' | 'OWNER' | 'AANGAN';
 export declare const BANNER_KINDS: readonly BannerKind[];
 export type EventKind = 'OFFER' | 'EXPO' | 'SEMINAR';
 export declare const EVENT_KINDS: readonly EventKind[];
+
+/** What Super Admin takes out as a file, one at a time (P1 "Data export"; Phase 10.14). */
+export type DownloadKind = 'members' | 'listings' | 'projects' | 'leads' | 'agreements' | 'tickets' | 'complaints' | 'changes';
+export declare const DOWNLOAD_KINDS: readonly DownloadKind[];
 export declare const FEATURED_DAYS: readonly number[];
 export declare function isEventTime(startsAt: string, endsAt: string): boolean;
 export declare function isBannerText(value: unknown, most: number): boolean;

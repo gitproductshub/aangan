@@ -13,7 +13,7 @@ Overall: 75.9% done (31/12/2026)
 | 7 | Developer panel | 6% | 94% | `[#########-]` | 7.1 se 7.9 bane, owner OK 27/12/2026. 7.10 aur 7.11 bhi, owner OK 28/12/2026. Baaki 1 line: plan kharidna (Part 11) |
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
 | 9 | Support / Staff panel | 6% | 100% | `[##########]` | 9.1 se 9.11 sab bane, owner OK 30/12/2026 |
-| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | 10.1 se 10.13 bane, owner ka test baaki; 10.14 baaki |
+| 10 | Super Admin (rest) + notifications | 8% | 0% | `[----------]` | 10.1 se 10.14 bane (poora Part), owner ka test baaki |
 | 11 | Payment system | 4% | 0% | `[----------]` | |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
 
@@ -570,7 +570,7 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - 10.11 (bana, owner ka test baaki) Website ka content, app ke shabd 3 bhasha me, notification / email / WhatsApp ke message: line 7, 8, 9
 - 10.12 (bana, owner ka test baaki) Branding: naam, tagline, logo, icon, rang, footer, contact, SEO; pehle dekho, publish, wapas: line 11
 - 10.13 (bana, owner ka test baaki) Event / expo / seminar (website par list bhi, Part 4 line 17), Featured aur ads ka page: line 4, 5, 6
-- 10.14 Excel / PDF me nikaalna, dashboard ke baaki card, poore Part ki PDF se aakhri jaanch, ek QA list: line 10, 34
+- 10.14 (bana, owner ka test baaki) Excel / PDF me nikaalna, dashboard ke baaki card, poore Part ki PDF se aakhri jaanch, ek QA list: line 10, 34
 - Ab nahi: Featured / banner / event ka paisa, plan, income ke card (Part 11); SMS / WhatsApp ki company (Phase 2).
 
 **Listing, complaint, content**
@@ -583,7 +583,7 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - [ ] 7. Home page aur website content control (P1 Content) (10.11: bana: Settings > "Website": har page ke shabd, aur Home par kitni nayi property; tests pass, owner ka test baaki)
 - [ ] 8. Translations edit (en / hi / gu) (P1 Content) (10.11: bana: Settings > "Words of the app": har shabd khoj kar teen bhasha me badlo; tests pass, owner ka test baaki)
 - [ ] 9. Notification, email, WhatsApp templates (language-wise) (P1 Content) (10.11: bana: Settings > "Messages": notification, email, WhatsApp ke shabd teen bhasha me; tests pass, owner ka test baaki)
-- [ ] 10. Data export (Excel / PDF) (P1 Content)
+- [ ] 10. Data export (Excel / PDF) (P1 Content) (10.14: bana: Aangan control > "Download data": 8 list, tareekh chuno, Excel ya PDF, kaaran + code, record; tests pass, owner ka test baaki)
 - [ ] 11. Branding: naam, tagline, logo light/dark, favicon, app icon, colors, footer, support contact, social, SEO; preview, publish, rollback (P1 Branding) (10.12: bana: Settings > "Branding": pehle preview, phir Publish, purana version wapas; tests pass, owner ka test baaki)
 
 **Master Control**
@@ -613,7 +613,7 @@ Part 10 ke phase (line number neeche ki list ke; plan 30/12/2026, 14 phase; ek p
 - [ ] 28. Notification Center (history) + user preferences (account / agreement band nahi) (Common p3, V4-11) (10.1: bana: Notification Center + pasand, account aur agreement band nahi hote; tests pass, owner ka test baaki)
 - [ ] 29. Master Control se har notification type ON / OFF; background queue (V4-11) (10.2: bana: Aangan control > Notifications, har prakaar ON / OFF, kaaran + code, record, wapas default; tests pass, owner ka test baaki)
 - [ ] 30. Alerts: ek IP se zyada login try, achanak zyada download -> Super Admin ko turant (V5-24 "Nigrani") (10.4: bana (Watch and limits > Alerts + phone par khabar); tests pass, owner ka test baaki)
-- [ ] 34. Super Admin dashboard ke baaki card: leads, income, plans, complaints, tickets (is Part ka aakhri phase; owner rule 22/12/2026)
+- [ ] 34. Super Admin dashboard ke baaki card: leads, income, plans, complaints, tickets (is Part ka aakhri phase; owner rule 22/12/2026) (10.14: bana: "Enquiries" (7 / 30 din) aur "On the website now" (banner, event, Featured); complaint / ticket 9.11 se; income aur plan Part 11 me; tests pass, owner ka test baaki)
 
 ---
 

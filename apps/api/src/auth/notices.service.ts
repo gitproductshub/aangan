@@ -17,6 +17,7 @@ const STOPPED: Record<EmergencyName, RunningNotice['words']> = {
   readOnly: { en: 'only looking', hi: 'सिर्फ़ देखना', gu: 'ફક્ત જોવું' },
   signup: { en: 'no new accounts', hi: 'नए खाते बंद', gu: 'નવા એકાઉન્ટ બંધ' },
   listing: { en: 'no new properties', hi: 'नई प्रॉपर्टी बंद', gu: 'નવી પ્રોપર્ટી બંધ' },
+  oldApps: { en: 'old versions of the app are switched off', hi: 'ऐप के पुराने वर्ज़न बंद हैं', gu: 'એપના જૂના વર્ઝન બંધ છે' },
   google: { en: 'Google login off', hi: 'Google लॉगिन बंद', gu: 'Google લોગિન બંધ' },
 };
 const LOOK_ONLY: RunningNotice['words'] = {

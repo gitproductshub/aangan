@@ -220,6 +220,42 @@ describe('Super Admin dashboard (e2e)', () => {
     for (const bad of ['', `?from=${indiaDay(0)}`, `?from=${indiaDay(0)}&to=${indiaDay(-1)}`, '?from=2026-13-01&to=2026-12-01']) await get(`dashboard/joined${bad}`).expect(400);
   });
 
+  it('leads per day, and what stands on the website now or soon (Phase 10.14)', async () => {
+    const before = (await get('dashboard').expect(200)).body;
+    expect(before.leads).toHaveLength(30);
+    expect(before.leads.at(-1).day).toBe(indiaDay(0));
+    const flat = randomUUID();
+    const town = randomUUID();
+    await db.query(`INSERT INTO list_entries (id, kind, name_en, updated_at) VALUES ($1, 'CITY', $2, now())`, [town, `Leadton ${town.slice(0, 6)}`]);
+    await db.query(
+      `INSERT INTO listings (id, owner_id, purpose, status, type_id, city_id, area_text, address_encrypted, size, unit, price, bhk, floor, floors, possession, sent_at, approved_at, live_until, confirmed_at, updated_at)
+       VALUES ($1, $2, 'SELL', 'LIVE', '01992000-0000-7000-8000-000000000101', $3, 'Mu Road', $4, 1000, 'SQFT', 4500000, 3, 4, 7, 'READY', now(), now(), now() + interval '50 days', now(), now())`,
+      [flat, people.rera.id, town, encryptText(config.hashSecret, 'listing-address', 'B-402, Shanti Flats')],
+    );
+    const buyers = [await memberWithSessions(db, config.hashSecret, { role: 'CUSTOMER' }), await memberWithSessions(db, config.hashSecret, { role: 'CUSTOMER' })];
+    // One minute after midnight in India, three days ago.
+    for (const who of buyers) await db.query('INSERT INTO enquiries (id, listing_id, from_id, to_id, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, now())', [randomUUID(), flat, who.id, people.rera.id, `${indiaDay(-3)}T00:01:00+05:30`]);
+    const [banner, off, soon, over] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+    const ad = (id: string, title: string, shown: boolean) => db.query(`INSERT INTO site_banners (id, kind, title, link, photo_id, shown, position, updated_at) VALUES ($1, 'AANGAN', $2, '/properties', $3, $4, -5, now())`, [id, title, randomUUID(), shown]);
+    await ad(banner, `Ad ${city}`, true);
+    await ad(off, `Off ${city}`, false);
+    const event = (id: string, days: number) => db.query(`INSERT INTO site_events (id, kind, title_en, title_hi, title_gu, about_en, about_hi, about_gu, starts_at, ends_at, shown, updated_at) VALUES ($1, 'EXPO', $2, 'x', 'x', 'x', 'x', 'x', now() + $3 * interval '1 day' - interval '2 hours', now() + $3 * interval '1 day', true, now())`, [id, `Expo ${city}`, days]);
+    await event(soon, 0.5);
+    await event(over, -1);
+    const { leads, site } = (await get('dashboard').expect(200)).body;
+    const old = before.leads.find((l: { day: string }) => l.day === indiaDay(-3)).leads;
+    expect(leads.find((l: { day: string }) => l.day === indiaDay(-3)).leads).toBeGreaterThanOrEqual(old + 2);
+    expect(site.banners).toBeGreaterThanOrEqual(before.site.banners + 1);
+    expect(site.events).toBeGreaterThanOrEqual(before.site.events + 1);
+    expect(site.featured).toEqual(expect.any(Number));
+    expect(site.first.length).toBeLessThanOrEqual(5);
+    const ids = site.first.map((s: { id: string }) => s.id);
+    expect(site.first[0]).toEqual({ id: banner, kind: 'banner', title: { en: `Ad ${city}`, hi: null, gu: null }, startsAt: null, endsAt: null });
+    for (const gone of [off, over]) expect(ids).not.toContain(gone);
+    await db.query('DELETE FROM site_banners WHERE id = ANY($1)', [[banner, off]]);
+    await db.query('DELETE FROM site_events WHERE id = ANY($1)', [[soon, over]]);
+  });
+
   it('my notes: add, tick, undo; stored encrypted, only for the one who wrote it (Phase 2.8)', async () => {
     const second = await memberWithSessions(db, config.hashSecret, { role: 'SUPER_ADMIN', name: 'Owner Two' });
     const post = (path: string, body: object = {}, who = admin) => request(app.getHttpServer()).post(`/api/v1/admin/notes${path}`).set('Cookie', who.cookies[0] ?? '').set('Idempotency-Key', randomUUID()).send(body);

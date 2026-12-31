@@ -22,7 +22,9 @@ export const OWN_VERSION: AppVersion = {
  */
 export function compareVersion(own: AppVersion, live: AppVersion | null, policy: VersionPolicy | null): 'ok' | 'update' | 'force' {
   if (own.version === 'dev') return 'ok';
+  // It is the live one: a refresh would bring the same again, without end.
+  if (live?.version === own.version) return 'ok';
   if (policy && (own.build < policy.minBuild || policy.blocked.includes(own.version))) return 'force';
-  if (live && live.version !== own.version && live.build >= own.build) return 'update';
+  if (live && live.build >= own.build) return 'update';
   return 'ok';
 }

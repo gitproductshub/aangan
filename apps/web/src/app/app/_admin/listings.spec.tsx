@@ -44,7 +44,7 @@ describe('Super Admin > Listings (Phase 3.4)', () => {
         sent.push({ path, body: JSON.parse(String(init.body)) });
         return new Response(JSON.stringify({ done: 2, skipped: 0 }));
       }
-      return new Response(JSON.stringify(path.startsWith('/numbers') ? numbers : path === '/settings' ? { free: 5, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 }, defaults: { free: 3, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 } } } : path.startsWith('/l1') ? { ...line(1), reports } : { items: [line(1), line(2), line(3, 'LIVE')], total: 3 }));
+      return new Response(JSON.stringify(path.startsWith('/numbers') ? numbers : path === '/settings' ? { free: 5, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 }, defaults: { free: 3, videoMinutes: 4, perDay: { listings: 5, enquiries: 10 } } } : path.startsWith('/l1') ? { ...line(1), reports } : path === '/l3' ? line(3, 'LIVE') : { items: [line(1), line(2), line(3, 'LIVE')], total: 3 }));
     });
   });
   afterEach(() => {
@@ -97,6 +97,18 @@ describe('Super Admin > Listings (Phase 3.4)', () => {
     fireEvent.change(card.getByRole('textbox'), { target: { value: 'Photos are not clear' } });
     await tap('Reject', card);
     expect(sent).toEqual([{ path: '/l1/reject', body: { reason: 'Photos are not clear' } }]);
+  });
+
+  it('one that is Live: Super Admin puts it right, hides it or marks it sold himself; Featured has its own page (Phase 10.14)', async () => {
+    await show(<ListingScreen id="l3" />);
+    const box = within(screen.getByRole('region', { name: 'What you can do' }));
+    expect(box.getByRole('link', { name: 'Put it right' }).getAttribute('href')).toBe('/app/listings/l3/correct');
+    expect(box.getAllByRole('button').map((b) => b.textContent)).toEqual(['Mark as sold', 'End it today', 'Hide']);
+    await tap('Hide', box);
+    const card = within(screen.getByRole('dialog'));
+    fireEvent.change(card.getByRole('textbox'), { target: { value: 'Somebody else says it is his' } });
+    await tap('Hide', card);
+    expect(sent).toEqual([{ path: '/l3/hide', body: { reason: 'Somebody else says it is his' } }]);
   });
 
   it('reports of members (Phase 3.8): who and why; "all fine" closes them after a question', async () => {

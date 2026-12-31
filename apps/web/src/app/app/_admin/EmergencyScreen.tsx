@@ -9,7 +9,7 @@ import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { dateText, timeText } from '../../../lib/date';
-import { FACE, LOCK, PHONE, SEARCH } from '../../../lib/page-icons';
+import { CLOCK, FACE, LOCK, PHONE, SEARCH } from '../../../lib/page-icons';
 import settings from '../Settings.module.css';
 import { EMERGENCIES, type EmergencyName } from './control-types';
 import { ControlLines } from './ControlLines';
@@ -26,7 +26,7 @@ const PHONE_LOGIN = '/app/settings/login';
 const HOUSE = 'M3 11l9-8l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z';
 type Row = { id: EmergencyName | 'phone' };
 const ROWS: Row[] = [...EMERGENCIES, 'phone' as const].map((id) => ({ id }));
-const ICONS: Record<Row['id'], string> = { maintenance: LOCK, readOnly: SEARCH, signup: FACE, listing: HOUSE, google: ICON.globe, phone: PHONE };
+const ICONS: Record<Row['id'], string> = { maintenance: LOCK, readOnly: SEARCH, signup: FACE, listing: HOUSE, google: ICON.globe, oldApps: CLOCK, phone: PHONE };
 
 /**
  * Aangan control > "Emergency switches" (P1 Master Control; Phase 10.6): each one a line that says whether it runs and since when.

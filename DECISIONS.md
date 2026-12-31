@@ -766,7 +766,7 @@ Built 28/12/2026. Decided while building:
   5 minutes. Newer live version: reload now if nobody is typing, else toast "New update ready" and reload when the screen
   changes. At most one automatic reload a minute (no loop). Too old / switched off: refresh at once, caches cleared.
 - Min-version switch now = env `APP_MIN_BUILD` and `APP_BLOCKED_VERSIONS` on Render (checked at start; wrong value stops the
-  start). The Super Admin screen (2FA confirm + change log) is built in Part 10 and will write the same values.
+  start). The Super Admin screen (2FA confirm + change log) came in Phase 10.14: Emergency switches > "Old versions off"; the env values stay for the start.
 - Error / 404: `SystemScreen` (locked EmptyState card + header), shows the error digest as "Error ID" (CLAUDE.md section 20.2).
   `global-error` is the last safety net with its own minimal styles.
 - start_url `/app`, theme colour = brand. Icons made from the locked `icon.svg` (192, 512, maskable 512).
@@ -1295,6 +1295,8 @@ server and the GitHub check "Website" green, and `tools/main-is-green.sh` green 
 26. (10.12) **Naam badle to purani photo par lage nishaan ka kya?** Abhi purani photo waisi rehti hai, nayi par naya nishaan aata hai. Salah: aise hi, kyunki sab photo dobara banana bhari kaam hai aur naam roz nahi badalta.
 27. (10.13) **Featured ek saath kitne?** Abhi Home par kul 6 (property aur project mila kar); zyada hon to har din doosre. Salah: aise hi, taaki Home lamba na ho aur sabko mauka mile.
 28. (10.13) **Tyohaar ke offer apne aap aayein?** Abhi heading taiyar hai, par offer aap khud daalte ho. Salah: aise hi, kyunki offer kya hai yeh har saal builder tay karta hai.
+29. (10.14) **Data download staff bhi kar sake?** Abhi sirf aap. Salah: sirf aap, kyunki file me sabke naam aur number hote hain.
+30. (10.14) **Ek file me kitni line?** Abhi 5,000 tak. Salah: aise hi; zyada ho to mahine-mahine ki file.
 
 ## Raat ka kaam: Part 9 Support / Staff panel (plan of 29/12/2026, ONLY the chat that gets his master prompt)
 
@@ -2895,6 +2897,15 @@ Technical choices:
 - The names of the festival offers are texts to begin with, nothing happens by itself on a festival.
 - Test: "Super Admin dashboard, no N+1" counted a request that also wrote "was here" once a minute; the count now comes after a first look. It also allows one fixed question more for a long list: the names in tickets of people without an account.
 
+### Phase 10.14 Excel / PDF nikalna, dashboard ke card, poore Part 10 ki jaanch: technical choices (31/12/2026)
+
+- "Download data": the server gives the rows (`POST admin/download`, Super Admin, reason + fresh code, one line in the change log with list, days and count, never the content); the file is made in the browser with the Excel writer that the diary already uses, the PDF with the printer of the device. So no file with members' data ever lies on the server, and no new package.
+- At most 5,000 lines at once, counted before; every list is read with a fixed number of queries. Test accounts, drafts, private data of brokers, papers and codes are never in it.
+- The dashboard asks nothing new: enquiries per day and the website card travel in the answer it had already. Income, plans and payments stay with Part 11.
+- "Old versions off" is the Super Admin screen for the minimum version of V5-19: it stores the moment of the switch, and `/app/version-policy` gives the later one of that moment and `APP_MIN_BUILD`. The version that is live is never forced to refresh, so there is no refresh without end, whatever is switched. Before: a wrong `APP_BLOCKED_VERSIONS` could have done that; closed.
+- Super Admin's own steps on a property use the routes that staff had since 9.7. Reason yes, code no: daily work, the same as Approve / Reject (list in `fresh-code.e2e.spec.ts`). Aangan's own property keeps its own page.
+- Last look, Part 10 against the PDF (P1, V3-2, V3-10, V4-6, V4-9, V4-11, V5-19 to V5-27, common pages): everything is there except what needs money or a company: plans, payments, income, invoices, paid Featured / banner / events (Part 11); SMS / WhatsApp company, DLT and "Test OTP" (Phase 2); a separate address for the Super Admin panel, off-site backups and the restore test (Part 12).
+
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 
 Where: `Dashboard.tsx` (order of the cards), `DashParts.tsx` (`DashCard`, `Seg`, `ViewAll`, `FootLink`), `TODO_KINDS` for a new kind of
@@ -2905,9 +2916,9 @@ work. A new card is one more row; nothing else has to move.
 | Listings: "To do today" kind (new listing), BUILT 25/12/2026 | 3 | computer: one more tab "Listings", work icon = house, button "Review" (photo 1); phone: one more line "New listings" |
 | Listings card, BUILT 25/12/2026, Reported in 3.8, without Buy | 3 (rest with 4 and 5) | photo 1 / 5: between the 3 middle cards and "Newest members"; tabs All / Sell / Rent / Buy; 4 coloured boxes Live (green), Waiting for approval (orange), Expired (grey), Reported (red); By type (bars), Top areas (numbered lines + "Other areas"), Newest listings (picture square, price, state). Phone: 2 x 2 boxes, then tabs Newest / By type / Top areas |
 | Complaints and tickets: "To do today" kinds, BUILT 29/12/2026 (9.11) | 9 / 10 | one more tab each, same line |
-| Leads | 10 | a card like "New members": number, 7 / 30 days, line |
-| Income, plans, payments | 10 / 11 | a number card in the first row (then 2 rows of 4 on a computer) + a line chart card; "Payment received?" as a to-do kind |
-| Banners, events | 10 | a small list card like "Who changed what" |
+| Leads, BUILT 31/12/2026 (10.14: "Enquiries") | 10 | a card like "New members": number, 7 / 30 days, line |
+| Income, plans, payments | 11 | a number card in the first row (then 2 rows of 4 on a computer) + a line chart card; "Payment received?" as a to-do kind |
+| Banners, events, BUILT 31/12/2026 (10.14: "On the website now", also how many are Featured) | 10 | a small list card like "Who changed what" |
 
 ## Suggestions (not approved, do not build)
 

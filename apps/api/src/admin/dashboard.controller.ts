@@ -7,7 +7,7 @@ import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
 import { type ListPage, ListQuery } from '../common/list-page.js';
 import { IsDay } from '../common/validators.js';
 import type { AuditRow } from './audit-log.service.js';
-import { type CityCount, type Dashboard, DashboardService, type JoinedView, TODO_KINDS, type TodoKind, type TodoRow, type TodoSummary } from './dashboard.service.js';
+import { type CityCount, type Dashboard, DashboardService, type JoinedView, type SiteNow, TODO_KINDS, type TodoKind, type TodoRow, type TodoSummary } from './dashboard.service.js';
 import { MemberListResponse } from './members.controller.js';
 import type { MemberRole } from './members.service.js';
 
@@ -85,6 +85,8 @@ class DashboardResponse implements Dashboard {
   cities!: CityCount[];
   otherCities!: number;
   joined!: Dashboard['joined'];
+  leads!: Dashboard['leads'];
+  site!: SiteNow;
   todo!: TodoSummary;
   newest!: MemberListResponse[];
   changes!: AuditRow[];

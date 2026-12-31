@@ -95,6 +95,7 @@ export function SettingsScreen() {
         ["/app/settings/team", messages.control.team],
         ["/app/settings/deletions", messages.control.deletions],
         ["/app/settings/activity", messages.control.activity],
+        ["/app/settings/download", messages.control.download],
         ["/app/settings/file", messages.control.file],
       ] as const)
     : requests;
