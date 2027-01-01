@@ -176,7 +176,7 @@ Super Admin ka baaki bada hissa aage **number 10** par hai.
 
 25. Kharidar / kirayedar ki poochhtaachh dekhna. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 26. Khud becho: lead seedha malik ko. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
-27. "Broker se becho / kiraye do". **Aadha bana:** bana (aapne OK kiya, 25/12/2026); broker ka area bhi bana (aapne OK kiya, 26/12/2026); Featured broker Part 11 me
+27. "Broker se becho / kiraye do". **Aadha bana:** bana (aapne OK kiya, 25/12/2026); broker ka area bhi bana (aapne OK kiya, 26/12/2026); Featured broker bhi bana, aapka test baaki (11.9)
 28. Malik aur broker ka samjhauta. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 29. Kiraya, deposit, kise dena hai. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
 30. Rent agreement aur police verification ki madad. ✅ **Ban gaya** (aapne OK kiya, 25/12/2026)
@@ -315,7 +315,7 @@ se broker, 6.7 sab brokers ko project, 6.8 vendor aur promotion, 6.9 report aur 
 16. Customer ki inquiry. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 17. Lead salesperson ko dena. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 18. Site visit aur calendar. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
-19. Project ka promotion. **Aadha bana:** link bhejna 6.8 me bana, paid jagah Part 11
+19. Project ka promotion. **Aadha bana:** link bhejna 6.8 me bana; paid jagah bhi bani, aapka test baaki (11.9)
 20. Sales report. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 21. Vendor ke saath samjhauta. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
 22. Demo me broker ki sirf jhalak. ✅ **Ban gaya** (aapne OK kiya, 27/12/2026)
@@ -366,7 +366,7 @@ aur developer bhi dukaan se poochhein.
 8. Google Maps par jagah. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
 9. Rating aur review. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
 10. Verified badge. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
-11. Paid aur featured listing
+11. Paid aur featured listing. **Bana, aapka test baaki** (11.9)
 12. Plan aur bill **Aadha bana:** page aur free din ke niyam bane (aapne OK kiya, 29/12/2026); plan kharidna Part 11
 13. Property ke saath "aapki najdiki service". ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
 14. Home Setup Package. ✅ **Ban gaya** (aapne OK kiya, 29/12/2026)
@@ -498,7 +498,7 @@ event), 11.10 points ka inaam, income ke card aur poori jaanch.
 10. Online payment ki suraksha. **Bana, aapka test baaki** (11.6)
 11. Bill aur payment ki list. **Bana, aapka test baaki** (11.7)
 12. Demo khatam: login, phir plan aur payment ki screen. **Bana, aapka test baaki** (11.8)
-13. Paisa sirf Aangan ki apni service ka
+13. Paisa sirf Aangan ki apni service ka. **Bana, aapka test baaki** (11.9)
 14. Plan khatam aur upgrade, har panel me. **Bana, aapka test baaki** (11.8)
 
 ## 12. Launch ki taiyari

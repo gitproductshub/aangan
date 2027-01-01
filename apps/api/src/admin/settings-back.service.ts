@@ -18,6 +18,7 @@ import { MapService } from '../map/map.service.js';
 import type { MapProviderId } from '../map/map.types.js';
 import { PLAN_DEFAULTS } from '../plans/plan-defaults.js';
 import { PAYMENT_DEFAULTS, PaymentSettingsService } from '../payments/payment-settings.service.js';
+import { PLACE_DEFAULTS, PLACE_KEYS } from '../places/place-prices.service.js';
 import { PLAN_KEYS } from '../plans/plans.service.js';
 import { settingNamed } from '../settings/provider-setting.js';
 import { NEWEST } from '../site/site-home.service.js';
@@ -34,7 +35,7 @@ const MAP = 'map.provider';
 const PAYMENT: Record<string, 'method' | 'upi'> = { 'payment.method': 'method', 'payment.upi': 'upi' };
 
 /** What the settings file holds: no company (its keys belong to one server), no emergency switch, nothing about one member, and not who may look at the private data of a broker. */
-const IN_FILE = ['limits', 'security.two_factor_roles', 'security.device_limits', 'security.login_session', 'demo.config', 'news.off', 'listings.per_day', 'enquiries.per_day', 'listings.free_per_customer', 'listings.video_minutes', 'agreement.days', 'agreement.line', 'agreement.off', 'words.banned', 'support.time', 'support.answer', 'support.kinds', 'support.numbers', 'support.staff', 'site.home', ...PLAN_KEYS.map(({ key }) => key)];
+const IN_FILE = ['limits', 'security.two_factor_roles', 'security.device_limits', 'security.login_session', 'demo.config', 'news.off', 'listings.per_day', 'enquiries.per_day', 'listings.free_per_customer', 'listings.video_minutes', 'agreement.days', 'agreement.line', 'agreement.off', 'words.banned', 'support.time', 'support.answer', 'support.kinds', 'support.numbers', 'support.staff', 'site.home', ...PLAN_KEYS.map(({ key }) => key), ...PLACE_KEYS.map(({ key }) => key)];
 const FILE = { aangan: 'settings', version: 1 } as const;
 export interface SettingsFile {
   aangan: 'settings';
@@ -167,6 +168,7 @@ export class SettingsBackService {
       'payment.method': { ...PAYMENT_DEFAULTS.method },
       'payment.upi': { ...PAYMENT_DEFAULTS.upi },
       ...Object.fromEntries(PLAN_KEYS.map(({ role, tier, key }) => [key, PLAN_DEFAULTS[role][tier] as unknown as Json])),
+      ...Object.fromEntries(PLACE_KEYS.map(({ what, key }) => [key, PLACE_DEFAULTS[what] as unknown as Json])),
       ...Object.fromEntries(Object.entries(this.support.defaults).map(([name, value]) => [`support.${name}`, value as Json])),
     };
   }

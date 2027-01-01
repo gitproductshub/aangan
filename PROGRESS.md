@@ -14,7 +14,7 @@ Overall: 84.5% done (01/01/2027)
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
 | 9 | Support / Staff panel | 6% | 100% | `[##########]` | 9.1 se 9.11 sab bane, owner OK 30/12/2026 |
 | 10 | Super Admin (rest) + notifications | 8% | 94% | `[#########-]` | 10.1 se 10.14 sab bane, owner OK 31/12/2026. Baaki 2 lines: SMS ki company (Phase 2), income / plan ke card (Part 11) |
-| 11 | Payment system | 4% | 0% | `[----------]` | 11.1 se 11.8 bane, owner ka test baaki (01/01/2027). Phir 11.9 se 11.10 |
+| 11 | Payment system | 4% | 0% | `[----------]` | 11.1 se 11.9 bane, owner ka test baaki (01/01/2027). Phir 11.10 se 11.10 |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
 
 Rule: a feature counts as done only when tests pass AND the owner tested it and said OK.
@@ -262,7 +262,7 @@ Part 3 ke phase (line number neeche ki list ke; tay 25/12/2026):
 **Bechna / Kiraye pe dena**
 - [x] 25. Kharidar / kirayedar ki poochhtaachh dekhna + seedha sampark; status New / Contacted / Closed, notes, auto-reply, spam limit (P5 Bechna, Common p3) (3.7: bana, owner OK 25/12/2026)
 - [x] 26. Khud becho: approve ke baad Public, lead seedha malik ko (V3-5) (3.4: khud daalna, approve, Live bana, owner OK 25/12/2026; lead 3.7 me bana, owner OK 25/12/2026)
-- [ ] 27. "Broker se becho / kiraye do": sirf city + area ke broker, 10 per page, rotation, top 2 Featured, hide niyam, naam se search (V3-5, V4-8) (3.9: bana, owner OK 25/12/2026; area se chunna 5.1 me bana, owner OK 26/12/2026; Featured Part 11)
+- [ ] 27. "Broker se becho / kiraye do": sirf city + area ke broker, 10 per page, rotation, top 2 Featured, hide niyam, naam se search (V3-5, V4-8) (3.9: bana, owner OK 25/12/2026; area se chunna 5.1 me bana, owner OK 26/12/2026; Featured 11.9: bana, owner ka test baaki)
 - [x] 28. Malik -> Broker samjhauta (brokerage, validity, exclusive, shartein) (V4-2) (3.9: bana, owner OK 25/12/2026)
 - [x] 29. Rent dena: deposit + rent, kise dena (family / bachelor / company), status Available / Rent pe di (P5 Rent dena) (3.5: bana, owner OK 25/12/2026)
 - [x] 30. Rent agreement + e-stamp madad, tenant police verification form, Aangan line (P5 Rent dena, V4-7) (3.8: bana, owner OK 25/12/2026)
@@ -420,7 +420,7 @@ Part 6 ke phase (line number neeche ki list ke; plan 26/12/2026, saare 9 ek saat
 - [x] 16. Customer inquiry dashboard (P2 Lead): 6.5 me bana 27/12/2026, owner OK 27/12/2026
 - [x] 17. Lead assignment salesperson ko (P2 Lead): 6.5 me bana 27/12/2026, owner OK 27/12/2026
 - [x] 18. Site visit booking + calendar (P2 Lead): 6.5 me bana 27/12/2026, owner OK 27/12/2026
-- [ ] 19. Project advertisement / promotion (P2 Lead) (6.8: project ka link bhejna bana, owner OK 27/12/2026; paid "Featured" jagah Part 11)
+- [ ] 19. Project advertisement / promotion (P2 Lead) (6.8: project ka link bhejna bana, owner OK 27/12/2026; paid "Featured" jagah 11.9: bana, owner ka test baaki)
 - [x] 20. Sales report aur customer lead (P2 Lead): 6.9 me bana 27/12/2026, owner OK 27/12/2026
 - [x] 21. Builder -> Vendor samjhauta; project ke liye vendor chunna (V4-2, P6 Jodne ke feature): 6.8 me bana 27/12/2026, owner OK 27/12/2026
 - [x] 22. Demo me brokers list sirf jhalak; share sirf 1-2 broker; "Mere samjhaute" (V3-11, V4-6): 6.7 me bana 27/12/2026, owner OK 27/12/2026
@@ -488,7 +488,7 @@ Part 8 ke phase (line number neeche ki list ke; plan 28/12/2026, saare 8 ek saat
 - [x] 8. Google Maps location (P6): 8.3 me bana 29/12/2026, owner OK 29/12/2026
 - [x] 9. Rating aur review (P6): 8.4 me bana 29/12/2026, owner OK 29/12/2026
 - [x] 10. Verified badge (admin manjoor) (P6): 8.4 me bana 29/12/2026, owner OK 29/12/2026
-- [ ] 11. Paid listing aur featured promotion (P6)
+- [ ] 11. Paid listing aur featured promotion (P6) (11.9: bana, tests pass, owner ka test baaki)
 - [ ] 12. Plan aur billing (P6): 8.7 me bana 29/12/2026 (page, free din, bill ki jagah), owner OK 29/12/2026; plan kharidna Part 11
 - [x] 13. Property dekhte waqt "aapki najdiki service" (P6 Jodne ke feature): 8.6 me bana 29/12/2026, owner OK 29/12/2026
 - [x] 14. "Home Setup Package" (interior + furniture + electric + paint) (P6 Jodne ke feature): 8.6 me bana 29/12/2026, owner OK 29/12/2026
@@ -628,7 +628,7 @@ Part 11 ke phase (line number neeche ki list ke; plan 31/12/2026, 10 phase; ek p
 - 11.6 Razorpay aur Cashfree: signature, ek hi baar, purana message rok, Test / Live alag; key aane tak band: line 10 (bana, owner ka test baaki, 31/12/2026)
 - 11.7 Bill (invoice) aur payment ki list, Finance Manager ka menu, member ke apne bill: line 11 (bana, owner ka test baaki, 31/12/2026)
 - 11.8 Demo khatam, plan khatam hone ki yaad, renew aur upgrade, sab panel me; listing chhupna aur wapas aana: line 12, 14 (bana, owner ka test baaki, 01/01/2027)
-- 11.9 Paid jagah: Featured (property, project, dukaan, broker ki 2 jagah), banner, event: daam Super Admin ka: line 13 (saath me Part 3 line 27, Part 6 line 19, Part 8 line 11)
+- 11.9 Paid jagah: Featured (property, project, dukaan, broker ki 2 jagah), banner, event: daam Super Admin ka: line 13 (saath me Part 3 line 27, Part 6 line 19, Part 8 line 11) (bana, owner ka test baaki, 01/01/2027)
 - 11.10 Points ka inaam, demo se paid ki ginti, income aur plan ke card, download me payment, poore Part ki PDF se aakhri jaanch, ek QA list (saath me Part 2 line 1, 14, Part 3 line 13, 36, 37, Part 5 line 33, Part 6 line 4, Part 7 line 15, Part 8 line 12, Part 10 line 34)
 
 - [ ] 1. Subscription plans + limits (Builder / Broker / Developer alag; listing, user, lead) (P1 Plan) (11.1 aur 11.2: bana, tests pass, owner ka test baaki) (owner haan 25/12/2026: har role ke 3 plan Free / Normal / Premium, Super Admin khud bhare; Free sirf Customer)
@@ -643,7 +643,7 @@ Part 11 ke phase (line number neeche ki list ke; plan 31/12/2026, 10 phase; ek p
 - [ ] 10. Gateway: signature check, idempotency, replay rok (V5-24 "Payment") (11.6: bana, tests pass, owner ka test baaki; asli payment uske keys aane par)
 - [ ] 11. Invoices + payments list (Super Admin, Finance Manager menu) (P1 Plan, P7 Staff roles) (11.7: bana, tests pass, owner ka test baaki)
 - [ ] 12. Demo khatam: login -> plan + payment screen + Help; data safe; listing payment tak hidden, phir wapas (V5-22) (11.8: bana, tests pass, owner ka test baaki)
-- [ ] 13. Payment sirf Aangan ki services (subscription, featured, promotion, banner, event) (V5-17, V4-1)
+- [ ] 13. Payment sirf Aangan ki services (subscription, featured, promotion, banner, event) (V5-17, V4-1) (11.9: bana, tests pass, owner ka test baaki)
 - [ ] 14. Plan expiry / upgrade flow sab panels me (P1 Plan, P5 Extra) (11.8: bana, tests pass, owner ka test baaki)
 
 ---

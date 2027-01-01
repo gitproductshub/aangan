@@ -16,6 +16,8 @@ export interface ShopCard {
   /** Aangan checked its name and address (Phase 8.4). */
   verified: boolean;
   /** From three ratings on. */
+  /** It paid for a place on top (Phase 11.9). */
+  featured?: boolean;
   rating: { stars: number; n: number } | null;
 }
 /** Minutes after midnight, both or none; the days it is closed, 0 = Sunday. */

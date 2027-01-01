@@ -22,6 +22,8 @@ export interface ShopCard {
   verified: boolean;
   /** From three ratings on (P6 "Rating"). */
   rating: { stars: number; n: number } | null;
+  /** It paid for a place on top, and this is its turn (Phase 11.9). */
+  featured?: boolean;
 }
 
 /** `vendor_shops s`: it said enough about itself to be shown to everybody. A category that Super Admin hid does not count. */

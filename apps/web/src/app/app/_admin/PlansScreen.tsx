@@ -19,6 +19,7 @@ import { LOCK } from '../_diary/DiaryFrame';
 import { ControlCard, ControlTabs, TICK, useControlTable } from './ControlTable';
 import payment from './Payment.module.css';
 import type { PaymentSettings } from './payment-types';
+import { PlacePrices } from './PlacePrices';
 import { useRefresh } from './useRefresh';
 
 /** GET /admin/plans: how the plans are, and how Aangan came. */
@@ -62,7 +63,9 @@ function SampleStrip() {
   );
 }
 
-const ROLE_WORDS: Partial<Record<FeatureRole, string>> = { BROKER: 'broker', BUILDER: 'builder', DEVELOPER: 'developer', VENDOR: 'vendor' };
+/** The last tab: what members pay for besides a plan (Phase 11.9). */
+const PLACES = 'PLACES';
+const WHOSE_WORDS: Partial<Record<FeatureRole | typeof PLACES, string>> = { BROKER: 'broker', BUILDER: 'builder', DEVELOPER: 'developer', VENDOR: 'vendor', PLACES: 'places' };
 const TIER_WORDS: Partial<Record<PlanTier, string>> = { NORMAL: 'normal', PREMIUM: 'premium' };
 
 /** Aangan control > Plans (P1 "Subscription aur Payment"; Phase 11.1): the three plans of a role side by side on a computer, one card at a time on a phone. */
@@ -70,18 +73,38 @@ export function PlansScreen() {
   const { messages, locale } = usePreferences();
   const t = messages.plans;
   const wide = useControlTable();
-  const [role, setRole] = useTabInAddress<FeatureRole>('of', 'CUSTOMER', ROLE_WORDS);
+  const [whose, setWhose] = useTabInAddress<FeatureRole | typeof PLACES>('of', 'CUSTOMER', WHOSE_WORDS);
   const [tier, setTier] = useTabInAddress<PlanTier>('plan', 'BASIC', TIER_WORDS);
   const { all, failed, load } = usePlans();
   if (!all) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={5} label={messages.common.loading} />;
-  const plans = PLAN_TIERS.map((one) => all.plans[role][one]);
   const state = ({ on }: Plan) => <Badge tone={on ? 'ok' : 'off'}>{on ? t.on : t.off}</Badge>;
 
+  const choices = [...PLAN_ROLES.map((value) => ({ value, label: messages.panel.role[value] })), { value: PLACES, label: messages.promote.admin.tab } as const];
+  const tabs = <ControlTabs label={t.whose} value={whose} onChange={setWhose} options={choices} />;
+  const chips = (
+    <div role="group" aria-label={t.whose} className={styles.roles}>
+      {choices.map(({ value, label }) => (
+        <Chip key={value} selected={whose === value} onClick={() => setWhose(value)}>
+          {label}
+        </Chip>
+      ))}
+    </div>
+  );
+  if (whose === PLACES) {
+    return (
+      <div className={styles.page}>
+        <SampleStrip />
+        <PlacePrices tabs={wide ? tabs : chips} />
+      </div>
+    );
+  }
+  const role = whose;
+  const plans = PLAN_TIERS.map((one) => all.plans[role][one]);
   if (wide) {
     return (
       <div className={styles.page}>
         <SampleStrip />
-        <ControlCard head={<ControlTabs label={t.whose} value={role} onChange={setRole} options={PLAN_ROLES.map((value) => ({ value, label: messages.panel.role[value] }))} />}>
+        <ControlCard head={tabs}>
           <table className={styles.compare}>
             <thead>
               <tr>
@@ -141,13 +164,7 @@ export function PlansScreen() {
   return (
     <div className={styles.page}>
       <SampleStrip />
-      <div role="group" aria-label={t.whose} className={styles.roles}>
-        {PLAN_ROLES.map((value) => (
-          <Chip key={value} selected={role === value} onClick={() => setRole(value)}>
-            {messages.panel.role[value]}
-          </Chip>
-        ))}
-      </div>
+      {chips}
       <OptionGroup label={t.which} look="tabs" value={tier} onChange={setTier} options={plans.map((one) => ({ value: one.tier, label: one.name[locale] }))} />
       <PlanCard role={role} plan={plan} top={state(plan)}>
         <Link href={planPath(plan)} className={`${styles.change} ${styles.wideChange}`}>

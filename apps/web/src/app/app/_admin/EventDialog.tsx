@@ -9,17 +9,15 @@ import { SelectBox } from '../../../components/SelectBox';
 import { Switch } from '../../../components/Switch';
 import { TextField } from '../../../components/TextField';
 import { api, type ApiResult } from '../../../lib/api';
-import { minuteText, typeDay } from '../../../lib/date';
 import { upload } from '../../../lib/upload';
 import { NOTHING, type Three } from '../_content/content-types';
 import { WordsDialog } from '../_content/WordsDialog';
 import { type Entry, nameIn } from '../_property/property-types';
 import { ADD_ICON } from '../../../lib/panel-nav';
-import { type AdminEvent, type EventTime, FESTIVALS, isRightDay, momentsOf, timeOf, wrongTime } from './event-types';
+import { type AdminEvent, type EventTime, FESTIVALS, momentsOf, timeOf, wrongTime } from './event-types';
 import styles from './Events.module.css';
+import { EventWhen } from './EventWhen';
 import { type ChosenPhoto, PhotoPick } from './PhotoPick';
-
-const HALF_HOURS = Array.from({ length: 48 }, (_, i) => i * 30);
 
 const three = (names?: { en: string; hi: string | null; gu: string | null }): Three => (names ? { en: names.en, hi: names.hi ?? '', gu: names.gu ?? '' } : NOTHING);
 
@@ -36,7 +34,7 @@ export function EventDialog({ event, onClose, onDone }: { event?: AdminEvent; on
   const [shown, setShown] = useState(event?.shown ?? true);
   const [photo, setPhoto] = useState<ChosenPhoto | null>(null);
   const [cities, setCities] = useState<Entry[]>([]);
-  const [left, setLeft] = useState<Partial<Record<'first' | 'last' | 'by' | 'place' | 'link', true>>>({});
+  const [left, setLeft] = useState<Partial<Record<'by' | 'place' | 'link', true>>>({});
   /** Added already; only the photo did not arrive: the next try goes on from there. */
   const added = useRef(event?.id);
   useEffect(() => {
@@ -59,30 +57,6 @@ export function EventDialog({ event, onClose, onDone }: { event?: AdminEvent; on
     }
     return shown === (event?.shown ?? false) ? res : api(`/admin/events/${id}/${shown ? 'on' : 'off'}`, { method: 'POST' });
   };
-  const day = (which: 'first' | 'last') => {
-    const text = time[which];
-    const said = left[which] || text.length === 10;
-    const order = which === 'last' && wrong === 'order' && (kind === 'OFFER' || said);
-    return (
-      <TextField
-        label={which === 'first' ? t.firstDay : t.lastDay}
-        placeholder="DD/MM/YYYY"
-        value={text}
-        inputMode="numeric"
-        autoComplete="off"
-        onChange={(e) => setTime({ ...time, [which]: typeDay(e.target.value) })}
-        onBlur={() => setLeft({ ...left, [which]: true })}
-        help={which === 'last' ? t.dayHelp : undefined}
-        error={said && text !== '' && !isRightDay(text) ? t.dayWrong : order ? t.lastWrong : undefined}
-      />
-    );
-  };
-  const hour = (which: 'from' | 'until') => (
-    <div>
-      <p className={styles.label}>{which === 'from' ? t.startsAt : t.endsAt}</p>
-      <SelectBox className={styles.select} label={which === 'from' ? t.startsAt : t.endsAt} text={minuteText(time[which])} value={String(time[which])} options={[...new Set([...HALF_HOURS, time[which]])].sort((a, c) => a - c).map((m) => ({ value: String(m), label: minuteText(m) }))} onChange={(m) => setTime({ ...time, [which]: Number(m) })} />
-    </div>
-  );
   const everywhere = site.program.everywhere;
   const places = [{ value: '', label: everywhere }, ...cities.map((c) => ({ value: c.id, label: nameIn(c, locale) }))];
   return (
@@ -103,14 +77,7 @@ export function EventDialog({ event, onClose, onDone }: { event?: AdminEvent; on
             <p className={styles.label}>{t.kind}</p>
             <OptionGroup label={t.kind} value={kind} onChange={setKind} options={EVENT_KINDS.map((value) => ({ value, label: site.program.kinds[value] }))} />
           </div>
-          {day('first')}
-          {day('last')}
-          {kind === 'OFFER' ? null : (
-            <>
-              {hour('from')}
-              {hour('until')}
-            </>
-          )}
+          <EventWhen kind={kind} time={time} onTime={setTime} />
           <div>
             <p className={styles.label}>{t.city}</p>
             <SelectBox className={styles.select} label={t.city} text={places.find((c) => c.value === cityId)?.label ?? (event?.city ? nameIn(event.city, locale) : '')} value={cityId} options={places} onChange={setCityId} />

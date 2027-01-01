@@ -4,5 +4,5 @@ export function ctaOf(link: string): AdCta {
   if (/^\/projects\/./.test(link)) return 'project';
   if (/^\/property\/./.test(link)) return 'property';
   if (/^\/(properties|projects)(\?|$)/.test(link)) return 'list';
-  return /^\/(builders|brokers)\/./.test(link) ? 'profile' : 'more';
+  return /^\/(builders|brokers|vendors)\/./.test(link) ? 'profile' : 'more';
 }

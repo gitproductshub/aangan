@@ -13,7 +13,7 @@ import { Nothing } from '../_admin/ControlTable';
 import { FIRST, type Place, useList } from '../_admin/useList';
 import property from '../_property/Property.module.css';
 import styles from './Bill.module.css';
-import { BILL_TONE, longText, type PaidLine } from './pay-types';
+import { BILL_TONE, boughtText, longText, type PaidLine } from './pay-types';
 
 /** "My bills" on the page of the plan (Common p3 "Billing"; Phase 11.7): every payment, the newest on top. `empty`: what stands there without one; without it nothing does. */
 export function MyBills({ empty }: { empty?: { title: string; sub: string } }) {
@@ -38,7 +38,7 @@ export function MyBills({ empty }: { empty?: { title: string; sub: string } }) {
                   </span>
                   <span className={styles.text}>
                     <b>
-                      {b.name[locale]} · {longText(messages.pay, b.days, locale)}
+                      {boughtText(messages, b, locale)} · {longText(messages.pay, b.days, locale)}
                     </b>
                     <span>
                       {b.number} · {dateText(b.paidAt ?? b.at)}

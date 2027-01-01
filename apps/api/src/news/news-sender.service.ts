@@ -60,10 +60,10 @@ export class NewsSenderService implements OnModuleDestroy {
     clearTimeout(this.timer);
   }
 
-  /** What nobody did, but the clock brings: written once each by the database (app_news_due). */
+  /** What nobody did, but the clock brings: written once each by the database (app_news_due; of a paid place app_news_places). */
   async askClock(): Promise<void> {
     this.asked = Date.now();
-    await this.database.run(SYSTEM, (db) => db.$executeRaw`SELECT app_news_due()`);
+    await this.database.run(SYSTEM, (db) => db.$executeRaw`SELECT app_news_due(), app_news_places()`);
   }
 
   async sendDue(): Promise<number> {

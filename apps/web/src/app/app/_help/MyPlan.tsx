@@ -43,8 +43,6 @@ function BusinessPlan() {
   const wide = useControlTable();
   const t = { ...brokerPlan, ...(role === 'BUILDER' && builderPlan), ...(role === 'DEVELOPER' && developerPlan), ...(role === 'VENDOR' && vendorPlan) };
   const trial = status === 'DEMO';
-  // Paid places of a vendor come later in Part 11: shut for everybody until then.
-  const shut = trial || role === 'VENDOR';
   const plan = view?.plan ? (
     <PlanNow role={role as FeatureRole} view={view} />
   ) : (
@@ -78,8 +76,8 @@ function BusinessPlan() {
             {name}
           </li>
         ))}
-        <li data-part={shut ? '' : undefined}>
-          <Icon path={shut ? LOCK : TICK} size={18} strokeWidth={shut ? 2 : 2.6} />
+        <li data-part={trial ? '' : undefined}>
+          <Icon path={trial ? LOCK : TICK} size={18} strokeWidth={trial ? 2 : 2.6} />
           {trial ? t.glimpse : t.full}
         </li>
       </ul>

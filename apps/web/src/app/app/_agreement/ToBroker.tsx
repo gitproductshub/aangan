@@ -45,6 +45,8 @@ interface Broker extends Partial<Omit<BrokerCard, 'name' | 'city'>>, Pick<Broker
   /** Only a broker is told these two: the ID of the other one, and that it stands with him already. */
   code?: number | null;
   asked?: boolean;
+  /** One of two places on top that are paid for (V4-8; Phase 11.9). */
+  featured?: boolean;
   shop?: Pick<ShopCard, 'id' | 'name' | 'photo' | 'categories' | 'verified' | 'rating'> | null;
 }
 interface BrokerPage {
@@ -230,6 +232,7 @@ function Brokers({ list, which, sub, words: t, onPick }: { list: string; which: 
                     <span className={styles.small}>{brokerFacts({ years: b.years ?? null, sold: b.sold ?? 0 }, messages.site.brokers) || fill(t.since, { d: dateText(b.since) })}</span>
                   )}
                   {b.code ? <span className={styles.small}>{fill(b2b.id, { n: idText(b.code) })}</span> : null}
+                  {b.featured ? <Badge tone="info">{messages.site.first[1]}</Badge> : null}
                   {b.verified ? <Badge tone="verified">{t.checked}</Badge> : null}
                 </div>
                 <button type="button" className={styles.choose} aria-label={`${b.asked ? b2b.asked : t.choose}: ${b.shop?.name ?? b.name}`} disabled={b.asked} onClick={() => onPick(b)}>

@@ -97,6 +97,8 @@ export interface SitePlace extends Names {
 /** GET /site/brokers: 20 at a time; the id is the one of the public page (Phase 5.1). */
 interface SiteBroker extends BrokerCard {
   id: string;
+  /** He paid for a place on top (Phase 11.9). */
+  featured?: boolean;
 }
 export interface SiteBrokers {
   items: SiteBroker[];

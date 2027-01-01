@@ -10,7 +10,7 @@ import { COMPANY } from '../_admin/payment-types';
 import help from '../_help/Help.module.css';
 import property from '../_property/Property.module.css';
 import styles from './Bill.module.css';
-import { type BillPaper, momentText } from './pay-types';
+import { type BillPaper, boughtText, momentText } from './pay-types';
 
 /** The bill of a payment that is there (V5-18; Phase 11.7): to read here, to print or to save as a PDF. The same one for the member and for Aangan. */
 export function BillCard({ bill }: { bill: BillPaper }) {
@@ -72,9 +72,9 @@ function BillSheet({ bill }: { bill: BillPaper }) {
         <tbody>
           <tr>
             <td>
-              <b>{fill(t.plan, { r: messages.panel.role[bill.role], p: bill.name[locale] })}</b>
+              <b>{bill.what ? boughtText(messages, bill, locale) : fill(t.plan, { r: messages.panel.role[bill.role], p: bill.name[locale] })}</b>
               <span>
-                {fill(t.days, { n: bill.days })}
+                {bill.days === null ? t.tillOver : fill(t.days, { n: bill.days })}
                 {bill.from && bill.to ? `, ${fill(t.period, { a: dateText(bill.from), b: dateText(bill.to) })}` : null}
               </span>
             </td>

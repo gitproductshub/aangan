@@ -14,7 +14,7 @@ import { useToast } from '../../../components/Toast';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
-import { TALK } from '../../../lib/page-icons';
+import { MEGAPHONE, TALK } from '../../../lib/page-icons';
 import { endUnfinished } from '../../../lib/unfinished';
 import { TICK } from '../_admin/ControlTable';
 import { useRefresh } from '../_admin/useRefresh';
@@ -185,6 +185,12 @@ export function PropertyScreen({ id }: { id: string }) {
                   </Link>
                 )}
                 {status === 'LIVE' && !listing.offWebsite ? <ShareLink listing={listing} /> : null}
+                {status === 'LIVE' && !house && !helping ? (
+                  <Link href="/app/promote" className={styles.act}>
+                    <Icon path={MEGAPHONE} size={18} strokeWidth={1.9} />
+                    {messages.promote.title}
+                  </Link>
+                ) : null}
                 {helping ? null : <Act icon={TWO} text={t.copy} onClick={() => setAsking('copy')} />}
                 {helping?.state === 'SENT' ? null : <Act icon={BIN} text={t.remove} red onClick={() => setAsking('remove')} />}
               </div>

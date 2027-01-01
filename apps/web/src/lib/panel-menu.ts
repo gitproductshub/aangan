@@ -33,6 +33,8 @@ const BROKERS = page('brokers', FEE, 'brokers');
 const COMPANY = page('company', BAG, 'company');
 const REPORTS = page('reports', REPORT, 'reports', 'MANAGER');
 const PLAN = page('plan', BILL, 'plan');
+/** Places on the website that a member pays for (Phase 11.9). */
+const PROMOTE = page('promote', MEGAPHONE, 'promote');
 
 /** The properties of the members: each of these rights has something to do there (Phase 9.7). */
 export const LISTING_RIGHTS: readonly StaffRight[] = ['listings.approve', 'listings.edit', 'listings.status', 'listings.check'];
@@ -41,11 +43,11 @@ export const REPORT_RIGHTS: readonly StaffRight[] = ['tickets.work', 'complaints
 const staff = (href: string, icon: string, word: MenuWord, ...rights: StaffRight[]): MenuPage => ({ ...page(href, icon, word), rights });
 
 const MENUS: Record<AccountRole, MenuPage[]> = {
-  CUSTOMER: [HOME, page('find', SEARCH, 'find'), page('saved', HEART, 'saved'), page('listings', SECTION_ICON.listings, 'myProperty'), ENQUIRIES, page('requirements', NOTE, 'needs'), AGREEMENTS, page('papers', BILL, 'papers'), page('loan', BANK, 'loan'), page('home-setup', SOFA, 'homeSetup'), SETTINGS],
-  BROKER: [HOME, page('customers', SECTION_ICON.customers, 'customers'), page('listings', SECTION_ICON.listings, 'listings'), page('enquiries', TALK, 'enquiries'), page('deals', ADD_ICON.deal, 'deals'), page('diary', DIARY, 'diary'), page('friends', ADD_ICON.customer, 'friends'), AGREEMENTS, REPORTS, page('profile', FACE, 'profile'), PLAN, SETTINGS],
-  BUILDER: [HOME, PROJECTS, ENQUIRIES, page('visits', ADD_ICON.visit, 'visits', 'ALL'), BROKERS, AGREEMENTS, COMPANY, page('team', ADD_ICON.member, 'team', 'MANAGER'), REPORTS, PLAN, SETTINGS],
-  DEVELOPER: [HOME, PROJECTS, page('land', LAND, 'land'), page('listings', SECTION_ICON.home, 'forSale'), ENQUIRIES, page('enquiries?of=investors', COIN, 'investors'), BROKERS, AGREEMENTS, COMPANY, REPORTS, PLAN, SETTINGS],
-  VENDOR: [HOME, ENQUIRIES, page('shop', ROLE_ICONS.vendor, 'shop'), page('services', TAG, 'services'), page('old-work', PICTURES, 'oldWork'), page('ratings', STAR, 'ratings'), AGREEMENTS, PLAN, SETTINGS],
+  CUSTOMER: [HOME, page('find', SEARCH, 'find'), page('saved', HEART, 'saved'), page('listings', SECTION_ICON.listings, 'myProperty'), ENQUIRIES, page('requirements', NOTE, 'needs'), AGREEMENTS, page('papers', BILL, 'papers'), page('loan', BANK, 'loan'), page('home-setup', SOFA, 'homeSetup'), PROMOTE, SETTINGS],
+  BROKER: [HOME, page('customers', SECTION_ICON.customers, 'customers'), page('listings', SECTION_ICON.listings, 'listings'), page('enquiries', TALK, 'enquiries'), page('deals', ADD_ICON.deal, 'deals'), page('diary', DIARY, 'diary'), page('friends', ADD_ICON.customer, 'friends'), AGREEMENTS, REPORTS, page('profile', FACE, 'profile'), PROMOTE, PLAN, SETTINGS],
+  BUILDER: [HOME, PROJECTS, ENQUIRIES, page('visits', ADD_ICON.visit, 'visits', 'ALL'), BROKERS, AGREEMENTS, COMPANY, page('team', ADD_ICON.member, 'team', 'MANAGER'), REPORTS, PROMOTE, PLAN, SETTINGS],
+  DEVELOPER: [HOME, PROJECTS, page('land', LAND, 'land'), page('listings', SECTION_ICON.home, 'forSale'), ENQUIRIES, page('enquiries?of=investors', COIN, 'investors'), BROKERS, AGREEMENTS, COMPANY, REPORTS, PROMOTE, PLAN, SETTINGS],
+  VENDOR: [HOME, ENQUIRIES, page('shop', ROLE_ICONS.vendor, 'shop'), page('services', TAG, 'services'), page('old-work', PICTURES, 'oldWork'), page('ratings', STAR, 'ratings'), AGREEMENTS, PROMOTE, PLAN, SETTINGS],
   SUPER_ADMIN: [HOME, page('approvals', SECTION_ICON.approvals, 'approvals'), page('members', SECTION_ICON.members, 'members'), page('listings', SECTION_ICON.listings, 'listings'), page('listings/check', CHECK, 'checks'), page('projects', SECTION_ICON.projects, 'projects'), page('tickets', SECTION_ICON.tickets, 'tickets'), page('complaints', FLAG, 'complaints'), page('follow-up', CALLS, 'followUp'), page('reviews', STAR, 'reviews'), AGREEMENTS, page('payments', COIN, 'payments'), page('banner', MEGAPHONE, 'banner'), page('featured', CROWN, 'featured'), page('events', ADD_ICON.visit, 'events'), page('own', SECTION_ICON.home, 'ownProperty'), page('switch-panel', SWAP, 'switchPanel'), page('reports', REPORT, 'reports'), SETTINGS],
   // Every staff role sees only the lines of its rights (Phase 9.1).
   STAFF: [HOME, staff('tickets', SECTION_ICON.tickets, 'tickets', 'tickets.work'), staff('complaints', FLAG, 'complaints', 'complaints.work'), staff('members', SECTION_ICON.members, 'members', 'members.view'), staff('follow-up', CALLS, 'followUp', 'outreach.work'), staff('listings', SECTION_ICON.listings, 'listings', ...LISTING_RIGHTS), staff('listings/check', CHECK, 'checks', 'listings.check'), staff('settings/phones', PHONE, 'phones', 'members.phone'), staff('settings/rera', BADGE, 'rera', 'verify.rera'), staff('settings/shops', ROLE_ICONS.vendor, 'shops', 'verify.vendor'), staff('locker', PAPER, 'projectPapers', 'verify.documents'), staff('settings/help', QUESTION, 'helpContent', 'content.help'), staff('payments', COIN, 'payments', 'finance.view'), staff('reports', REPORT, 'reports', ...REPORT_RIGHTS), SETTINGS],

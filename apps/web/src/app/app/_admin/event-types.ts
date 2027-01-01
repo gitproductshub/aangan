@@ -6,6 +6,8 @@ import type { EventFull } from '../../(site)/_site/site-types';
 export interface AdminEvent extends EventFull {
   cityId: string | null;
   shown: boolean;
+  /** A member pays for it (Phase 11.9), and until when he has; null = Aangan's own. */
+  paid: { by: string; until: string | null } | null;
 }
 export const EVENT_TABS = ['next', 'over'] as const;
 export type EventTab = (typeof EVENT_TABS)[number];
@@ -26,7 +28,7 @@ export interface EventTime {
 }
 const ZONE = 5.5 * 3_600_000;
 const minutesOf = (iso: string): number => indiaNow(Date.parse(iso)).minutes;
-export const timeOf = (event?: AdminEvent): EventTime =>
+export const timeOf = (event?: Pick<AdminEvent, 'kind' | 'startsAt' | 'endsAt'>): EventTime =>
   event
     ? { first: dayDate(indiaTime(event.startsAt).day), last: dayDate(indiaTime(event.endsAt).day), ...(event.kind === 'OFFER' ? { from: 600, until: 1080 } : { from: minutesOf(event.startsAt), until: minutesOf(event.endsAt) }) }
     : { first: '', last: '', from: 600, until: 1080 };

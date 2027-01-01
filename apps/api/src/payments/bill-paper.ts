@@ -1,4 +1,4 @@
-import type { PlanTerms, PlanTier } from '@aangan/validation';
+import type { PaidPlace, PlanTerms, PlanTier } from '@aangan/validation';
 import type { Db } from '../database/database.service.js';
 import type { Bill } from './plan-of-bill.js';
 
@@ -10,9 +10,13 @@ export interface PaidLine {
   state: string;
   /** UPI, RAZORPAY or CASHFREE. */
   provider: string;
-  tier: PlanTier;
+  /** Of a plan; null = a place that was paid for. */
+  tier: PlanTier | null;
+  /** Of a place (Phase 11.9); null = a plan. */
+  what: PaidPlace | null;
   name: PlanTerms['name'];
-  days: number;
+  /** null = an event: until it is over. */
+  days: number | null;
   paise: number;
   at: string;
   /** When the money was found; only of one that is paid. */
@@ -25,19 +29,20 @@ export interface BillPaper extends PaidLine {
   payer: string;
   firm: string | null;
   role: string;
-  /** From when to when the plan of this bill runs; null = the plan is no longer there. */
+  /** From when to when what was bought runs; null = it is no longer there. */
   from: string | null;
   to: string | null;
 }
 
 export function paidLine(row: Bill): PaidLine {
-  const { name, days } = row.item as unknown as PlanTerms;
+  const { name, days, what = null } = row.item as unknown as PlanTerms & { what?: PaidPlace };
   return {
     id: row.id,
     number: row.number,
     state: row.state,
     provider: row.provider,
-    tier: row.tier as PlanTier,
+    tier: row.tier as PlanTier | null,
+    what,
     name,
     days,
     paise: row.amountPaise,
@@ -47,6 +52,6 @@ export function paidLine(row: Bill): PaidLine {
 }
 export async function billPaper(db: Db, row: Bill): Promise<BillPaper | null> {
   if (row.state !== 'PAID' || !row.transactionId) return null;
-  const plan = await db.subscription.findFirst({ where: { paymentId: row.id, state: 'FIXED' }, select: { startsAt: true, endsAt: true } });
-  return { ...paidLine(row), transactionId: row.transactionId, payer: row.payerName, firm: row.payerFirm, role: row.role, from: plan?.startsAt.toISOString() ?? null, to: plan?.endsAt.toISOString() ?? null };
+  const plan = row.kind === 'PLAN' ? await db.subscription.findFirst({ where: { paymentId: row.id, state: 'FIXED' }, select: { startsAt: true, endsAt: true } }) : { startsAt: row.runsFrom, endsAt: row.runsUntil };
+  return { ...paidLine(row), transactionId: row.transactionId, payer: row.payerName, firm: row.payerFirm, role: row.role, from: plan?.startsAt?.toISOString() ?? null, to: plan?.endsAt?.toISOString() ?? null };
 }

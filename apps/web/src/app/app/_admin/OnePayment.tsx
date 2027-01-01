@@ -15,7 +15,7 @@ import { BILL } from '../../../lib/page-icons';
 import { initials } from '../../../lib/panel-nav';
 import find from '../_find/Find.module.css';
 import { BillCard } from '../_plan/BillCard';
-import { BILL_TONE, longText, momentText } from '../_plan/pay-types';
+import { BILL_TONE, boughtText, longText, momentText } from '../_plan/pay-types';
 import property from '../_property/Property.module.css';
 import { useMember } from '../member-context';
 import { Nothing } from './ControlTable';
@@ -95,7 +95,7 @@ export function OnePayment({ id }: { id: string }) {
           </div>
           <dl className={styles.facts}>
             <Fact label={t.forPlan}>
-              {payment.name[locale]} · {longText(pay, payment.days, locale)}
+              {boughtText(messages, payment, locale)} · {longText(pay, payment.days, locale)}
             </Fact>
             <Fact label={b.number}>{payment.number}</Fact>
             <Fact label={t.paidBy}>{company}</Fact>
@@ -138,7 +138,7 @@ export function OnePayment({ id }: { id: string }) {
       )}
       {asking !== null ? (
         <SayWhether
-          payment={{ id, name: member.fullName, paise: payment.paise, utr: payment.transactionId ?? '', days: payment.days }}
+          payment={{ id, name: member.fullName, paise: payment.paise, utr: payment.transactionId ?? '', days: payment.days, what: payment.what }}
           yes={asking}
           onClose={() => setAsking(null)}
           onDone={() => {

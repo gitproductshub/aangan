@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseEnumPipe, ParseUUIDPipe, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsString, MaxLength } from 'class-validator';
-import { PLAN_ROLES, PLAN_TIERS, type PlanTier } from '@aangan/validation';
+import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { PAID_PLACES, type PaidPlace, PLAN_ROLES, PLAN_TIERS, type PlanTier } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -17,6 +17,16 @@ import { BillsService, type MyBillFull, type PayNow } from './bills.service.js';
 class ChooseBody {
   @IsIn(PLAN_TIERS)
   tier!: PlanTier;
+}
+/** `ref`: the property, the project or the ad. */
+class PlaceBody {
+  @IsIn(PAID_PLACES)
+  what!: PaidPlace;
+
+  /** Without it: his shop, or he himself as a broker. */
+  @IsOptional()
+  @IsUUID()
+  ref?: string;
 }
 class SentBody {
   @IsString()
@@ -48,6 +58,14 @@ export class MyBillsController {
   @HttpCode(HttpStatus.OK)
   open(@CurrentMember() member: AuthMember, @Body() { tier }: ChooseBody): Promise<{ id: string }> {
     return this.bills.open(member, tier);
+  }
+
+  /** A paid place (Phase 11.9). */
+  @Post('place')
+  @Idempotent()
+  @HttpCode(HttpStatus.OK)
+  openPlace(@CurrentMember() member: AuthMember, @Body() { what, ref }: PlaceBody): Promise<{ id: string }> {
+    return this.bills.openPlace(member, what, ref ?? member.userId);
   }
 
   @Get(':id')

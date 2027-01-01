@@ -42,7 +42,7 @@ export function NearServices({ listingId, shopHref, setupHref }: { listingId: st
               <span className={styles.text}>
                 <b>{s.name}</b>
                 <span>{s.categories.map((c) => nameIn(c, locale)).join(' · ')}</span>
-                <ShopMarks verified={s.verified} rating={s.rating} />
+                <ShopMarks featured={s.featured} verified={s.verified} rating={s.rating} />
               </span>
               <span className={styles.go} aria-hidden="true">
                 <Icon path={ICON.chevronRight} size={16} strokeWidth={2.4} />

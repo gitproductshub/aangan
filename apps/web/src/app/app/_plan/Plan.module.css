@@ -452,3 +452,9 @@ h2 + .has {
   border-radius: var(--radius-14);
   font-size: var(--text-15);
 }
+/* "Reset to default" under the table of the paid places (Phase 11.9). */
+.placeReset {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 0 var(--space-20) var(--space-18);
+}

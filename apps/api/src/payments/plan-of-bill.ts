@@ -1,9 +1,10 @@
 import type { PlanTerms } from '@aangan/validation';
 import type { Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { placeForADay, placeForAll, placeOff } from '../places/place-run.js';
 import { PROVISIONAL_MS, rankOf, startOf } from './plan-days.js';
 
-/** What a payment does to the plan of the member (V5-18), whoever says that the money is there: Super Admin, or later the payment company. */
+/** What a payment does for the member (V5-18), whoever says that the money is there: Super Admin, or later the payment company. */
 export type Bill = Prisma.PaymentGetPayload<object>;
 const DAY = 24 * 60 * 60_000;
 /** V5-18: "more than 2 not found": from the third on no plan runs before the money was seen. */
@@ -30,8 +31,7 @@ async function openAccount(db: Db, userId: string): Promise<void> {
 }
 
 /** 24 hours of the plan before the money was looked at. When the plan of now runs longer than that, nothing has to be opened. */
-export async function runForADay(db: Db, bill: Bill, now: Date): Promise<void> {
-  if (!(await trusted(db, bill.userId))) return;
+async function planForADay(db: Db, bill: Bill, now: Date): Promise<void> {
   const startsAt = await beginOf(db, bill, now);
   const endsAt = new Date(now.getTime() + PROVISIONAL_MS);
   if (startsAt >= endsAt) return;
@@ -43,7 +43,7 @@ export async function runForADay(db: Db, bill: Bill, now: Date): Promise<void> {
  * The money is there: the plan for all its days, from the hour its 24 hours began, or from now. A smaller plan that he had loses nothing: what was left of it
  * goes on after this one.
  */
-export async function runForAll(db: Db, bill: Bill, now: Date): Promise<void> {
+async function planForAll(db: Db, bill: Bill, now: Date): Promise<void> {
   const plans = await plansOf(db, bill.userId, now);
   const day = await db.subscription.findFirst({ where: { paymentId: bill.id, state: 'PROVISIONAL' } });
   const others = plans.filter((p) => p.id !== day?.id);
@@ -61,7 +61,7 @@ export async function runForAll(db: Db, bill: Bill, now: Date): Promise<void> {
 }
 
 /** The plan of this payment is off again, and without another one the account is what it was before: in its demo, or after it. */
-export async function switchOff(db: Db, id: string, now: Date): Promise<void> {
+async function planOff(db: Db, { id }: Bill, now: Date): Promise<void> {
   await db.subscription.updateMany({ where: { paymentId: id, state: 'PROVISIONAL' }, data: { state: 'OFF' } });
   const { userId, wasDemo } = await db.payment.findUniqueOrThrow({ where: { id }, select: { userId: true, wasDemo: true } });
   if (!wasDemo || (await db.subscription.count({ where: { userId, state: { not: 'OFF' }, endsAt: { gt: now } } })) > 0) return;
@@ -73,3 +73,12 @@ export async function switchOff(db: Db, id: string, now: Date): Promise<void> {
 }
 
 const planOf = (bill: Bill) => ({ userId: bill.userId, role: bill.role, tier: bill.tier!, terms: bill.item as Prisma.InputJsonObject, paymentId: bill.id });
+
+/** 24 hours before anybody looked at the money (V5-18): the plan, or the place that is paid for (Phase 11.9). */
+export async function runForADay(db: Db, bill: Bill, now: Date): Promise<void> {
+  if (await trusted(db, bill.userId)) await (bill.kind === 'PLAN' ? planForADay : placeForADay)(db, bill, now);
+}
+/** The money is there. */
+export const runForAll = (db: Db, bill: Bill, now: Date): Promise<void> => (bill.kind === 'PLAN' ? planForAll : placeForAll)(db, bill, now);
+/** It is not there, or nobody looked for 24 hours. */
+export const switchOff = (db: Db, bill: Bill, now: Date): Promise<void> => (bill.kind === 'PLAN' ? planOff : placeOff)(db, bill, now);

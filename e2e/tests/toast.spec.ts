@@ -45,6 +45,7 @@ const all = (m: Texts): string[] => {
     ...[m.reviews.shown, m.reviews.refused, `Rameshbhai: ${m.common.wordNot}`],
     ...[m.news.isOn, m.news.isOff, m.news.blocked, m.news.failed],
     ...[m.pay.copied, m.pay.noCopy, m.pay.saved, m.paySet.paidToast, m.paySet.unpaidToast, m.paySet.testDone],
+    ...[m.promote.form.sent, m.promote.removed, m.promote.back, ...Object.values(m.promote.err), m.promote.admin.saved, m.promote.admin.saidYes, m.promote.admin.saidNo],
     ...[m.support.someFailed, m.support.replySent, m.support.rated, ...Object.values(m.support.wrong)],
     ...[m.memberControl.added, m.memberControl.addedNoMail, m.memberControl.edited, m.deletions.ended, m.deletions.readyDone, m.deletions.readyNoMail].map((text) => `Rameshbhai: ${text}`),
     ...[m.deletions.taken, m.deletions.brought, m.deletions.ended],

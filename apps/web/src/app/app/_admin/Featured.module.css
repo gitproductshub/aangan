@@ -96,3 +96,15 @@ a.whole {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* The photo of an ad that a member asked for (Phase 11.9). */
+.adBig {
+  width: 100%;
+  max-height: 180px;
+  margin-top: var(--space-12);
+  border-radius: var(--radius-14);
+  object-fit: cover;
+  display: block;
+}
+.which {
+  display: flex;
+}

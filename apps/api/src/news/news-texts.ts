@@ -84,6 +84,36 @@ export const NEWS_TEXTS = {
     hi: ['आपके भुगतान की जांच अभी चल रही है', 'मिलते ही प्लान अपने आप शुरू होगा।'],
     gu: ['તમારી ચુકવણીની તપાસ હજી ચાલુ છે', 'મળતાં જ પ્લાન આપમેળે શરૂ થશે.'],
   },
+  'ACCOUNT.PLACE_PAID': {
+    en: ['Payment received', 'Thank you. Your place is yours for all its days.'],
+    hi: ['भुगतान मिल गया', 'धन्यवाद। जगह अब पूरे दिनों के लिए आपकी है।'],
+    gu: ['ચુકવણી મળી ગઈ', 'આભાર. જગ્યા હવે બધા દિવસ માટે તમારી છે.'],
+  },
+  'ACCOUNT.PLACE_PAY_REFUSED': {
+    en: ['We did not find your payment', 'Tap to read why and what you can do.'],
+    hi: ['आपका भुगतान हमें नहीं मिला', 'कारण और अगला कदम पढ़ने के लिए टैप करें।'],
+    gu: ['તમારી ચુકવણી અમને મળી નહીં', 'કારણ અને આગળનું પગલું વાંચવા ટેપ કરો.'],
+  },
+  'ACCOUNT.PLACE_PAY_LATE': {
+    en: ['Your payment is still being checked', 'Your place starts by itself when it is found.'],
+    hi: ['आपके भुगतान की जांच अभी चल रही है', 'मिलते ही आपकी जगह अपने आप शुरू होगी।'],
+    gu: ['તમારી ચુકવણીની તપાસ હજી ચાલુ છે', 'મળતાં જ તમારી જગ્યા આપમેળે શરૂ થશે.'],
+  },
+  'ACCOUNT.PLACE_ENDS': {
+    en: ['Your paid place ends within a day', 'Tap to renew it.'],
+    hi: ['आपकी पेड जगह एक दिन में खत्म होगी', 'रिन्यू करने के लिए टैप करें।'],
+    gu: ['તમારી પેઇડ જગ્યા એક દિવસમાં પૂરી થશે', 'રિન્યૂ કરવા ટેપ કરો.'],
+  },
+  'ACCOUNT.AD_YES': {
+    en: ['Aangan said yes to your ad', 'Pay now, then it is on the website.'],
+    hi: ['आपके विज्ञापन को आंगन ने हां कहा', 'अब भुगतान करें, फिर वह वेबसाइट पर आएगा।'],
+    gu: ['તમારી જાહેરાતને આંગને હા કહી', 'હવે ચુકવણી કરો, પછી તે વેબસાઇટ પર આવશે.'],
+  },
+  'ACCOUNT.AD_NO': {
+    en: ['Your ad cannot be shown', 'Tap to read why and change it.'],
+    hi: ['आपका विज्ञापन नहीं दिखाया जा सकता', 'कारण पढ़ने और बदलने के लिए टैप करें।'],
+    gu: ['તમારી જાહેરાત બતાવી શકાતી નથી', 'કારણ વાંચવા અને બદલવા ટેપ કરો.'],
+  },
   'ACCOUNT.WARNING': {
     en: ['A warning from Aangan', 'Please read it now.'],
     hi: ['आंगन की ओर से चेतावनी', 'कृपया इसे अभी पढ़ें।'],
@@ -328,6 +358,11 @@ export const NEWS_TEXTS = {
     en: ['Payments still wait for a check', 'Still open {n}. Tap to check them.'],
     hi: ['भुगतान की जांच अभी बाकी है', 'अभी बाकी {n}। जांचने के लिए टैप करें।'],
     gu: ['ચુકવણીની તપાસ હજી બાકી છે', 'હજી બાકી {n}. ચકાસવા ટેપ કરો.'],
+  },
+  'WORK.AD': {
+    en: ['A member asks for an ad', 'A banner or an event. Tap to decide.'],
+    hi: ['एक सदस्य विज्ञापन चाहता है', 'बैनर या इवेंट। फैसला करने के लिए टैप करें।'],
+    gu: ['એક સભ્યને જાહેરાત જોઈએ છે', 'બેનર કે ઇવેન્ટ. નિર્ણય લેવા ટેપ કરો.'],
   },
   'WORK.PHONE': {
     en: ['A phone number change waits', 'Tap to decide.'],
