@@ -29,12 +29,14 @@ export interface CheckRow {
   number: string;
   state: 'WAITING' | 'EXPIRED' | 'PAID' | 'REFUSED';
   member: { id: string; fullName: string; role: MemberRole };
+  /** null = a plan; else which paid place (Phase 11.9). */
+  what: PaidLine['what'];
   name: PlanTerms['name'];
-  days: number;
+  days: number | null;
   paise: number;
   utr: string;
   sentAt: string;
-  /** The plan runs until then without a look at the money. */
+  /** It runs until then without a look at the money. */
   until: string | null;
   photo: boolean;
 }

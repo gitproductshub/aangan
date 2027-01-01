@@ -128,7 +128,7 @@ test('@pr Settings of Super Admin: Aangan control first, theme in its old place;
   if (phone) expect(first.y).toBeLessThan(second.y);
   else {
     expect(first.x).toBeLessThan(second.x);
-    await expect(broker.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveCount(12);
+    await expect(broker.getByRole('navigation', { name: 'Menu', exact: true }).getByRole('link')).toHaveCount(13);
   }
   await other.close();
 });

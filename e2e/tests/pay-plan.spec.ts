@@ -85,7 +85,8 @@ test('demo or plan over: every address shows the plans, what never costs anythin
   for (const path of ['/app', '/app/enquiries', '/app/plan']) {
     await page.goto(path);
     await expect(over, path).toBeVisible();
-    await expect(page.getByRole('navigation')).toHaveCount(0);
+    // No menu and no bottom bar; the page numbers of "My bills" may be there.
+    await expect(page.locator('nav:not([aria-label="Pagination"])')).toHaveCount(0);
   }
   expect(await fits(page)).toBe(true);
   for (const [link, heading] of [['My agreements', 'My agreements'], ['My account', 'Manage account'], ['Help', 'Help']] as const) {

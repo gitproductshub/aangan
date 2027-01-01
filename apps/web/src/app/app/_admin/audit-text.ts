@@ -121,6 +121,8 @@ function valueText(m: Messages, fact: AuditFact, value: string, locale: string):
     case 'planHas':
     case 'planLacks':
       return (m.switches.names as Record<string, string>)[value] ?? value;
+    case 'paidPlace':
+      return (m.promote.names as Record<string, string>)[value] ?? value;
     case 'planPrice':
       return rupees(Number(value));
     default:

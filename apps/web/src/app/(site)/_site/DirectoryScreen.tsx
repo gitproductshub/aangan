@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { PAGE_SIZE } from '@aangan/validation';
 import { BrokerFace } from '../../../components/broker/BrokerFace';
 import { yearsText } from '../../../components/broker/broker-text';
+import { Badge } from '../../../components/Chip';
 import { EmptyState } from '../../../components/EmptyState';
 import { Icon, ICON } from '../../../components/icons';
 import { LoadFailed } from '../../../components/LoadFailed';
@@ -72,8 +73,8 @@ export function DirectoryScreen({ tab, at, filter, initial }: { tab: DirectoryTa
 }
 
 function Brokers({ at, initial }: { at: SitePage; initial: SiteBrokers | null }) {
-  const t = usePreferences().messages.site.brokers;
-  return <People tab="brokers" at={at} initial={initial} words={t} line={(b) => ({ photo: b.photo, sub: [b.city, b.office], end: b.sold > 0 ? fill(t.sold, { n: b.sold }) : yearsText(b.years ?? 0, t) })} />;
+  const { brokers: t, first } = usePreferences().messages.site;
+  return <People tab="brokers" at={at} initial={initial} words={t} line={(b) => ({ photo: b.photo, sub: [b.city, b.office], end: b.sold > 0 ? fill(t.sold, { n: b.sold }) : yearsText(b.years ?? 0, t), marks: b.featured ? <Badge tone="info">{first[1]}</Badge> : null })} />;
 }
 function Builders({ at, initial }: { at: SitePage; initial: SiteBuilders | null }) {
   const { site, project } = usePreferences().messages;
@@ -103,7 +104,7 @@ function Vendors({ at, filter, initial }: { at: SitePage; filter: VendorFilter; 
   const t = messages.site.vendors;
   const chosen = !!(filter.kind || filter.city);
   const words = chosen ? { view: t.view, none: t.noneFound, noneSub: t.noneFoundSub, all: t.showAll } : t;
-  return <People tab="vendors" at={at} filter={filter} initial={initial} words={words} line={(s) => ({ photo: s.photo, sub: s.categories.map((c) => nameIn(c, locale)), end: s.city ?? '', marks: <ShopMarks verified={s.verified} rating={s.rating} /> })} />;
+  return <People tab="vendors" at={at} filter={filter} initial={initial} words={words} line={(s) => ({ photo: s.photo, sub: s.categories.map((c) => nameIn(c, locale)), end: s.city ?? '', marks: <ShopMarks featured={s.featured} verified={s.verified} rating={s.rating} /> })} />;
 }
 
 interface Line {

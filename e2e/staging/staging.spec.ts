@@ -4,7 +4,7 @@ import { expect, type Page, test } from '@playwright/test';
 // Pages that exist now. Every phase adds its new pages here.
 /** GET /my-plan of a business member without a plan (Phase 11.1). */
 const NO_PLAN = { plan: null, free: null, next: null, last: null, numbers: [], features: null, waiting: 0 };
-const PAGES = ['/', '/app/settings/plans', '/app/settings/plans/broker/basic', '/app/settings/payment', '/app/settings/payment?show=check', '/app/payments', '/app/payments?show=paid', '/app/payments/00000000-0000-7000-8000-000000000001', '/app/notifications', '/app/notifications/choose', '/app/settings/login', '/app/settings/watch', '/app/settings/features', '/stopped', '/app/listings/check', '/app/banner', '/app/events', '/app/featured', '/events', '/events?kind=EXPO', '/app/tickets', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/app/my-tickets', '/app/my-tickets/00000000-0000-7000-8000-000000000001', '/directory?show=vendors', '/home-setup', '/app/home-setup', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/plan/00000000-0000-7000-8000-000000000001', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/members/00000000-0000-7000-8000-000000000001', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/settings/news', '/app/settings/branding', '/app/settings/website', '/app/settings/texts', '/app/settings/messages', '/app/settings/deletions', '/app/settings/download', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/enquiries/asked', '/app/enquiries/asked/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
+const PAGES = ['/', '/app/promote', '/app/settings/plans?of=places', '/app/featured?show=ads', '/app/settings/plans', '/app/settings/plans/broker/basic', '/app/settings/payment', '/app/settings/payment?show=check', '/app/payments', '/app/payments?show=paid', '/app/payments/00000000-0000-7000-8000-000000000001', '/app/notifications', '/app/notifications/choose', '/app/settings/login', '/app/settings/watch', '/app/settings/features', '/stopped', '/app/listings/check', '/app/banner', '/app/events', '/app/featured', '/events', '/events?kind=EXPO', '/app/tickets', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/app/my-tickets', '/app/my-tickets/00000000-0000-7000-8000-000000000001', '/directory?show=vendors', '/home-setup', '/app/home-setup', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/plan/00000000-0000-7000-8000-000000000001', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/members/00000000-0000-7000-8000-000000000001', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/settings/news', '/app/settings/branding', '/app/settings/website', '/app/settings/texts', '/app/settings/messages', '/app/settings/deletions', '/app/settings/download', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/enquiries/asked', '/app/enquiries/asked/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
 const EXPECTED_NOT_2XX: RegExp[] = [];
@@ -863,7 +863,7 @@ const DASHBOARD = {
       { id: ID, kind: 'banner', title: { en: 'Shanti Homes, new flats on Zanzarda Road', hi: null, gu: null }, startsAt: null, endsAt: null },
     ],
   },
-  todo: { counts: { account: 6, listing: 2, ticket: 0, complaint: 0, rera: 3, shop: 0, review: 0, locker: 1, payment: 2, phone: 2, project: 0, demo: 0 }, late: { account: 4, listing: 0, ticket: 0, complaint: 0, rera: 1, shop: 0, review: 0, locker: 0, payment: 0, phone: 0, project: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, locker: longAgo, phone: longAgo, project: null, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
+  todo: { counts: { account: 6, listing: 2, ticket: 0, complaint: 0, rera: 3, shop: 0, review: 0, locker: 1, payment: 2, ad: 0, phone: 2, project: 0, demo: 0 }, late: { account: 4, listing: 0, ticket: 0, complaint: 0, rera: 1, shop: 0, review: 0, locker: 0, payment: 0, ad: 0, phone: 0, project: 0, demo: 0 }, oldest: { account: longAgo, listing: longAgo, rera: longAgo, locker: longAgo, phone: longAgo, project: null, demo: null }, first: (['account', 'rera', 'phone', 'listing'] as const).map((kind, i) => ({ id: ID.replace(/0$/, String(i)), kind, memberId: ID, ...PERSON, at: longAgo })) },
   newest: [{ id: ID, ...PERSON, status: 'PENDING', createdAt: longAgo, demoDaysLeft: null, suspendedUntil: null, emailVerified: true, phoneVerified: false, flags: [], rejected: false, demoDays: 7 }],
   changes: [{ id: ID, action: 'member.approve', at: longAgo, by: { id: ID, fullName: 'Ramesh Patel', role: 'SUPER_ADMIN' }, on: { id: ID, fullName: PERSON.fullName, role: 'DEVELOPER' }, details: [] }],
 };
@@ -1566,6 +1566,7 @@ test('Events and Featured: routes 401, the public part open; both pages with the
   await give('/admin/featured?*', { items: [spot(1, {}), spot(2, { open: false })], total: 2, nextCursor: null });
   await give('/admin/featured/asked?*', { items: [{ ...spot(3, {}), ticket: 1042, at: '2026-12-30T10:00:00.000Z', words: 'The owner called: he wants it on top for a week.', there: false }], total: 1, nextCursor: null });
   await give('/admin/featured/numbers', { now: 2, asked: 1, over: 0 });
+  await give('/admin/ads/numbers', { asked: 0, yes: 0 });
   const main = page.getByRole('main');
   for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light']] as const) {
     const at = `${lang}-${theme}`;
@@ -2049,6 +2050,63 @@ test('A plan without a feature (Phase 11.2): the page is locked and says in whic
   expect(w.api).toEqual([]);
   expect(w.errors).toEqual([]);
 });
+// Phase 11.9: places on the website that a member pays for, and what Super Admin has for them.
+test('Paid places (Phase 11.9): routes 401; "Promote", its forms, prices, ads of members; 3 languages, Light and Dark; no console error', async ({ page, request, baseURL }, info) => {
+  test.setTimeout(150_000);
+  const w = watch(page, baseURL ?? '');
+  for (const path of ['my-places', 'my-places/links', 'admin/places', 'admin/ads?tab=asked', 'admin/ads/numbers']) expect((await request.get(`${baseURL}/api/v1/${path}`)).status(), path).toBe(401);
+  for (const path of ['my-bills/place', 'my-places/banners', 'my-places/events', `my-places/banners/${ID}`, `my-places/events/${ID}`, `my-places/banners/${ID}/photo`, `my-places/banners/${ID}/remove`, `my-places/events/${ID}/restore`, 'admin/places', `admin/ads/banners/${ID}/yes`, `admin/ads/events/${ID}/no`])
+    expect((await request.post(`${baseURL}/api/v1/${path}`, { data: {}, headers: { 'Idempotency-Key': crypto.randomUUID() } })).status(), path).toBe(401);
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const as = (role: string, sessionKind = 'remembered') => give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role, status: 'ACTIVE', sessionKind, demo: null, rowsPerPage: 20, rights: [] } });
+  const all = (t: string) => NAMED(t, t, t);
+  const ad = { title: 'Paint your home', line: null, place: null, price: null, link: `/vendors/${ID}` };
+  const mine = (n: number, what: string, state: string, more: object = {}) => ({ what, ref: ID.replace(/0$/, String(n)), name: all('Paint your home before Diwali with Parmar Paints and Colours'), photo: null, state, until: null, bill: null, reason: null, ad: what === 'BANNER' ? ad : null, ...more });
+  const offer = (what: string, price: number, days: number | null, more: object = {}) => ({ what, price, days, ready: true, full: false, ...more });
+  const places = Object.fromEntries([['PROPERTY', 199, 7], ['PROJECT', 499, 7], ['SHOP', 299, 30], ['BROKER', 299, 30], ['BANNER', 999, 30], ['EVENT', 499, null]].map(([what, price, days]) => [what, { what, price, days, on: what !== 'BROKER' }]));
+  const row = (n: number, more: object = {}) => ({ id: ID.replace(/0$/, String(n)), of: 'BANNER', kind: 'VENDOR', title: 'Paint your home before Diwali', text: 'Ten percent off on all colours', by: 'Parmar Paints', city: null, place: 'Motibaug', price: 'From 999', startsAt: null, endsAt: null, link: `/vendors/${ID}`, photo: null, askedAt: longAgo, owner: { id: ID, fullName: 'Rameshchandra Bhagvanjibhai Chudasama', role: 'VENDOR' }, until: null, checked: false, ...more });
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/my-bills/now', { open: true, waiting: null });
+  await give('/my-places/links', { items: [{ link: `/vendors/${ID}`, of: 'PAGE', name: all('Parmar Paints') }] });
+  await give('/my-places', { locked: false, offers: [offer('SHOP', 299, 30), offer('BANNER', 999, 30), offer('EVENT', 499, null), offer('PROPERTY', 199, 7, { full: true })], mine: [mine(1, 'SHOP', 'RUNS', { ref: null, until: day(-6) }), mine(2, 'BANNER', 'PAY'), mine(3, 'BANNER', 'NO', { reason: 'The photo is not clear.' }), mine(4, 'PROPERTY', 'CHECK', { bill: ID })] });
+  await give('/admin/places', { places, defaults: places });
+  const plan = (role: string, tier: string, price: number) => ({ role, tier, name: NAMED(tier, tier, tier), price, days: 30, on: true, features: [], limits: {} });
+  const plans = Object.fromEntries(['CUSTOMER', 'BROKER', 'BUILDER', 'DEVELOPER', 'VENDOR'].map((role) => [role, { BASIC: plan(role, 'BASIC', 499), NORMAL: plan(role, 'NORMAL', 599), PREMIUM: plan(role, 'PREMIUM', 699) }]));
+  await give('/admin/plans', { plans, defaults: plans });
+  await give('/admin/payment', { mode: 'UPI', sample: false });
+  await give('/admin/featured/numbers', { now: 1, asked: 0, over: 0 });
+  await give('/admin/ads/numbers*', { asked: 2, yes: 0 });
+  await give('/admin/ads?*', { items: [row(1), row(2, { of: 'EVENT', kind: 'EXPO', startsAt: day(-5), endsAt: day(-6), link: null })], nextCursor: null, total: 2 });
+  const main = page.getByRole('main');
+  const wide = info.project.name === 'desktop';
+  for (const [lang, theme] of [['en', 'light'], ['hi', 'dark'], ['gu', 'light'], ['en', 'dark']] as const) {
+    await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+    const shot = async (name: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${lang} ${name}`).toBeLessThanOrEqual(0);
+      await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}-${lang}-${theme}.png`), fullPage: true });
+    };
+    await as('VENDOR');
+    await page.goto('/app/promote');
+    await expect(main.getByText('₹999').first()).toBeVisible();
+    await shot('promote');
+    // The banner on its way: what is asked, and how it will look.
+    if (!wide) await main.locator('section').last().getByRole('listitem').nth(1).getByRole('button').click();
+    await (wide ? main.locator('article').nth(1).getByRole('button') : page.getByRole('dialog').getByRole('button').last()).click();
+    await expect(page.getByRole('dialog').locator('input[type=file]')).toBeAttached();
+    await shot('promote-banner');
+
+    await as('SUPER_ADMIN', 'admin');
+    await page.goto('/app/settings/plans?of=places');
+    await expect(main.getByText('₹999').first()).toBeVisible();
+    await shot('places');
+    await page.goto('/app/featured?show=ads');
+    await expect(main.getByText('Paint your home before Diwali').first()).toBeVisible();
+    await shot('ads');
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
 // Phase 11.8 (V5-22): demo or plan over, the last days, renew and upgrade.
 test('Demo or plan over (Phase 11.8): plans, what stays open, the last days, renew and upgrade; 3 languages, Light and Dark; no console error', async ({ page, baseURL }, info) => {
   test.setTimeout(150_000);
@@ -2438,7 +2496,7 @@ test('Dashboard: my notes, a day of the calendar, From - To in 3 languages, Ligh
   await give('/admin/notes', NOTES);
   await give('/admin/listings/numbers*', NUMBERS);
   await give('/admin/notes/*/done', {});
-  await give('/admin/todo/day?*', { ...DASHBOARD.todo, counts: { account: 1, listing: 0, rera: 0, shop: 0, review: 0, locker: 0, payment: 0, phone: 0, demo: 0 }, first: DASHBOARD.todo.first.slice(0, 1) });
+  await give('/admin/todo/day?*', { ...DASHBOARD.todo, counts: { account: 1, listing: 0, rera: 0, shop: 0, review: 0, locker: 0, payment: 0, ad: 0, phone: 0, demo: 0 }, first: DASHBOARD.todo.first.slice(0, 1) });
   await give('/admin/dashboard/joined?*', { by: 'month', days: ['2026-10-01', '2026-11-01', '2026-12-01'].map((day, i) => ({ day, members: 20 + i })) });
   // Notes, the day and From - To: the three buttons that open a small card, in this order.
   const opens = page.locator('main button[aria-expanded]');
@@ -4515,7 +4573,9 @@ test('Stars and badge of a vendor: routes 401; the shop, his Ratings, My shop, t
     await shot('ratings');
     // Phase 8.7: plan and bills of a vendor.
     await page.goto('/app/plan');
-    await expect(main.locator('li[data-part]')).toBeVisible();
+    // With a plan "Featured" is open (Phase 11.9).
+    await expect(main.locator('li:not([data-part]) svg').first()).toBeVisible();
+    await expect(main.locator('li[data-part]')).toHaveCount(0);
     await shot('plan');
     await page.goto('/app/shop');
     await expect(main.locator('button[data-main]')).toBeVisible();
@@ -4866,7 +4926,7 @@ test('Staff Home: routes 401; to do today, my tickets with timer, work of the te
   // Super Admin: what the team sent on.
   await login('SUPER_ADMIN');
   const row = { memberId: ID, fullName: name, email: 'ramesh@example.com', role: 'VENDOR', city: 'Junagadh', at: ago(30) };
-  const counts = { account: 0, listing: 0, project: 0, ticket: 1, complaint: 1, rera: 0, shop: 0, review: 0, locker: 0, payment: 0, phone: 0, demo: 0 };
+  const counts = { account: 0, listing: 0, project: 0, ticket: 1, complaint: 1, rera: 0, shop: 0, review: 0, locker: 0, payment: 0, ad: 0, phone: 0, demo: 0 };
   await give('/admin/todo/counts', counts);
   await give('/admin/todo?*', { items: [{ ...row, id: ID, kind: 'ticket', memberId: null, email: null, role: null, city: null, fullName: '' }, { ...row, id: ID.replace(/.$/, '2'), kind: 'complaint' }], total: 2, nextCursor: null });
   await page.goto('/app/todo');

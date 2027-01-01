@@ -9,7 +9,7 @@ import { FeaturedScreen } from './FeaturedScreen';
 vi.mock('../../../lib/shrink', () => ({ smallPhoto: async (file: Blob) => file }));
 const admin: Member = { id: 'a', fullName: 'Admin', email: 'a@example.com', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 };
 const three = (text: string) => ({ en: text, hi: `${text} हि`, gu: `${text} ગુ` });
-const event = (id: string, more: Partial<AdminEvent> = {}): AdminEvent => ({ id, kind: 'EXPO', title: three(`Expo ${id}`), about: three('Many builders in one hall.'), by: 'Shanti Homes', city: null, cityId: null, place: 'Town hall', startsAt: '2027-01-05T04:30:00.000Z', endsAt: '2027-01-07T12:30:00.000Z', photo: null, link: null, shown: true, ...more });
+const event = (id: string, more: Partial<AdminEvent> = {}): AdminEvent => ({ id, kind: 'EXPO', title: three(`Expo ${id}`), about: three('Many builders in one hall.'), by: 'Shanti Homes', city: null, cityId: null, place: 'Town hall', startsAt: '2027-01-05T04:30:00.000Z', endsAt: '2027-01-07T12:30:00.000Z', photo: null, link: null, paid: null, shown: true, ...more });
 const listing = (id: string) => ({ id, purpose: 'SELL', status: 'LIVE', typeId: null, type: three('Flat'), form: 'FLAT', city: three('Junagadh'), area: null, bhk: 3, size: null, unit: null, price: 1, cover: null, owner: { fullName: 'Kiran Joshi' } });
 const project = { id: 'p1', name: 'Shanti Heights', city: three('Junagadh'), area: null, cover: null, owner: { fullName: 'Mansukh', company: 'Shanti Homes' } };
 const owner = { id: 'u1', fullName: 'Kiran Joshi', role: 'CUSTOMER', company: null };

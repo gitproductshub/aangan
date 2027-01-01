@@ -11,7 +11,7 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { rupees } from '../../../lib/money';
 import { BILL, PICTURES } from '../../../lib/page-icons';
-import { longText, momentText } from '../_plan/pay-types';
+import { boughtText, longText, momentText } from '../_plan/pay-types';
 import { useMember } from '../member-context';
 import { Nothing } from './ControlTable';
 import { InfoCard } from './InfoCard';
@@ -78,7 +78,7 @@ export function PaymentCheck({ onDecided }: { onDecided: () => Promise<void> }) 
                   {list.items.map((row) => (
                     <tr key={row.id}>
                       {cell(0, <div><b>{row.member.fullName}</b><p>{messages.panel.role[row.member.role]}</p></div>)}
-                      {cell(1, <div>{row.name[locale]}<p>{longText(messages.pay, row.days, locale)}</p></div>)}
+                      {cell(1, <div>{boughtText(messages, row, locale)}<p>{longText(messages.pay, row.days, locale)}</p></div>)}
                       {cell(2, <b>{rupees(row.paise / 100)}</b>)}
                       {cell(3, (
                         <div>
@@ -122,7 +122,7 @@ export function PaymentCheck({ onDecided }: { onDecided: () => Promise<void> }) 
       ) : null}
       {asking ? (
         <SayWhether
-          payment={{ id: asking.row.id, name: asking.row.member.fullName, paise: asking.row.paise, utr: asking.row.utr, days: asking.row.days }}
+          payment={{ id: asking.row.id, name: asking.row.member.fullName, paise: asking.row.paise, utr: asking.row.utr, days: asking.row.days, what: asking.row.what }}
           yes={asking.yes}
           onClose={() => setAsking(null)}
           onDone={() => {
@@ -137,13 +137,14 @@ export function PaymentCheck({ onDecided }: { onDecided: () => Promise<void> }) 
 }
 
 /** "Payment received" or "Not received": what happens then, and the reason that the member reads. */
-export function SayWhether({ payment, yes, onClose, onDone }: { payment: { id: string; name: string; paise: number; utr: string; days: number }; yes: boolean; onClose: () => void; onDone: () => void }) {
-  const t = usePreferences().messages.paySet;
+export function SayWhether({ payment, yes, onClose, onDone }: { payment: { id: string; name: string; paise: number; utr: string; days: number | null; what: CheckRow['what'] }; yes: boolean; onClose: () => void; onDone: () => void }) {
+  const { paySet: t, promote } = usePreferences().messages;
   const toast = useToast();
+  const place = payment.what !== null;
   return (
     <ReasonDialog
       title={yes ? t.askYes : t.askNo}
-      sub={fill(yes ? t.askYesSub : t.askNoSub, { name: payment.name, a: rupees(payment.paise / 100), u: payment.utr, n: payment.days })}
+      sub={fill(yes ? (place ? promote.admin.payYes : t.askYesSub) : place ? promote.admin.payNo : t.askNoSub, { name: payment.name, a: rupees(payment.paise / 100), u: payment.utr, n: payment.days ?? '' })}
       button={yes ? t.yesPaid : t.noPaid}
       noReason={yes}
       danger={!yes}

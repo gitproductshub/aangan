@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 31/12/2026 (Phase 11.8 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 31/12/2026 (Phase 11.9 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -58,7 +58,7 @@ Aakhri update: 31/12/2026 (Phase 11.8 tak; Part 1 poora, Super Admin ka shuru ka
 | Developer panel ka baaki hissa | ⏳ plan kharidna Part 11 me |
 | Vendor: dashboard; dukaan ka page (naam, photo, kaam, samay, ilaake), website par Directory > Vendors; service aur rate list; purana kaam (photo, video); customer ki poochhtaachh, Call / WhatsApp, map; customer ke star aur Verified badge; builder / developer ke kaam ki request aur samjhaute; property ke saath najdiki service; Home Setup Package; free din, plan aur bill ka page | ✅ Ban gaya, aapne OK kiya (29/12/2026) |
 | Vendor: broker, builder aur developer bhi dukaan se poochhein | ✅ Ban gaya, aapne OK kiya (29/12/2026) |
-| Vendor panel ka baaki hissa | ⏳ plan kharidna aur Featured Part 11 me |
+| Vendor panel ka baaki hissa | 🆕 plan kharidna aur Featured bane, aapka test baaki |
 | Staff: har role ka apna menu aur sirf uske page, number chhupa hua, badge dena | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
 | Madad: har screen par Help, ticket, My tickets, taare; error screen se ek tap | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
 | Staff: ticket inbox, ready jawab, notes, timer, kisko diya, call / WhatsApp likhna | ✅ Ban gaya, aapne OK kiya (30/12/2026) |
@@ -1860,7 +1860,7 @@ Website ke Home par sabse upar, search box se pehle, ek ad banner hai. Har 5 sec
 3. Title ke neeche ki line, naam, jagah aur price khaali chhod sakte ho; khaali cheez website par nahi dikhti. Neeche "How it looks on a phone" me turant dikhta hai ki ad kaisa lagega.
 4. List me har ad ko chalu ya band karo, teer se upar neeche karo (wahi kram website par), badlo ya hatao. Hatane ke baad "Undo" se wapas aa jaata hai.
 5. Aakhri slide hamesha "Advertise your property here" hai; uska button Contact par le jaata hai. Koi ad na ho to sirf yahi dikhta hai. Namoone ka ad kabhi nahi dikhta.
-6. Jo aap likhte ho wahi teeno bhasha me dikhta hai. Ek saath 8 ad tak. Paisa lena abhi haath se; app me payment Part 11 me aayega.
+6. Jo aap likhte ho wahi teeno bhasha me dikhta hai. Ek saath 8 ad tak. Member khud bhi banner maang sakta hai aur app me paise de sakta hai: dekho "Paid jagah".
 7. "Who changed what" me likha rehta hai kisne kab kya badla.
 
 **Kaise check karein:** ek banner jodo > website kholo > sabse upar dikhega. Phir "Turn off" karo > website dobara kholo > gayab.
@@ -1965,7 +1965,7 @@ Builder ya developer apne project ka kaam (jaise tiles, wiring, rasoi) vendor ko
 **Najdiki service.** Har property ke page par, neeche, "Services near this property" dikhta hai: us shehar aur ilaake me kaam karne wali dukaanein.
 
 1. Ghar, flat, dukaan par: interior, electrician, painter, furniture. Plot / zameen par: architect aur surveyor.
-2. Zyada se zyada 6 dukaanein, har kaam ki ek pehle. Kram roz badalta hai, isliye koi dukaan hamesha upar nahi rehti. Paise dekar upar aana abhi nahi hai (Part 11).
+2. Zyada se zyada 6 dukaanein, har kaam ki ek pehle. Kram roz badalta hai, isliye koi dukaan hamesha upar nahi rehti. Paise dekar upar aane ki sirf 2 jagah hain, "Featured" likha hua: dekho "Paid jagah".
 3. Vendor "Shop" me jo ilaake chunta hai, unhi ki property par dikhta hai. Ilaaka na chune to poore shehar me.
 4. Bik chuki property par yeh hissa nahi dikhta. Koi dukaan na ho to bhi nahi dikhta.
 
@@ -1987,7 +1987,7 @@ Builder ya developer apne project ka kaam (jaise tiles, wiring, rasoi) vendor ko
 
 1. Free din Super Admin tay karta hai (abhi vendor ke 7 din; Aangan control > Demo).
 2. Free din me vendor ka apna sab kuch poora khula hai: dukaan ka page, services, purana kaam, poochhtaachh, Call / WhatsApp, star, Verified badge, kaam ki request. Property ke paas aur Home Setup Package me dukaan sabki tarah baari se dikhti hai.
-3. "Featured" aur property ke paas sabse upar aana sirf naam se dikhta hai (taala). Yeh paise wali cheez Part 11 me aayegi.
+3. "Featured" aur property ke paas sabse upar aana sirf naam se dikhta hai (taala). Plan lene ke baad "Promote" page se le sakta hai: dekho "Paid jagah".
 4. Free din khatam: login chalta hai par seedha "Your demo has ended" screen aati hai. Dukaan website, Directory, property ke page aur package se usi waqt chhup jaati hai. Nayi poochhtaachh nahi aa sakti.
 5. Data kuch nahi jaata. Super Admin account ko active kare ya aur din de, to sab waisa hi wapas dikhta hai.
 6. Bill ki jagah abhi khaali hai: plan kharidna Part 11 me.
@@ -2769,7 +2769,39 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** Menu > Switch panel > "Add test properties", phir Test Broker 7 kholo: "Your plan is over" aur plan dikhne chahiye. Plan chuno, 12 ank likho, bhejo: panel turant khul jaata hai. Test Vendor 7 me upar "Plan: 2 days left" dekho.
 
-## 110. Aage kya banega
+## 110. Paid jagah: Featured, banner aur event (Phase 11.9)
+
+Member chahe to paise dekar website par upar dikh sakta hai. Yeh zaroori nahi: bina paise ke sab kuch pehle jaisa hi dikhta hai.
+
+### Member ke liye: menu > "Promote"
+
+| Jagah | Kaun le sakta hai | Kahan dikhta hai |
+|---|---|---|
+| Featured property | Customer, broker, developer | Website ke pehle page par sabse pehle |
+| Featured project | Builder, developer | Website ke pehle page par sabse pehle |
+| Featured dukaan | Vendor | Shahar ki dukaanon me aur property ke paas sabse upar |
+| Featured broker | Broker | Shahar ke broker me sabse upar |
+| Banner | Sab | Pehle page ke upar bada photo |
+| Event | Broker, builder, developer, vendor | "Events" page, aur paas aane par pehle page par |
+
+- Har jagah par daam aur din likhe hain. Dabao, UPI se pay karo, UTR likho: jagah turant 24 ghante ke liye chalu, "Payment received" ke baad poore din.
+- Broker aur dukaan ki sirf **2 jagah** hain, hamesha "Featured" likha hua. Zyada log lein to baari baari se. Baaki sabki baari pehle jaisi barabar.
+- **Banner aur event pehle aapke paas aate hain.** Member photo, shabd aur link bhejta hai; aapki haan ke baad hi woh paise deta hai. Na par woh kaaran padhta hai, theek karke phir bhej sakta hai.
+- "Your places" me dikhta hai kya chal raha hai, kab tak, aur kya baaki hai. "Renew" se naye din purane ke baad judte hain.
+- Member apna ad hata sakta hai; turant "Undo" se wapas.
+- Property bik jaye ya chhup jaye to jagah par nahi dikhti, aur uska bill bhi nahi bharwaya jaata.
+- Demo me sirf dekh sakta hai; lene ke liye plan chahiye. Builder ki company me sirf maalik.
+
+### Aapke liye
+
+- **Daam:** Settings > "Plans and prices" > aakhri tab "Paid places". Har jagah ka daam, din aur ON / OFF. Kaaran + authenticator code. "Reset to default" bhi hai. Jo daam abhi hain woh namoone ke hain.
+- **Ads dekhna:** menu > "Featured" > tab "Ads". "Look" se photo, shabd, link dekho; "Yes" ya "No" (kaaran ke saath). Haan kahe hue ads doosre tab me, wahan se "Stop" bhi kar sakte ho. Naya ad aane par Home ki "To do today" me bhi dikhta hai.
+- "Featured" list me paise wali jagah par "Paid by the member" likha aata hai.
+- Jab tak namoone ki UPI ID hai, asli member ko "Payment starts soon" dikhta hai; test accounts poora raasta chal sakte hain.
+
+**Kaise check karein:** Switch panel > Test Customer 5 > menu > "Promote" > "Make a banner": photo, title, link, bhejo. Wapas Super Admin me: Featured > Ads > "Test accounts" > "Yes". Phir Test Customer 5 me "Pay", 12 ank likho: banner chalu.
+
+## 111. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Builder, Developer, Vendor, Support panel aur Super Admin ka baaki hissa bhi ban gaya, aapne OK kiya (31/12/2026). Aage: payment aur launch.

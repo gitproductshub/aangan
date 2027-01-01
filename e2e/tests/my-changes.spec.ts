@@ -68,7 +68,7 @@ test('@pr menu: every page of the role in the order of the owner; long menus scr
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
   } else await page.setViewportSize({ width: 1280, height: 640 });
   const menu = page.getByRole('navigation', { name: 'Menu', exact: true });
-  await expect(menu.getByRole('link')).toHaveText(['Home', 'Projects', 'Enquiries', 'Visits', 'Brokers', 'Agreements', 'Company', 'Team', 'Reports', 'Plan', 'Settings']);
+  await expect(menu.getByRole('link')).toHaveText(['Home', 'Projects', 'Enquiries', 'Visits', 'Brokers', 'Agreements', 'Company', 'Team', 'Reports', 'Promote', 'Plan', 'Settings']);
   for (const always of [page.getByRole('link', { name: 'Back to Aangan website' }), page.getByRole('button', { name: 'Log out' })]) await expect(always.last()).toBeInViewport({ ratio: 1 });
   await menu.getByRole('link', { name: 'Plan' }).scrollIntoViewIfNeeded();
   await menu.getByRole('link', { name: 'Plan' }).click();

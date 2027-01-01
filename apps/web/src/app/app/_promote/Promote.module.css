@@ -1,0 +1,159 @@
+/* "Promote" (Phase 11.9): the places a member can pay for. Only design tokens. */
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+}
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+.offers {
+  margin-top: var(--space-12);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+/* Four of them: two and two, never three and one. */
+.offers[data-four] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.offer {
+  padding: var(--space-20);
+  display: flex;
+  flex-direction: column;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+}
+.top > div {
+  min-width: 0;
+}
+.top h3 {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+  overflow-wrap: anywhere;
+}
+.icon {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: var(--radius-14);
+  background: var(--soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.price {
+  margin: var(--space-4) 0 0;
+  color: var(--muted);
+  font-size: var(--text-14);
+}
+.price b {
+  color: var(--ink);
+  font-size: var(--text-18);
+  font-weight: var(--weight-heavy);
+}
+.where {
+  margin: var(--space-14) 0 0;
+  font-size: var(--text-14);
+  line-height: 1.5;
+}
+.turns,
+.note {
+  margin: var(--space-6) 0 0;
+  color: var(--muted);
+  font-size: var(--text-13);
+  line-height: 1.5;
+}
+.action {
+  margin-top: auto;
+  padding-top: var(--space-16);
+}
+.action .note {
+  margin: 0;
+}
+.under {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: var(--text-13);
+  line-height: 1.4;
+}
+.link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--link);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}
+.locked {
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-18);
+  background: var(--card);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-10) var(--space-12);
+}
+.locked > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.locked > div {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.locked b {
+  font-size: var(--text-15);
+  font-weight: var(--weight-heavy);
+}
+.locked p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: var(--text-13);
+  line-height: 1.5;
+}
+.locked a {
+  min-height: 44px;
+  padding: 0 var(--space-18);
+  border-radius: var(--radius-12);
+  background: var(--brand);
+  color: var(--onBrand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+  text-decoration: none;
+}
+@media (max-width: 699px) {
+  .locked a {
+    flex: 1 1 100%;
+  }
+}
+.wrong {
+  margin: 0;
+  padding: var(--space-10) var(--space-12);
+  border-radius: var(--radius-12);
+  background: var(--badSoft);
+  color: var(--bad);
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+.remove {
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--space-6);
+  border: 0;
+  background: transparent;
+  color: var(--bad);
+  font-size: var(--text-14);
+  font-weight: var(--weight-heavy);
+}

@@ -10,7 +10,7 @@ import { PaymentsScreen } from './PaymentsScreen';
 const admin: Member = { id: 'a1', fullName: 'Admin', email: 'a@example.com', role: 'SUPER_ADMIN', status: 'ACTIVE', sessionKind: 'admin', demo: null, rowsPerPage: 20 };
 const finance: Member = { ...admin, id: 'f1', fullName: 'Hetal', role: 'STAFF', rights: ['finance.view'] };
 const name = { en: 'Normal', hi: 'Normal', gu: 'Normal' };
-const line: PaymentLine = { id: 'p1', number: 'INV-1004', state: 'PAID', provider: 'UPI', tier: 'NORMAL', name, days: 30, paise: 59_900, at: '2026-12-30T04:30:00Z', paidAt: '2026-12-31T05:00:00Z', member: { id: 'm1', fullName: 'Kiran Vyas', firm: 'Vyas Estate', role: 'BROKER' }, transactionId: '412345678901' };
+const line: PaymentLine = { id: 'p1', number: 'INV-1004', state: 'PAID', provider: 'UPI', tier: 'NORMAL', what: null, name, days: 30, paise: 59_900, at: '2026-12-30T04:30:00Z', paidAt: '2026-12-31T05:00:00Z', member: { id: 'm1', fullName: 'Kiran Vyas', firm: 'Vyas Estate', role: 'BROKER' }, transactionId: '412345678901' };
 const NUMBERS: PaymentNumbers = { total: 9, PAID: 5, WAITING: 3, REFUSED: 1, UNPAID: 2, month: { paise: 209_600, n: 4 } };
 let one: PaymentFull;
 let items: PaymentLine[];

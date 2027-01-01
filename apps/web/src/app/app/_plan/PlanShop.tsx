@@ -48,7 +48,7 @@ export function PayWaits({ now, view }: { now: PayNow | null; view: MyPlanView |
       <Icon path={CLOCK} size={22} strokeWidth={1.9} />
       <div>
         <b>{t.waitTitle}</b>
-        <p>{view?.plan?.provisional && bill.until ? fill(t.waitRuns, { p, t: momentText(bill.until), n: bill.days }) : fill(t.waitLater, { p })}</p>
+        <p>{view?.plan?.provisional && bill.until ? fill(t.waitRuns, { p, t: momentText(bill.until), n: bill.days ?? '' }) : fill(t.waitLater, { p })}</p>
       </div>
       <Link href={`/app/plan/${bill.id}`}>{t.see}</Link>
     </section>

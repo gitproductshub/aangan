@@ -39,7 +39,7 @@ export interface EventAsk {
 }
 export type AdOf = 'BANNER' | 'EVENT';
 /** One of the places that his role can buy. */
-export interface PlaceOffer extends Omit<PlacePrice, 'on'> {
+interface PlaceOffer extends Omit<PlacePrice, 'on'> {
   /** His own page is filled in, so there is something to show; only of a shop and a broker. */
   ready: boolean;
   /** Others have all of them now. */
@@ -49,7 +49,7 @@ export interface PlaceOffer extends Omit<PlacePrice, 'on'> {
  * DRAFT = its photo is missing; ASKED = Aangan looks at it; NO = Aangan said no; PAY = yes, now it is paid; CHECK = the money is looked at; RUNS; OVER = its days, or
  * the event, are over.
  */
-export type PlaceState = 'DRAFT' | 'ASKED' | 'NO' | 'PAY' | 'CHECK' | 'RUNS' | 'OVER';
+type PlaceState = 'DRAFT' | 'ASKED' | 'NO' | 'PAY' | 'CHECK' | 'RUNS' | 'OVER';
 export interface MyPlace {
   what: PaidPlace;
   /** null = his shop, or he himself. */

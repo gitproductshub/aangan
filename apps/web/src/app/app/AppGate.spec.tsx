@@ -81,17 +81,17 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
     );
     expect(await screen.findAllByText('Ramesh Patel', { exact: false })).not.toHaveLength(0);
     const side = screen.getByRole('navigation', { name: MESSAGES.en.panel.sideMenu });
-    expect(Array.from(side.querySelectorAll('a')).map((a) => a.textContent)).toEqual(['Home', 'Customers', 'Listings', 'Enquiries', 'Deals', 'Diary', 'Friends', 'Agreements', 'Reports', 'Profile', 'Plan', 'Settings']);
+    expect(Array.from(side.querySelectorAll('a')).map((a) => a.textContent)).toEqual(['Home', 'Customers', 'Listings', 'Enquiries', 'Deals', 'Diary', 'Friends', 'Agreements', 'Reports', 'Profile', 'Promote', 'Plan', 'Settings']);
     expect(screen.getAllByText('Broker').length).toBeGreaterThan(0);
     // Active member: no trial card, no banner.
     expect(screen.queryByText(/days left/i)).toBeNull();
   });
 
   it.each([
-    ['CUSTOMER', 11, ['Home', 'Search', 'Saved']],
-    ['BUILDER', 11, ['Home', 'Projects', 'Enquiries']],
-    ['DEVELOPER', 12, ['Home', 'Projects', 'Land']],
-    ['VENDOR', 9, ['Home', 'Enquiries', 'Shop']],
+    ['CUSTOMER', 12, ['Home', 'Search', 'Saved']],
+    ['BUILDER', 12, ['Home', 'Projects', 'Enquiries']],
+    ['DEVELOPER', 13, ['Home', 'Projects', 'Land']],
+    ['VENDOR', 10, ['Home', 'Enquiries', 'Shop']],
     ['SUPER_ADMIN', 19, ['Home', 'Approvals', 'Members']],
     ['STAFF', 4, ['Home', 'Number changes', 'RERA']],
   ])('%s has its own menu of %i lines, Settings at the end', async (role, many, first) => {
@@ -200,7 +200,7 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
   it.each([
     ['/app/account', 'Manage account'],
     ['/app/agreements', 'My agreements'],
-    ['/app/plan/one', 'Plan payment'],
+    ['/app/plan/one', 'Payment'],
     ['/app/help', 'Help'],
   ])('demo ended: %s stays open, any other page is the plan screen', async (path, title) => {
     location.pathname = path;

@@ -61,7 +61,7 @@ export function EventsScreen() {
     again();
   };
   const nameOf = (e: AdminEvent) => nameIn(e.title, locale);
-  const kindOf = (e: AdminEvent) => [site.program.kinds[e.kind], e.by].filter(Boolean).join(' · ');
+  const kindOf = (e: AdminEvent) => [site.program.kinds[e.kind], e.by, e.paid && messages.promote.admin.paidPlace].filter(Boolean).join(' · ');
   const whereOf = (e: AdminEvent) => (e.city ? nameIn(e.city, locale) : site.program.everywhere);
   const stateOf = (e: AdminEvent): State => (tab === 'over' ? { tone: 'off', text: t.tabs.over } : e.shown ? { tone: 'ok', text: b.on } : { tone: 'off', text: b.off });
   const picture = (e: AdminEvent, size = 20): ReactNode => (e.photo ? <img src={e.photo.small} alt="" className={banners.thumb} /> : <Icon path={ADD_ICON.visit} size={size} />);
@@ -153,6 +153,7 @@ export function EventsScreen() {
               <Fact label={t.city}>{whereOf(shown)}</Fact>
               {shown.place ? <Fact label={t.place}>{shown.place}</Fact> : null}
               {shown.by ? <Fact label={site.program.by}>{shown.by}</Fact> : null}
+              {shown.paid ? <Fact label={messages.promote.admin.payState}>{messages.promote.admin.paidPlace}</Fact> : null}
               {shown.link ? <Fact label={b.link}>{shown.link}</Fact> : null}
             </>
           }

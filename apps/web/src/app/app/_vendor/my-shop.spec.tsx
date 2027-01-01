@@ -119,8 +119,8 @@ describe('My shop of a vendor (P6; Phase 8.1)', () => {
     expect(screen.getByText('No bill yet')).toBeTruthy();
     cleanup();
     await show(<MemberProvider value={{ ...member, status: 'ACTIVE', demo: null } as never}><MyPlan /></MemberProvider>);
-    // Paid places are not there before the payments (Part 11), also for a paying shop.
-    expect(screen.getByText('Featured, and higher up near a property: comes later').hasAttribute('data-part')).toBe(true);
+    // With a plan he can take a paid place (Phase 11.9).
+    expect(screen.getByText('Featured, and higher up near a property: see "Promote"').hasAttribute('data-part')).toBe(false);
   });
 
   it('Home: first the shop, then what everybody sees', async () => {

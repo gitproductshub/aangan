@@ -1303,6 +1303,12 @@ GitHub check "Website" green, and `tools/main-is-green.sh` green before the next
     aap "Make Active" se dobara khol sakte hain.
 22. (11.8) **Customer ka plan khatam ho aur uski properties free plan ki ginti se zyada hon?** Abhi: jo live hain woh apne din poore hone tak live rehti hain, par nayi tab tak nahi dal sakta. Salah: haan, kisi ki property beech me na hatao.
 23. (11.8) **Plan khatam hone par agreement?** Abhi: purane agreement hamesha khulte hain, mana aur khatam bhi kar sakta hai; naya agreement "Accept" karne ke liye plan chahiye. Salah: haan.
+24. (11.9) **Paid jagah ke daam?** Abhi namoone: Featured property 199 / 7 din, project 499 / 7 din, dukaan aur broker 299 / 30 din, banner 999 / 30 din, event 499 (poora hone tak). Salah: Settings > "Plans and prices" > "Paid places" me apne daam daalo.
+25. (11.9) **Demo wala member paid jagah le sakta hai?** Abhi: nahi, demo me sirf dekh sakta hai (V3-11 "jhalak"); pehle plan. Salah: haan, aisa hi rakho.
+26. (11.9) **Customer bhi banner le sakta hai?** Abhi: haan, Featured property aur banner; event nahi. Salah: haan.
+27. (11.9) **Members ke kitne banner ek saath?** Abhi: 5 paid banner (Aangan ke apne 8 alag). Salah: 5 kaafi hain, zyada hon to koi dekhta nahi.
+28. (11.9) **Jiske paise aa gaye aur aapne uska ad baad me roka, ya usne khud hataya?** Abhi: app se paise wapas nahi hote; roka hua ad theek karke phir bhej sakta hai aur uske bache din usi ke rehte hain. Salah: haan; galti aapki ho to paise haath se wapas karo.
+29. (11.9) **Featured property beech me bik jaye?** Abhi: jagah us property ki hai; bikne ya chhupne par Home se hat jaati hai, bache din doosri property par nahi jaate. Salah: haan.
 
 ## Part 10 Super Admin (rest): plan and rules (30/12/2026; nothing is built before his "haan")
 
@@ -3063,6 +3069,18 @@ Technical choices:
 - **Renew and upgrade** need no rule of their own: what begins when is `startOf` of 11.4, and the page says it before he pays ("starts at once" / "starts on ... after your plan").
 - **The last three days** of a plan show in the same place as the days of the demo.
 - **Three more test accounts** (customer and vendor whose plan ends in 2 days, broker whose plan is over); "Add test properties" sets their last days anew, "Empty" gives every test account its first plan or demo back.
+
+### Phase 11.9 Paid places: technical choices (01/01/2027)
+
+- **Six places** (`PAID_PLACES`): PROPERTY, PROJECT, SHOP, BROKER, BANNER, EVENT. One bill service for plans and places: the same page, UPI check, gateway, list and bill; a place has its own row (`featured_spots`, `site_banners`, `site_events`) that the payment moves on. The database
+  decides what begins when, under the same lock as a plan.
+- **First Aangan's yes, then the money**, for a banner and an event: both show words and a photo of a member on the public website. A property, a project, a shop and a broker were looked at already, so they can be paid at once.
+- **Two places on top** of the shops and of the brokers (V4-8). When more have paid they take turns; the fair turn of all others is as it was (V3-5). Also near a property and in "Sell through a broker". Always with the word "Featured".
+- **24 hours** like a plan: the place runs from the UTR on; "Not received" stops it at once. New days begin after the ones that are paid.
+- **Prices** are one setting with a default for each place, reason, authenticator code, change log and "Reset to default". A bill keeps the price of its day.
+- **A bill says when it is not possible any more** (sold, hidden, all places taken): then nobody is asked to pay.
+- **Test and real never meet:** the ads and places of test accounts are seen only by test accounts and under "Test accounts" of Super Admin.
+- **Where:** the page "Promote" in the menu of the five roles (of a company only the owner); Super Admin: "Plans and prices" > "Paid places", and "Featured" > "Ads".
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

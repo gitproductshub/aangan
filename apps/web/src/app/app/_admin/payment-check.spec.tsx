@@ -12,6 +12,7 @@ const row = (id: string, more: Partial<CheckRow> = {}): CheckRow => ({
   id,
   number: 'INV-1001',
   state: 'WAITING',
+  what: null,
   member: { id: `m-${id}`, fullName: `Ketan ${id}`, role: 'BROKER' },
   name: { en: 'Basic', hi: 'Basic', gu: 'Basic' },
   days: 30,

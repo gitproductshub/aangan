@@ -15,7 +15,7 @@ import { rupees } from '../../../lib/money';
 import { BANK, BILL, COIN } from '../../../lib/page-icons';
 import { initials } from '../../../lib/panel-nav';
 import { useTabInAddress } from '../../../lib/useTabInAddress';
-import { BILL_TONE, longText } from '../_plan/pay-types';
+import { BILL_TONE, boughtText, longText } from '../_plan/pay-types';
 import { useMember } from '../member-context';
 import { type Column, ControlCard, ControlTable, ControlTabs, NameCell, Nothing, TICK, useControlTable } from './ControlTable';
 import look from './Listings.module.css';
@@ -102,7 +102,7 @@ function PaymentList({ show, view, setView, tabs, wide }: { show: PayShow; view:
   const search = <MemberSearch text={view.text} q={q} paper label={t.search} placeholder={t.search} className={wide ? look.search : undefined} onText={(text) => setView((v) => ({ ...v, text }))} onSearch={(next) => pick({ q: next })} />;
   const help = <SearchHelp text={view.text} paper />;
   const state = (r: PaymentLine) => <Badge tone={BILL_TONE[r.state]}>{b.states[r.state]}</Badge>;
-  const what = (r: PaymentLine) => `${r.name[locale]} · ${longText(messages.pay, r.days, locale)}`;
+  const what = (r: PaymentLine) => `${boughtText(messages, r, locale)} · ${longText(messages.pay, r.days, locale)}`;
   const day = (r: PaymentLine) => dateText(r.paidAt ?? r.at);
   const empty = q ? { icon: BILL, title: t.none, sub: t.noneFound } : { icon: show === 'REFUSED' ? TICK : BILL, good: show === 'REFUSED', title: t.none, sub: t.noneSub };
 

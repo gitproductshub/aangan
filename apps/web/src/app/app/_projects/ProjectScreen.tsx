@@ -14,6 +14,7 @@ import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
 import { dateText } from '../../../lib/date';
 import { REFRESH_EVENT } from '../../../lib/live';
+import { MEGAPHONE } from '../../../lib/page-icons';
 import { endUnfinished } from '../../../lib/unfinished';
 import { onlyLooks, useMember } from '../member-context';
 import { useRefresh } from '../_admin/useRefresh';
@@ -126,6 +127,12 @@ export function ProjectScreen({ id }: { id: string }) {
               ) : (
                 <Act icon={PEN} text={status === 'REJECTED' ? property.fix : property.edit} first={status === 'REJECTED'} onClick={() => setAsking('edit')} />
               )}
+              {status === 'LIVE' && !member.team ? (
+                <Link href="/app/promote" className={styles.act}>
+                  <Icon path={MEGAPHONE} size={18} strokeWidth={1.9} />
+                  {messages.promote.title}
+                </Link>
+              ) : null}
               <Act icon={BIN} text={property.remove} red onClick={() => setAsking('remove')} />
             </div>
           </section>

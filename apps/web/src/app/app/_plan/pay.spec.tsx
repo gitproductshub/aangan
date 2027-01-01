@@ -12,7 +12,7 @@ vi.mock('../../../lib/api', async (actual) => ({ ...(await actual<object>()), ap
 const mocked = vi.mocked(api);
 const name = (text: string) => ({ en: text, hi: text, gu: text });
 const basic = { role: 'BROKER', tier: 'BASIC', name: name('Basic'), price: 499, days: 30, on: true, features: ['customers'], limits: { properties: 25, leads: 100, photos: 15, videoMinutes: 4 } };
-const NEW: MyBillFull = { id: 'one', number: 'INV-1001', state: 'NEW', provider: 'UPI', tier: 'BASIC', name: name('Basic'), days: 30, paise: 49_900, at: '2027-01-01T00:00:00Z', paidAt: null, paper: null, transactionId: null, sentAt: null, until: null, photo: false, reason: null, starts: null, runs: false, trusted: true, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis&am=499.00', qr: '<svg/>' } };
+const NEW: MyBillFull = { id: 'one', number: 'INV-1001', state: 'NEW', provider: 'UPI', tier: 'BASIC', what: null, gone: false, name: name('Basic'), days: 30, paise: 49_900, at: '2027-01-01T00:00:00Z', paidAt: null, paper: null, transactionId: null, sentAt: null, until: null, photo: false, reason: null, starts: null, runs: false, trusted: true, pay: { id: 'aangan@okaxis', name: 'Aangan', link: 'upi://pay?pa=aangan@okaxis&am=499.00', qr: '<svg/>' } };
 let bill: MyBillFull;
 let now: PayNow;
 let bills: PaidLine[];

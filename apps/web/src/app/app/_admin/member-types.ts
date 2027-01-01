@@ -169,7 +169,13 @@ export function flagTexts(t: Messages['admin'], flags: string[], short = false):
   return flags.flatMap((f) => known[f] ?? []);
 }
 
+/** What a paid place or an ad cannot do now, in words; undefined = something else. */
+export const placeWrong = (m: Messages, code: string | undefined): string | undefined => (code && Object.hasOwn(m.promote.err, code) ? m.promote.err[code as keyof typeof m.promote.err] : code === 'PLACE_WRONG' ? m.promote.admin.errWrong : undefined);
+
 export function adminErrorText(m: Messages, res: Extract<ApiResult<unknown>, { ok: false }>): string {
+  // What is said about paid places and ads (Phase 11.9), to the member and to Aangan.
+  const place = placeWrong(m, res.error.code);
+  if (place) return place;
   switch (res.error.code) {
     case 'MEMBER_STATE_CHANGED':
       return m.admin.changed;

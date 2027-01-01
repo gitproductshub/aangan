@@ -28,7 +28,7 @@ import { useMember } from '../member-context';
 import property from '../_property/Property.module.css';
 import { HelpLink } from '../StateScreen';
 import { BillCard } from './BillCard';
-import { longText, momentText, type MyBillFull, payWrong } from './pay-types';
+import { boughtText, longText, momentText, type MyBillFull, payWrong } from './pay-types';
 import styles from './Pay.module.css';
 import { useAskAgain } from './useAskAgain';
 
@@ -38,7 +38,16 @@ const COPY = 'M9 9h10v11H9zM5 15V4h10';
 const PICTURE = 'M4 5h16v14H4zM4 16l5-5l4 4l2-2l5 5M15 9h.01';
 const SAFE = 'M12 3l8 3v6c0 5-3.5 8-8 9c-4.5-1-8-4-8-9V6zM9 12l2 2l4-4';
 
-/** The bill of a plan (V5-17/18; Phase 11.4): pay by UPI, then the number of the payment; the plan runs at once for 24 hours. */
+/** The words of this bill: those of a plan, or of a paid place (Phase 11.9). */
+function useBillWords({ what }: Pick<MyBillFull, 'what'>) {
+  const { messages } = usePreferences();
+  const { pay, promote, paySet } = messages;
+  const { companyEnd, for: about, to, utrOn, ...place } = promote.bill;
+  const t = { ...pay, ...(what && { ...place, plan: about, toPlan: to, companySteps: [...pay.companySteps.slice(0, -1), companyEnd] }) };
+  return { t, utrOn: what ? utrOn : paySet.utrOn, back: what ? '/app/promote' : '/app/plan' };
+}
+
+/** The bill of a plan or of a paid place (V5-17/18; Phase 11.4): pay by UPI, then the number of the payment; it runs at once for 24 hours. */
 export function PayPage({ id }: { id: string }) {
   const { messages } = usePreferences();
   const t = messages.pay;
@@ -52,12 +61,14 @@ export function PayPage({ id }: { id: string }) {
   useRefresh(load);
   if (failed === 'gone') return <Over icon={CROSS} tone="off" title={t.gone} sub={t.closedSub} />;
   if (!bill) return failed ? <LoadFailed onRetry={() => void load()} /> : <SkeletonList rows={4} label={messages.common.loading} />;
+  // Nobody pays for what is sold, hidden or full meanwhile.
+  if (bill.state === 'NEW' && bill.gone) return <Over icon={CROSS} tone="off" what={bill.what} title={messages.promote.bill.gone} sub={messages.promote.bill.goneSub} />;
   return bill.state === 'NEW' ? <Pay bill={bill} reload={load} /> : <Sent bill={bill} reload={load} />;
 }
 
 function Pay({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> }) {
   const { messages, locale } = usePreferences();
-  const t = messages.pay;
+  const { t, utrOn, back } = useBillWords(bill);
   const { role } = useMember();
   const toast = useToast();
   const [utr, setUtr] = useState('');
@@ -86,7 +97,7 @@ function Pay({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> }
         <div className={styles.amount}>
           <p>
             <span>
-              {messages.panel.role[role]} {bill.name[locale]} · {longText(t, bill.days, locale)}
+              {bill.what ? boughtText(messages, bill, locale) : `${messages.panel.role[role]} ${bill.name[locale]}`} · {longText(t, bill.days, locale)}
             </span>
             <b>{rupees(bill.paise / 100)}</b>
           </p>
@@ -119,7 +130,7 @@ function Pay({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> }
         ) : (
           <>
             <p className={property.nowText}>{t.soon}</p>
-            <Link href="/app/plan" className={styles.toPlan}>
+            <Link href={back} className={styles.toPlan}>
               {t.toPlan}
             </Link>
           </>
@@ -146,7 +157,7 @@ function Pay({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> }
           <Button type="submit" fullWidth disabled={!isUtr(utr) || busy} aria-busy={busy}>
             {t.sent}
           </Button>
-          <p className={styles.runs}>{bill.trusted ? messages.paySet.utrOn : t.startsSeen}</p>
+          <p className={styles.runs}>{bill.trusted ? utrOn : t.startsSeen}</p>
           <p className={styles.safe}>
             <Icon path={SAFE} size={18} strokeWidth={1.9} />
             {t.safe}
@@ -287,9 +298,9 @@ function Screenshot({ bill, reload }: { bill: MyBillFull; reload: () => Promise<
 /** After the number was sent, or when the bill is over: how it stands, in one card. */
 function Sent({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> }) {
   const { messages, locale } = usePreferences();
-  const t = messages.pay;
+  const { t } = useBillWords(bill);
   const [correcting, setCorrecting] = useState(false);
-  const words = { p: bill.name[locale], n: bill.days, t: bill.until ? momentText(bill.until) : '' };
+  const words = { p: bill.name[locale], n: bill.days ?? '', t: bill.until ? momentText(bill.until) : '' };
   const runs = bill.state === 'WAITING' && bill.runs;
   const [icon, tone, title, sub] = {
     NEW: [CLOCK, 'warn', '', ''],
@@ -301,11 +312,11 @@ function Sent({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> 
   }[bill.state] as [string, Tone, string, string];
   return (
     <div className={bill.paper ? styles.page : undefined}>
-      <Over icon={icon} tone={tone} title={fill(title, words)} sub={fill(sub, words)}>
+      <Over icon={icon} tone={tone} what={bill.what} title={fill(title, words)} sub={fill(sub, words)}>
         {bill.state === 'REFUSED' && bill.reason ? <p className={styles.reason}>{bill.reason}</p> : null}
         <dl className={styles.facts}>
           <Fact label={t.plan}>
-            {bill.name[locale]} · {longText(t, bill.days, locale)}
+            {boughtText(messages, bill, locale)} · {longText(t, bill.days, locale)}
           </Fact>
           <Fact label={t.amount}>{rupees(bill.paise / 100)}</Fact>
           <Fact label={t.bill}>{bill.number}</Fact>
@@ -328,8 +339,8 @@ function Sent({ bill, reload }: { bill: MyBillFull; reload: () => Promise<void> 
   );
 }
 type Tone = 'ok' | 'warn' | 'bad' | 'off';
-function Over({ icon, tone, title, sub, children }: { icon: string; tone: Tone; title: string; sub: string; children?: ReactNode }) {
-  const t = usePreferences().messages.pay;
+function Over({ icon, tone, what = null, title, sub, children }: { icon: string; tone: Tone; what?: MyBillFull['what']; title: string; sub: string; children?: ReactNode }) {
+  const { t, back } = useBillWords({ what });
   return (
     <section className={`${property.card} ${property.part} ${styles.over}`} aria-label={title}>
       <span className={styles.mark} data-tone={tone} aria-hidden="true">
@@ -338,7 +349,7 @@ function Over({ icon, tone, title, sub, children }: { icon: string; tone: Tone; 
       <h2>{title}</h2>
       <p>{sub}</p>
       {children}
-      <Link href="/app/plan" className={styles.toPlan}>
+      <Link href={back} className={styles.toPlan}>
         {t.toPlan}
       </Link>
     </section>
