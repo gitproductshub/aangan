@@ -72,7 +72,7 @@ describe('Paid places (e2e)', () => {
   };
   const broker = async (name: string) => {
     const who = await make('BROKER', 'ACTIVE', name);
-    await db.query(`INSERT INTO broker_profiles (id, user_id, office, since_year, updated_at) VALUES ($1, $2, 'Girnar Estate', 2015, now())`, [randomUUID(), who.id]);
+    await db.query(`INSERT INTO broker_profiles (id, user_id, office, since_year, updated_at) VALUES ($1, $2, 'Sardar Homes', 2015, now())`, [randomUUID(), who.id]);
     return who;
   };
   const open = (who: Person, what: string, ref?: string) => post('my-bills/place', who, { what, ref });
