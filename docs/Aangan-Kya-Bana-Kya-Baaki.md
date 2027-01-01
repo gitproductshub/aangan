@@ -1,6 +1,6 @@
 # Aangan: kya ban gaya, kya baaki hai
 
-Aakhri update: 31/12/2026. Har phase ke baad yeh list badalti hai.
+Aakhri update: 01/01/2027. Har phase ke baad yeh list badalti hai.
 
 ## Yeh list kaise padhein
 
@@ -497,9 +497,9 @@ event), 11.10 points ka inaam, income ke card aur poori jaanch.
 9. Ek UTR ek hi baar; ruke payment ka reminder. **Bana, aapka test baaki** (11.5)
 10. Online payment ki suraksha. **Bana, aapka test baaki** (11.6)
 11. Bill aur payment ki list. **Bana, aapka test baaki** (11.7)
-12. Demo khatam: login, phir plan aur payment ki screen
+12. Demo khatam: login, phir plan aur payment ki screen. **Bana, aapka test baaki** (11.8)
 13. Paisa sirf Aangan ki apni service ka
-14. Plan khatam aur upgrade, har panel me
+14. Plan khatam aur upgrade, har panel me. **Bana, aapka test baaki** (11.8)
 
 ## 12. Launch ki taiyari
 

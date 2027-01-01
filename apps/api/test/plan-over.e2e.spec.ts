@@ -117,7 +117,7 @@ describe('Demo over, plan over (e2e)', () => {
       for (const path of ['my-listings', 'broker/customers', 'broker/diary/notes', 'network', 'enquiries']) expect((await get(path, who)).status, path).toBe(403);
       await post('my-listings', who, { purpose: 'SELL', typeId: FLAT }).expect(403);
     }
-    for (const path of ['my-plan', 'my-plan/choices', 'my-bills/now', 'my-bills?limit=20', 'my-tickets?limit=20', 'help-articles?lang=en', 'news/numbers', 'agreements?tab=active', 'account']) expect((await get(path, over)).status, path).toBe(200);
+    for (const path of ['my-plan', 'my-plan/choices', 'my-bills/now', 'my-bills?limit=20', 'my-tickets?limit=20', 'help-articles?lang=en', 'news/numbers', 'agreements?tab=active', 'account/consent']) expect((await get(path, over)).status, path).toBe(200);
     expect((await get('my-bills/now', over).expect(200)).body.open).toBe(true);
   });
 

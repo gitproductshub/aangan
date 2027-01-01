@@ -52,7 +52,7 @@ test('Blocked and demo ended screens', async ({ page }) => {
   await logOut2(page);
   await loginAs(page, await seedMember('BROKER', 'DEMO', -1));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your demo has ended');
-  await expect(page.getByRole('heading', { name: 'Plans and payment' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Choose a plan' })).toBeVisible();
 });
 
 async function logOut2(page: import('@playwright/test').Page) {

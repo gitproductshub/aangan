@@ -361,7 +361,7 @@ describe('Switch panel (e2e)', () => {
     expect(items.every((l) => l.complete)).toBe(true);
     const count = (status: string) => items.filter((l) => l.status === status).length;
     expect({ LIVE: count('LIVE'), WAITING: count('WAITING'), SOLD: count('SOLD'), REJECTED: count('REJECTED') }).toEqual({ LIVE: 27, WAITING: 7, SOLD: 4, REJECTED: 3 });
-    expect(items.filter((l) => l.cover).length).toBe(37);
+    expect(items.filter((l) => l.cover).length).toBe(39);
     expect((await get('admin/listings/numbers', own()).expect(200)).body.counts).toEqual(before.counts);
 
     // "Test Customer 1" sells and has one free place left; "Test Customer 2" finds them, a real member finds none.

@@ -2397,7 +2397,7 @@ export const en = {
       BROKER: ['Gets agreements from owners', 'A second broker', 'A third broker, no profile yet', 'In the demo, nothing filled in yet', 'Waits for the yes of Aangan', 'Has a plan for a year', 'Plan is over: sees the plans to pay'],
       BUILDER: ['Company with projects in every state', 'Manager: projects and Sales', 'Sales: only sees projects', 'Sales, a second person', 'A second company', 'In the demo, nothing filled in yet', 'Has a plan for a year'],
       DEVELOPER: ['Company with land and projects in every state', 'A second company with a project', 'In the demo, nothing filled in yet', 'Demo is over: sees the plans to pay', 'Has a plan for a year'],
-      VENDOR: ['Interior work: agreements in every state', 'Electric and paint: a second vendor', 'Tiles and solar: a third vendor', 'In the demo, nothing filled in yet', 'Demo, its last 2 days', 'Has a plan for a year', 'Plan Basic, its last 2 days'],
+      VENDOR: ['Interior work: agreements in every state', 'Electric and paint: a second vendor', 'Tiles and solar: a third vendor', 'In the demo, nothing filled in yet', 'Demo, its last 2 days', 'Has a plan for a year', 'Plan Normal, its last 2 days'],
     },
     empty: 'Empty',
     emptyAsk: 'Remove all test properties?',

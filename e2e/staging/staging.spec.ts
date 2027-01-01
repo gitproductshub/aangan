@@ -2073,7 +2073,7 @@ test('Demo or plan over (Phase 11.8): plans, what stays open, the last days, ren
       await give('/my-plan', { ...NO_PLAN, last: { name: NAMED('Basic', 'Basic', 'Basic'), until: day(1) } });
       await give('/my-plan/choices', choices(null));
       await page.goto('/app/customers');
-      await expect(main.getByText('₹599')).toBeVisible();
+      await expect(main.getByText('₹499')).toBeVisible();
       await expect(main.locator('a[href="tel:+919800000000"]')).toBeVisible();
       expect(await fits(), `over ${at}`).toBe(true);
       await page.screenshot({ path: info.outputPath(`over-${at}.png`), fullPage: true });
@@ -2081,7 +2081,7 @@ test('Demo or plan over (Phase 11.8): plans, what stays open, the last days, ren
       await main.locator('a[href="/app/agreements"]').click();
       await expect(page).toHaveURL(/\/app\/agreements$/);
       await expect(main.getByRole('tab').or(main.getByRole('button')).first()).toBeVisible();
-      await expect(main.getByText('₹599')).toBeHidden();
+      await expect(main.getByText('₹499')).toBeHidden();
 
       await as('ACTIVE', { planDaysLeft: 2 });
       await give('/my-plan', { ...NO_PLAN, plan: { tier: 'NORMAL', name: NAMED('Normal', 'Normal', 'Normal'), provisional: false, from: day(28), until: day(-2) }, next: null });

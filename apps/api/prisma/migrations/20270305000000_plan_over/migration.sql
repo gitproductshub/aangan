@@ -174,6 +174,6 @@ SELECT ('01992900-0000-7000-8000-0000000000' || t.id)::uuid, t.role::account_rol
   jsonb_build_object('name', '{"en":"Normal","hi":"नॉर्मल","gu":"નોર્મલ"}'::jsonb, 'price', t.price, 'days', 30, 'limits', t.limits::jsonb, 'features', t.features::jsonb), now() + t.ends - interval '30 days', now() + t.ends
 FROM (VALUES
   ('15', 'CUSTOMER', 499, interval '2 days', '{"properties":10,"photos":25,"videoMinutes":6}', '["requirements","homeSetup","loan","papers"]'),
-  ('27', 'BROKER', 599, interval '-1 day', '{"properties":50,"leads":50,"photos":25,"videoMinutes":6}', '["customers","diary"]'),
-  ('57', 'VENDOR', 599, interval '2 days', '{"leads":50,"photos":25,"videoMinutes":6}', '[]')
+  ('27', 'BROKER', 599, interval '-1 day', '{"properties":100,"leads":300,"photos":25,"videoMinutes":6}', '["customers","diary","deals","network"]'),
+  ('57', 'VENDOR', 599, interval '2 days', '{"leads":200,"photos":40,"videoMinutes":6}', '["oldWork"]')
 ) AS t(id, role, price, ends, limits, features);
