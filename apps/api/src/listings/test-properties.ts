@@ -11,7 +11,7 @@ export const JUNAGADH = entry(301);
 export type TestPhoto = 'flats' | 'tower' | 'house' | 'bungalow' | 'plot' | 'farm' | 'shop' | 'office' | 'factory' | 'living' | 'bedroom' | 'kitchen' | 'plan' | 'design' | 'building';
 export interface TestProperty {
   /** Of which test customer: "Test Customer 1" sells and has a free place left, 4 has all the others. With `whose`: of which test broker; `developer`: of which test developer (Phase 7.8). */
-  owner: 1 | 2 | 3 | 4;
+  owner: 1 | 2 | 3 | 4 | 7;
   /** Put in by a broker: his own, or of this owner (Phase 5.2). The number is one that nobody can have. */
   whose?: 'MINE' | { name: string; phone: string | null };
   developer?: true;
@@ -76,6 +76,9 @@ export const TEST_PROPERTIES: TestProperty[] = [
   { owner: 3, whose: { name: 'Test Owner F', phone: '0000000106' }, as: 'LIVE', photos: ['bungalow', 'bedroom', 'living'], area: 'Girnar Road', pin: [21.5269, 70.4811], data: { ...home, lift: null, typeId: BUNGALOW, purpose: 'SELL', size: 2900, price: 14_200_000, bhk: 4, floors: 2, possession: 'READY', facing: 'WEST', gated: true, description: 'Test property 26. In the Broker Network for the first five brokers.' } },
   { owner: 3, whose: { name: 'Test Owner F', phone: '0000000106' }, as: 'LIVE', photos: ['shop'], area: 'Moti Baug', pin: [21.5138, 70.4495], data: { ...inCity, typeId: SHOP, purpose: 'RENT', size: 260, unit: 'SQFT', price: 11_000, deposit: 30_000, floor: 0, floors: 2, furnishing: 'UNFURNISHED', description: 'Test property 27. In the Broker Network, its broker says yes to each one.' } },
   { owner: 3, whose: 'MINE', as: 'LIVE', photos: ['plot'], area: 'Dolatpara', pin: [21.5569, 70.4410], data: { ...inCity, typeId: PLOT, purpose: 'SELL', size: 240, unit: 'SQYD', price: 2_700_000, facing: 'EAST', description: 'Test property 28. In the Broker Network for every broker at once.' } },
+  // The seventh one's plan was over yesterday (Phase 11.8): these two are hidden until he pays.
+  { owner: 7, whose: 'MINE', as: 'LIVE', photos: ['flats', 'living', 'kitchen'], area: 'Joshipura', pin: [21.5395, 70.4507], data: { ...home, typeId: FLAT, purpose: 'SELL', size: 1180, price: 4_200_000, bhk: 3, floor: 1, floors: 4, possession: 'READY', facing: 'EAST', description: 'Test property 44. The plan of its broker is over, so nobody sees it until he pays.' } },
+  { owner: 7, whose: 'MINE', as: 'LIVE', photos: ['shop'], area: 'M G Road', pin: [21.5211, 70.4579], data: { ...inCity, typeId: SHOP, purpose: 'RENT', size: 260, unit: 'SQFT', price: 11_000, deposit: 30_000, floor: 0, floors: 2, furnishing: 'SEMI', description: 'Test property 45. A shop on rent of the broker whose plan is over.' } },
   // Land of the developers (Phase 7.8): the first one has every state, the second one two; the third is in a demo and has none.
   { owner: 1, developer: true, as: 'LIVE', photos: ['plot', 'design'], area: 'Zanzarda Road', pin: [21.5349, 70.4462], data: { ...inCity, typeId: PLOT, purpose: 'SELL', size: 4200, unit: 'SQYD', price: 38_000_000, facing: 'EAST', ownership: 'FREEHOLD', description: 'Test property 29. Land for a small scheme on the ring road, two sides open.' } },
   { owner: 1, developer: true, as: 'LIVE', photos: ['farm'], area: 'Vadal Road', pin: [21.5721, 70.4902], data: { ...inCity, typeId: FARM, purpose: 'SELL', size: 14, unit: 'VIGHA', price: 21_000_000, water: ['BOREWELL'], road: true, description: 'Test property 30. Farm land beside the highway, the road goes up to it.' } },

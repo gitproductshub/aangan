@@ -1,6 +1,6 @@
 # Aangan kaise chalta hai (Owner ki guide)
 
-Aakhri update: 31/12/2026 (Phase 11.7 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
+Aakhri update: 31/12/2026 (Phase 11.8 tak; Part 1 poora, Super Admin ka shuru ka hissa, lock screen aur Switch panel, map ki search, Customer panel ke saare hisse, public website). Har phase ke baad yeh guide aage badhti hai.
 
 ## Yeh guide kya hai
 
@@ -2735,7 +2735,41 @@ Menu > **"Aangan's property"**. Upar 4 number: Saved, Website, Network, With a b
 
 **Kaise check karein:** Switch panel se Test Broker 4 kholo, plan chuno, 12 ank ka koi number likhkar bhejo. Wapas Super Admin: Payments > "Test accounts" > View > "Payment received". Bill turant ban jaata hai. Ab Test Broker 4 me "Plan and bills" > "My bills" dekho.
 
-## 109. Aage kya banega
+## 109. Demo ya plan khatam, renew aur upgrade (Phase 11.8)
+
+### Din khatam hone se pehle
+
+- Plan ke aakhri 3 din member ko har page par chhoti patti dikhti hai: "Plan: 2 days left" aur "Renew". Demo me pehle se aisa hi hai.
+- Notification 2 din pehle, 1 din pehle, aur khatam hone par. Har ek sirf ek baar, subah 9 se raat 8 ke beech. Jisne agla plan le liya, use yaad nahi dilaate.
+
+### Din khatam hone par (broker, builder, developer, vendor)
+
+- Panel apne aap band ho jaata hai, us waqt khule har phone aur computer par bhi. Builder ki team ka bhi.
+- Uski listings, projects, dukaan website par nahi dikhte. Kuch bhi mitta nahi: grahak, diary, agreement, photo sab rakhe rehte hain.
+- Login chalta hai. Login ke baad seedha uske plan aur daam dikhte hain: plan chuno, UPI se pay karo, UTR likho.
+- UTR bhejte hi panel 24 ghante ke liye khul jaata hai aur listings wapas dikhti hain. Aap "Payment received" bolte ho to poore din pakke.
+- Yeh hamesha khula rehta hai, bina plan ke bhi: purane agreement (padhna, mana karna, khatam karna), apna khata aur data, Help aur tickets, bill.
+
+### Customer
+
+- Customer ka panel kabhi band nahi hota. Plan khatam ho to woh Free plan par wapas aa jaata hai. Jo property live hai woh apne din poore karti hai.
+
+### Renew aur upgrade
+
+- "Plan and bills" page par apne plan ke neeche **Renew**: naye din purane ke baad jud jaate hain, koi din nahi kat-ta.
+- Bade plan par **Upgrade**: turant chalu; purane ke bache din uske baad chalte hain.
+- Chhota plan: abhi wale plan ke baad shuru. Har card par likha hota hai kab se shuru hoga.
+- Agla plan kharida ho to "After that: ..." likha aata hai.
+
+### Aapke liye
+
+- Members me unka haal ab "Expired" likha aata hai (demo ya plan, dono). Member ke page par uska plan aur aakhri din bhi dikhta hai.
+- Jise aapne haath se "Active" kiya aur jisne plan nahi kharida, woh khula rehta hai.
+- Teen naye test accounts: **Test Broker 7** (plan khatam), **Test Customer 6** aur **Test Vendor 7** (plan ke 2 din baaki). "Add test properties" unke din phir se naye karta hai; "Empty" sab test accounts ko unka pehla plan ya demo wapas deta hai.
+
+**Kaise check karein:** Menu > Switch panel > "Add test properties", phir Test Broker 7 kholo: "Your plan is over" aur plan dikhne chahiye. Plan chuno, 12 ank likho, bhejo: panel turant khul jaata hai. Test Vendor 7 me upar "Plan: 2 days left" dekho.
+
+## 110. Aage kya banega
 
 - **Part 2 Super Admin (shuru ka):** ban gaya; jo tukde baaki hain woh listing, staff panel aur payment ke saath banenge.
 - Customer panel poora ban gaya, aapne OK kiya (25/12/2026). Public website ban gayi, aapne OK kiya (26/12/2026). Broker panel ban gaya, aapne OK kiya (26/12/2026). Builder, Developer, Vendor, Support panel aur Super Admin ka baaki hissa bhi ban gaya, aapne OK kiya (31/12/2026). Aage: payment aur launch.

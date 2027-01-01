@@ -1,6 +1,6 @@
 # PROGRESS
 
-Overall: 84.5% done (31/12/2026)
+Overall: 84.5% done (01/01/2027)
 
 | # | Part | Weight | Done | Progress | Status |
 |---|------|--------|------|----------|--------|
@@ -14,7 +14,7 @@ Overall: 84.5% done (31/12/2026)
 | 8 | Vendor panel | 6% | 89% | `[#########-]` | 8.1 se 8.9 sab bane, owner OK 29/12/2026. Baaki 2 lines: plan kharidna aur Featured (Part 11) |
 | 9 | Support / Staff panel | 6% | 100% | `[##########]` | 9.1 se 9.11 sab bane, owner OK 30/12/2026 |
 | 10 | Super Admin (rest) + notifications | 8% | 94% | `[#########-]` | 10.1 se 10.14 sab bane, owner OK 31/12/2026. Baaki 2 lines: SMS ki company (Phase 2), income / plan ke card (Part 11) |
-| 11 | Payment system | 4% | 0% | `[----------]` | 11.1 se 11.7 bane, owner ka test baaki (31/12/2026). Phir 11.8 se 11.10 |
+| 11 | Payment system | 4% | 0% | `[----------]` | 11.1 se 11.8 bane, owner ka test baaki (01/01/2027). Phir 11.9 se 11.10 |
 | 12 | Launch prep: security, speed, live server | 4% | 0% | `[----------]` | |
 
 Rule: a feature counts as done only when tests pass AND the owner tested it and said OK.
@@ -627,7 +627,7 @@ Part 11 ke phase (line number neeche ki list ke; plan 31/12/2026, 10 phase; ek p
 - 11.5 "UPI verification": Payment mila / Nahi mila, ek UTR ek baar, 24 ghante, 2 reject ka niyam, roz yaad: line 8, 9 (bana, owner ka test baaki, 31/12/2026; Finance Manager ke button 11.7 me bane)
 - 11.6 Razorpay aur Cashfree: signature, ek hi baar, purana message rok, Test / Live alag; key aane tak band: line 10 (bana, owner ka test baaki, 31/12/2026)
 - 11.7 Bill (invoice) aur payment ki list, Finance Manager ka menu, member ke apne bill: line 11 (bana, owner ka test baaki, 31/12/2026)
-- 11.8 Demo khatam, plan khatam hone ki yaad, renew aur upgrade, sab panel me; listing chhupna aur wapas aana: line 12, 14
+- 11.8 Demo khatam, plan khatam hone ki yaad, renew aur upgrade, sab panel me; listing chhupna aur wapas aana: line 12, 14 (bana, owner ka test baaki, 01/01/2027)
 - 11.9 Paid jagah: Featured (property, project, dukaan, broker ki 2 jagah), banner, event: daam Super Admin ka: line 13 (saath me Part 3 line 27, Part 6 line 19, Part 8 line 11)
 - 11.10 Points ka inaam, demo se paid ki ginti, income aur plan ke card, download me payment, poore Part ki PDF se aakhri jaanch, ek QA list (saath me Part 2 line 1, 14, Part 3 line 13, 36, 37, Part 5 line 33, Part 6 line 4, Part 7 line 15, Part 8 line 12, Part 10 line 34)
 
@@ -642,9 +642,9 @@ Part 11 ke phase (line number neeche ki list ke; plan 31/12/2026, 10 phase; ek p
 - [ ] 9. Ek UTR ek baar; 2 se zyada provisional reject par provisional band; pending ka roz reminder (V5-18) (11.5: bana, tests pass, owner ka test baaki)
 - [ ] 10. Gateway: signature check, idempotency, replay rok (V5-24 "Payment") (11.6: bana, tests pass, owner ka test baaki; asli payment uske keys aane par)
 - [ ] 11. Invoices + payments list (Super Admin, Finance Manager menu) (P1 Plan, P7 Staff roles) (11.7: bana, tests pass, owner ka test baaki)
-- [ ] 12. Demo khatam: login -> plan + payment screen + Help; data safe; listing payment tak hidden, phir wapas (V5-22)
+- [ ] 12. Demo khatam: login -> plan + payment screen + Help; data safe; listing payment tak hidden, phir wapas (V5-22) (11.8: bana, tests pass, owner ka test baaki)
 - [ ] 13. Payment sirf Aangan ki services (subscription, featured, promotion, banner, event) (V5-17, V4-1)
-- [ ] 14. Plan expiry / upgrade flow sab panels me (P1 Plan, P5 Extra)
+- [ ] 14. Plan expiry / upgrade flow sab panels me (P1 Plan, P5 Extra) (11.8: bana, tests pass, owner ka test baaki)
 
 ---
 

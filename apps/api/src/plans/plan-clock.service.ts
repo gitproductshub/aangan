@@ -1,5 +1,5 @@
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
-import { DatabaseService } from '../database/database.service.js';
+import { DatabaseService, type Db } from '../database/database.service.js';
 import { LiveEvents } from '../live/live-events.js';
 
 const MINUTE = 60_000;
@@ -25,8 +25,23 @@ export class PlanClock implements OnModuleDestroy {
   }
 
   async tick(): Promise<void> {
+    // A demo or a plan that is over: the panel closes on every open screen at once, also for the team of a company (CLAUDE.md section 20).
+    const due = await this.database.run({ kind: 'system', reason: 'demo or plan over' }, async (db) => {
+      const ids = (await db.$queryRaw<{ id: string }[]>`SELECT id FROM accounts_due() AS id`).map((r) => r.id);
+      return ids.length === 0 ? [] : [...ids, ...(await teamsOf(db, ids))];
+    });
+    for (const id of due) {
+      this.live.tell(id, 'account');
+      this.live.tell(id, 'payments');
+    }
     // A new month or a higher plan: the enquiries that waited open, the oldest first.
     const opened = await this.database.run({ kind: 'system', reason: 'enquiries that waited' }, (db) => db.$queryRaw<{ id: string }[]>`SELECT id FROM enquiries_open() AS id`);
     for (const { id } of opened) this.live.tell(id, 'enquiries');
   }
+}
+
+/** Everybody who works in the companies of these owners. */
+async function teamsOf(db: Db, owners: string[]): Promise<string[]> {
+  const rows = await db.companyMember.findMany({ where: { leftAt: null, userId: { not: null }, company: { ownerId: { in: owners } } }, select: { userId: true } });
+  return rows.flatMap((r) => r.userId ?? []);
 }

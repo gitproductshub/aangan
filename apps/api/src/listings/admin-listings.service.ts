@@ -8,6 +8,7 @@ import { maskPhone } from '../account/phone-change.service.js';
 import { actorOf, backSince, type MemberRole, withTests } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
+import { TestPanelService } from '../auth/test-panel.service.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { decryptText, timeId } from '../common/crypto.js';
 import { LATE_MS, type ListPage, type ListQuery, readListPage } from '../common/list-page.js';
@@ -15,6 +16,7 @@ import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
+import { emptyTestPlans } from '../payments/test-plans.js';
 import { MyPlanService } from '../plans/my-plan.service.js';
 import { memberSearch } from '../search/member-search.js';
 import { TicketNewsService } from '../tickets/ticket-news.service.js';
@@ -149,6 +151,7 @@ export class AdminListingsService {
     private readonly files: ListingFilesService,
     private readonly news: TicketNewsService,
     private readonly plan: MyPlanService,
+    private readonly tests: TestPanelService,
   ) {}
 
   /** The waiting ones: the first one first. All others: the newest first. */
@@ -452,6 +455,7 @@ export class AdminListingsService {
       return rows;
     });
     await this.files.removeOf(withTests(admin), { listingId: { in: gone.map((r) => r.id) } });
+    await emptyTestPlans(this.database, await this.tests.accounts());
     for (const owner of new Set(gone.map((r) => r.ownerId))) this.live.tell(owner, 'listings');
     return gone.length;
   }

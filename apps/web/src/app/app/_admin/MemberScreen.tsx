@@ -131,9 +131,10 @@ export function MemberScreen({ id }: { id: string }) {
                     </Link>,
                   )
                 : null}
+              {member.plan ? line(messages.pay.plan, `${member.plan.name[locale]} · ${Date.parse(member.plan.until) > Date.now() ? fill(messages.plans.mine.until, { d: dateText(member.plan.until) }) : `${t.demoOver} · ${dateText(member.plan.until)}`}`) : null}
               {member.demoDaysLeft !== null && member.demoTotalDays !== null
                 ? line(t.demoLabel, fill(t.demoDays, { n: member.demoDaysLeft, t: member.demoTotalDays }))
-                : member.status === 'DEMO_EXPIRED'
+                : member.status === 'DEMO_EXPIRED' && !member.plan
                   ? line(t.demoLabel, member.demoEndsAt ? `${t.demoOver} · ${dateText(member.demoEndsAt)}` : t.demoOver)
                   : null}
               {member.status === 'SUSPENDED' ? line(t.suspendedUntil, member.suspendedUntil ? dateText(member.suspendedUntil) : t.untilOpened) : null}

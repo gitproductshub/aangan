@@ -29,6 +29,7 @@ import { ClaimsCard } from '../_customers/ClaimsCard';
 import enquiry from '../_enquiry/Enquiry.module.css';
 import find from '../_find/Find.module.css';
 import help from '../_help/Help.module.css';
+import { useMember } from '../member-context';
 import property from '../_property/Property.module.css';
 import { sizeText } from '../_property/property-types';
 import { Act, PropertyView } from '../_property/PropertyView';
@@ -56,6 +57,8 @@ export function AgreementPage({ id }: { id: string }) {
   const t = messages.agreement;
   const router = useRouter();
   const toast = useToast();
+  /** Demo or plan over: he reads, says no and ends; a new yes needs a plan (V5-22). */
+  const shut = useMember().status === 'DEMO_EXPIRED';
   const [a, setAgreement] = useState<AgreementFull | null>(null);
   const [failed, setFailed] = useState<'gone' | 'load' | null>(null);
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -156,8 +159,8 @@ export function AgreementPage({ id }: { id: string }) {
           <div className={property.acts}>
             {myTurn ? (
               <>
-                <Act icon={TICK} text={t.accept} first onClick={() => open('accept')} />
-                {broker && !fixed ? <Act icon={REDO} text={t.change} onClick={() => open('change')} /> : null}
+                {shut ? null : <Act icon={TICK} text={t.accept} first onClick={() => open('accept')} />}
+                {broker && !fixed && !shut ? <Act icon={REDO} text={t.change} onClick={() => open('change')} /> : null}
                 <Act icon={ICON.close} text={t.reject} onClick={() => open('reject')} />
               </>
             ) : null}
@@ -169,27 +172,28 @@ export function AgreementPage({ id }: { id: string }) {
               </a>
             ) : null}
             {a.turn === 'OTHER' ? <Act icon={REDO} text={t.withdraw} onClick={() => open('withdraw')} /> : null}
-            {active && a.turn === null && !fixed ? <Act icon={REDO} text={t.changeTerms} onClick={() => open('change')} /> : null}
+            {active && a.turn === null && !fixed && !shut ? <Act icon={REDO} text={t.changeTerms} onClick={() => open('change')} /> : null}
             {active ? <Act icon={STOP} text={t.end} red onClick={() => open('end')} /> : null}
-            {a.listingId ? (
+            {a.listingId && !shut ? (
               <Link href={`/app/listings/${a.listingId}`} className={property.act}>
                 {t.openMine}
                 <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
               </Link>
             ) : null}
-            {a.projectId ? (
+            {a.projectId && !shut ? (
               <Link href={`/app/projects/${a.projectId}`} className={property.act}>
                 {t.share.open}
                 <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
               </Link>
             ) : null}
-            {a.customer ? (
+            {a.customer && !shut ? (
               <Link href={`/app/customers/${a.customer.id}`} className={property.act}>
                 <span className={styles.cut}>{fill(t.need.open, { n: a.customer.name })}</span>
                 <Icon path={ICON.chevronRight} size={18} strokeWidth={2.2} />
               </Link>
             ) : null}
           </div>
+          {shut && (myTurn || active) ? <p className={property.nowText}>{t.needsPlan}</p> : null}
         </section>
         <section className={`${property.card} ${property.part}`}>
           <div className={enquiry.person}>
@@ -214,7 +218,7 @@ export function AgreementPage({ id }: { id: string }) {
           {a.phone ? <PhoneLinks phone={a.phone} words={fill(t.toBroker, { n: a.number, w: what })} /> : null}
         </section>
         {/* The work comes before the long list of units. */}
-        {project && a.agreedNo !== null && !a.mine ? <SellerCustomers id={a.id} company={a.other} developer={developer} active={active} /> : null}
+        {project && a.agreedNo !== null && !a.mine ? <SellerCustomers id={a.id} company={a.other} developer={developer} active={active && !shut} /> : null}
         {project && a.agreedNo !== null ? <DealsCard id={a.id} mine={a.mine} developer={developer} other={a.other} active={active} /> : null}
         {a.open ? (
           <PropertyView listing={a.open} narrow />
@@ -222,7 +226,7 @@ export function AgreementPage({ id }: { id: string }) {
           <PropertyLook listing={a.lent} panel narrow side={null} />
         ) : a.project ? (
           <>
-            {project ? <SharedUnits id={a.id} /> : null}
+            {project && !shut ? <SharedUnits id={a.id} /> : null}
             <ProjectView project={a.project} side={null} narrow />
           </>
         ) : (

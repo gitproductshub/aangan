@@ -14,6 +14,8 @@ export interface Member {
   status: AccountStatus;
   sessionKind: 'remembered' | 'browser' | 'admin';
   demo: { daysLeft: number; totalDays: number } | null;
+  /** His plan ends in so many days, and nothing is bought for after it; only in its last three (Phase 11.8). */
+  planDaysLeft?: number;
   /** Suspended for some days: when it opens by itself; null = no end, or not suspended. */
   suspendedUntil?: string | null;
   /** Records on one page of a list (V5-35). */

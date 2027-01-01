@@ -1299,6 +1299,10 @@ GitHub check "Website" green, and `tools/main-is-green.sh` green before the next
 19. (11.7) **Bill par company ka naam, pata aur GST number?** Abhi bill par sirf "Aangan", kisne diya, kya kharida, din, rakam, tareeka aur number hai; GST ki koi line nahi. Salah: apne CA se poochkar naam, pata (aur GST number ho to woh) bata do, main bill par jod
     dunga. Tab tak yeh "payment ki raseed" ka kaam karta hai.
 20. (11.7) **Finance Manager khud "Payment received" bole?** PDF me haan hai (V5-18 "Super Admin / Finance"). Salah: haan; har baar uska naam aur waqt payment par likha rehta hai. Tareeka, keys, plan aur daam sirf aapke paas.
+21. (11.8) **Jise aapne haath se "Active" kiya tha aur jisne baad me plan kharida, uska plan khatam ho to?** Abhi: uska panel bhi band, kyunki ab woh plan wala member hai. Jisne kabhi plan nahi kharida aur Active hai, woh khula rehta hai. Salah: haan; khaas member ko
+    aap "Make Active" se dobara khol sakte hain.
+22. (11.8) **Customer ka plan khatam ho aur uski properties free plan ki ginti se zyada hon?** Abhi: jo live hain woh apne din poore hone tak live rehti hain, par nayi tab tak nahi dal sakta. Salah: haan, kisi ki property beech me na hatao.
+23. (11.8) **Plan khatam hone par agreement?** Abhi: purane agreement hamesha khulte hain, mana aur khatam bhi kar sakta hai; naya agreement "Accept" karne ke liye plan chahiye. Salah: haan.
 
 ## Part 10 Super Admin (rest): plan and rules (30/12/2026; nothing is built before his "haan")
 
@@ -3047,6 +3051,18 @@ Technical choices:
   The method, the keys, plans and prices stay on routes of Super Admin only. A member of the team without "See members" gets the name on the payment, not the member's page.
 - **One menu, one page:** "Payments" has the UPI check inside ("To check"); the same check stays in Settings > Payment, where he knows it from 11.5.
 - **A UTR in a search box** is sent as it is (12 digits); before, a number that long was cut to a phone number.
+
+### Phase 11.8 Demo over, plan over, reminder, renew and upgrade: technical choices (01/01/2027)
+
+- **One state for both:** demo over and plan over are the same state in the database (`DEMO_EXPIRED`); what the member reads comes from his last plan ("Your demo has ended" / "Your plan is over"). For Super Admin the state is called "Expired". So everything that hides a closed
+  business account (listings, directory, brokers list, shop) works for both, and comes back by itself with the payment.
+- **The database does it** (`accounts_due()`), every minute through the clock, one account at a time and under the same lock as a payment: a payment and the closing can never pass each other. A plan is closed once (`subscriptions.over_at`), so an account that Super Admin opens by
+  hand afterwards stays open. Every open device of the member, and of the team of a company, hears it at once (live events).
+- **Closed on the server too:** every route of a role refuses a member whose panel is closed. Open stay: plan, bills, help, tickets, news, his own account and data, and agreements he has (read, say no, end, mark). A new yes or new terms need an open panel.
+- **Reminders** go through the same clock of the news as those of the demo: two days, one day and "over", each once, only between 9 and 20 o'clock. No reminder when the next plan is bought already, or a payment is looked at.
+- **Renew and upgrade** need no rule of their own: what begins when is `startOf` of 11.4, and the page says it before he pays ("starts at once" / "starts on ... after your plan").
+- **The last three days** of a plan show in the same place as the days of the demo.
+- **Three more test accounts** (customer and vendor whose plan ends in 2 days, broker whose plan is over); "Add test properties" sets their last days anew, "Empty" gives every test account its first plan or demo back.
 
 ### Dashboard: later cards (design ready, build with the feature, never earlier, no empty or "Coming soon" card)
 

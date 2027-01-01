@@ -8,7 +8,7 @@ import { emptyPage, type ListPage, type ListQuery, readListPage } from '../commo
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma, type ProjectDeal } from '../generated/prisma/client.js';
-import { mayAdd, refuse } from '../listings/listing-refusal.js';
+import { mayAdd, mayKeep, refuse } from '../listings/listing-refusal.js';
 import { today } from '../listings/per-day.service.js';
 import { marketOf } from '../listings/properties.service.js';
 import { LiveEvents } from '../live/live-events.js';
@@ -88,7 +88,7 @@ export class ProjectSalesService {
   ) {}
 
   async customers(member: AuthMember, agreementId: string, page: ListQuery): Promise<ListPage<SellerCustomer>> {
-    mayAdd(member);
+    mayKeep(member);
     const where = { agreementId, brokerId: member.userId } satisfies Prisma.ProjectClaimWhereInput;
     return this.database.run(marketOf(member), async (db) => {
       const found = await readListPage(member.role, page, 'desc', ({ where: from, ...rest }) => db.projectClaim.findMany({ where: { AND: [where, from] }, ...rest, include: { customer: { select: { id: true, nameEncrypted: true, deletedAt: true } } } }), () => db.projectClaim.count({ where }));
@@ -144,7 +144,7 @@ export class ProjectSalesService {
 
   /** Of one agreement, for each of its two sides. */
   async dealsOf(member: AuthMember, agreementId: string, page: ListQuery): Promise<ListPage<DealLine>> {
-    mayAdd(member);
+    mayKeep(member);
     return this.database.run(marketOf(member), async (db) => {
       const where = { agreementId, agreement: { OR: [{ fromId: member.userId }, { toId: member.userId }] } } satisfies Prisma.ProjectDealWhereInput;
       const found = await readListPage(member.role, page, 'desc', ({ where: from, ...rest }) => db.projectDeal.findMany({ where: { AND: [where, from] }, ...rest }), () => db.projectDeal.count({ where }));
@@ -154,7 +154,7 @@ export class ProjectSalesService {
 
   /** "The commission came": the broker writes it down once. */
   async got(member: AuthMember, agreementId: string, id: string): Promise<void> {
-    mayAdd(member);
+    mayKeep(member);
     const to = await this.database.run(marketOf(member), async (db) => {
       const { count } = await db.projectDeal.updateMany({ where: { id, agreementId, brokerId: member.userId, gotAt: null, undoneAt: null }, data: { gotAt: new Date() } });
       if (count === 0) throw refuse('AGREEMENT_CHANGED', HttpStatus.CONFLICT);

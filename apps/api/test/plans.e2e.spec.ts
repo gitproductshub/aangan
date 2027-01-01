@@ -150,7 +150,7 @@ describe('Plans and their numbers (e2e)', () => {
 
   it('who has no plan (demo, active) keeps everything as before; a customer with a plan has its numbers, and what he bought stays when the plan is changed', async () => {
     const broker = await make('BROKER');
-    expect(await mine(broker)).toEqual({ plan: null, free: null, numbers: [], features: null, waiting: 0 });
+    expect(await mine(broker)).toEqual({ plan: null, next: null, last: null, free: null, numbers: [], features: null, waiting: 0 });
     expect((await get('my-listings/summary', broker).expect(200)).body).toMatchObject({ most: null, photos: 15, videoMinutes: 4 });
     const who = await make();
     await plan(who, 'CUSTOMER', { properties: 7, photos: 20, videoMinutes: 8 }, { tier: 'NORMAL' });
@@ -409,7 +409,7 @@ describe('Plans and their numbers (e2e)', () => {
       const choices = (await get('my-plan/choices', broker).expect(200)).body;
       expect(choices.map((c: { tier: string }) => c.tier)).toEqual(['BASIC', 'PREMIUM']);
       const { tier, name, price, days, limits, features } = PLAN_DEFAULTS.BROKER.BASIC;
-      expect(choices[0]).toEqual({ tier, name, price, days, limits, features });
+      expect(choices[0]).toEqual({ tier, name, price, days, limits, features, starts: null });
       expect((await get('my-plan/choices', vendor).expect(200)).body).toHaveLength(3);
       await get('my-plan/choices', admin).expect(403);
       await change('BROKER', 'NORMAL').expect(204);

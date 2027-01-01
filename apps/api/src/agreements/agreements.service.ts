@@ -11,7 +11,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { stateOf, upWhere } from '../listings/listing-life.js';
 import { listingFile, STILL_THERE } from '../listings/listing-files.js';
 import { fileLink } from '../files/file-links.js';
-import { mayAdd, refuse } from '../listings/listing-refusal.js';
+import { mayAdd, mayKeep, refuse } from '../listings/listing-refusal.js';
 import { FULL, type ListingFull, listingFull, type ListingRow } from '../listings/listing-view.js';
 import { MyListingsService, ownListing, type Sent } from '../listings/my-listings.service.js';
 import { today } from '../listings/per-day.service.js';
@@ -96,7 +96,7 @@ export class AgreementsService {
   ) {}
 
   async list(member: AuthMember, tab: AgreementTab, page: ListQuery): Promise<ListPage<AgreementLine>> {
-    mayAdd(member);
+    mayKeep(member);
     const now = new Date();
     const where = tabWhere(tab, member.userId, now);
     return this.database.run(marketOf(member), async (db) => {
@@ -114,12 +114,12 @@ export class AgreementsService {
 
   /** What waits for an answer of this member: the number on the menu. */
   async numbers(member: AuthMember): Promise<{ waiting: number }> {
-    mayAdd(member);
+    mayKeep(member);
     return this.database.run(marketOf(member), async (db) => ({ waiting: await db.agreement.count({ where: tabWhere('waiting', member.userId, new Date()) }) }));
   }
 
   async one(member: AuthMember, id: string): Promise<AgreementFull> {
-    mayAdd(member);
+    mayKeep(member);
     const now = new Date();
     const { line } = await this.rules.current();
     return this.database.run(marketOf(member), async (db) => {
@@ -278,6 +278,7 @@ export class AgreementsService {
 
   /** Yes to exactly the version `no`. From now on it is shared; what was written for the owner is his, and goes to Aangan when a place is free. */
   async accept(member: AuthMember, id: string, no: number, ticks: Ticks): Promise<{ sent: Sent | null; listingId: string | null }> {
+    mayAdd(member);
     const { line } = await this.rules.current();
     const { row, listingId } = await this.act(member, id, no, async (db, a, now) => {
       if (turnOf(a, now) !== member.userId) throw changed();
@@ -306,6 +307,7 @@ export class AgreementsService {
 
   /** "Ask for a change" (V4-4): a new version; the other one answers now. Also while it is active: the old terms count until both said yes. */
   async counter(member: AuthMember, id: string, no: number, terms: Terms, ticks: Ticks): Promise<void> {
+    mayAdd(member);
     const { line, days } = await this.rules.current();
     await this.act(member, id, no, async (db, a, now) => {
       const turn = turnOf(a, now);
@@ -365,7 +367,7 @@ export class AgreementsService {
 
   /** One change of one agreement of this member: held until it is done, so two taps at the same moment never both count. */
   private async act<T extends { row: AgreementRow }>(member: AuthMember, id: string, no: number | null, change: (db: Db, a: AgreementRow, now: Date) => Promise<T>): Promise<T> {
-    mayAdd(member);
+    mayKeep(member);
     const done = await this.database.run(marketOf(member), async (db) => {
       await db.$queryRaw`SELECT 1 FROM agreements WHERE id = ${id}::uuid FOR UPDATE`;
       const row = await db.agreement.findFirst({ where: { id, OR: [{ fromId: member.userId }, { toId: member.userId }] }, include: VERSIONS });

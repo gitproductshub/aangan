@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiTags, PickType } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
-import { CUSTOMER_KINDS, type CustomerKind, LIMITS, PAGE_SIZES } from '@aangan/validation';
+import { CUSTOMER_KINDS, type CustomerKind, LIMITS, PAGE_SIZES, type PlanTerms } from '@aangan/validation';
 import type { AuthMember } from '../auth/auth.service.js';
 import { Roles, RolesGuard } from '../auth/roles.guard.js';
 import { CurrentMember, SessionGuard } from '../auth/session.guard.js';
@@ -174,6 +174,8 @@ class MemberDetailResponse extends MemberResponse implements MemberDetail {
   rera!: { verified: string | null; waiting: string | null };
   team!: { ownerId: string; company: string | null; role: string } | null;
   kinds!: string[];
+  /** The plan he has, or the last one he had (Phase 11.8). */
+  plan!: { name: PlanTerms['name']; until: string } | null;
   demoTotalDays!: number | null;
   demoEndsAt!: string | null;
   demoDays!: number | null;

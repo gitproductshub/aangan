@@ -59,7 +59,7 @@ test('"Add test properties": there at once, a second test customer finds them, a
   await props.getByRole('button', { name: 'Add test properties' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Add test properties' }).click();
   await expect(page.getByText(/test properties added|All of them are there already/)).toBeVisible({ timeout: 20_000 });
-  await expect(props.getByRole('listitem').filter({ hasText: 'Test Customer 4' }).first()).toBeVisible();
+  await expect(props.getByRole('listitem').filter({ hasText: /Test (Customer|Broker) \d/ }).first()).toBeVisible();
   await open(page, 'Customer 2');
   await page.goto('/app/find?for=SELL&q=Khamdhrol');
   const plot = page.getByRole('main').getByRole('link', { name: /Khamdhrol Road/ }).first();

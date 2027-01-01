@@ -14,6 +14,7 @@ type Member = {
   status: string;
   sessionKind: string;
   demo: { daysLeft: number; totalDays: number } | null;
+  planDaysLeft?: number;
 };
 const base: Member = {
   id: '1',
@@ -40,6 +41,10 @@ function serve(member: Member | null, contact: Contact = { phone: '+919876543210
     if (String(url).endsWith('/customer/home')) return new Response(null, { status: 500 });
     if (String(url).endsWith('/admin/notes')) return new Response('[]');
     if (String(url).endsWith('/customer/start')) return new Response(JSON.stringify({ guide: false, kinds: ['BUYER'], mode: 'BUY', city: 'Junagadh', phoneMasked: null }));
+    if (String(url).endsWith('/my-plan')) return new Response(JSON.stringify({ plan: null, next: null, last: null, free: null, numbers: [], features: null, waiting: 0 }));
+    if (String(url).endsWith('/my-plan/choices')) return new Response('[]');
+    if (String(url).endsWith('/my-bills/now')) return new Response(JSON.stringify({ open: true, waiting: null }));
+    if (String(url).includes('/my-bills?')) return new Response(JSON.stringify({ items: [], total: 0, nextCursor: null }));
     return new Response(null, { status: 204 });
   });
   return urls;
@@ -189,7 +194,45 @@ describe('panel gate (Phase 1.8: every role, every account state)', () => {
       </AppGate>,
     );
     expect(await screen.findByText(MESSAGES.en.panel.expiredTitle)).toBeTruthy();
-    expect(await screen.findByRole('link', { name: 'Help / Contact' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'Call' })).toBeTruthy();
+  });
+
+  it.each([
+    ['/app/account', 'Manage account'],
+    ['/app/agreements', 'My agreements'],
+    ['/app/plan/one', 'Plan payment'],
+    ['/app/help', 'Help'],
+  ])('demo ended: %s stays open, any other page is the plan screen', async (path, title) => {
+    location.pathname = path;
+    serve({ ...base, role: 'BROKER', status: 'DEMO_EXPIRED' });
+    renderWithPrefs(
+      <AppGate>
+        <p>the page</p>
+      </AppGate>,
+    );
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
+    expect(screen.getByText('the page')).toBeTruthy();
+    expect(screen.queryByText(MESSAGES.en.panel.expiredTitle)).toBeNull();
+  });
+
+  it('the last days of a plan: how many are left and "Renew", like the days of the demo; not in a team, not while there is time', async () => {
+    serve({ ...base, role: 'BROKER', planDaysLeft: 2 });
+    const { unmount } = renderWithPrefs(
+      <AppGate>
+        <PanelHome />
+      </AppGate>,
+    );
+    expect((await screen.findAllByText('Plan: 2 days left')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Renew')[0]!.closest('a')!.getAttribute('href')).toBe('/app/plan');
+    unmount();
+    serve({ ...base, role: 'BROKER' });
+    renderWithPrefs(
+      <AppGate>
+        <PanelHome />
+      </AppGate>,
+    );
+    await screen.findAllByRole('navigation');
+    expect(screen.queryByText('Renew')).toBeNull();
   });
 
   it('a menu page that is not built shows Coming soon; a page not in the role menu goes Home', async () => {

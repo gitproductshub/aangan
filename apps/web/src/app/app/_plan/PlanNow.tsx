@@ -77,6 +77,8 @@ export function PlanNow({ role, view, note }: { role: FeatureRole; view: MyPlanV
       <p className={styles.price}>
         <b>{name?.[locale]}</b> <span>{plan ? fill(t.mine.until, { d: dateText(plan.until) }) : t.noEnd}</span>
       </p>
+      {view.next ? <p className={property.nowText}>{fill(t.mine.next, { p: view.next.name[locale], d: dateText(view.next.until) })}</p> : null}
+      {!plan && free && view.last ? <p className={property.nowText}>{fill(t.mine.last, { p: view.last.name[locale], d: dateText(view.last.until) })}</p> : null}
       {plan?.provisional ? <p className={property.nowText}>{t.mine.waits}</p> : null}
       <ul className={styles.used}>
         {numbers.map(({ what, most, used }) => (

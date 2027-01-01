@@ -113,9 +113,6 @@
 .logout:disabled {
   opacity: 0.6;
 }
-.plansSoon {
-  margin-top: var(--space-6);
-}
 
 /* Agree again after a policy change: two rows with a native tick box, same card. */
 .consentList {

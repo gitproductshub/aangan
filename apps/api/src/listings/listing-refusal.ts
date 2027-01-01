@@ -187,3 +187,7 @@ export const refuse = (code: ListingErrorCode, status: HttpStatus) => new HttpEx
 export function mayAdd(member: AuthMember): void {
   if (member.status !== 'ACTIVE' && member.status !== 'DEMO') throw refuse('ACCOUNT_NOT_ACTIVE', HttpStatus.FORBIDDEN);
 }
+/** What he agreed to before stays with him when his demo or plan is over: he reads it, says no to it, ends it and writes down its proof (V5-22; Phase 11.8). A new yes needs an open panel. */
+export function mayKeep(member: AuthMember): void {
+  if (member.status !== 'DEMO_EXPIRED') mayAdd(member);
+}

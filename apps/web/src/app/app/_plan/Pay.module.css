@@ -50,6 +50,13 @@
   grid-auto-flow: column;
   gap: var(--space-18);
 }
+.when {
+  margin: var(--space-8) 0 0;
+  color: var(--muted);
+  font-size: var(--text-13);
+  line-height: 1.45;
+  text-align: center;
+}
 .wrong {
   margin: 0;
   color: var(--errorInk);

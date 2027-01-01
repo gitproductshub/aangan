@@ -14,13 +14,14 @@ import { MyBills } from '../_plan/MyBills';
 import { PlanHas, PlanNow, useMyPlan, Waiting } from '../_plan/PlanNow';
 import { PayWaits, PlanShop, usePayNow } from '../_plan/PlanShop';
 import { useMember } from '../member-context';
-import { LOCK, PlanContent } from '../StateScreen';
+import { PanelSection } from '../PanelPages';
+import { LOCK } from '../StateScreen';
 import styles from './Help.module.css';
 
 /** The plan of a customer (Common p3): what is free, how much of it is used, and the plans to choose from (Phase 11.4). */
 export function MyPlan() {
   const { role, team } = useMember();
-  return role === 'CUSTOMER' ? <CustomerPlan /> : role === 'BROKER' || role === 'DEVELOPER' || role === 'VENDOR' || (role === 'BUILDER' && !team) ? <BusinessPlan /> : team ? <TeamPlan /> : <PlanContent />;
+  return role === 'CUSTOMER' ? <CustomerPlan /> : role === 'BROKER' || role === 'DEVELOPER' || role === 'VENDOR' || (role === 'BUILDER' && !team) ? <BusinessPlan /> : team ? <TeamPlan /> : <PanelSection section="find" />;
 }
 
 /** Somebody of a builder's team: the plan is that of the company (Phase 6.9). */

@@ -146,12 +146,12 @@ describe('Paying for a plan (e2e)', () => {
     expect((await post(`my-bills/${await open(inDemo)}/sent`, inDemo, { utr: number }).expect(409)).body.code).toBe('UTR_USED');
   });
 
-  it('suspended while it runs: later it opens as what it was before the plan', async () => {
+  it('suspended while it runs, and not paid: later it opens without a plan, its free days were over before', async () => {
     const who = await demo(-1);
     await pay(who);
     await post(`admin/members/${who.id}/suspend`, admin, { reason: 'Wrong photos', days: 7 }).expect(204);
     await app.get(BillClock).tick(new Date(Date.now() + 25 * HOUR));
-    expect((await db.query('SELECT status, status_before_hold FROM users WHERE id = $1', [who.id])).rows[0]).toEqual({ status: 'SUSPENDED', status_before_hold: 'DEMO' });
+    expect((await db.query('SELECT status, status_before_hold FROM users WHERE id = $1', [who.id])).rows[0]).toEqual({ status: 'SUSPENDED', status_before_hold: 'DEMO_EXPIRED' });
   });
 
   it('one number once, also in the same second and with ten taps', async () => {

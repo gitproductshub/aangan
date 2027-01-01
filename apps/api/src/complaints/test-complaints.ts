@@ -39,19 +39,11 @@ const COMPLAINTS: TestComplaint[] = [
   { from: 'Test Customer 2', about: 'Test Vendor 1', kind: 'BEHAVIOUR', words: 'He wants the whole money before he starts, and says that Aangan told him so.', ago: 3, sentOn: 'He uses our name for money. Please decide what happens with his account.' },
   { from: 'Test Customer 4', about: 'Test Vendor 1', kind: 'SPAM', words: 'He writes to me every evening about his offers.', ago: 9, ended: { outcome: 'WARNED', why: 'He wrote to four customers every day.' } },
 ];
-/** For the follow-up list: an account that waits, free days that end, and free days that are over. */
-const DEMOS = { 'Test Vendor 5': 2, 'Test Developer 4': -4 } as const;
 
-/** The complaints of the test accounts, and whom to call; what is there already stays as it is. */
+/** The complaints of the test accounts; what is there already stays as it is. */
 export async function fillTestComplaints(database: DatabaseService, secret: string, people: TestPerson[]): Promise<void> {
   const idOf = (name: string | undefined) => people.find((p) => p.name === name)?.id ?? null;
   await database.run(SYSTEM, async (db) => {
-    for (const [name, days] of Object.entries(DEMOS)) {
-      const id = idOf(name);
-      const demoEndsAt = new Date(Date.now() + days * DAY_MS);
-      // Every time anew: free days go on ending.
-      if (id) await db.user.updateMany({ where: { id, status: { in: ['DEMO', 'DEMO_EXPIRED'] } }, data: { status: 'DEMO', demoStartedAt: new Date(demoEndsAt.getTime() - 15 * DAY_MS), demoEndsAt } });
-    }
     for (const c of COMPLAINTS) {
       const fromId = idOf(c.from);
       const aboutId = idOf(c.about);
