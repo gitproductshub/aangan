@@ -3,8 +3,8 @@
 import { type ReactNode, useRef, useState } from 'react';
 import { BANNER_KINDS, type BannerKind, cleanText, isBannerLink, isBannerText, LIMITS } from '@aangan/validation';
 import { Icon } from '../../../components/icons';
-import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
+import { SelectBox } from '../../../components/SelectBox';
 import { Switch } from '../../../components/Switch';
 import { TextField } from '../../../components/TextField';
 import { api, type ApiResult } from '../../../lib/api';
@@ -14,6 +14,7 @@ import { AdSlide } from '../../(site)/_site/AdBanner';
 import ad from '../../(site)/_site/AdBanner.module.css';
 import { ctaOf } from '../../(site)/_site/ad-link';
 import styles from './Banners.module.css';
+import events from './Events.module.css';
 import { type ChosenPhoto, PhotoPick } from './PhotoPick';
 import { ReasonDialog } from './ReasonDialog';
 
@@ -89,7 +90,7 @@ export function BannerDialog({ banner, onClose, onDone }: { banner?: Banner; onC
       <PhotoPick picture={picture} empty={<Icon path={MEGAPHONE} size={24} />} words={t} onChoose={setPhoto} />
       <div>
         <p className={styles.label}>{t.kind}</p>
-        <OptionGroup label={t.kind} value={kind} onChange={setKind} options={BANNER_KINDS.map((value) => ({ value, label: t.kinds[value] }))} />
+        <SelectBox className={events.select} label={t.kind} text={t.kinds[kind]} value={kind} options={BANNER_KINDS.map((value) => ({ value, label: t.kinds[value] }))} onChange={(next) => setKind(next as BannerKind)} />
       </div>
       {TEXTS.slice(0, 2).map(([name, most]) => field(name, most))}
       <TextField
