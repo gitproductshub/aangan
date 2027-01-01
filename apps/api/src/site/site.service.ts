@@ -142,7 +142,11 @@ export class SiteService {
   }
 
   private async ads(db: Db): Promise<SiteAd[]> {
-    const rows = await db.siteBanner.findMany({ where: { shown: true, photoId: { not: null }, deletedAt: null }, orderBy: [{ position: 'asc' }, { id: 'asc' }], take: LIMITS.banners });
+    const up = { shown: true, photoId: { not: null }, deletedAt: null };
+    // Those that members pay for stand first, every day in another order (Phase 11.9); which of them run, the database says.
+    const paid = await db.siteBanner.findMany({ where: { ...up, ownerId: { not: null }, ask: 'YES', paidUntil: { gt: new Date() } }, orderBy: { id: 'asc' } });
+    const own = await db.siteBanner.findMany({ where: { ...up, ownerId: null }, orderBy: [{ position: 'asc' }, { id: 'asc' }], take: LIMITS.banners });
+    const rows = [...todays(paid.map((b) => b.id), paid.length).flatMap((id) => paid.filter((b) => b.id === id)), ...own];
     const link = (id: string, size: 'big' | 'small') => fileLink(this.config.hashSecret, id, size);
     return rows.flatMap(({ id, kind, title, line, byName, place, price, link: to, photoId }) => (photoId ? [{ id, kind: kind as BannerKind, title, line, by: byName, place, price, link: to, photo: { big: link(photoId, 'big'), small: link(photoId, 'small') } }] : []));
   }

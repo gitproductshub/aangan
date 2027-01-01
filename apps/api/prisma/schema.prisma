@@ -152,6 +152,9 @@ model User {
   agreementTerms  AgreementVersion[]
   subscriptions   Subscription[]
   payments        Payment[]
+  banners         SiteBanner[]          @relation("BannerOwner")
+  events          SiteEvent[]           @relation("EventOwner")
+  featured        FeaturedSpot[]
   agreementActs   AgreementEvent[]
   helperLinks     HelperLink[]          @relation("helpAsked")
   helps           HelperLink[]          @relation("helpGiven")
@@ -1844,7 +1847,7 @@ model MapUsage {
 /// The ad banner on top of the public Home (Phase 7.11). Super Admin writes it; the row-level security shows others only what is on.
 model SiteBanner {
   id        String    @id @default(uuid(7)) @db.Uuid
-  /// Whose ad: BUILDER, BROKER, OWNER or AANGAN.
+  /// Whose ad: BANNER_KINDS of packages/validation.
   kind      String
   title     String
   line      String?
@@ -1860,6 +1863,21 @@ model SiteBanner {
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  /// The member who asked and pays for it (Phase 11.9); null = Aangan's own.
+  ownerId   String?   @map("owner_id") @db.Uuid
+  isTest    Boolean   @default(false) @map("is_test")
+  /// ASKED, YES or NO.
+  ask       String?
+  askedAt   DateTime? @map("asked_at") @db.Timestamptz(3)
+  noReason  String?   @map("no_reason")
+  /// On the website until then. While its payment is not looked at (`pendingId`) this is the end of the 24 hours, and `keptUntil` the day it goes back to.
+  paidUntil DateTime? @map("paid_until") @db.Timestamptz(3)
+  pendingId String?   @map("pending_id") @db.Uuid
+  keptUntil DateTime? @map("kept_until") @db.Timestamptz(3)
+
+  owner User? @relation("BannerOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
   @@index([position, id])
   @@map("site_banners")
 }
@@ -2716,26 +2734,51 @@ model SiteEvent {
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  city ListEntry? @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  /// The member who asked and pays for it (Phase 11.9); null = Aangan's own.
+  ownerId   String?   @map("owner_id") @db.Uuid
+  isTest    Boolean   @default(false) @map("is_test")
+  /// ASKED, YES or NO.
+  ask       String?
+  askedAt   DateTime? @map("asked_at") @db.Timestamptz(3)
+  noReason  String?   @map("no_reason")
+  /// On the website until then. While its payment is not looked at (`pendingId`) this is the end of the 24 hours, and `keptUntil` the day it goes back to.
+  paidUntil DateTime? @map("paid_until") @db.Timestamptz(3)
+  pendingId String?   @map("pending_id") @db.Uuid
+  keptUntil DateTime? @map("kept_until") @db.Timestamptz(3)
+
+  owner User?      @relation("EventOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  city  ListEntry? @relation(fields: [cityId], references: [id], onDelete: SetNull)
 
   @@index([startsAt, id])
+  @@index([ownerId])
   @@index([cityId])
   @@map("site_events")
 }
 
-/// One property or one project that stands under "Featured" on the website until a day (Phase 10.13). One of the two ids.
+/// What stands first until a day (Phase 10.13, 11.9): one property or project on the start page, one broker where an owner chooses one, or one shop. One of the three ids.
 model FeaturedSpot {
   id        String    @id @default(uuid(7)) @db.Uuid
   listingId String?   @map("listing_id") @db.Uuid
   projectId String?   @map("project_id") @db.Uuid
+  /// A broker, or a vendor for his shop.
+  userId    String?   @map("user_id") @db.Uuid
   until     DateTime  @db.Timestamptz(3)
   /// Stopped by Super Admin, or put aside for a new one after its days.
   endedAt   DateTime? @map("ended_at") @db.Timestamptz(3)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  isTest    Boolean   @default(false) @map("is_test")
+  /// Somebody paid for it; else Super Admin gave it.
+  paid      Boolean   @default(false)
+  /// As in SiteBanner.
+  pendingId String?   @map("pending_id") @db.Uuid
+  keptUntil DateTime? @map("kept_until") @db.Timestamptz(3)
+
   listing Listing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
   project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@index([listingId])
   @@index([projectId])
   @@map("featured_spots")
@@ -2822,6 +2865,9 @@ model Payment {
   payTo         String?     @map("pay_to")
   photoId       String?     @map("photo_id") @db.Uuid
   wasDemo       Boolean     @default(false) @map("was_demo")
+  /// From when to when a paid place stands there; a plan has it in Subscription.
+  runsFrom      DateTime?   @map("runs_from") @db.Timestamptz(3)
+  runsUntil     DateTime?   @map("runs_until") @db.Timestamptz(3)
   decidedAt     DateTime?   @map("decided_at") @db.Timestamptz(3)
   decidedBy     String?     @map("decided_by") @db.Uuid
   reason        String?

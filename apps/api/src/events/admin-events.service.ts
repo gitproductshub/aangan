@@ -10,6 +10,7 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { FileKeeper } from '../listings/file-keeper.service.js';
 import { GoneFilesService, undoSince } from '../listings/gone-files.service.js';
+import { AFTER_EVENT_MS } from '../places/place-run.js';
 import { type EventFull, eventFull, eventPage } from './event-view.js';
 
 export const EVENT_TABS = ['next', 'over'] as const;
@@ -28,12 +29,16 @@ export interface EventInput {
 export interface AdminEvent extends EventFull {
   cityId: string | null;
   shown: boolean;
+  /** A member pays for it (Phase 11.9), and until when he has; null = Aangan's own. */
+  paid: { by: string; until: string | null } | null;
 }
 export interface EventNumbers {
   next: number;
   over: number;
 }
 
+/** His own, and those of members that he said yes to. */
+const MINE = { deletedAt: null, OR: [{ ownerId: null }, { ask: 'YES' }] } satisfies Prisma.SiteEventWhereInput;
 const data = ({ title, about, by, startsAt, endsAt, ...rest }: EventInput) => ({ ...rest, titleEn: title.en, titleHi: title.hi, titleGu: title.gu, aboutEn: about.en, aboutHi: about.hi, aboutGu: about.gu, byName: by, startsAt: new Date(startsAt), endsAt: new Date(endsAt) });
 
 /** Super Admin > Events (P1 "Event aur expo management", "seminar events"; Phase 10.13): what stands on the page "Events" of the website. */
@@ -49,14 +54,14 @@ export class AdminEventsService {
   list(admin: AuthMember, tab: EventTab, page: ListQuery): Promise<ListPage<AdminEvent>> {
     const now = new Date();
     return this.database.run(actorOf(admin), async (db) => {
-      const found = await eventPage(db, admin.role, page, Prisma.sql`e.deleted_at IS NULL AND e.ends_at ${tab === 'over' ? Prisma.sql`<=` : Prisma.sql`>`} ${now}`, tab === 'over');
-      return { ...found, items: found.items.map((e) => ({ ...eventFull(this.config.hashSecret, e), cityId: e.cityId, shown: e.shown })) };
+      const found = await eventPage(db, admin.role, page, Prisma.sql`e.deleted_at IS NULL AND (e.owner_id IS NULL OR e.ask = 'YES') AND e.ends_at ${tab === 'over' ? Prisma.sql`<=` : Prisma.sql`>`} ${now}`, tab === 'over');
+      return { ...found, items: found.items.map((e) => ({ ...eventFull(this.config.hashSecret, e), cityId: e.cityId, shown: e.shown, paid: e.owner && { by: e.owner.fullName, until: e.paidUntil && e.paidUntil > now ? (e.pendingId ? e.paidUntil : e.endsAt).toISOString() : null } })) };
     });
   }
 
   numbers(admin: AuthMember): Promise<EventNumbers> {
     const now = new Date();
-    return this.database.run(actorOf(admin), async (db) => ({ next: await db.siteEvent.count({ where: { deletedAt: null, endsAt: { gt: now } } }), over: await db.siteEvent.count({ where: { deletedAt: null, endsAt: { lte: now } } }) }));
+    return this.database.run(actorOf(admin), async (db) => ({ next: await db.siteEvent.count({ where: { ...MINE, endsAt: { gt: now } } }), over: await db.siteEvent.count({ where: { ...MINE, endsAt: { lte: now } } }) }));
   }
 
   /** Off until he switches it on: its photo comes after it. */
@@ -73,7 +78,9 @@ export class AdminEventsService {
     await this.database.run(actorOf(admin), async (db) => {
       const before = await this.one(db, id);
       if (input.cityId !== before.cityId) await this.city(db, input.cityId);
-      await db.siteEvent.update({ where: { id }, data: data(input) });
+      // Paid for until it is over: with another last day that one moves too.
+      const paidUntil = before.paidUntil && !before.pendingId ? { paidUntil: new Date(Date.parse(input.endsAt) + AFTER_EVENT_MS) } : {};
+      await db.siteEvent.update({ where: { id }, data: { ...data(input), ...paidUntil } });
       await this.log(db, admin, 'event.change', id, input.title.en, before.titleEn);
     });
   }
@@ -127,7 +134,7 @@ export class AdminEventsService {
   }
 
   private async one(db: Db, id: string) {
-    const row = await db.siteEvent.findFirst({ where: { id, deletedAt: null }, select: { titleEn: true, photoId: true, shown: true, cityId: true } });
+    const row = await db.siteEvent.findFirst({ where: { id, ...MINE }, select: { titleEn: true, photoId: true, shown: true, cityId: true, paidUntil: true, pendingId: true } });
     if (!row) throw new NotFoundException();
     return row;
   }

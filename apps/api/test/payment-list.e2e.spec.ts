@@ -79,7 +79,7 @@ describe('Payments and bills (e2e)', () => {
     expect(now.total).toBe(all.total);
     expect([now.month.paise - before.month.paise, now.month.n - before.month.n]).toEqual([59_900, 1]);
     expect(all.items.find((r) => r.id === paid)).toEqual({
-      id: paid, number: expect.stringMatching(/^INV-\d+$/), state: 'PAID', provider: 'UPI', tier: 'NORMAL', name: { en: 'Normal', hi: expect.any(String), gu: expect.any(String) }, days: 30, paise: 59_900,
+      id: paid, number: expect.stringMatching(/^INV-\d+$/), state: 'PAID', provider: 'UPI', tier: 'NORMAL', what: null, name: { en: 'Normal', hi: expect.any(String), gu: expect.any(String) }, days: 30, paise: 59_900,
       at: expect.any(String), paidAt: expect.any(String), transactionId: expect.stringMatching(/^\d{12}$/), member: { id: a.id, fullName: 'Kiran Joshi', firm: null, role: 'BROKER' },
     });
   });
@@ -204,7 +204,7 @@ describe('Payments and bills (e2e)', () => {
     const list = (await get('my-bills', who).expect(200)).body as { items: Record<string, unknown>[]; total: number };
     expect(list.items.map((r) => [r.id, r.state])).toEqual([[last, 'NEW'], [first, 'PAID']]);
     expect(list.total).toBe(2);
-    expect(Object.keys(list.items[0]!).sort()).toEqual(['at', 'days', 'id', 'name', 'number', 'paidAt', 'paise', 'provider', 'state', 'tier']);
+    expect(Object.keys(list.items[0]!).sort()).toEqual(['at', 'days', 'id', 'name', 'number', 'paidAt', 'paise', 'provider', 'state', 'tier', 'what']);
     expect((await get('my-bills', await make('CUSTOMER')).expect(200)).body.total).toBe(0);
     await get('my-bills?limit=100', who).expect(400);
     await get('my-bills', admin).expect(403);

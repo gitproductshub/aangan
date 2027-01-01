@@ -78,6 +78,10 @@ const GROUP: Record<AuditAction, AuditGroup | null> = {
   'listing.help_renew': 'listings',
   'listing.free_number.change': 'settings',
   'plan.change': 'settings',
+  'place.change': 'settings',
+  'ad.ask': 'settings',
+  'ad.yes': 'settings',
+  'ad.no': 'settings',
   'listing.video_minutes.change': 'settings',
   'listing.per_day.change': 'settings',
   'enquiry.per_day.change': 'settings',
@@ -264,7 +268,7 @@ export const auditActions = (group?: AuditGroup): AuditAction[] => SHOWN.filter(
 
 /** One thing that changed. The screen says it in words of its own language; `role` = only for this role. */
 export interface AuditFact {
-  what: 'payMethod' | 'upiId' | 'upiName' | 'payKeys' | 'bill' | 'state' | 'download' | 'lines' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'plan' | 'planName' | 'planPrice' | 'planDays' | 'planOn' | 'planHas' | 'planLacks' | `plan_${PlanNumber}` | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'event' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'wordOn' | 'wordOff' | 'text' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
+  what: 'payMethod' | 'upiId' | 'upiName' | 'payKeys' | 'bill' | 'state' | 'download' | 'lines' | 'agreement' | 'days' | 'twoFactor' | 'devices' | 'demoOn' | 'demoStart' | 'demoDays' | 'loginDays' | 'provider' | 'version' | 'uses' | 'members' | 'staffRole' | 'scope' | 'rightOn' | 'rightOff' | 'rera' | 'shop' | 'entry' | 'property' | 'owner' | 'freeListings' | 'plan' | 'planName' | 'planPrice' | 'paidPlace' | 'broker' | 'planDays' | 'planOn' | 'planHas' | 'planLacks' | `plan_${PlanNumber}` | 'videoMinutes' | 'listingsPerDay' | 'enquiriesPerDay' | 'switchPanel' | 'properties' | 'mapProvider' | 'banner' | 'event' | 'ticket' | 'ticketState' | 'ticketPerson' | 'ticketKind' | 'ticketPriority' | 'ticketSent' | 'talkKind' | 'talkResult' | 'price' | 'corrected' | 'project' | 'paper' | 'complaint' | 'complaintEnd' | 'words' | 'newsOn' | 'newsOff' | 'answerDays' | 'aanganLine' | 'kindOn' | 'kindOff' | 'wordOn' | 'wordOff' | 'text' | 'textOurs' | 'places' | 'homeNewest' | 'brand' | 'brandName' | 'shopName' | 'supportHours' | 'supportDays' | 'answerUrgent' | 'answerNormal' | 'closesAfter' | 'kindUrgent' | 'kindNormal' | 'kindClosed' | 'kindOpen' | 'supportPhone' | 'supportWhatsapp' | 'staffDays' | 'lateUp' | 'privateData' | 'privateBrokers' | `feature_${FeatureKey | SiteFeatureKey}` | 'rules' | `limit_${LimitName}` | `stop_${EmergencyName}` | 'from' | 'until';
   role: string | null;
   from: string | null;
   to: string | null;
@@ -542,7 +546,7 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
     case 'featured.change':
     case 'featured.end':
     case 'featured.refuse':
-      add(d.of === 'PROJECT' ? 'project' : 'property', null, d.name);
+      add(d.of === 'PROJECT' ? 'project' : d.of === 'SHOP' ? 'shopName' : d.of === 'BROKER' ? 'broker' : 'property', null, d.name);
       add('until', d.from, d.to);
       add('ticket', null, d.ticket);
       break;
@@ -602,6 +606,19 @@ export function auditFacts(action: string, details: unknown): AuditFact[] {
       break;
     case 'listing.free_number.change':
       add('freeListings', d.from, d.to);
+      break;
+    case 'place.change': {
+      const [from, to] = [object(d.from), object(d.to)];
+      add('paidPlace', null, to.what);
+      add('planPrice', from.price, to.price);
+      add('planDays', from.days, to.days);
+      add('planOn', from.on, to.on);
+      break;
+    }
+    case 'ad.ask':
+    case 'ad.yes':
+    case 'ad.no':
+      add(d.of === 'EVENT' ? 'event' : 'banner', null, d.name);
       break;
     case 'plan.change': {
       const [from, to] = [object(d.from), object(d.to)];

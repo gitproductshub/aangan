@@ -50,6 +50,10 @@ type ListingErrorCode =
   | 'LAST_PHOTO'
   /** Featured was asked for this property already, and nobody decided yet. */
   | 'FEATURED_ASKED'
+  /** Banner or event of a member (Phase 11.9): enough of them already, not there, or Aangan has said yes or no meanwhile. */
+  | 'ADS_FULL'
+  | 'AD_GONE'
+  | 'AD_DECIDED'
   | 'AGREEMENT_NOT_HIS'
   | 'AGREEMENT_OPEN'
   | 'LIST_ENTRY_GONE'

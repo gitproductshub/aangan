@@ -98,7 +98,7 @@ export class CompanyPayService {
     return 'paid';
   }
 
-  /** The money is there: the plan runs for all its days. Once, however often and by whom it is said. */
+  /** The money is there: what he bought runs for all its days. Once, however often and by whom it is said. */
   private async paid(bill: Bill, transactionId: string): Promise<void> {
     const did = await this.database.run(SYSTEM, async (db) => {
       await alone(db, bill.userId);

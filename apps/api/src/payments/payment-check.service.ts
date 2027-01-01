@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { PlanTerms, PlanTier } from '@aangan/validation';
+import type { PaidPlace, PlanTerms, PlanTier } from '@aangan/validation';
 import { withTests } from '../admin/members.service.js';
 import { writeAudit } from '../audit/audit.js';
 import type { AuthMember } from '../auth/auth.service.js';
@@ -9,7 +9,9 @@ import type { FileSize } from '../files/file-links.js';
 import { type AccountRole, Prisma } from '../generated/prisma/client.js';
 import { LiveEvents } from '../live/live-events.js';
 import { type OpenedFile, TicketFilesService } from '../tickets/ticket-files.service.js';
+import { pendingUntil } from '../places/place-run.js';
 import { refusePayment } from './payment.errors.js';
+import { paidLine } from './bill-paper.js';
 import { world } from './payment-list.service.js';
 import { alone, type Bill, runForAll, switchOff } from './plan-of-bill.js';
 
@@ -18,13 +20,15 @@ export interface CheckRow {
   number: string;
   state: string;
   member: { id: string; fullName: string; role: AccountRole };
-  tier: PlanTier;
+  /** One of the two: a plan, or a place (Phase 11.9). */
+  tier: PlanTier | null;
+  what: PaidPlace | null;
   name: PlanTerms['name'];
-  days: number;
+  days: number | null;
   paise: number;
   utr: string;
   sentAt: string;
-  /** The plan runs until then without a look at the money; null = it does not run. */
+  /** What he bought runs until then without a look at the money; null = it does not run. */
   until: string | null;
   photo: boolean;
   decidedAt: string | null;
@@ -73,7 +77,8 @@ export class PaymentCheckService {
       );
       const now = new Date();
       const running = await db.subscription.findMany({ where: { paymentId: { in: page.items.map((r) => r.id) }, state: 'PROVISIONAL', endsAt: { gt: now } }, select: { paymentId: true, endsAt: true } });
-      return { ...page, items: page.items.map((row) => rowOf(row, running.find((s) => s.paymentId === row.id)?.endsAt ?? null)) };
+      const places = await pendingUntil(db, page.items.flatMap((r) => (r.kind === 'PLAN' ? [] : [r.id])));
+      return { ...page, items: page.items.map((row) => rowOf(row, running.find((s) => s.paymentId === row.id)?.endsAt ?? places.get(row.id) ?? null)) };
     });
   }
 
@@ -83,14 +88,14 @@ export class PaymentCheckService {
     return { id: bill.photoId, ...(await this.files.open({ id: bill.photoId, kind: 'PHOTO' }, size)) };
   }
 
-  /** "Payment received": the plan stays for all its days. Right also when it was said before that it is not there. It is final. */
+  /** "Payment received": the plan or the place stays for all its days. Right also when it was said before that it is not there. It is final. */
   found(admin: AuthMember, id: string): Promise<void> {
     return this.decide(admin, id, 'PAID', null, (db, bill, now) => runForAll(db, bill, now));
   }
 
-  /** "Not received": the plan is off at once; the member reads why. */
+  /** "Not received": it is off at once; the member reads why. */
   notFound(admin: AuthMember, id: string, reason: string): Promise<void> {
-    return this.decide(admin, id, 'REFUSED', reason, (db, _, now) => switchOff(db, id, now));
+    return this.decide(admin, id, 'REFUSED', reason, (db, bill, now) => switchOff(db, bill, now));
   }
 
   private async decide(admin: AuthMember, id: string, state: 'PAID' | 'REFUSED', reason: string | null, then: (db: Db, bill: Bill, now: Date) => Promise<void>): Promise<void> {
@@ -127,13 +132,14 @@ export async function tellPaymentTeam(database: DatabaseService, live: LiveEvent
 }
 
 function rowOf(row: Bill, until: Date | null): CheckRow {
-  const { name, days } = row.item as unknown as PlanTerms;
+  const { tier, what, name, days } = paidLine(row);
   return {
     id: row.id,
     number: row.number,
     state: row.state,
     member: { id: row.userId, fullName: row.payerName, role: row.role },
-    tier: row.tier as PlanTier,
+    tier,
+    what,
     name,
     days,
     paise: row.amountPaise,

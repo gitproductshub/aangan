@@ -7,6 +7,7 @@ import { decryptText, encryptText } from '../common/crypto.js';
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { promotedOf } from '../site/daily-list.js';
 import { mayAdd, refuse } from '../listings/listing-refusal.js';
 import { type Names, names } from '../listings/listing-view.js';
 import { ownListing } from '../listings/my-listings.service.js';
@@ -23,6 +24,8 @@ interface BrokerLine extends BrokerCard {
   /** Only for another broker (Phase 5.6): his ID. For him and for a builder: that this property (what this customer looks for, this project) is with him already, or he was asked. */
   code?: number | null;
   asked?: boolean;
+  /** One of the two places on top, paid for (V4-8; Phase 11.9). */
+  featured?: boolean;
 }
 export interface BrokerPage {
   items: BrokerLine[];
@@ -105,14 +108,16 @@ export class BrokersService {
     const which = code ? Prisma.sql`AND b.code = ${code}::int` : q ? Prisma.sql`AND u.full_name ILIKE ${`%${q.replace(/[\\%_]/g, '\\$&')}%`}` : Prisma.sql`AND lower(trim(u.city)) = ANY (${inCity}::text[]) ${there} ${seen}`;
     return this.database.run(SYSTEM, async (db) => {
       const from = Prisma.sql`FROM users u LEFT JOIN broker_profiles b ON b.user_id = u.id WHERE u.id <> ${member.userId}::uuid AND ${OPEN_BROKER} AND u.is_test = ${member.test !== null} ${which}`;
+      // Two that paid stand first; not in a demo, and not when somebody is looked for by name.
+      const top = demo || q ? [] : await promotedOf(db, Prisma.sql`u.id`, from, Prisma.sql`${String(seed)}::text`);
       const rows = await db.$queryRaw<{ id: string; verified: boolean; since: Date; code: number | null; asked: boolean }[]>`
         SELECT u.id, u.created_at AS since, b.code, ${asked} AS asked, EXISTS (SELECT 1 FROM rera_numbers n WHERE n.user_id = u.id AND n.status = 'VERIFIED') AS verified
-        ${from} ORDER BY md5(u.id::text || ${demo ? member.userId : String(seed)}::text) LIMIT ${demo ? DEMO_NAMES : PAGE + 1} OFFSET ${q ? 0 : page * PAGE}`;
+        ${from} ORDER BY (u.id = ANY (${top}::uuid[])) DESC, md5(u.id::text || ${demo ? member.userId : String(seed)}::text) LIMIT ${demo ? DEMO_NAMES : PAGE + 1} OFFSET ${q ? 0 : page * PAGE}`;
       const cards = await brokerCards(db, this.config.hashSecret, rows.slice(0, PAGE).map((r) => r.id));
       return {
         items: rows.flatMap(({ id, verified, since, code: his, asked }) => {
           const card = cards.get(id);
-          return card ? [{ pick: encryptText(this.config.hashSecret, PURPOSE, id), ...card, verified, since: since.toISOString(), ...(broker && { code: his }), ...(member.role !== 'CUSTOMER' && { asked }) }] : [];
+          return card ? [{ pick: encryptText(this.config.hashSecret, PURPOSE, id), ...card, verified, since: since.toISOString(), ...(broker && { code: his }), ...(member.role !== 'CUSTOMER' && { asked }), ...(top.includes(id) && { featured: true }) }] : [];
         }),
         more: rows.length > PAGE && !q && page + 1 < MOST_PAGES,
         area: demo ? null : place && names(place),

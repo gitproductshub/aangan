@@ -14,7 +14,7 @@ import { SOON_DAYS } from './demo.service.js';
 import { A_MEMBER, actorOf, DAY_MS, MEMBER_ROLES, type MemberListView, type MemberRole, ROW, view, weekStart } from './members.service.js';
 
 /** What can wait for Super Admin now. A later Part adds its own kind here (see DECISIONS.md). */
-export const TODO_KINDS = ['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'review', 'locker', 'payment', 'phone', 'demo'] as const;
+export const TODO_KINDS = ['account', 'listing', 'project', 'ticket', 'complaint', 'rera', 'shop', 'review', 'locker', 'payment', 'ad', 'phone', 'demo'] as const;
 export type TodoKind = (typeof TODO_KINDS)[number];
 
 /** One line of "To do today". */
@@ -150,6 +150,12 @@ function todoSql(now: Date, day?: string): Prisma.Sql {
     UNION ALL
     SELECT 'payment', 0, b.sent_at, b.id, b.user_id
       FROM payments b WHERE b.state IN ('WAITING', 'EXPIRED') AND b.provider = 'UPI' AND ${between('b.sent_at', day)}
+    UNION ALL
+    SELECT 'ad', 0, a.asked_at, a.id, a.owner_id
+      FROM site_banners a WHERE a.ask = 'ASKED' AND a.photo_id IS NOT NULL AND a.deleted_at IS NULL AND ${between('a.asked_at', day)}
+    UNION ALL
+    SELECT 'ad', 0, a.asked_at, a.id, a.owner_id
+      FROM site_events a WHERE a.ask = 'ASKED' AND a.ends_at > ${now} AND a.deleted_at IS NULL AND ${between('a.asked_at', day)}
     UNION ALL
     SELECT 'phone', 0, p.created_at, p.id, p.user_id
       FROM phone_changes p WHERE p.status = 'WAITING' AND ${between('p.created_at', day)}

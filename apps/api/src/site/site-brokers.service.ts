@@ -6,11 +6,13 @@ import { DatabaseService, type DbActor } from '../database/database.service.js';
 import { fileLink } from '../files/file-links.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { refuse } from '../listings/listing-refusal.js';
-import { dailyPage } from './daily-list.js';
+import { dailyPage, promotedOf } from './daily-list.js';
 
 /** A broker in the Directory. The id is the one of his profile, never of his account. */
 export interface SiteBroker extends BrokerCard {
   id: string;
+  /** He paid for a place on top (Phase 11.9). */
+  featured?: boolean;
 }
 export interface SiteBrokerPage extends SiteBroker {
   address: string | null;
@@ -31,13 +33,14 @@ export class SiteBrokersService {
   list(who: DbActor, page: ListQuery): Promise<ListPage<SiteBroker>> {
     const from = Prisma.sql`FROM broker_profiles p JOIN users u ON u.id = p.user_id WHERE ${PUBLIC_PROFILE} AND ${OPEN_BROKER} AND p.is_test = ${isTest(who)}`;
     return this.database.run(SYSTEM, async (db) => {
-      const found = await dailyPage<{ id: string; user_id: string }>(db, page, Prisma.sql`p.id`, Prisma.sql`p.id, p.user_id`, from);
+      const top = await promotedOf(db, Prisma.sql`p.id`, from);
+      const found = await dailyPage<{ id: string; user_id: string }>(db, page, Prisma.sql`p.id`, Prisma.sql`p.id, p.user_id`, from, top);
       const cards = await brokerCards(db, this.config.hashSecret, found.items.map((r) => r.user_id));
       return {
         ...found,
         items: found.items.flatMap((r) => {
           const card = cards.get(r.user_id);
-          return card ? [{ id: r.id, ...card }] : [];
+          return card ? [{ id: r.id, ...card, ...(top.includes(r.id) && { featured: true }) }] : [];
         }),
       };
     });

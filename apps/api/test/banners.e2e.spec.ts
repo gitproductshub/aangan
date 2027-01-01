@@ -100,7 +100,7 @@ describe('Banner of the public Home (e2e)', () => {
 
   it('refuses a link that is neither our own page nor https, wrong words, unknown fields, and the ninth banner', async () => {
     for (const link of ['javascript:alert(1)', 'http://example.com', '//example.com', '/\\example.com', 'https://', 'https://user:pass@example.com', 'data:text/html,x', 'example.com', '', `/${'x'.repeat(300)}`, '/a b']) await post('admin/banners', admin, { ...AD, link }).expect(400);
-    for (const body of [{ title: 'a' }, { title: 'x'.repeat(61) }, { line: 'x'.repeat(91) }, { by: 'x'.repeat(41) }, { kind: 'VENDOR' }, { shown: true }, { photoId: randomUUID() }, { title: undefined }]) await post('admin/banners', admin, { ...AD, ...body }).expect(400);
+    for (const body of [{ title: 'a' }, { title: 'x'.repeat(61) }, { line: 'x'.repeat(91) }, { by: 'x'.repeat(41) }, { kind: 'BANKER' }, { shown: true }, { photoId: randomUUID() }, { title: undefined }]) await post('admin/banners', admin, { ...AD, ...body }).expect(400);
     await expect(db.query(`INSERT INTO site_banners (id, kind, title, link, position) VALUES ($1, 'OWNER', 'x', 'javascript:1', 1)`, [randomUUID()])).rejects.toThrow('link_check');
     for (let i = 0; i < 8; i++) await add();
     expect((await post('admin/banners', admin, AD).expect(409)).body.code).toBe('BANNERS_FULL');

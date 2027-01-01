@@ -23,13 +23,19 @@ export async function fillTestPlans(database: DatabaseService, people: TestPerso
   });
 }
 
-/** "Empty": every test account has the plan or the demo again that it began with. What they paid stays on the list of payments; only the plans of it are off. */
+/** "Empty": every test account has the plan or the demo again that it began with. What they paid stays on the list of payments; only the plans and the places of it are off. */
 export async function emptyTestPlans(database: DatabaseService, people: TestPerson[]): Promise<void> {
   const of = { isTest: true, userId: { in: people.map((p) => p.id) } };
   await database.run(SYSTEM, async (db) => {
     await db.subscription.updateMany({ where: { ...of, paymentId: { not: null }, state: { not: 'OFF' } }, data: { state: 'OFF' } });
     await db.payment.updateMany({ where: { ...of, state: 'NEW' }, data: { state: 'CANCELLED' } });
     await db.payment.updateMany({ where: { ...of, state: 'WAITING' }, data: { state: 'EXPIRED' } });
+    // All of these: on a test property Super Admin puts nothing himself.
+    const now = new Date();
+    await db.featuredSpot.updateMany({ where: { isTest: true, endedAt: null }, data: { endedAt: now, pendingId: null, keptUntil: null } });
+    const ads = { where: { isTest: true, ownerId: of.userId, deletedAt: null }, data: { deletedAt: now, shown: false } };
+    await db.siteBanner.updateMany(ads);
+    await db.siteEvent.updateMany(ads);
     for (const { id, name } of people) {
       const where = { id, isTest: true, status: { in: ['ACTIVE' as const, 'DEMO' as const, 'DEMO_EXPIRED' as const] } };
       const demo = DEMOS[name];

@@ -25,7 +25,7 @@ export interface EventFull extends EventLine {
 }
 
 const { sql } = Prisma;
-export const EVENT_ROW = { city: { select: { id: true, nameEn: true, nameHi: true, nameGu: true } } } as const satisfies Prisma.SiteEventInclude;
+export const EVENT_ROW = { city: { select: { id: true, nameEn: true, nameHi: true, nameGu: true } }, owner: { select: { fullName: true } } } as const satisfies Prisma.SiteEventInclude;
 export type EventRow = Prisma.SiteEventGetPayload<{ include: typeof EVENT_ROW }>;
 
 export const eventLine = (secret: string, e: EventRow): EventLine => ({

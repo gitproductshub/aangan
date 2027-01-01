@@ -230,6 +230,11 @@ export type AuditAction =
   | 'listing.photo_remove'
   | 'listing.free_number.change'
   | 'plan.change'
+  // Paid places (Phase 11.9): a price, and the banners and events that members ask for.
+  | 'place.change'
+  | 'ad.ask'
+  | 'ad.yes'
+  | 'ad.no'
   | 'listing.video_minutes.change'
   | 'listing.per_day.change'
   | 'enquiry.per_day.change'

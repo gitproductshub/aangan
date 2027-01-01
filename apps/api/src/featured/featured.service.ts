@@ -7,6 +7,7 @@ import { type ListPage, type ListQuery, readListPage } from '../common/list-page
 import { APP_CONFIG, type AppConfig } from '../config.js';
 import { DatabaseService, type Db } from '../database/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { fileLink } from '../files/file-links.js';
 import { upWhere } from '../listings/listing-life.js';
 import { TITLE, titleOf } from '../listings/listing-log.js';
 import { refuse } from '../listings/listing-refusal.js';
@@ -23,11 +24,12 @@ interface Owner {
   /** Of a project. */
   company: string | null;
 }
-/** One property or one project; the other one is null. */
+/** One property, one project, or one member (Phase 11.9: a broker, the shop of a vendor); the others are null. */
 interface Spot {
   id: string;
   listing: ListingLine | null;
   project: ProjectLine | null;
+  person: { of: 'SHOP' | 'BROKER'; name: string; city: string | null; photo: string | null } | null;
   owner: Owner;
   /** Visitors can see it now: not sold, not hidden, not on its way to a new check. */
   open: boolean;
@@ -36,6 +38,9 @@ export interface FeaturedSpot extends Spot {
   /** The last day it stands there, or the day it was over. */
   until: string;
   since: string;
+  /** The member paid for it; `checked` = the money is still looked at, then it stands there for 24 hours. */
+  paid: boolean;
+  checked: boolean;
 }
 /** What support handed on (Phase 9.8): the member asked for it. */
 export interface FeaturedAsked extends Spot {
@@ -56,14 +61,16 @@ type FeaturedOf = { listingId: string } | { projectId: string };
 const OWNER = { select: { id: true, fullName: true, role: true } } as const satisfies Prisma.UserDefaultArgs;
 const LISTING = { include: { ...LINE, owner: OWNER } } as const satisfies Prisma.ListingDefaultArgs;
 const PROJECT = { include: { ...PROJECT_LINE, company: { select: { name: true, owner: OWNER } } } } as const satisfies Prisma.ProjectDefaultArgs;
-const SPOT = { listing: LISTING, project: PROJECT } as const satisfies Prisma.FeaturedSpotInclude;
+const PERSON = { select: { ...OWNER.select, city: true, status: true, brokerProfile: { select: { photoId: true } }, vendorShop: { select: { name: true, photoId: true } } } } as const satisfies Prisma.UserDefaultArgs;
+const SPOT = { listing: LISTING, project: PROJECT, user: PERSON } as const satisfies Prisma.FeaturedSpotInclude;
 type AnyListing = Prisma.ListingGetPayload<typeof LISTING>;
+type AnyPerson = Prisma.UserGetPayload<typeof PERSON>;
 type AnyProject = Prisma.ProjectGetPayload<typeof PROJECT>;
 
 const overWhere = (now = new Date()) => ({ OR: [{ endedAt: { not: null } }, { until: { lte: now } }] }) as const satisfies Prisma.FeaturedSpotWhereInput;
 const ASKED = { escalatedTo: 'ADMIN', isTest: false, listingId: { not: null }, status: { notIn: ['SOLVED', 'CLOSED'] }, messages: { some: { event: 'FEATURED' } } } as const satisfies Prisma.TicketWhereInput;
 
-/** Super Admin > Featured (P1 "Featured / premium listing"; Phase 10.13): what stands first on the start page. Money for it comes in Part 11. */
+/** Super Admin > Featured (P1 "Featured / premium listing"; Phase 10.13): what stands first on the start page, and who stands first among the brokers and shops. He gives a place, or the member pays for it (Phase 11.9). */
 @Injectable()
 export class FeaturedService {
   constructor(
@@ -81,7 +88,7 @@ export class FeaturedService {
     const where = tab === 'now' ? nowWhere() : overWhere();
     return this.database.run(actorOf(admin), async (db) => {
       const found = await readListPage(admin.role, page, 'desc', ({ where: from, ...rest }) => db.featuredSpot.findMany({ where: { AND: [where, from] }, ...rest, include: SPOT }), () => db.featuredSpot.count({ where }));
-      return { ...found, items: found.items.flatMap((s) => (s.listing || s.project ? [{ ...this.spot(s.id, s.listing, s.project), until: (s.endedAt && s.endedAt < s.until ? s.endedAt : s.until).toISOString(), since: s.createdAt.toISOString() }] : [])) };
+      return { ...found, items: found.items.flatMap((s) => (s.listing || s.project || s.user ? [{ ...this.spot(s.id, s.listing, s.project, s.user), paid: s.paid || s.pendingId !== null, checked: s.pendingId !== null, until: (s.endedAt && s.endedAt < s.until ? s.endedAt : s.until).toISOString(), since: s.createdAt.toISOString() }] : [])) };
     });
   }
 
@@ -141,7 +148,7 @@ export class FeaturedService {
     await this.twoFactor.requireFresh(admin);
     await this.database.run(actorOf(admin), async (db) => {
       const spot = await this.held(db, id);
-      await db.featuredSpot.update({ where: { id }, data: { endedAt: new Date() } });
+      await db.featuredSpot.update({ where: { id }, data: { endedAt: new Date(), pendingId: null, keptUntil: null } });
       await this.log(db, admin, 'featured.end', spot.what, { of: spot.of, name: spot.name, reason });
     });
   }
@@ -149,7 +156,7 @@ export class FeaturedService {
   private async again(db: Db, admin: AuthMember, id: string, days: number, about: { reason: string; ticket?: number }): Promise<void> {
     const spot = await this.held(db, id);
     const until = lastMoment(days);
-    await db.featuredSpot.update({ where: { id }, data: { until } });
+    await db.featuredSpot.update({ where: { id }, data: { until, pendingId: null, keptUntil: null } });
     await this.log(db, admin, 'featured.change', spot.what, { of: spot.of, name: spot.name, from: dayOf(spot.until), to: dayOf(until), ...about });
   }
 
@@ -186,21 +193,23 @@ export class FeaturedService {
 
   private async held(db: Db, id: string) {
     await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('featured'), hashtext(${id}))`;
-    const row = await db.featuredSpot.findFirst({ where: { AND: [nowWhere(), { id }] }, select: { until: true, listingId: true, projectId: true, listing: { select: TITLE }, project: { select: { name: true } } } });
-    const what = row?.listingId ?? row?.projectId;
+    const row = await db.featuredSpot.findFirst({ where: { AND: [nowWhere(), { id }] }, select: { until: true, listingId: true, projectId: true, userId: true, listing: { select: TITLE }, project: { select: { name: true } }, user: { select: { role: true, fullName: true } } } });
+    const what = row?.listingId ?? row?.projectId ?? row?.userId;
     if (!row || !what) throw new NotFoundException();
-    return { until: row.until, what, of: row.listing ? ('LISTING' as const) : ('PROJECT' as const), name: row.listing ? titleOf(row.listing) : (row.project?.name ?? '') };
+    return { until: row.until, what, of: row.listing ? ('LISTING' as const) : row.project ? ('PROJECT' as const) : row.user?.role === 'VENDOR' ? ('SHOP' as const) : ('BROKER' as const), name: row.listing ? titleOf(row.listing) : (row.project?.name ?? row.user?.fullName ?? '') };
   }
 
-  private spot(id: string, listing: AnyListing | null, project: AnyProject | null): Spot {
+  private spot(id: string, listing: AnyListing | null, project: AnyProject | null, user: AnyPerson | null = null): Spot {
     const line = listing && listingLine(this.config.hashSecret, listing, new Date());
-    const owner = listing?.owner ?? project?.company.owner;
+    const owner = listing?.owner ?? project?.company.owner ?? user;
+    const photo = user?.vendorShop?.photoId ?? user?.brokerProfile?.photoId;
     return {
       id,
       listing: line,
       project: project && projectLine(this.config.hashSecret, project),
+      person: user && { of: user.role === 'VENDOR' ? 'SHOP' : 'BROKER', name: user.vendorShop?.name ?? user.fullName, city: user.city, photo: photo ? fileLink(this.config.hashSecret, photo, 'small') : null },
       owner: { id: owner?.id ?? '', fullName: owner?.fullName ?? '', role: owner?.role ?? '', company: project?.company.name ?? null },
-      open: listing ? line?.status === 'LIVE' && !listing.offWebsite && !listing.ownerAway && !listing.deletedAt : project?.status === 'LIVE' && !project.deletedAt,
+      open: listing ? line?.status === 'LIVE' && !listing.offWebsite && !listing.ownerAway && !listing.deletedAt : project ? project.status === 'LIVE' && !project.deletedAt : user?.status === 'ACTIVE',
     };
   }
 

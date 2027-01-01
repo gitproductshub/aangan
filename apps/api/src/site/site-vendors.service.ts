@@ -13,7 +13,7 @@ import { PUBLIC_SHOP, type ShopCard, shopCards } from '../vendor/shop-cards.js';
 import { kinds, pinOf } from '../vendor/shop.service.js';
 import { type ShopStars, shopStars } from '../vendor/shop-stars.js';
 import { type ServiceView, type ShopFileView, shopWork } from '../vendor/shop-work.js';
-import { dailyPage } from './daily-list.js';
+import { dailyPage, promotedOf } from './daily-list.js';
 
 export interface SiteVendors extends ListPage<ShopCard> {
   /** What can be chosen above the list: Super Admin's categories. */
@@ -77,8 +77,10 @@ export class SiteVendorsService {
     const does = category ? Prisma.sql`AND EXISTS (SELECT 1 FROM vendor_categories c WHERE c.shop_id = s.id AND c.category_id = ${category}::uuid)` : Prisma.empty;
     const there = city ? Prisma.sql`AND ${inCity(city)}` : Prisma.empty;
     return this.database.run(SYSTEM, async (db) => {
-      const found = await dailyPage<{ id: string }>(db, page, Prisma.sql`s.id`, Prisma.sql`s.id`, Prisma.sql`${open(who)} ${does} ${there}`);
-      return { ...found, items: await shopCards(db, this.config.hashSecret, found.items.map((r) => r.id)), categories: (await kinds(db)).map((e) => ({ id: e.id, ...names(e) })) };
+      const from = Prisma.sql`${open(who)} ${does} ${there}`;
+      const top = await promotedOf(db, Prisma.sql`s.id`, from);
+      const found = await dailyPage<{ id: string }>(db, page, Prisma.sql`s.id`, Prisma.sql`s.id`, from, top);
+      return { ...found, items: marked(await shopCards(db, this.config.hashSecret, found.items.map((r) => r.id)), top), categories: (await kinds(db)).map((e) => ({ id: e.id, ...names(e) })) };
     });
   }
 
@@ -92,7 +94,7 @@ export class SiteVendorsService {
     });
   }
 
-  /** Shops of its city that work in its area, one of each kind in turn. Nobody can buy a place in it (paid places: Part 11). */
+  /** Shops of its city that work in its area, one of each kind in turn. Two that paid for it stand first, with the word "Featured" (P6; Phase 11.9). */
   async near(who: DbActor, listingId: string): Promise<NearServices> {
     const listing = await this.database.run(who, (db) => db.listing.findFirst({ where: { id: listingId, status: 'LIVE', ...pageWhere(new Date()) }, select: { cityId: true, areaId: true, city: { select: CITY }, type: { select: { form: true } } } }));
     if (!listing) throw refuse('LISTING_GONE', HttpStatus.NOT_FOUND);
@@ -101,8 +103,12 @@ export class SiteVendorsService {
     const form = (listing.type?.form ?? 'OTHER') as PropertyForm;
     const land = LAND_FORMS.includes(form);
     return this.database.run(SYSTEM, async (db) => {
-      const found = await inTurn(db, who, land ? forLand(form) : FOR_HOME, MOST_NEAR, listingId, Prisma.sql`${inCity(cityId)} AND ${areaId ? inArea(cityId, areaId) : Prisma.sql`true`}`);
-      const items = await shopCards(db, this.config.hashSecret, [...new Set(found.map((f) => f.id))].slice(0, MOST_NEAR));
+      const kinds = land ? forLand(form) : FOR_HOME;
+      const there = Prisma.sql`${inCity(cityId)} AND ${areaId ? inArea(cityId, areaId) : Prisma.sql`true`}`;
+      const does = Prisma.sql`AND ${there} AND EXISTS (SELECT 1 FROM vendor_categories c JOIN list_entries k ON k.id = c.category_id WHERE c.shop_id = s.id AND k.hidden_at IS NULL AND k.id = ANY (${kinds}::uuid[]))`;
+      const top = await promotedOf(db, Prisma.sql`s.id`, Prisma.sql`${open(who)} ${does}`, Prisma.sql`current_date::text || ${listingId}::text`);
+      const found = await inTurn(db, who, kinds, MOST_NEAR, listingId, there);
+      const items = marked(await shopCards(db, this.config.hashSecret, [...new Set([...top, ...found.map((f) => f.id)])].slice(0, MOST_NEAR)), top);
       return { city: { id: city.id, ...names(city) }, items, setup: !land && items.length > 0 };
     });
   }
@@ -119,6 +125,8 @@ export class SiteVendorsService {
     });
   }
 }
+
+const marked = (cards: ShopCard[], top: string[]): ShopCard[] => cards.map((c) => (top.includes(c.id) ? { ...c, featured: true } : c));
 
 /** The city of an account is typed: any of the three names of the one in the list. */
 const inCity = (id: string) => Prisma.sql`EXISTS (SELECT 1 FROM list_entries e WHERE e.id = ${id}::uuid AND e.kind = 'CITY' AND lower(trim(u.city)) IN (lower(trim(e.name_en)), lower(trim(e.name_hi)), lower(trim(e.name_gu))))`;

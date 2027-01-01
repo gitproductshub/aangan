@@ -28,7 +28,7 @@ export interface BannerView extends BannerInput {
 }
 const ORDER = [{ position: 'asc' }, { id: 'asc' }] as const;
 
-/** Super Admin > Banner (P1 Banner; owner, 28/12/2026; Phase 7.11): the ads on top of the public Home. */
+/** Super Admin > Banner (P1 Banner; owner, 28/12/2026; Phase 7.11): the ads on top of the public Home. Those that members pay for: places/ads.service.ts. */
 @Injectable()
 export class BannersService {
   constructor(
@@ -40,7 +40,7 @@ export class BannersService {
 
   /** In the order of the website; never more than a few. */
   async list(admin: AuthMember): Promise<BannerView[]> {
-    const rows = await this.database.run(actorOf(admin), (db) => db.siteBanner.findMany({ where: { deletedAt: null }, orderBy: [...ORDER], take: LIMITS.banners }));
+    const rows = await this.database.run(actorOf(admin), (db) => db.siteBanner.findMany({ where: { ownerId: null, deletedAt: null }, orderBy: [...ORDER], take: LIMITS.banners }));
     return rows.map(({ id, kind, title, line, byName, place, price, link, photoId, shown }) => ({ id, kind: kind as BannerKind, title, line, by: byName, place, price, link, shown, photo: photoId && fileLink(this.config.hashSecret, photoId, 'small') }));
   }
 
@@ -115,7 +115,7 @@ export class BannersService {
   async restore(admin: AuthMember, id: string): Promise<void> {
     await this.database.run(actorOf(admin), async (db) => {
       if ((await this.held(db)).length >= LIMITS.banners) throw refuse('BANNERS_FULL', HttpStatus.CONFLICT);
-      const row = await db.siteBanner.findFirst({ where: { id, deletedAt: { gt: undoSince() } }, select: { title: true } });
+      const row = await db.siteBanner.findFirst({ where: { id, ownerId: null, deletedAt: { gt: undoSince() } }, select: { title: true } });
       if (!row) throw new NotFoundException();
       await db.siteBanner.update({ where: { id }, data: { deletedAt: null } });
       await this.log(db, admin, 'banner.restore', id, row.title);
@@ -125,11 +125,11 @@ export class BannersService {
   /** One after the other: two at once would count, or number, the same. */
   private async held(db: Db) {
     await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('site_banners'))`;
-    return db.siteBanner.findMany({ where: { deletedAt: null }, orderBy: [...ORDER], select: { id: true, title: true, photoId: true, position: true } });
+    return db.siteBanner.findMany({ where: { ownerId: null, deletedAt: null }, orderBy: [...ORDER], select: { id: true, title: true, photoId: true, position: true } });
   }
 
   private async one(db: Db, id: string) {
-    const row = await db.siteBanner.findFirst({ where: { id, deletedAt: null }, select: { title: true, photoId: true, shown: true } });
+    const row = await db.siteBanner.findFirst({ where: { id, ownerId: null, deletedAt: null }, select: { title: true, photoId: true, shown: true } });
     if (!row) throw new NotFoundException();
     return row;
   }

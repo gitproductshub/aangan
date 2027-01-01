@@ -45,6 +45,8 @@ const NO_CODE: Record<string, string> = {
   'admin/lists/:id': 'a word of a list; can be taken out and put back',
   'admin/lists/:id/remove': 'a word of a list; can be taken out and put back',
   'admin/lists/:id/back': 'a word of a list; can be taken out and put back',
+  'admin/ads/:of/:id/yes': DAILY,
+  'admin/ads/:of/:id/no': DAILY,
   'admin/banners': 'a banner; can be switched off, and removing has Undo',
   'admin/banners/order': 'the order of the banners',
   'admin/banners/:id': 'a banner; can be changed again',

@@ -74,6 +74,8 @@ export declare const LIMITS: Readonly<{
   ownText: number;
   helpVideo: number;
   notices: number;
+  paidBanners: number;
+  adsAsked: number;
   project: number;
   diaryText: number;
 }>;
@@ -302,7 +304,7 @@ export declare const PINCODE: RegExp;
 export declare function pincodeIn(value: unknown): string;
 export declare function cleanPincodeInput(value: unknown): string;
 export type FeeKind = 'PERCENT' | 'AMOUNT';
-export type BannerKind = 'BUILDER' | 'BROKER' | 'OWNER' | 'AANGAN';
+export type BannerKind = 'BUILDER' | 'DEVELOPER' | 'BROKER' | 'VENDOR' | 'OWNER' | 'AANGAN';
 export declare const BANNER_KINDS: readonly BannerKind[];
 export type EventKind = 'OFFER' | 'EXPO' | 'SEMINAR';
 export declare const EVENT_KINDS: readonly EventKind[];
@@ -625,6 +627,20 @@ export declare function isFreePlan(role: string, tier: string): boolean;
 export declare function isPlanNumber(role: string, tier: string, name: PlanNumber, value: unknown): boolean;
 /** Empty = the plan is right. */
 export declare function planProblems(role: FeatureRole, tier: PlanTier, plan: unknown): PlanField[];
+
+/** Places that members pay for (Phase 11.9). */
+export declare const PAID_PLACES: readonly ['PROPERTY', 'PROJECT', 'SHOP', 'BROKER', 'BANNER', 'EVENT'];
+export type PaidPlace = (typeof PAID_PLACES)[number];
+export declare const PLACE_ROLES: Readonly<Record<PaidPlace, readonly FeatureRole[]>>;
+/** `days` null = until the event is over. */
+export interface PlaceTerms {
+  price: number;
+  days: number | null;
+}
+export declare function placeKind(what: PaidPlace): 'FEATURED' | 'BANNER' | 'EVENT';
+export declare function placeHasDays(what: PaidPlace): boolean;
+/** Empty = the place is right. */
+export declare function placeProblems(what: PaidPlace, place: unknown): ('price' | 'days')[];
 
 /** How money comes to Aangan (V5-17/18; Phase 11.3). */
 export declare const PAYMENT_PROVIDERS: readonly ['UPI', 'RAZORPAY', 'CASHFREE'];
