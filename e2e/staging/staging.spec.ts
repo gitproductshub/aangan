@@ -4380,6 +4380,8 @@ test('Banner, side menu, small arrow, 12-hour time: routes 401; the ad on top of
   await page.getByLabel('Title', { exact: true }).fill('New flats');
   await expect(page.getByText('Start with / or https://')).toBeVisible();
   expect(await fits()).toBe(true);
+  // No word of a button lies over the next one (01/01/2027: six kinds in a row were too many for a phone).
+  expect(await page.getByRole('dialog').evaluate((d) => [...d.querySelectorAll('[role=group] button')].filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent))).toEqual([]);
   await page.goto('/app/banner');
   expect(await page.getByRole('button', { name: 'Go back', exact: true }).first().evaluate((b) => [b.getBoundingClientRect().width, b.getBoundingClientRect().height])).toEqual([36, 36]);
   if (isPhone(page)) await page.getByRole('button', { name: 'Menu', exact: true }).click();
