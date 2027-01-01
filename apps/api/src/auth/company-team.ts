@@ -13,6 +13,8 @@ export interface TeamPlace {
 export interface PlanPlace {
   tier: string;
   features: FeatureKey[] | null;
+  /** In its last days, and nothing bought for after it: so many days are left, the last one counts as 1. Else null. */
+  daysLeft: number | null;
 }
 interface Dates {
   demoEndsAt: Date | null;
@@ -33,13 +35,17 @@ export async function accountOf(db: Db, user: Account): Promise<AccountView & { 
   const place = await placeOf(db, user);
   return { ...place, plan: Object.hasOwn(PLAN_FEATURES, user.role) ? await planOf(db, place.companyOwnerId ?? user.id) : null };
 }
+/** From so many days before its last one on, a plan says that it ends. */
+const LAST_DAYS = 3;
 /** What was bought, as it stands in the plan (`subscriptions.terms`). */
 export const featuresOf = (terms: unknown): FeatureKey[] | null => (terms as { features?: FeatureKey[] }).features ?? null;
 export async function planOf(db: Db, userId: string): Promise<PlanPlace | null> {
-  const [row] = await db.$queryRaw<{ tier: string; terms: unknown }[]>`
-    SELECT tier, terms FROM subscriptions WHERE user_id = ${userId}::uuid AND state <> 'OFF' AND starts_at <= now() AND ends_at > now()
+  const [row] = await db.$queryRaw<{ tier: string; terms: unknown; left: number | null }[]>`
+    SELECT tier, terms, (SELECT CASE WHEN bool_or(state = 'PROVISIONAL') OR max(ends_at) > now() + ${LAST_DAYS} * interval '1 day' THEN NULL ELSE ceil(EXTRACT(epoch FROM max(ends_at) - now()) / 86400) END
+        FROM subscriptions WHERE user_id = ${userId}::uuid AND state <> 'OFF')::int AS left
+    FROM subscriptions WHERE user_id = ${userId}::uuid AND state <> 'OFF' AND starts_at <= now() AND ends_at > now()
     ORDER BY array_position(ARRAY['BASIC', 'NORMAL', 'PREMIUM'], tier) DESC LIMIT 1`;
-  return row ? { tier: row.tier, features: featuresOf(row.terms) } : null;
+  return row ? { tier: row.tier, features: featuresOf(row.terms), daysLeft: row.left } : null;
 }
 async function placeOf(db: Db, user: Account): Promise<AccountView & { team: TeamPlace | null; companyOwnerId?: string }> {
   const own = accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt);

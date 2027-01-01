@@ -28,10 +28,14 @@ export function nextFirst(today = todayDay()): string {
 }
 
 /** Answer of GET /my-plan/choices: the plans of his role that can be chosen. */
-export type PlanChoice = PlanTerms & { tier: PlanTier };
+export type PlanChoice = PlanTerms & { tier: PlanTier; /** After the plan he has; null = at once. */ starts: string | null };
 /** Answer of GET /my-plan (apps/api/src/plans/my-plan.service.ts). */
 export interface MyPlanView {
   plan: { tier: PlanTier; name: PlanTerms['name']; provisional: boolean; from: string; until: string } | null;
+  /** Bought already, starts after the one of now. */
+  next: { tier: PlanTier; name: PlanTerms['name']; from: string; until: string } | null;
+  /** When none runs: the last one he had. */
+  last: { name: PlanTerms['name']; until: string } | null;
   /** The name of the free plan, only for a customer without another one. */
   free: PlanTerms['name'] | null;
   numbers: { what: PlanNumber; most: number | null; /** null = a number of each property, not of all together. */ used: number | null }[];

@@ -285,6 +285,9 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const label = (id: SectionId) => (id === 'home' ? t.homeLabel : t.title[id]);
   const demo = member.status === 'DEMO' ? member.demo : null;
+  // The last days of a plan (V5-22; Phase 11.8): in the same place as the days of the demo. In a team only the owner pays.
+  const ending = !demo && !member.team && member.status === 'ACTIVE' ? member.planDaysLeft : undefined;
+  const planLeft = ending === 1 ? t.planLeftOne : fill(t.planLeft, { n: ending ?? 0 });
 
   const who = (compact: boolean, chip: boolean) => (
     <div className={`${styles.who} ${compact ? styles.whoCompact : ''}`}>
@@ -335,6 +338,15 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
       <Link href="/app/plan" className={styles.plansButton}>
         {t.plans}
+      </Link>
+    </div>
+  ) : ending ? (
+    <div className={styles.trial}>
+      <div className={styles.trialTop}>
+        <p className={styles.trialText}>{planLeft}</p>
+      </div>
+      <Link href="/app/plan" className={styles.plansButton}>
+        {t.renew}
       </Link>
     </div>
   ) : null;
@@ -405,6 +417,10 @@ export function Shell({ children }: { children: ReactNode }) {
             {demo ? (
               <Link href="/app/plan" className={styles.trialChip}>
                 {fill(t.trial, { n: demo.daysLeft })}
+              </Link>
+            ) : ending ? (
+              <Link href="/app/plan" className={styles.trialChip}>
+                {planLeft}
               </Link>
             ) : null}
           </div>
@@ -487,6 +503,11 @@ export function Shell({ children }: { children: ReactNode }) {
                 <span className={styles.bannerCount}>
                   {demo.daysLeft}/{demo.totalDays}
                 </span>
+              </Link>
+            ) : ending ? (
+              <Link href="/app/plan" className={styles.banner}>
+                <span>{planLeft}</span>
+                <span className={styles.bannerCount}>{t.renew}</span>
               </Link>
             ) : null}
           </div>

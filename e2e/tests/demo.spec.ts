@@ -38,7 +38,7 @@ test('@pr demo control: a running demo gets more days, an ended one becomes Acti
   await page.getByRole('button', { name: /^Running now/ }).click();
   await expect(page.getByText('Demo · 17 days left')).toBeVisible();
 
-  await page.getByRole('button', { name: /^Demo ended/ }).click();
+  await page.getByRole('button', { name: /^Demo or plan over/ }).click();
   await openMember('Over');
   await dialog.getByRole('radio', { name: /Make Active/ }).click();
   await dialog.getByLabel('Reason').fill('Paid in the office');

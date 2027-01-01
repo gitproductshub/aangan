@@ -304,6 +304,20 @@ describe('Agreements (e2e)', () => {
     await get('agreements?tab=active', broker).expect(403);
   });
 
+  it('demo or plan over (V5-22): he still reads what he agreed to, says no and ends it; a new yes and new terms need an open panel', async () => {
+    const [waits, runs] = [await send(await put()), await send(await put())];
+    await accept(runs, broker).expect(200);
+    await db.query(`UPDATE users SET status = 'DEMO_EXPIRED' WHERE id = $1`, [broker.id]);
+    expect([await tab('waiting', broker), await tab('active', broker)]).toEqual([[waits], [runs]]);
+    expect((await get('agreements/numbers', broker).expect(200)).body).toEqual({ waiting: 1 });
+    expect((await one(runs, broker)).state).toBe('ACTIVE');
+    expect((await accept(waits, broker).expect(403)).body.code).toBe('ACCOUNT_NOT_ACTIVE');
+    expect((await post(`agreements/${waits}/counter`, broker, { no: 1, terms: TERMS, ticks: TICKS }).expect(403)).body.code).toBe('ACCOUNT_NOT_ACTIVE');
+    await post(`agreements/${waits}/reject`, broker, { no: 1 }).expect(204);
+    await post(`agreements/${runs}/end`, broker, { reason: 'I stop here' }).expect(204);
+    expect((await tab('old', broker)).sort()).toEqual([waits, runs].sort());
+  });
+
   it('Super Admin keeps every record: both people in full, all terms, also when the property is deleted; nobody else reads it (V4-6)', async () => {
     const [listing, open] = [await put(), await put()];
     const [id, waits] = [await send(listing), await send(open)];

@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 // Pages that exist now. Every phase adds its new pages here.
 /** GET /my-plan of a business member without a plan (Phase 11.1). */
-const NO_PLAN = { plan: null, free: null, numbers: [], features: null, waiting: 0 };
+const NO_PLAN = { plan: null, free: null, next: null, last: null, numbers: [], features: null, waiting: 0 };
 const PAGES = ['/', '/app/settings/plans', '/app/settings/plans/broker/basic', '/app/settings/payment', '/app/settings/payment?show=check', '/app/payments', '/app/payments?show=paid', '/app/payments/00000000-0000-7000-8000-000000000001', '/app/notifications', '/app/notifications/choose', '/app/settings/login', '/app/settings/watch', '/app/settings/features', '/stopped', '/app/listings/check', '/app/banner', '/app/events', '/app/featured', '/events', '/events?kind=EXPO', '/app/tickets', '/explore', '/directory', '/about', '/properties', '/projects', '/projects?type=PLOTTING', '/login', '/register', '/design', '/app', '/app/company', '/app/shop', '/app/services', '/app/services?add=1', '/app/old-work', '/app/ratings', '/app/settings/shops', '/app/my-tickets', '/app/my-tickets/00000000-0000-7000-8000-000000000001', '/directory?show=vendors', '/home-setup', '/app/home-setup', '/app/team', '/app/enquiries/add', '/app/visits', '/app/projects', '/app/projects?show=WAITING', '/app/projects/add', '/app/projects/00000000-0000-7000-8000-000000000001', '/app/projects/00000000-0000-7000-8000-000000000001/edit', '/app/projects/00000000-0000-7000-8000-000000000001/units', '/app/projects/00000000-0000-7000-8000-000000000001/units/add', '/app/projects/00000000-0000-7000-8000-000000000001/brokers', '/app/projects/00000000-0000-7000-8000-000000000001/vendors', '/app/projects/00000000-0000-7000-8000-000000000001/open', '/app/brokers', '/app/customers', '/app/customers?due=1', '/app/customers/add', '/app/customers/00000000-0000-7000-8000-000000000001', '/app/customers/00000000-0000-7000-8000-000000000001/edit', '/app/customers/00000000-0000-7000-8000-000000000001/send', '/app/deals', '/app/deals/commission', '/app/deals/calculator', '/app/deals/add', '/app/deals/00000000-0000-7000-8000-000000000001', '/app/deals/00000000-0000-7000-8000-000000000001/edit', '/app/diary', '/app/diary/contacts', '/app/diary/contacts/import', '/app/diary/contacts/00000000-0000-7000-8000-000000000001', '/app/diary/property', '/app/diary/property/add', '/app/diary/property/00000000-0000-7000-8000-000000000001', '/app/diary/property/00000000-0000-7000-8000-000000000001/edit', '/app/diary/files', '/app/plan', '/app/plan/00000000-0000-7000-8000-000000000001', '/app/settings', '/app/settings/policy', '/app/settings/policy/preview', '/app/account', '/app/members', '/app/members/00000000-0000-7000-8000-000000000001', '/app/approvals', '/terms', '/privacy', '/lock', '/invite', '/app/settings/demo', '/app/settings/security', '/app/settings/team', '/app/settings/activity', '/app/settings/staff', '/app/settings/staff/new', '/app/settings/phones', '/app/settings/rera', '/app/settings/lists', '/app/settings/lists/new', '/app/settings/listings', '/app/settings/map', '/app/settings/news', '/app/settings/branding', '/app/settings/website', '/app/settings/texts', '/app/settings/messages', '/app/settings/deletions', '/app/settings/download', '/app/listings', '/app/listings?show=WAITING', '/app/search', '/app/todo', '/app/switch-panel', '/app/find', '/app/find/vendors/00000000-0000-7000-8000-000000000001', '/app/find?for=RENT', '/app/saved', '/app/enquiries', '/app/enquiries/00000000-0000-7000-8000-000000000001', '/app/enquiries/asked', '/app/enquiries/asked/00000000-0000-7000-8000-000000000001', '/app/requirements', '/app/requirements/add', '/app/loan', '/app/papers', '/app/friends', '/app/help', '/app/listings?show=REPORTED', '/register?ref=ABCDEFGHJK', '/app/agreements', '/app/agreements/00000000-0000-7000-8000-000000000001', '/app/with-broker', '/app/with-broker/00000000-0000-7000-8000-000000000001', '/app/add-for', '/app/add-for/ABCDEFGH', '/directory?show=VENDORS', '/app/profile', '/app/given', '/app/network', '/app/network/00000000-0000-7000-8000-000000000001', '/app/network/projects/00000000-0000-7000-8000-000000000001', '/app/network/put', '/app/network/put/00000000-0000-7000-8000-000000000001', '/app/reports'];
 // API answers that are right even though they are not 2xx. Empty now: the web asks "who is logged in" through the
 // always-200 /auth/session, so a logged-out visit has no 401 (and no console error). Add an entry only with a reason.
@@ -2044,6 +2044,54 @@ test('A plan without a feature (Phase 11.2): the page is locked and says in whic
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${lang} ${path}`).toBe(true);
         await page.screenshot({ path: info.outputPath(`plan-${info.project.name}-${lang}-${theme}-${path.slice(5)}.png`) });
       }
+    }
+  }
+  expect(w.api).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+// Phase 11.8 (V5-22): demo or plan over, the last days, renew and upgrade.
+test('Demo or plan over (Phase 11.8): plans, what stays open, the last days, renew and upgrade; 3 languages, Light and Dark; no console error', async ({ page, baseURL }, info) => {
+  test.setTimeout(150_000);
+  const w = watch(page, baseURL ?? '');
+  const give = (end: string, json: unknown) => page.route(`**/api/v1${end}`, (r) => r.fulfill({ json }));
+  const as = (status: string, more = {}) => give('/auth/session', { member: { id: ID, email: 'kiran@example.com', fullName: 'Kiran Vyas', role: 'BROKER', status, sessionKind: 'remembered', demo: null, rowsPerPage: 20, rights: [], ...more } });
+  const plan = (tier: string, name: string, price: number, starts: string | null) => ({ tier, name: NAMED(name, name, name), price, days: 30, limits: { properties: 25, leads: 100, photos: 15, videoMinutes: 4 }, features: ['customers', 'diary'], starts });
+  const choices = (after: string | null) => [plan('BASIC', 'Basic', 499, after), plan('NORMAL', 'Normal', 599, after), plan('PREMIUM', 'Premium', 699, null)];
+  await give('/account/consent', { current: true, policyVersion: '1' });
+  await page.route('**/api/v1/live', (r) => r.fulfill({ status: 204 }));
+  await give('/support/contact', { phone: '+919800000000', whatsapp: '+919800000000' });
+  await give('/my-bills/now', { open: true, waiting: null });
+  await give('/my-bills?*', { items: [], total: 0, nextCursor: null });
+  await give('/agreements?*', { items: [], total: 0, nextCursor: null });
+  const main = page.getByRole('main');
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  for (const lang of ['en', 'hi', 'gu']) {
+    for (const theme of ['light', 'dark']) {
+      const at = `${info.project.name}-${lang}-${theme}`;
+      await page.context().addCookies([{ name: 'aangan_lang', value: lang, url: baseURL ?? '' }, { name: 'aangan_theme', value: theme, url: baseURL ?? '' }]);
+      await as('DEMO_EXPIRED');
+      await give('/my-plan', { ...NO_PLAN, last: { name: NAMED('Basic', 'Basic', 'Basic'), until: day(1) } });
+      await give('/my-plan/choices', choices(null));
+      await page.goto('/app/customers');
+      await expect(main.getByText('₹599')).toBeVisible();
+      await expect(main.locator('a[href="tel:+919800000000"]')).toBeVisible();
+      expect(await fits(), `over ${at}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`over-${at}.png`), fullPage: true });
+      // What is signed never costs anything.
+      await main.locator('a[href="/app/agreements"]').click();
+      await expect(page).toHaveURL(/\/app\/agreements$/);
+      await expect(main.getByRole('tab').or(main.getByRole('button')).first()).toBeVisible();
+      await expect(main.getByText('₹599')).toBeHidden();
+
+      await as('ACTIVE', { planDaysLeft: 2 });
+      await give('/my-plan', { ...NO_PLAN, plan: { tier: 'NORMAL', name: NAMED('Normal', 'Normal', 'Normal'), provisional: false, from: day(28), until: day(-2) }, next: null });
+      await give('/my-plan/choices', choices(day(-2)));
+      await page.goto('/app/plan');
+      // Seen first: the one over his own; it starts at once.
+      await expect(main.getByText('₹699')).toBeVisible();
+      await expect(page.locator('a[href="/app/plan"]').filter({ hasText: /2/ }).locator('visible=true').first()).toBeVisible();
+      expect(await fits(), `ends ${at}`).toBe(true);
+      await page.screenshot({ path: info.outputPath(`ends-${at}.png`), fullPage: true });
     }
   }
   expect(w.api).toEqual([]);

@@ -35,13 +35,15 @@ export class RolesGuard implements CanActivate {
     const member = context.switchToHttp().getRequest<{ authMember?: AuthMember }>().authMember;
     // Super Admin / staff whose access was closed (or who locked the account) can log in, but only sees that; nothing opens.
     const closed = (member?.role === 'SUPER_ADMIN' || member?.role === 'STAFF') && member.status !== 'ACTIVE';
+    const mark = this.reflector.getAllAndOverride<FeatureMark | undefined>(FEATURE, [context.getHandler(), context.getClass()]);
+    // A panel that is closed (waits, demo or plan over, on hold, blocked) is closed here too; what always works stays: plan and payment, help, news, agreements that run (V5-22; Phase 11.8).
+    const shut = member !== undefined && member.role !== 'SUPER_ADMIN' && member.role !== 'STAFF' && member.status !== 'ACTIVE' && member.status !== 'DEMO' && mark !== 'ALWAYS';
     const rights = this.reflector.getAllAndOverride<StaffRight[] | undefined>(RIGHT, [context.getHandler(), context.getClass()]);
     const allowed = member !== undefined && (roles?.includes(member.role) || (member.role === 'STAFF' && rights?.some((right) => member.rights.includes(right)) === true));
     const team = this.reflector.getAllAndOverride<(TeamRole | 'OUT')[] | undefined>(TEAM, [context.getHandler(), context.getClass()]);
     const outside = member?.team && !team?.includes(member.team.role);
-    if (!member || closed || !allowed || outside) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
+    if (!member || closed || shut || !allowed || outside) throw new AuthError('NOT_ALLOWED', HttpStatus.FORBIDDEN);
     // Master Control (Phase 10.5): switched off means off on the server. Super Admin and staff are on no switch.
-    const mark = this.reflector.getAllAndOverride<FeatureMark | undefined>(FEATURE, [context.getHandler(), context.getClass()]);
     if (member.role !== 'SUPER_ADMIN' && member.role !== 'STAFF' && mark !== 'ALWAYS' && this.features.isOff(mark, member)) throw new AuthError('FEATURE_OFF', HttpStatus.FORBIDDEN);
     return true;
   }

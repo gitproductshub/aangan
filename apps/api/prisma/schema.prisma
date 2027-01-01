@@ -2783,6 +2783,8 @@ model Subscription {
   state     String      @default("FIXED")
   startsAt  DateTime    @map("starts_at") @db.Timestamptz(3)
   endsAt    DateTime    @map("ends_at") @db.Timestamptz(3)
+  /// The clock has seen that it is over (accounts_due()).
+  overAt    DateTime?   @map("over_at") @db.Timestamptz(3)
   isTest    Boolean     @default(false) @map("is_test")
   /// The payment that opened it; only one that is not OFF (partial unique index in SQL).
   paymentId String?     @map("payment_id") @db.Uuid

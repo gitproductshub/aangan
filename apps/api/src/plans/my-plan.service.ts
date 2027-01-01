@@ -6,11 +6,16 @@ import { DatabaseService, type Db } from '../database/database.service.js';
 import { placesUsed } from '../listings/free-listings.service.js';
 import { VideoMinutesService } from '../listings/video-minutes.service.js';
 import { projectPlaces } from '../projects/project-places.js';
+import { startOf } from '../payments/plan-days.js';
 import { PlansService } from './plans.service.js';
 
 export interface MyPlan {
   /** What he has bought; null = the free plan of a customer, a demo, or active without one. */
   plan: { tier: PlanTier; name: PlanTerms['name']; provisional: boolean; from: string; until: string } | null;
+  /** Bought already, starts after the one of now. */
+  next: { tier: PlanTier; name: PlanTerms['name']; from: string; until: string } | null;
+  /** When none runs: the last one he had. */
+  last: { name: PlanTerms['name']; until: string } | null;
   /** The name of the free plan, only for a customer without another one. */
   free: PlanTerms['name'] | null;
   numbers: {
@@ -25,8 +30,8 @@ export interface MyPlan {
   /** Enquiries that wait for a higher plan or the next month. */
   waiting: number;
 }
-/** A plan that he can choose. */
-export type PlanChoice = PlanTerms & { tier: PlanTier };
+/** A plan that he can choose, and when it would begin: null = at once. */
+export type PlanChoice = PlanTerms & { tier: PlanTier; starts: string | null };
 type Who = Pick<AuthMember, 'userId' | 'role' | 'companyOwnerId'>;
 /** Whose plan counts: in a team that of the owner of the company. */
 const payerOf = (member: Who): string => member.companyOwnerId ?? member.userId;
@@ -43,9 +48,13 @@ export class MyPlanService {
 
   /** The highest plan that runs now (the database does the same: plan_running()). */
   private async running(userId: string) {
+    return (await this.plansOf(userId)).row;
+  }
+  private async plansOf(userId: string) {
     const now = new Date();
-    const rows = await this.database.run({ kind: 'system', reason: 'plan of a member' }, (db) => db.subscription.findMany({ where: { userId, state: { not: 'OFF' }, startsAt: { lte: now }, endsAt: { gt: now } }, orderBy: { endsAt: 'desc' } }));
-    return rows.sort((a, b) => ORDER.indexOf(a.tier) - ORDER.indexOf(b.tier))[0] ?? null;
+    const rows = await this.database.run({ kind: 'system', reason: 'plan of a member' }, (db) => db.subscription.findMany({ where: { userId, state: { not: 'OFF' }, endsAt: { gt: now } }, orderBy: { endsAt: 'desc' } }));
+    const row = rows.filter((r) => r.startsAt <= now).sort((a, b) => ORDER.indexOf(a.tier) - ORDER.indexOf(b.tier))[0] ?? null;
+    return { rows, row, next: rows.filter((r) => r.startsAt > now).sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())[0] ?? null };
   }
 
   /** What he may have. Without a plan: a customer has the free one, everybody else (demo, active) no limit, as before the plans. */
@@ -58,8 +67,13 @@ export class MyPlanService {
   async choices(member: Who): Promise<PlanChoice[]> {
     const role = PLAN_ROLES.find((r) => r === member.role);
     if (!role) return [];
-    const plans = await this.plans.of(role);
-    return PLAN_TIERS.map((tier) => plans[tier]).flatMap(({ on, tier, name, price, days, limits, features }) => (on ? [{ tier, name, price, days, limits, features }] : []));
+    const [plans, { rows }] = await Promise.all([this.plans.of(role), this.plansOf(payerOf(member))]);
+    const now = new Date();
+    const starts = (tier: PlanTier) => {
+      const at = startOf(tier, rows, now);
+      return at > now ? at.toISOString() : null;
+    };
+    return PLAN_TIERS.map((tier) => plans[tier]).flatMap(({ on, tier, name, price, days, limits, features }) => (on ? [{ tier, name, price, days, limits, features, starts: starts(tier) }] : []));
   }
 
   /** Photos of one property, one project, or the shop. */
@@ -70,17 +84,25 @@ export class MyPlanService {
   async mine(member: Who): Promise<MyPlan> {
     const userId = payerOf(member);
     const role = PLAN_ROLES.find((r) => r === member.role);
-    if (!role) return { plan: null, free: null, numbers: [], features: null, waiting: 0 };
-    const row = await this.running(userId);
+    if (!role) return { plan: null, next: null, last: null, free: null, numbers: [], features: null, waiting: 0 };
+    const { row, next } = await this.plansOf(userId);
     const limits: PlanLimits = await this.limits(member);
     return this.database.run({ kind: 'system', reason: 'how much of the plan is used' }, async (db) => ({
-      plan: row && { tier: row.tier as PlanTier, name: (row.terms as unknown as PlanTerms).name, provisional: row.state === 'PROVISIONAL', from: row.startsAt.toISOString(), until: row.endsAt.toISOString() },
+      next: next && { tier: next.tier as PlanTier, name: nameOf(next), from: next.startsAt.toISOString(), until: next.endsAt.toISOString() },
+      last: row ? null : await lastOf(db, userId),
+      plan: row && { tier: row.tier as PlanTier, name: nameOf(row), provisional: row.state === 'PROVISIONAL', from: row.startsAt.toISOString(), until: row.endsAt.toISOString() },
       free: !row && role === 'CUSTOMER' ? (await this.plans.one(role, 'BASIC')).name : null,
       numbers: row || role === 'CUSTOMER' ? await numbersOf(db, userId, role, limits) : [],
       features: row ? featuresOf(row.terms) : role === 'CUSTOMER' ? (await this.plans.one(role, 'BASIC')).features : null,
       waiting: await db.enquiry.count({ where: { toId: userId, waits: true } }),
     }));
   }
+}
+
+const nameOf = (row: { terms: unknown }) => (row.terms as PlanTerms).name;
+async function lastOf(db: Db, userId: string): Promise<MyPlan['last']> {
+  const row = await db.subscription.findFirst({ where: { userId, state: 'FIXED', endsAt: { lte: new Date() } }, orderBy: { endsAt: 'desc' }, select: { terms: true, endsAt: true } });
+  return row && { name: nameOf(row), until: row.endsAt.toISOString() };
 }
 
 /** As many as before the plans, for who has none. */

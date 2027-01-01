@@ -65,3 +65,62 @@ test('a plan: choose it, the bill with its QR code, the number of the payment, 2
   expect(await fits(real)).toBe(true);
   await real.close();
 });
+
+// Phase 11.8 (V5-22): who has no days left sees the plans at once, and with the payment his panel is open again.
+test('demo or plan over: every address shows the plans, what never costs anything stays open, the payment opens the panel', { tag: '@pr' }, async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const phone = info.project.name === 'phone';
+  const [who, owner, title] = phone ? (['Developer 4', '01992900-0000-7000-8000-000000000044', 'Your demo has ended'] as const) : (['Broker 7', '01992900-0000-7000-8000-000000000027', 'Your plan is over'] as const);
+  await sql(`UPDATE payments SET state = 'PAID', decided_at = now() WHERE user_id = $1 AND state IN ('WAITING', 'EXPIRED', 'REFUSED')`, [owner]);
+  await sql(`UPDATE subscriptions SET state = 'OFF' WHERE user_id = $1 AND ends_at > now() AND state <> 'OFF'`, [owner]);
+  await sql(`UPDATE users SET status = 'DEMO_EXPIRED' WHERE id = $1`, [owner]);
+  await loginAsAdmin(page);
+  await page.goto('/app/switch-panel');
+  await page.getByRole('region', { name: 'Choose a test account' }).getByRole('button', { name: new RegExp(`^${who}(?!:)`) }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Open panel' }).click();
+  await expect(page.getByRole('region', { name: 'Switch panel', exact: true })).toContainText(`Testing: ${who}`);
+
+  const main = page.getByRole('main');
+  const over = main.getByRole('heading', { level: 1, name: title });
+  for (const path of ['/app', '/app/enquiries', '/app/plan']) {
+    await page.goto(path);
+    await expect(over, path).toBeVisible();
+    await expect(page.getByRole('navigation')).toHaveCount(0);
+  }
+  expect(await fits(page)).toBe(true);
+  for (const [link, heading] of [['My agreements', 'My agreements'], ['My account', 'Manage account'], ['Help', 'Help']] as const) {
+    await main.getByRole('link', { name: new RegExp(`^${link}`) }).click();
+    await expect(main.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Go back', exact: true }).click();
+    await expect(over).toBeVisible();
+  }
+
+  if (phone) await main.getByRole('button', { name: 'Basic', exact: true }).click();
+  await main.getByRole('button', { name: 'Choose plan: Basic' }).click();
+  await expect(page).toHaveURL(/\/app\/plan\/[0-9a-f-]{36}$/);
+  await main.getByLabel(/^UTR/).fill(`5${String(Date.now()).slice(-10)}${phone ? 1 : 2}`);
+  await main.getByRole('button', { name: 'I have paid' }).click();
+  await expect(main.getByRole('heading', { name: 'Basic is on' })).toBeVisible();
+  // His panel is there, without loading the page again.
+  await expect(page.getByRole('navigation').locator('visible=true').first()).toBeVisible();
+  await page.goto('/app');
+  await expect(over).toHaveCount(0);
+  await expect(page.getByRole('navigation').locator('visible=true').first()).toBeVisible();
+});
+
+test('the last days of a plan: how many are left, renew and upgrade', { tag: '@pr' }, async ({ page }, info) => {
+  const email = await seedMember('BROKER', 'ACTIVE');
+  const terms = { name: { en: 'Normal', hi: 'नॉर्मल', gu: 'નોર્મલ' }, price: 599, days: 30, limits: { properties: 50 }, features: ['customers'] };
+  await sql(`INSERT INTO subscriptions (user_id, role, tier, terms, state, starts_at, ends_at) SELECT id, 'BROKER', 'NORMAL', $2, 'FIXED', now() - interval '28 days', now() + interval '47 hours' FROM users WHERE email = $1`, [email, terms]);
+  await loginAs(page, email);
+  const left = page.getByRole('link', { name: /Plan: 2 days left/ }).locator('visible=true').first();
+  await expect(left).toBeVisible();
+  await left.click();
+  const main = page.getByRole('main');
+  await expect(page).toHaveURL(/\/app\/plan$/);
+  await expect(main.getByText('Your plan now')).toBeVisible();
+  // Real members can pay only after Super Admin put in his own UPI ID: until then the plans are there to read.
+  await expect(main.getByText('₹699')).toBeVisible();
+  await expect(main.getByText('₹599')).toHaveCount(info.project.name === 'phone' ? 0 : 1);
+  expect(await fits(page)).toBe(true);
+});

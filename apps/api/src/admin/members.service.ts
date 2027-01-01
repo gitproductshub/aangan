@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { CustomerKind } from '@aangan/validation';
+import type { CustomerKind, PlanTerms } from '@aangan/validation';
 import { type AuditAction, type AuditEntry, writeAudit } from '../audit/audit.js';
 import { accountView } from '../auth/account-state.js';
 import { HoldsService, openAgain } from '../auth/holds.service.js';
@@ -424,6 +424,7 @@ export class MembersService {
       });
       const rera = await db.reraNumber.findMany({ where: { userId: id, kind: 'RERA', status: { in: ['VERIFIED', 'WAITING'] } }, select: { number: true, status: true } });
       const place = await db.companyMember.findFirst({ where: { userId: id, leftAt: null }, select: { role: true, company: { select: { name: true, ownerId: true } } } });
+      const plan = await db.subscription.findFirst({ where: { userId: id, state: { not: 'OFF' }, startsAt: { lte: now } }, orderBy: [{ endsAt: 'desc' }], select: { terms: true, endsAt: true } });
       const oldEmails = await oldEmailsOf(db, this.config.hashSecret, id);
       const state = accountView(user.status, user.demoEndsAt, user.demoStartedAt ?? user.createdAt, now);
       return {
@@ -433,6 +434,7 @@ export class MembersService {
         rera: { verified: rera.find((r) => r.status === 'VERIFIED')?.number ?? null, waiting: rera.find((r) => r.status === 'WAITING')?.number ?? null },
         team: place && { ownerId: place.company.ownerId, company: place.company.name, role: place.role },
         kinds: user.customerProfile?.kinds ?? [],
+        plan: plan && { name: (plan.terms as unknown as PlanTerms).name, until: plan.endsAt.toISOString() },
         demoTotalDays: state.demo?.totalDays ?? null,
         demoEndsAt: user.demoEndsAt?.toISOString() ?? null,
         demoDays: DemoSettingService.daysFor(setting, user.role, user.demoDaysOwn),

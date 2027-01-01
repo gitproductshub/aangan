@@ -242,6 +242,8 @@ class MemberResponse {
   rowsPerPage!: number;
   /** What a staff member may do (keys of STAFF_RIGHTS); empty for everybody else. */
   rights!: string[];
+  /** His plan is in its last three days, and nothing is bought for after it: so many are left (V5-22; Phase 11.8). */
+  planDaysLeft?: number;
   /** Only with "Switch panel": Super Admin is working as this test account. */
   test?: true;
   /** What Super Admin switched off for this member (Phase 10.5), also on the website, and what stands there instead; only when there is something. */
@@ -298,6 +300,7 @@ function toResponse(member: AuthMember): MemberResponse {
     rowsPerPage: member.rowsPerPage,
     rights: member.rights,
     ...(member.team ? { team: member.team } : {}),
+    ...(typeof member.plan?.daysLeft === 'number' ? { planDaysLeft: member.plan.daysLeft } : {}),
     ...(member.test ? { test: true as const } : {}),
     ...(member.house ? { house: true as const } : {}),
     ...(member.look ? { look: { until: member.look.until.toISOString(), ...(member.look.private && { private: true as const }) } } : {}),

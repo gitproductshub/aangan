@@ -198,14 +198,14 @@ describe('Services near a property, Home Setup Package (e2e)', () => {
     await days('-1 second');
     expect(await places()).toEqual([['Paying Interior'], ['Paying Interior']]);
     expect((await get(`site/vendors/${trial.shop}`)).status).toBe(404);
-    for (const path of ['enquiries?side=in', 'enquiries/numbers']) expect((await get(path, trial)).status, path).toBe(403);
+    for (const path of ['vendor/shop', 'enquiries?side=in', 'enquiries/numbers']) expect((await get(path, trial)).status, path).toBe(403);
     for (const path of ['vendor/shop/badge', 'enquiries/auto-reply']) expect((await post(path, trial, { text: 'I call back.' })).status, path).toBe(403);
     expect((await get('auth/session', trial).expect(200)).body.member).toMatchObject({ status: 'DEMO_EXPIRED' });
-    // His own words are kept and only he reads them.
-    expect((await get('vendor/shop', trial).expect(200)).body).toMatchObject({ name: 'Trial Interior' });
 
     await db.query(`UPDATE users SET status = 'ACTIVE', demo_ends_at = NULL WHERE id = $1`, [trial.id]);
     expect(await places()).toEqual(before);
+    // His own words were kept.
+    expect((await get('vendor/shop', trial).expect(200)).body).toMatchObject({ name: 'Trial Interior' });
     expect((await get('enquiries?side=in', trial).expect(200)).body.total).toBe(1);
   });
 });

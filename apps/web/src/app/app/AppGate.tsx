@@ -14,8 +14,9 @@ import { BackGuard } from './BackGuard';
 import { LockScreen } from './LockScreen';
 import { type Member, MemberProvider } from './member-context';
 import { Shell } from './Shell';
-import { BlockedScreen, ClosedScreen, ConsentScreen, ExpiredScreen, HelpFrame, PendingScreen, SuspendedScreen } from './StateScreen';
+import { BlockedScreen, ClosedScreen, ConsentScreen, HelpFrame, PendingScreen, SuspendedScreen } from './StateScreen';
 import styles from './StateScreen.module.css';
+import { OverScreen } from './_plan/OverScreen';
 import { lookOfPage } from '../../lib/features';
 import { FeatureOff, PanelOff } from './FeatureOff';
 import { asksSupport } from './_support/MembersOnly';
@@ -213,6 +214,9 @@ export function AppGate({ children }: { children: ReactNode }) {
 
 const HELPLESS: Member['status'][] = ['PENDING', 'SUSPENDED', 'BLOCKED', 'DEMO_EXPIRED'];
 
+/** Demo or plan over: the bill he pays, and what never costs anything (V5-22; Phase 11.8): agreements and his own data. */
+const OPEN_WHEN_OVER = /^\/app\/(plan\/[^/]+|agreements(\/.*)?|account)$/;
+
 /** What this member sees: the agreement, the panel, or the screen of the account state. */
 function MemberView({ member, notices, consent, onConsent, children }: { member: Member; notices: RunningNotice[]; consent: Consent | null; onConsent: () => void; children: ReactNode }) {
   const path = usePathname();
@@ -239,7 +243,9 @@ function MemberView({ member, notices, consent, onConsent, children }: { member:
     case 'CLOSED':
       return <ClosedScreen />;
     case 'DEMO_EXPIRED':
-      return <ExpiredScreen />;
+      return (
+        <MemberProvider value={member}>{OPEN_WHEN_OVER.test(path) ? <HelpFrame>{children}</HelpFrame> : <OverScreen />}</MemberProvider>
+      );
     default:
       if (member.team?.role === 'OUT') return <OutOfTeam />;
       if (member.off?.panel) return <PanelOff look={member.off.panel} />;

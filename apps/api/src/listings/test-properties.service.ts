@@ -31,6 +31,7 @@ import { FileKeeper, type KeptPhoto } from './file-keeper.service.js';
 import { goesLive } from './listing-life.js';
 import { fillTestHelp } from '../support-content/test-help.js';
 import { fillTestComplaints } from '../complaints/test-complaints.js';
+import { fillTestPlans } from '../payments/test-plans.js';
 import { fillTestTalks } from '../care/test-talks.js';
 import { fillTestTickets } from '../tickets/test-tickets.js';
 import { fillTestShops } from '../vendor/test-shops.js';
@@ -57,6 +58,7 @@ export class TestPropertiesService {
   async fill(admin: AuthMember): Promise<number> {
     await this.twoFactor.requireFresh(admin);
     await this.tests.numbers();
+    await fillTestPlans(this.database, await this.tests.accounts());
     await this.profiles();
     await this.companies();
     await this.team();

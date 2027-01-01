@@ -12,6 +12,7 @@ import { OptionGroup } from '../../../components/OptionGroup';
 import { usePreferences } from '../../../components/PreferencesProvider';
 import { fill } from '../../../i18n/config';
 import { api } from '../../../lib/api';
+import { dateText } from '../../../lib/date';
 import { useControlTable } from '../_admin/ControlTable';
 import { useRefresh } from '../_admin/useRefresh';
 import { AskAangan } from '../_help/AskAangan';
@@ -78,13 +79,16 @@ export function PlanShop({ role, view, now }: { role: FeatureRole; view: MyPlanV
   };
   const card = (plan: PlanChoice) => {
     const his = plan.tier === mine;
+    const words = his ? t.renew : view.plan && !plan.starts ? t.upgrade : t.take;
+    const can = now.open && !now.waiting && plan.price > 0;
     return (
       <PlanCard key={plan.tier} role={role} plan={plan} top={his ? <Badge tone="ok">{t.yours}</Badge> : null}>
-        {now.open && !now.waiting && plan.price > 0 ? (
-          <Button fullWidth size="md" variant={his ? 'outline' : 'primary'} disabled={busy !== null} aria-busy={busy === plan.tier} aria-label={`${his ? t.renew : t.take}: ${plan.name[locale]}`} onClick={() => void choose(plan.tier)}>
-            {his ? t.renew : t.take}
+        {can ? (
+          <Button fullWidth size="md" variant={his ? 'outline' : 'primary'} disabled={busy !== null} aria-busy={busy === plan.tier} aria-label={`${words}: ${plan.name[locale]}`} onClick={() => void choose(plan.tier)}>
+            {words}
           </Button>
         ) : null}
+        {can && view.plan ? <p className={styles.when}>{plan.starts ? fill(t.fromDay, { d: dateText(plan.starts) }) : fill(t.fromNow, { p: view.plan.name[locale] })}</p> : null}
       </PlanCard>
     );
   };

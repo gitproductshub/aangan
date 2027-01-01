@@ -22,7 +22,6 @@ import { useLogout } from './useLogout';
 const LOGOUT = 'M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2M9 12h12l-3-3M18 15l3-3';
 const CLOCK = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 3';
 export const LOCK = 'M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM8 11V7a4 4 0 1 1 8 0v4M12 15v2';
-const HOURGLASS = 'M6.5 7h11M6.5 17h11M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM6 4v2a6 6 0 1 0 12 0V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z';
 
 /** The way to help and to his tickets, also while the panel is closed for him (Phase 9.2). */
 export function HelpLink() {
@@ -34,10 +33,16 @@ export function HelpLink() {
   );
 }
 
-/** Help and tickets of a member whose panel is closed now: only these two pages, with the arrow back to his screen. */
+/** The pages that stay open while the panel of a member is closed now, with the arrow back to his screen. */
 export function HelpFrame({ children }: { children: ReactNode }) {
-  const t = usePreferences().messages.support;
+  const { support: t, panel, pay, agreement } = usePreferences().messages;
   const path = usePathname();
+  const title = path === '/app/help' ? t.title : path === '/app/my-tickets' ? t.mine : path.startsWith('/app/my-tickets/') ? t.one : path === '/app/account' ? panel.title.account : path === '/app/agreements' ? agreement.pages.agreements[0] : path.startsWith('/app/agreements/') ? agreement.one : pay.title;
+  return <WideFrame title={title}>{children}</WideFrame>;
+}
+
+/** Header with language and theme, then a wide page; `title`: with the arrow back beside it. */
+export function WideFrame({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <div className={styles.root} data-surface="panel">
       <header className={styles.header}>
@@ -48,20 +53,31 @@ export function HelpFrame({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className={styles.helpMain}>
-        <div className={styles.helpHead}>
-          <BackArrow />
-          <h1>{path === '/app/help' ? t.title : path === '/app/my-tickets' ? t.mine : t.one}</h1>
-        </div>
+        {title ? (
+          <div className={styles.helpHead}>
+            <BackArrow />
+            <h1>{title}</h1>
+          </div>
+        ) : null}
         {children}
       </main>
     </div>
   );
 }
 
-/** Frame of the screens that replace the panel: header with language + theme, one card, Log out. */
-export function StateFrame({ icon, bad = false, title, sub, children }: { icon: string; bad?: boolean; title: string; sub: string; children: ReactNode }) {
+export function LogoutButton() {
   const { messages } = usePreferences();
   const { logout, leaving } = useLogout();
+  return (
+    <button type="button" className={styles.logout} onClick={logout} disabled={leaving}>
+      <Icon path={LOGOUT} size={20} strokeWidth={1.9} />
+      {messages.session.logout}
+    </button>
+  );
+}
+
+/** Frame of the screens that replace the panel: header with language + theme, one card, Log out. */
+export function StateFrame({ icon, bad = false, title, sub, children }: { icon: string; bad?: boolean; title: string; sub: string; children: ReactNode }) {
   return (
     <div className={styles.root} data-surface="panel">
       <header className={styles.header}>
@@ -79,10 +95,7 @@ export function StateFrame({ icon, bad = false, title, sub, children }: { icon: 
           <h1 className={styles.title}>{title}</h1>
           <p className={styles.sub}>{sub}</p>
           {children}
-          <button type="button" className={styles.logout} onClick={logout} disabled={leaving}>
-            <Icon path={LOGOUT} size={20} strokeWidth={1.9} />
-            {messages.session.logout}
-          </button>
+          <LogoutButton />
         </div>
       </main>
     </div>
@@ -128,31 +141,6 @@ export function BlockedScreen() {
 export function ClosedScreen() {
   const t = usePreferences().messages.panel;
   return <LockedFrame title={t.closedTitle} sub={t.blockedSub} help={false} />;
-}
-
-/** Plan screen after the demo (V5-22). Plans + payment come with Payments (Part 11): now "coming soon" + Help / Contact. */
-export function PlanContent() {
-  const t = usePreferences().messages.panel;
-  return (
-    <div className={styles.card}>
-      <h2 className={styles.title}>{t.plansSoonTitle}</h2>
-      <p className={styles.sub}>{t.plansSoonSub}</p>
-      <ContactActions label={t.help} />
-    </div>
-  );
-}
-
-/** Demo ended: login works, straight to the plan screen; data is kept (V5-22). */
-export function ExpiredScreen() {
-  const t = usePreferences().messages.panel;
-  return (
-    <StateFrame icon={HOURGLASS} title={t.expiredTitle} sub={t.expiredSub}>
-      <h2 className={`${styles.title} ${styles.plansSoon}`}>{t.plansSoonTitle}</h2>
-      <p className={styles.sub}>{t.plansSoonSub}</p>
-      <ContactActions label={t.help} />
-      <HelpLink />
-    </StateFrame>
-  );
 }
 
 const CHECK = 'M5 12l5 5l10-10';

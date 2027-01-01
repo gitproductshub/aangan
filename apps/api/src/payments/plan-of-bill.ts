@@ -65,8 +65,11 @@ export async function switchOff(db: Db, id: string, now: Date): Promise<void> {
   await db.subscription.updateMany({ where: { paymentId: id, state: 'PROVISIONAL' }, data: { state: 'OFF' } });
   const { userId, wasDemo } = await db.payment.findUniqueOrThrow({ where: { id }, select: { userId: true, wasDemo: true } });
   if (!wasDemo || (await db.subscription.count({ where: { userId, state: { not: 'OFF' }, endsAt: { gt: now } } })) > 0) return;
-  await db.user.updateMany({ where: { id: userId, status: 'ACTIVE' }, data: { status: 'DEMO' } });
-  await db.user.updateMany({ where: { id: userId, statusBeforeHold: 'ACTIVE' }, data: { statusBeforeHold: 'DEMO' } });
+  // His free days still run, or they are over: never a demo without an end.
+  const { demoEndsAt } = await db.user.findUniqueOrThrow({ where: { id: userId }, select: { demoEndsAt: true } });
+  const before = demoEndsAt && demoEndsAt > now ? 'DEMO' : 'DEMO_EXPIRED';
+  await db.user.updateMany({ where: { id: userId, status: 'ACTIVE' }, data: { status: before } });
+  await db.user.updateMany({ where: { id: userId, statusBeforeHold: 'ACTIVE' }, data: { statusBeforeHold: before } });
 }
 
 const planOf = (bill: Bill) => ({ userId: bill.userId, role: bill.role, tier: bill.tier!, terms: bill.item as Prisma.InputJsonObject, paymentId: bill.id });

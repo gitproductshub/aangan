@@ -5,7 +5,7 @@ import type { Messages } from '../../../i18n/messages';
 import type { BadgeTone } from '../../../components/Chip';
 import type { ApiResult } from '../../../lib/api';
 import { dateText, timeText } from '../../../lib/date';
-import type { CustomerKind, TeamRole } from '@aangan/validation';
+import type { CustomerKind, PlanTerms, TeamRole } from '@aangan/validation';
 import type { AccountStatus } from '../../../lib/panel-nav';
 
 /** Answers of apps/api/src/admin/members.controller.ts. */
@@ -74,6 +74,8 @@ export interface MemberDetail extends MemberRow {
   team: { ownerId: string; company: string | null; role: TeamRole } | null;
   /** A customer: what they came for. */
   kinds: CustomerKind[];
+  /** The plan he has, or the last one he had (Phase 11.8). */
+  plan: { name: PlanTerms['name']; until: string } | null;
   demoTotalDays: number | null;
   demoEndsAt: string | null;
   twoFactorOn: boolean;
